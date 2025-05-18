@@ -1,56 +1,57 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
-import {signOut, useSession} from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
-import {useEffect, useState} from "react";
-import {getResource} from "@/app/lib/api/http";
+import { useEffect, useState, startTransition } from "react";
+import { getResource } from "@/app/lib/api/http";
 
 export default function SidebarMenu() {
   const router = useRouter();
   const currentPath = usePathname();
   const { showLoader } = usePageLoader();
   const [isNavigating, setIsNavigating] = useState(false);
-  const [approvalCount, setApprovalCount] = useState(0)
-  const { data:employee } = useSession();
+  const [approvalCount, setApprovalCount] = useState(0);
+  const { data: employee } = useSession();
 
   const isGroupActive = (prefix: string) =>
     !isNavigating &&
     currentPath.startsWith(prefix) &&
     currentPath !== "/dashboard";
 
-  const handleNav = async (e: React.MouseEvent, href: string) => {
+  const handleNav = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
-    if (href !== currentPath) {
+    if (href !== currentPath && !isNavigating) {
       setIsNavigating(true);
       showLoader();
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      router.push(href);
-      setTimeout(() => setIsNavigating(false), 300);
+      startTransition(() => {
+        router.push(href);
+        setIsNavigating(false); // resets after render
+      });
     }
   };
 
   useEffect(() => {
-    const fetchApprovalCount =  async () => {
+    const fetchApprovalCount = async () => {
       try {
-        const res = await getResource('approvalEntries', {
+        const res = await getResource("approvalEntries", {
           params: {
             filters: {
               status: "Open",
-              approverID: employee?.user?.profile?.number
+              approverID: employee?.user?.profile?.no,
             },
-            "$count": true
-          }
-        })
+            $count: true,
+          },
+        });
 
         setApprovalCount(res["@odata.count"] || 0);
       } catch (error) {
         console.error("Failed to fetch approval count:", error);
       }
-    }
+    };
 
-    fetchApprovalCount()
-  }, []);
+    fetchApprovalCount();
+  }, [employee?.user?.profile?.no]);
 
   return (
     <ul className="navbar-nav mb-auto w-100">
@@ -185,10 +186,7 @@ export default function SidebarMenu() {
 
       {/* Static Links */}
       {[
-        { label: "Planning & Budgeting",
-          icon: "page",
-          link: "#",
-        },
+        { label: "Planning & Budgeting", icon: "page", link: "#" },
         {
           label: "Admin & Travel",
           icon: "airplane",
@@ -213,24 +211,24 @@ export default function SidebarMenu() {
           badge: approvalCount,
           badgeClass: "bg-danger",
         },
-        { label: "Reports & Insights",
-          icon: "doc-star", soon: true,
+        {
+          label: "Reports & Insights",
+          icon: "doc-star",
+          soon: true,
           link: "#",
         },
-        { label: "Social Center",
-          icon: "chat-bubble",
-          soon: true ,
-          link: "#",
-        },
+        { label: "Social Center", icon: "chat-bubble", soon: true, link: "#" },
       ].map(({ label, icon, soon, link, badge, badgeClass }) => (
         <li className="nav-item" key={label}>
-          <a className="nav-link" href={ link }>
+          <a className="nav-link" href={link}>
             <i className={`iconoir-${icon} menu-icon`}></i>
             <span>
               {label}
               {soon && <span className="badge bg-warning ms-2">Soon</span>}
               {badge >= 0 && (
-                <span className={`badge ${badgeClass} text-white rounded-pill ms-2`}>
+                <span
+                  className={`badge ${badgeClass} text-white rounded-pill ms-2`}
+                >
                   {badge}
                 </span>
               )}

@@ -51,7 +51,9 @@ export default function DashboardProfile() {
                   {isLoading ? (
                     <Skeleton width={180} />
                   ) : (
-                    `${session?.user?.profile?.searchName}`
+                      session?.user?.profile
+                          ? `${session?.user?.profile?.searchName}`
+                          : session?.user.name
                   )}
                 </h5>
                 <p className="text-muted mb-0">
@@ -67,22 +69,22 @@ export default function DashboardProfile() {
         </div>
 
         <div className="mt-3">
-          <div className="text-muted mb-2 d-flex align-items-center">
+          <div className="text-body mb-2 d-flex align-items-center">
             <Mail size={20} className="me-2 text-muted" />
             <span className="fw-semibold me-1">Email:</span>
             {isLoading ? (
               <Skeleton width={180} />
             ) : (
               <a
-                href={`mailto:${session?.user?.profile?.eMail}`}
+                href={`mailto:${session?.user?.profile?.eMail || session?.user?.email}`}
                 className="text-primary text-decoration-underline"
               >
-                {session?.user?.profile?.eMail}
+                {session?.user?.profile?.eMail || session?.user?.email}
               </a>
             )}
           </div>
 
-          <div className="text-body mb-3 d-flex align-items-center">
+          <div className="text-body mb-2 d-flex align-items-center">
             <Phone size={20} className="me-2 text-muted" />
             <span className="fw-semibold me-1">Phone:</span>
             {isLoading ? (
@@ -95,7 +97,11 @@ export default function DashboardProfile() {
           <div className="text-body mb-2 d-flex align-items-center">
             <User size={20} className="me-2 text-muted" />
             <span className="fw-semibold me-1">Staff No.:</span>
-            {isLoading ? <Skeleton width={100} /> : session?.user?.profile?.no}
+            {isLoading ? (
+              <Skeleton width={100} />
+            ) : (
+              session?.user?.profile?.no || 'N/A'
+            )}
           </div>
 
           <div className="text-body mb-2 d-flex align-items-center">
@@ -104,7 +110,9 @@ export default function DashboardProfile() {
             {isLoading ? (
               <Skeleton width={140} />
             ) : (
-              new Date(session?.user?.profile?.dateOfBirth).toLocaleDateString()
+                session?.user?.profile?.dateOfBirth
+                    ? new Date(session?.user?.profile?.dateOfBirth).toLocaleDateString()
+                    : 'N/A'
             )}
           </div>
 

@@ -8,6 +8,7 @@ import { Advance } from "@/app/types/advance";
 
 interface Props {
   data: Advance[];
+  selectedAdvance: Advance;
   loading: boolean;
   onCountsUpdate?: (counts: {
     open: number;
@@ -17,16 +18,19 @@ interface Props {
   }) => void;
   initialTab?: string;
   refetch: (updatedStatus?: string) => void;
+  setSelectedRowHandler: (Advance: Advance | null) => void;
 }
 
 export default function ReusableSalaryAdvanceTabs({
   data,
+  selectedAdvance,
   loading,
   onCountsUpdate,
   initialTab,
   refetch,
+  setSelectedRowHandler
 }: Props) {
-  const [selectedAdvance, setSelectedAdvance] = useState<Advance | null>(null);
+  // const [selectedAdvance, setSelectedRowHandler] = useState<Advance | null>(null);
   const [activeTab, setActiveTab] = useState("open");
   const didSetInitialTab = useRef(false);
 
@@ -89,7 +93,7 @@ export default function ReusableSalaryAdvanceTabs({
       cell: (row: Advance) => (
         <span
           className="text-blue text-decoration-underline cursor-pointer"
-          onClick={() => setSelectedAdvance(row)}
+          onClick={() => setSelectedRowHandler(row)}
         >
           {row.no}
         </span>
@@ -136,8 +140,7 @@ export default function ReusableSalaryAdvanceTabs({
     {
       name: "Amount",
       selector: (row: Advance) =>
-        `${
-          row.currencyCode || "KES"
+        `${row.currencyCode || "KES"
         } ${row.applicationAmount.toLocaleString()}`,
       sortable: true,
     },
@@ -157,11 +160,10 @@ export default function ReusableSalaryAdvanceTabs({
       sortable: true,
       cell: (row: Advance) => (
         <span
-          className={`badge ${
-            row.disbursed
-              ? "bg-success-subtle text-success"
-              : "bg-secondary-subtle text-muted"
-          }`}
+          className={`badge ${row.disbursed
+            ? "bg-success-subtle text-success"
+            : "bg-secondary-subtle text-muted"
+            }`}
         >
           {row.disbursed ? "Yes" : "No"}
         </span>
@@ -174,7 +176,7 @@ export default function ReusableSalaryAdvanceTabs({
           {row.status === "Open" && (
             <button
               className="text-primary border-0 bg-transparent"
-              onClick={() => setSelectedAdvance(row)}
+              onClick={() => setSelectedRowHandler(row)}
               title="Edit"
             >
               <i className="las la-pen fs-18" />
@@ -182,7 +184,7 @@ export default function ReusableSalaryAdvanceTabs({
           )}
           <button
             className="text-success border-0 bg-transparent"
-            onClick={() => setSelectedAdvance(row)}
+            onClick={() => setSelectedRowHandler(row)}
             title="View"
           >
             <i className="las la-eye fs-18" />
@@ -237,10 +239,11 @@ export default function ReusableSalaryAdvanceTabs({
       <AdvanceRequestAction
         advance={selectedAdvance}
         refetch={(updatedStatus) => {
-          setSelectedAdvance(null);
+          setSelectedRowHandler(selectedAdvance);
           refetch(updatedStatus);
         }}
-        onCloseView={() => setSelectedAdvance(null)}
+        setSelectedRowHandlerCallback={setSelectedRowHandler}
+        onCloseView={() => setSelectedRowHandler(null)}
       />
     </div>
   );

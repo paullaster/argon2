@@ -8,12 +8,16 @@ import React, {
   ReactNode,
 } from "react";
 import { toast } from "react-toastify";
+import type { ENDPOINTMAP } from "../utils/endpointMap";
+import { EndpointOptions } from "../types/global";
 
 // 🚀 Local in-memory cache for setups
 const localSetupCache = new Map<string, any>();
 
 const state = {
   imprestTypes: [] as Array<Record<string, any>>,
+  DEPARTMENTS: [] as Array<Record<string, any>>,
+  PROJECT: [] as Array<Record<string, any>>,
   currencies: [] as Array<Record<string, any>>,
   dimensions: [] as Array<Record<string, any>>,
   expenseCodes: [] as Array<Record<string, any>>,
@@ -31,6 +35,11 @@ const state = {
   employees: [] as Array<Record<string, any>>,
   employeeBanks: [] as Array<Record<string, any>>,
   payrollPeriods: [] as Array<Record<string, any>>,
+  purposeOfTravel: [] as Array<Record<string, any>>,
+  countries: [] as Array<Record<string, any>>,
+  cities: [] as Array<Record<string, any>>,
+  modeOfTransport: [] as Array<Record<string, any>>,
+  perDiemAllotments: [] as Array<Record<string, any>>,
 };
 
 type MySetupsState = typeof state;
@@ -45,7 +54,13 @@ type Action =
 function reducer(state: MySetupsState, action: Action): MySetupsState {
   switch (action.type) {
     case "PATCH":
-      return { ...state, ...action.payload };
+      {
+        if (action.payload.dimensions) {
+          action.payload.PROJECT = action.payload.dimensions.filter((dimension: Record<string, any>) => dimension.dimensionCode === 'PROJECT');
+          action.payload.DEPARTMENTS = action.payload.dimensions.filter((dimension: Record<string, any>) => dimension.dimensionCode === 'DEPARTMENTS');
+        }
+        return { ...state, ...action.payload };
+      }
     case "RESET":
       return initialState;
     default:
@@ -55,8 +70,9 @@ function reducer(state: MySetupsState, action: Action): MySetupsState {
 
 interface MySetupsContextValue extends MySetupsState {
   fetchSetups: (
-    endpoints: Array<string | Record<string, unknown>>,
-    resolveAll?: boolean
+    endpoints: Array<ENDPOINTMAP | Partial<Record<ENDPOINTMAP, EndpointOptions>>>,
+    ignoreCache?: boolean,
+    resolveAll?: boolean,
   ) => Promise<void>;
 }
 
@@ -69,8 +85,9 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
 
   const fetchSetups = useCallback(
     async (
-      setupsArray: Array<string | Record<string, unknown>>,
-      resolveAll = false
+      setupsArray: Array<ENDPOINTMAP | Record<ENDPOINTMAP, EndpointOptions>>,
+      ignoreCache: boolean = false,
+      resolveAll: boolean = false,
     ) => {
       if (!Array.isArray(setupsArray) || setupsArray.length === 0) {
         toast.error(
@@ -80,14 +97,18 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
       }
 
       try {
-        const missingEndpoints = setupsArray.filter((setup) => {
-          const key = typeof setup === "string" ? setup : Object.keys(setup)[0];
-          return !localSetupCache.has(key);
-        });
-
-        if (missingEndpoints.length === 0) {
-          console.log("✅ All requested setups loaded from cache.");
-          return;
+        let missingEndpoints = [];
+        if (ignoreCache) {
+          missingEndpoints = setupsArray;
+        } else {
+          missingEndpoints = setupsArray.filter((setup) => {
+            const key = typeof setup === "string" ? setup : Object.keys(setup)[0];
+            return !localSetupCache.has(key);
+          });
+          if (missingEndpoints.length === 0) {
+            console.log("✅ All requested setups loaded from cache.");
+            return;
+          }
         }
 
         const res = await fetch("/api/setups", {

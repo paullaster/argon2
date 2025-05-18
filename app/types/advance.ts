@@ -18,44 +18,45 @@ export interface Advance {
   preferredDisbursementDate: string;
   repaymentAmount: number;
   repaymentInstallments: number;
+  [key: string]: any;
 }
 
 export interface SalaryAdvanceData extends Advance {
-  paymentMethod: string;
+  paymentMethod?: string;
   currencyCode: string;
-  accountNo: string;
-  bankCode: string;
-  employeeBranchCode: string;
-  mobilePhoneNo: string;
-  identificationDocumentNo: string;
-  chequeName: string;
-  swiftCode: string;
+  accountNo?: string;
+  bankCode?: string;
+  employeeBranchCode?: string;
+  mobilePhoneNo?: string;
+  identificationDocumentNo?: string;
+  chequeName?: string;
+  swiftCode?: string;
   payrollPeriod?: string;
 }
 
 export interface ExpenseItem {
-  category: string;
-  amount: number;
-  receipt?: File | null;
-  mileage: string;
+  expenseCode: string;
+  unitCost: number;
+  description?: string;
   costCenter: string;
   project: string;
-  surrenderedAmount?: number;
-  otherCategory?: string;
+  [key: string]: any;
 }
 
 export interface FormData {
-  purpose: string;
-  amount: string;
-  currency: string;
+  imprestType: string,
+  Purpose: string;
+  amountToPayHeader: number;
+  currencyCode: string;
   paymentMethod: string;
   cashCollectionDate: string;
   cashHours: string;
   idPassportNumber: string;
   accountNo: string;
-  bank: string;
+  bankNo: string;
   branch: string;
-  chequeName: string;
   swiftCode: string;
-  phone: string;
+  phoneNo: string;
+  accountName: string;
+  [key: string]: any;
 }

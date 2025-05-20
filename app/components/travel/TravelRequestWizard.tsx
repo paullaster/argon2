@@ -33,10 +33,9 @@ import VisaApplicationForm from "@/app/components/advances/forms/Travel/VisaAppl
 import VisaChecklist from "@/app/components/advances/forms/Travel/VisaChecklist";
 import TravelDestinations from "../advances/forms/Travel/TravelDestinations";
 import TravelDependencies from "../advances/forms/Travel/TravelDependencies";
-import TravelTicketSelector from "../advances/forms/Travel/TravelTicketSelector";
+import ServiceProvidersList from "../advances/forms/Travel/ServiceProvidersList";
 import { codeUnit, createResource, getResource, patchResource } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
-import { toast } from "react-toastify";
 import {
   checkIfMissingRequiredProperty, pickKeys,
   removeNullAndUndefinedFromObject,
@@ -72,8 +71,6 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
     createdbyProfileNo: '',
     originCountryCode: '',
     originCity: '',
-    destinationCountryCode: '',
-    destinationCity: '',
     TypeOfTravel: '',
     purposeOfTravel: '',
     accommodationType: '',
@@ -96,7 +93,8 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
   });
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-  const [headerRequiredFields, setHeaderRequiredFields] = useState(['documentType', 'passportNo', 'shortcutDimension1Code', 'travellerNo'])
+  const [isLoading, setIsLoading] = useState(false)
+  const [headerRequiredFields, setHeaderRequiredFields] = useState(['documentType', 'passportNo', 'shortcutDimension1Code', 'travellerNo', 'requirePerDiem'])
   const isReadOnly = useMemo(() => travelRequestHeader.approvalStatus !== 'Open', [travelRequestHeader.approvalStatus])
 
   useEffect(() => {
@@ -119,7 +117,7 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
 
     setHeaderRequiredFields((prev) => {
       if (profile.type === 'Employee') {
-        return [...prev, 'TypeOfTravel', 'purposeOfTravel', 'departureDate', 'returnDate', 'annualTrip', 'requirePerDiem', 'accommodationType']
+        return [...prev, 'TypeOfTravel', 'purposeOfTravel', 'departureDate', 'returnDate', 'annualTrip', 'accommodationType']
       } else if (profile.type === 'Visitor') {
         return [...prev, 'originCity', 'originCountryCode', 'destinationCity', 'destinationCountryCode', 'purposeOfTravel', 'departureDate', 'arrivalDate', 'returnDate', 'estimatedTimeOfArrival']
       }
@@ -135,22 +133,25 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
 
   const fetchTravelRequest = async (requestNo: string) => {
     try {
+      setIsLoading(true)
       const res = await getResource('travelRequests', {
         params: {
           filters: {
             no: requestNo
           },
-          '$expand': 'travelRequestRoutes,travelRequestLines,travellers,travelRequestProviders',
+          '$expand': 'travelRequestRoutes,travelRequestLines,travellers',
         }
       });
 
       if (res.error) {
-        console.log('Travel request error: ', res.error);
-        toast.error(res.error.message)
+        setIsLoading(false)
+        return Swal.fire('Failed to fetch travel request', res.error.message)
       } else {
         setTravelRequestHeader((prev: Record<string, any>) => ({...prev, ...res.value.at(0)}))
+        setIsLoading(false)
       }
     } catch (error: any) {
+      setIsLoading(false)
       console.log('Error fetching travel request!', error.message)
     }
   }
@@ -210,8 +211,6 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
       await fetchTravelRequest(res.no)
 
       setIsSaving(false)
-
-      setCompletedSteps((prev) => new Set(prev).add("info"));
 
       if (travelRequestHeader.documentType === 'Visitor') {
         setActiveTab('checklist');
@@ -273,15 +272,16 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
     } catch (error) {
       Swal.fire("Error", error.message);
     }
-  }, []);
+  }, [travelRequestHeader.no]);
+
 
   const allSteps = useMemo<WizardStep[]>(
     () => [
       {
         id: "info",
         icon: <User size={18}/>,
-        title: "Your Info",
-        desc: "Basic travel details",
+        title: "Travel Details",
+        desc: "General travel details",
       },
       {
         id: "destinations",
@@ -296,10 +296,10 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
         desc: "Related travel requirements",
       },
       {
-        id: "ticket",
+        id: "providers",
         icon: <Ticket size={18}/>,
-        title: "Ticket and Accommodation Details",
-        desc: "Flight/train reservations",
+        title: "Service Providers",
+        desc: "Service providers details",
       },
       {
         id: "checklist",
@@ -352,10 +352,9 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
           "info",
           "destinations",
           "dependencies",
-          "ticket",
         ].map((id) => allSteps.find((s) => s.id === id)!);
       } else if (travelRequestHeader.documentType === "Visitor") {
-        return ["info", "dependencies", "ticket"].map(
+        return ["info", "dependencies"].map(
           (id) => allSteps.find((s) => s.id === id)!
         );
       }
@@ -365,14 +364,13 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
           "info",
           "destinations",
           "dependencies",
-          "ticket",
           "checklist",
           "traveller-checklist",
           "visa",
           "advance",
         ].map((id) => allSteps.find((s) => s.id === id)!);
       } else if (travelRequestHeader.documentType === "Visitor") {
-        return ["info", "dependencies", "ticket", "checklist", "traveller-checklist", "permit", "advance"].map(
+        return ["info", "dependencies", "providers", "checklist", "traveller-checklist", "permit", "advance"].map(
           (id) => allSteps.find((s) => s.id === id)!
         );
       }
@@ -380,6 +378,42 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
 
     return [allSteps.find((s) => s.id === "info")!];
   }, [travelRequestHeader.documentType, travelRequestHeader.approvalStatus, allSteps]);
+
+  useEffect(() => {
+    const getCompletedSteps = () => {
+      const completed = new Set<string>();
+
+      currentSteps.forEach((step) => {
+        switch (step.id) {
+          case "info":
+            if (travelRequestHeader.no) {
+              completed.add("info");
+            }
+            break;
+          case "destinations":
+            if (travelRequestHeader.travelRequestRoutes?.length) {
+              completed.add("destinations");
+            }
+            break;
+          case "dependencies":
+            const travellers = travelRequestHeader.travellers?.filter(
+              (traveller: Record<string, any>) => traveller.travellerType !== "Self"
+            );
+            if (travellers?.length) {
+              completed.add("dependencies");
+            }
+            break;
+          // Add more if needed (e.g., visa, advance, etc.)
+        }
+      });
+
+      setCompletedSteps(completed);
+    };
+
+    if (travelRequestHeader) {
+      getCompletedSteps();
+    }
+  }, [travelRequestHeader, currentSteps]);
 
   const handleFormChange = useCallback((field: keyof TravelRequest, value: any) => {
     setTravelRequestHeader((prev) => ({
@@ -391,7 +425,6 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
   const handleTabChange = async (stepId: string) => {
     if (validateCurrentStep()) {
       setActiveTab(stepId);
-      setCompletedSteps((prev) => new Set(prev).add(activeTab));
     }
   };
 
@@ -408,6 +441,8 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
     {id: "duration", label: "Duration (days)", type: "number"},
     {id: "documents", label: "Required Documents", type: "file"},
   ];
+
+  const disableTabs = useMemo(() => !travelRequestHeader.no, [travelRequestHeader.no])
 
   return (
     <div className="travel-wizard">
@@ -443,6 +478,7 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
                   aria-controls={`${step.id}-panel`}
                   id={`${step.id}-tab`}
                   tabIndex={activeTab === step.id ? 0 : -1}
+                  disabled={disableTabs}
                 >
                   <span className="step-icon-wrapper">
                     <span className="step-icon">{step.icon}</span>
@@ -539,6 +575,7 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
                 formData={travelRequestHeader}
                 requiredFields={headerRequiredFields}
                 isReadOnly={isReadOnly}
+                isLoading={isLoading}
                 onFormChange={handleFormChange}
               />
             )}
@@ -559,9 +596,9 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
               />
             )}
 
-            {activeTab === "ticket" && (
-              <TravelTicketSelector
-                tickets={travelRequestHeader.travelRequestProviders}
+            {activeTab === "providers" && (
+              <ServiceProvidersList
+                travelRequest={travelRequestHeader}
               />
             )}
 
@@ -619,7 +656,9 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
               </div>
             )}
 
-            {activeTab === "visa" && <VisaApplicationForm travelRequest={travelRequestHeader}/>}
+            {activeTab === "visa" && (
+              <VisaApplicationForm travelRequest={travelRequestHeader}/>
+            )}
 
             {activeTab === "checklist" && <VisaChecklist travelInfo={travelRequestHeader}/>}
 

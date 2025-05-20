@@ -45,7 +45,7 @@ export default function VisaApplicationForm({travelRequest}: { travelRequest: Tr
     countries,
   } = useMySetups();
 
-  function VisaApplicationLineRow({visaApplicationLine, countries}: {
+  function VisaApplicationLineCard({visaApplicationLine, countries}: {
     visaApplicationLine: Record<string, any>,
     countries: Array<Record<string, any>>
   }) {
@@ -113,29 +113,23 @@ export default function VisaApplicationForm({travelRequest}: { travelRequest: Tr
             <h5 className="card-title fs-14 fw-bold">Traveller: {visaApplicationLine.name || 'N/A'}</h5>
             <form onSubmit={handleSubmit} className="row g-3">
               <div className="col-md-6">
-                <div className="form-floating mb-3">
-                  <label htmlFor="countryOfOrigin">Email address</label>
-                  <input type="email" className="form-control" id="floatingInput" placeholder="name@example.com"/>
-                </div>
-                <div className="form-floating mb-3">
-                  <label htmlFor="countryOfOrigin" className="form-label">Nationality</label>
-                  <select
-                    className="form-select"
-                    id="countryOfOrigin"
-                    value={formData.countryOfOrigin}
-                    onChange={async (e) => {
-                      handleFormChange('countryOfOrigin', e.target.value)
-                    }}
-                    required
-                  >
-                    <option value="">-- Select Country --</option>
-                    {countries.map((item) => (
-                      <option key={item.code} value={item.code}>
-                        {item.displayName}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <label htmlFor="countryOfOrigin" className="form-label">Nationality</label>
+                <select
+                  className="form-select"
+                  id="countryOfOrigin"
+                  value={formData.countryOfOrigin}
+                  onChange={async (e) => {
+                    handleFormChange('countryOfOrigin', e.target.value)
+                  }}
+                  required
+                >
+                  <option value="">-- Select Country --</option>
+                  {countries.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.displayName}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="col-md-6">
                 <label htmlFor="validVisa" className="form-label">Valid visa?</label>
@@ -226,7 +220,7 @@ export default function VisaApplicationForm({travelRequest}: { travelRequest: Tr
               </div>
 
               {application.visaApplicationLines.map((line: Record<string, any>, lineKey: number) => (
-                <VisaApplicationLineRow
+                <VisaApplicationLineCard
                   key={`${line.lineNo}-${lineKey}-${key}`}
                   visaApplicationLine={line}
                   countries={countries}
@@ -238,97 +232,4 @@ export default function VisaApplicationForm({travelRequest}: { travelRequest: Tr
       </div>
     </>
   )
-
-  // return (
-  //     <>
-  //         <div className="row g-3">
-  //             <div className="col-md-6 col-12">
-  //                 <label className="form-label">Do you have a valid visa to Nairobi?</label>
-  //                 <select className="form-select" value={hasVisa} onChange={(e) => setHasVisa(e.target.value)}>
-  //                     <option value='Yes'>Yes</option>
-  //                     <option value='No'>No</option>
-  //                 </select>
-  //             </div>
-  //
-  //             {hasVisa === 'Yes' ? (
-  //                 <div className="col-md-6 col-12">
-  //                     <label className="form-label">Visa is valid until?</label>
-  //                     <input type="date" className="form-control" value={visaExpiry} onChange={(e) => setVisaExpiry(e.target.value)}/>
-  //                 </div>
-  //             ): (
-  //                 <div className="col-md-6 col-12">
-  //                     <label className="form-label">Specify visa processing fee</label>
-  //                     <input type="number" className="form-control" value={visaFee} onChange={(e) => setVisaFee(e.target.value)}/>
-  //                     <div className='form-text'>A visa advance request will be raised</div>
-  //                 </div>
-  //             )}
-  //         </div>
-  //         {hasVisa === 'No' && (
-  //             <div className='row g-3'>
-  //                 <div className={'col-12'}>
-  //                     <table className="table table-hover caption-top my-2 align-middle">
-  //                         <caption className={'text-gray-800'}>Visa checklist items</caption>
-  //                         <thead className="table-light">
-  //                         <tr>
-  //                             <th>Item</th>
-  //                             <th>Action</th>
-  //                         </tr>
-  //                         </thead>
-  //
-  //                         <tbody>
-  //                         <tr>
-  //                             <td>1. Valid passport</td>
-  //                             <td>
-  //                                 <label className="btn btn-sm btn-outline-secondary w-100">
-  //                                     <UploadCloud size={14} className="me-1" /> Upload
-  //                                     <input
-  //                                         type="file"
-  //                                         accept="image/*,.pdf"
-  //                                         hidden
-  //                                         onChange={(e) =>
-  //                                             handleFileChange(1, e.target.files?.[0] || null)
-  //                                         }
-  //                                     />
-  //                                 </label>
-  //                             </td>
-  //                         </tr>
-  //                         <tr>
-  //                             <td>2. Passport-Sized Photos</td>
-  //                             <td>
-  //                                 <label className="btn btn-sm btn-outline-secondary w-100">
-  //                                     <UploadCloud size={14} className="me-1" /> Upload
-  //                                     <input
-  //                                         type="file"
-  //                                         accept="image/*,.pdf"
-  //                                         hidden
-  //                                         onChange={(e) =>
-  //                                             handleFileChange(1, e.target.files?.[0] || null)
-  //                                         }
-  //                                     />
-  //                                 </label>
-  //                             </td>
-  //                         </tr>
-  //                         <tr>
-  //                             <td>3. Proof of Financial Means</td>
-  //                             <td>
-  //                                 <label className="btn btn-sm btn-outline-secondary w-100">
-  //                                     <UploadCloud size={14} className="me-1" /> Upload
-  //                                     <input
-  //                                         type="file"
-  //                                         accept="image/*,.pdf"
-  //                                         hidden
-  //                                         onChange={(e) =>
-  //                                             handleFileChange(1, e.target.files?.[0] || null)
-  //                                         }
-  //                                     />
-  //                                 </label>
-  //                             </td>
-  //                         </tr>
-  //                         </tbody>
-  //                     </table>
-  //                 </div>
-  //             </div>
-  //         )}
-  //     </>
-  // );
 }

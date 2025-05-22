@@ -3,7 +3,7 @@
 import React, { useCallback, useMemo, useState, useEffect } from "react";
 import {
   User, ListChecks, Globe, Briefcase, FilePlus2, ArrowLeft,
-  ArrowRight, Save, Check, Ticket, Link, DownloadIcon, FileDownIcon, Plus,
+  ArrowRight, Save, Check, Ticket, Link, DownloadIcon, FileDownIcon, Plus, DownloadCloud,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import "./TravelRequestWizard.css";
@@ -25,6 +25,7 @@ import TravelDependencies from "../advances/forms/Travel/TravelDependencies";
 import ServiceProvidersList from "../advances/forms/Travel/ServiceProvidersList";
 import TravellerChecklist from "@/app/components/advances/forms/Travel/TravellerChecklist";
 import {downloadFileFromBase64} from "@/app/utils/downloadBas64";
+import TravelDocuments from "../advances/forms/Travel/TravelDocuments";
 
 // Type definitions
 interface WizardStep {
@@ -161,10 +162,10 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
         });
 
         if (res.error) {
-          Swal.fire('Failed to fetch travel request', res.error.message);
-        } else {
-          setTravelRequestHeader(prev => ({ ...prev, ...res.value.at(0) }));
+          throw new Error(res.error.message);
         }
+
+        setTravelRequestHeader(prev => ({ ...prev, ...res.value.at(0) }));
       } catch (error: any) {
         console.error('Error fetching travel request:', error.message);
       } finally {
@@ -189,10 +190,10 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
       });
 
       if (res.error) {
-        Swal.fire('Failed to fetch travel request', res.error.message);
-      } else {
-        setTravelRequestHeader(prev => ({...prev, ...res.value.at(0)}));
+        throw new Error(res.error.message);
       }
+
+      setTravelRequestHeader(prev => ({...prev, ...res.value.at(0)}));
     } catch (error: any) {
       console.error('Error fetching travel request:', error.message);
     } finally {
@@ -226,14 +227,14 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
 
         const res = await operation;
         if (res.error) {
-          Swal.fire("Error saving travel request!", res.error.message);
-        } else {
-          await fetchTravelRequest(res.no);
-          navigateToNextStepAfterSave();
+          throw new Error(res.error.message);
         }
+
+        await fetchTravelRequest(res.no);
+        navigateToNextStepAfterSave();
       }
     } catch (error: any) {
-      Swal.fire('Error!', error.message);
+      Swal.fire('Error saving request!', error.message);
     } finally {
       setIsSaving(false);
     }
@@ -255,13 +256,13 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
       });
 
       if (res.error) {
-        Swal.fire("Error submitting for approval!", res.error.message);
-      } else {
-        await fetchTravelRequest(travelRequestHeader.no);
-        Swal.fire("Success", res.value);
+        throw new Error(res.error.message);
       }
+
+      await fetchTravelRequest(travelRequestHeader.no);
+      Swal.fire("Success", res.value);
     } catch (error: any) {
-      Swal.fire("Error", error.message);
+      Swal.fire("Error submitting for approval", error.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -274,13 +275,13 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
       });
 
       if (res.error) {
-        Swal.fire("Error creating travel advance!", res.error.message);
-      } else {
-        await fetchTravelRequest(travelRequestHeader.no);
-        Swal.fire("Success", "Travel advance created successfully!");
+        throw new Error(res.error.message);
       }
+
+      await fetchTravelRequest(travelRequestHeader.no);
+      Swal.fire("Success", "Travel advance created successfully!");
     } catch (error: any) {
-      Swal.fire("Error", error.message);
+      Swal.fire("Error creating advance", error.message);
     }
   }, [fetchTravelRequest, travelRequestHeader.no]);
 
@@ -345,6 +346,12 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
         fn: handleCreateTravelAdvance,
       }],
     },
+    {
+      id: "documents",
+      icon: <DownloadCloud size={18} />,
+      title: "Travel Documentation",
+      desc: "Supporting travel files",
+    },
   ], [handleCreateTravelAdvance]);
 
   const currentSteps = useMemo(() => {
@@ -353,7 +360,7 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
         return ["info", "destinations", "dependencies", "checklist", "traveller-checklist", "visa", "advance"]
           .map(id => allSteps.find(s => s.id === id)!);
       } else if (travelRequestHeader.documentType === "Visitor") {
-        return ["info", "dependencies", "providers", "checklist", "traveller-checklist", "permit", "advance"]
+        return ["info", "dependencies", "documents", "providers", "checklist", "traveller-checklist", "permit", "advance"]
           .map(id => allSteps.find(s => s.id === id)!);
       }
     } else {
@@ -361,7 +368,7 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
         return ["info", "destinations", "dependencies"]
           .map(id => allSteps.find(s => s.id === id)!);
       } else if (travelRequestHeader.documentType === "Visitor") {
-        return ["info", "dependencies"]
+        return ["info", "dependencies", "documents"]
           .map(id => allSteps.find(s => s.id === id)!);
       }
     }
@@ -432,41 +439,45 @@ export default function TravelRequestWizard({requestNo, profile}: Props) {
       })
 
       if (res.error) {
-        setIsSaving(false)
-        Swal.fire(res.error.code, res.error.message);
-      } else {
-        downloadFileFromBase64(res.value, "Introductory Letter")
+        throw new Error(res.error.message)
       }
+      downloadFileFromBase64(res.value, "Introductory Letter")
     } catch (error) {
-      return Swal.fire(error.code, error.message);
+      Swal.fire('Download Failed', error.message);
+    } finally {
+      setIsSaving(false)
     }
   }
+
+  const getDocumentTypeCode = (type) => {
+    const typeMap = {
+      Employee: "0",
+      Visitor: "1",
+      "Non-Resident": "2",
+    };
+    return typeMap[type] || "Unknown";
+  };
 
   const downLoadBtaCertificate = async () => {
     try {
+      const docType = getDocumentTypeCode(travelRequestHeader?.documentType);
+      const docNo = travelRequestHeader?.no;
+
       const res = await codeUnit('getBTACertificate', {
-        data: {
-          docType: travelRequestHeader?.documentType === "Employee"
-              ? "0"
-              : travelRequestHeader.documentType === "Visitor"
-                  ? "1"
-                  : travelRequestHeader.documentType === "Non-Resident"
-                      ? "2"
-                      : "Unknown",
-          docNo: travelRequestHeader.no,
-        }
-      })
+        data: { docType, docNo }
+      });
 
       if (res.error) {
-        setIsSaving(false)
-        return Swal.fire(res.error.code, res.error.message);
-      } else {
-        downloadFileFromBase64(res.value, "BtaCertificate")
+       throw new Error(res.error.message)
       }
+      downloadFileFromBase64(res.value, "BtaCertificate");
     } catch (error) {
-      Swal.fire(error.code, error.message);
+      Swal.fire( "Error", error.message || "An unexpected error occurred.");
+    } finally {
+      setIsSaving(false);
     }
-  }
+  };
+
 
   return (
     <div className="travel-wizard">
@@ -783,6 +794,18 @@ const StepContent: React.FC<StepContentProps> = ({
       return <VisaChecklist travelInfo={travelRequestHeader}/>;
     case "traveller-checklist":
       return <TravellerChecklist travelInfo={travelRequestHeader}/>;
+    case "documents":
+      return (
+        <TravelDocuments
+          primaryKey={{
+            no: travelRequestHeader.no,
+            documentType: travelRequestHeader.documentType,
+          }}
+          status={travelRequestHeader.approvalStatus}
+          requireETA={travelRequestHeader.requireETA}
+          travelId={travelRequestHeader.id}
+        />
+      );
     default:
       return null;
   }

@@ -74,6 +74,8 @@ export const endpointMap = {
   travelRequestLine: "/api/kinetics/adminTravel/v1.0/travelRequestLines",
   getLetterOfInvitation1: "/ODataV4/TravelManager_getLetterOfInvitation1",
   getLetterOfInvitation2: "/ODataV4/TravelManager_getLetterOfInvitation2",
+  profileAttachments: "/api/kinetics/enigma/v1.0/documentAttachments",
+  profileCertifications: "api/kinetics/enigma/v1.0/profileCertifications",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

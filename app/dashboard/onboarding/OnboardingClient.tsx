@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 import { useSession } from "next-auth/react";
-import PersonalInfoCard from "@/app/components/profile/PersonalInfoCard";
-import ProfileTabs from "@/app/components/profile/ProfileTabs";
 import { getResource } from "@/app/lib/api/http";
 import { toast } from "react-toastify";
+import OnboardingTabs from "@/app/components/onboarding/OnboardingTabs";
 
 interface Dependant {
     name: string;
@@ -85,7 +84,7 @@ export default function OnboardingClient() {
         <div className="page-content">
             <div className="container-xxl">
                 <div className="row mt-4">
-                    <ProfileTabs dependants={dependants} setDependants={setDependants} />
+                    <OnboardingTabs dependants={dependants} setDependants={setDependants} />
                 </div>
             </div>
         </div>

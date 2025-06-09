@@ -77,6 +77,7 @@ export const endpointMap = {
   profileAttachments: "/api/kinetics/enigma/v1.0/documentAttachments",
   profileCertifications: "/api/kinetics/enigma/v1.0/profileCertifications",
   documentAttachmentTypeCodes: "/api/kinetics/adminTravel/v1.0/documentAttachmentTypeCodes",
+  nonResidentOnboarding: "/api/kinetics/adminTravel/v1.0/nonResidentOnboarding",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

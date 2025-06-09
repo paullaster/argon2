@@ -23,16 +23,16 @@ export default function OnboardingTabs({
 
     const availableTabs = useMemo(() => {
         return [
-            { id: "profile-settings", label: "Profile Settings" },
+            { id: "profile-attachments", label: "Profile Attachments" },
             { id: "dependants", label: "Dependants" }, // Always include this tab
             { id: "gallery", label: "Gallery" },
         ];
     }, []);
 
-    const [activeTab, setActiveTab] = useState("profile-settings");
+    const [activeTab, setActiveTab] = useState("profile-attachments");
 
     return (
-        <div className="col-md-8">
+        <div className="col-md-12">
             <ul className="nav nav-tabs mb-3" role="tablist">
                 {availableTabs.map((tab) => (
                     <li className="nav-item" role="presentation" key={tab.id}>
@@ -50,7 +50,7 @@ export default function OnboardingTabs({
             </ul>
 
             <div className="tab-content">
-                {activeTab === "profile-settings" && (
+                {activeTab === "profile-attachments" && (
                     <div className="tab-pane fade show active">
                         <Attachments />
                     </div>

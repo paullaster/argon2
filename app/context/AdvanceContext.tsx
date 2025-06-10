@@ -14,12 +14,14 @@ const initialState = {
         {
             title: 'Salary Advance',
             key: 'Salary',
-            route: 'advances'
+            route: 'advances',
+            disabled: false,
         },
         {
             title: 'Other Advance',
             key: 'Other',
-            route: 'otherAdvances'
+            route: 'otherAdvances',
+            disabled: false,
         },
     ] satisfies AdvanceType[],
     formData: {
@@ -41,6 +43,7 @@ const initialState = {
         no: "",
         imprestStatus: "",
         status: "",
+        relatedDocNo: "",
     } satisfies FormData,
     expenses: [] as ExpenseItem[],
     advanceCounts: {
@@ -58,6 +61,7 @@ const initialState = {
     accountedLines: [] as Record<string, any>[],
     selectedAdvanceLineForView: {} as Record<string, any>,
     selectedAdvanceLineForViewAccountingDetails: [] as Record<string, any>[],
+    showAssociatedTravelRequestControl: false satisfies boolean,
     actions: {
         /* eslint-disable @typescript-eslint/no-unused-vars */
         fetchAdvanceTypes: (endpoints: ENDPOINTMAP, options: RequestOptions): Promise<RequestResponse> => {
@@ -69,6 +73,7 @@ const initialState = {
         handleFetchingSetup: (): Promise<void> => { return Promise.resolve() },
         /* eslint-disable @typescript-eslint/no-unused-vars */
         fetchLineSetup: (): Promise<void> => { return Promise.resolve() },
+        fetchImprestsPendingSettlement: (): Promise<void> => { return Promise.resolve() },
     }
 }
 export type AdvanceState = typeof initialState;
@@ -185,6 +190,27 @@ function AdvanceReducer(state: AdvanceState, action: ReducerFunctionActionType) 
                 ...state,
                 selectedAdvanceLineForViewAccountingDetails: action.payload,
             }
+        };
+        case 'SET_SHOW_ASSOCIATED_TRAVEL_REQUEST_CONTROL': {
+            return {
+                ...state,
+                showAssociatedTravelRequestControl: action.payload,
+            }
+        }
+        case 'PATCH_ADVANCE_TYPES_DISABLE_STATUS': {
+            return {
+                ...state,
+                advanceTypes: state.advanceTypes.map((type) => {
+                    if (type.key === action.payload.key) {
+                        type = {
+                            ...type,
+                            ...action.payload,
+                        };
+                        return type;
+                    }
+                    return type;
+                }),
+            }
         }
     }
 }
@@ -256,10 +282,10 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             fetchSetups([
                 {
                     dimensions: {
-                        $filter: `dimensionCode eq 'DEPARTMENTS' or dimensionCode eq 'PROJECT'`
+                        $filter: `dimensionCode eq 'DEPARTMENTS' or dimensionCode eq 'PROJECT' or dimensionCode eq 'OC'`
                     }
                 }
-            ]),
+            ], true),
             fetchSetups([
                 {
                     expenseCodes: {
@@ -271,6 +297,31 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             ], true),
         ])
     }, [advance.formData, fetchSetups]);
+    const fetchImprestsPendingSettlement = useCallback(async () => {
+        const ocludedStatuses = ['Draft', 'Pending', 'Approved', 'Issued', 'Accounted'];
+        let query: string;
+        ocludedStatuses.forEach((ocludedStatus) => {
+            if (query) {
+                query = `${query} or imprestStatus eq '${ocludedStatus}'`;
+            } else {
+                query = `imprestStatus eq '${ocludedStatus}'`;
+            }
+        });
+        const imprest = await getResource(`imprest`, {
+            params: {
+                returnRecords: false,
+                '$count': true,
+                '$filter': query,
+            }
+        });
+        dispatcher({
+            type: 'PATCH_ADVANCE_TYPES_DISABLE_STATUS',
+            payload: {
+                key: 'Other',
+                disabled: !!imprest,
+            },
+        })
+    }, [dispatcher]);
     const contextValue = useMemo(() => ({
 
         ...advance,
@@ -280,6 +331,7 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             fetchLineSetup,
             dispatcher: dispatcherCaller,
             fetchAdvanceTypes,
+            fetchImprestsPendingSettlement,
         }
     }), [advance, fetchAdvanceTypes, dispatcherCaller, handleFetchingSetup, fetchLineSetup]);
 

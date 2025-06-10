@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import { GetColumnByType } from "../advances/AdvanceTableColumns";
 import { useAdvance } from "@/app/context/AdvanceContext";
 import { useMySetups } from "@/app/context/SetupContext";
+import { suggestImprestType } from "@/app/utils/helpers";
 
 interface Props {
   data: Advance[];
@@ -36,6 +37,24 @@ export default function ReusableSalaryAdvanceTabs({
 
   const isOtherAdvances = path.includes('otherAdvances');
   const advanceSet: AdvanceTypeKey = isOtherAdvances ? 'Other' : 'Salary';
+  const eventKeys = {
+    Other: [
+      { key: 'open', value: 'Open'},
+      { key: 'pending', value: 'Pending'},
+      { key: 'released', value: 'Released'},
+      { key: 'issued', value: 'Issued'},
+      { key: 'pendingVerification', value: 'Pending Verification'},
+      { key: 'surrendered', value: 'Surrendered'},
+      { key: 'surrenderRejected', value: 'Surrender Rejected'},
+      { key: 'partiallySettled', value: 'Partially Settled'},
+      { key: 'settled', value: 'Settled'},
+    ],
+    Salary: [
+      { key: 'open', value: 'Open'},
+      { key: 'pending', value: 'Pending'},
+      { key: 'released', value: 'Released'},
+    ],
+  }
   const searchPlaceHolder = isOtherAdvances ? 'Search advances...' : 'Search salary advances...'
   const getTypeIcon = useCallback((type: string, ...args: any) => {
     const icons: Record<AdvanceTypeKey, any> = {
@@ -50,10 +69,9 @@ export default function ReusableSalaryAdvanceTabs({
       for (const prop in icons[type]) {
         if (args.length && args[0].length) {
           const [value] = args;
-          if (value) {
-            if (value.toLowerCase().split(' ').join("").includes(prop.toLowerCase())) {
-              passedImprestType = prop;
-            };
+          const type = suggestImprestType(prop, value);
+          if (type) {
+            passedImprestType = type;
           }
         }
       }
@@ -77,22 +95,33 @@ export default function ReusableSalaryAdvanceTabs({
     let open = advanceByStatus.get('Open') || [];
     let pending = advanceByStatus.get('Pending Approval') || [];
     let released = advanceByStatus.get('Released') || [];
+    let settled = advanceByStatus.get('Settled') || [];
+    let rejected = advanceByStatus.get('Rejected') || [];
+    let surrenderRejected = advanceByStatus.get('Surrender Rejected') || [];
+    let issued = advanceByStatus.get('Issued') || [];
+    let pendingVerification = advanceByStatus.get('Pending_x0020_Liquidation') || [];
+    let surrendered = advanceByStatus.get('Surrendered') || [];
+    let partiallySettled = advanceByStatus.get('Partially Settled') || [];
 
     if (isOtherAdvances) {
       const advancesByImprestStatus = Map.groupBy(data, ({ imprestStatus }) => imprestStatus);
       open = advancesByImprestStatus.get('Draft') || [];
       pending = advancesByImprestStatus.get('Pending') || [];
+      settled = advancesByImprestStatus.get('Settled') || [];
+      rejected = advancesByImprestStatus.get('Rejected') || [];
+      surrenderRejected = advancesByImprestStatus.get('Surrender Rejected') || [];
+      issued = advancesByImprestStatus.get('Issued') || [];
+      pendingVerification = advancesByImprestStatus.get('Pending_x0020_Liquidation') || [];
+      surrendered = advancesByImprestStatus.get('Surrendered') || [];
+      partiallySettled = advancesByImprestStatus.get('artially Settled') || [];
       released = [
         ...advancesByImprestStatus.get('Approved') || [],
-        ...advancesByImprestStatus.get('Issued') || [],
-        ...advancesByImprestStatus.get('Accounted') || [],
-        ...advancesByImprestStatus.get('Settled') || [],
         ...advancesByImprestStatus.get('Posted') || [],
         ...advancesByImprestStatus.get('Pending Liquidation') || [],
-        ...advancesByImprestStatus.get('Rejected') || [],
         ...advancesByImprestStatus.get('Liquidation Rejected') || [],
         ...advancesByImprestStatus.get('Reversed') || [],
       ];
+
     }
 
 
@@ -100,15 +129,30 @@ export default function ReusableSalaryAdvanceTabs({
       open,
       pending,
       released,
+      issued,
+      pendingVerification,
+      surrenderRejected,
+      surrendered,
+      partiallySettled,
+      rejected,
+      settled,
     };
   }, [data, isOtherAdvances]);
 
   useEffect(() => {
+    const statuses = ['open', 'pending', 'released', 'issued', 'pendingVerification', 'surrenderRejected', 'surrendered', 'partiallySettled', 'settled', 'rejected']
     const counts = {
       open: filteredByStatus.open.length,
       pending: filteredByStatus.pending.length,
       released: filteredByStatus.released.length,
-      total: filteredByStatus.open.length + filteredByStatus.pending.length + filteredByStatus.released.length,
+      pendingVerification: filteredByStatus.pendingVerification.length,
+      surrenderRejected: filteredByStatus.surrenderRejected.length,
+      surrendered: filteredByStatus.surrendered.length,
+      partiallySettled: filteredByStatus.partiallySettled.length,
+      settled: filteredByStatus.settled.length,
+      rejected: filteredByStatus.rejected.length,
+      issued: filteredByStatus.issued.length,
+      total: statuses.reduce((sum, status) => sum + filteredByStatus[status].length, 0),
     };
 
     if (counts.total > 0) {
@@ -123,7 +167,7 @@ export default function ReusableSalaryAdvanceTabs({
     if (
       !didSetInitialTab.current &&
       initialTab &&
-      ["open", "pending", "released"].includes(initialTab)
+      ["open", "pending", "released", "pendingVerification", "surrenderRejected", "surrendered", "partiallySettled", "Settled", "Accounted", "Rejected"].includes(initialTab)
     ) {
       setActiveTab(initialTab);
       didSetInitialTab.current = true;
@@ -141,42 +185,20 @@ export default function ReusableSalaryAdvanceTabs({
   return (
     <div>
       <Tabs activeKey={activeTab} onSelect={(k) => setActiveTab(k || "open")}>
-        <Tab eventKey="open" title={`Open (${filteredByStatus.open.length})`}>
-          <div className="pt-3">
-            <SkeletonDataTable
-              columns={columns}
-              data={filteredByStatus.open}
-              searchPlaceholder={searchPlaceHolder}
-              loading={loading}
-            />
-          </div>
-        </Tab>
-        <Tab
-          eventKey="pending"
-          title={`Pending (${filteredByStatus.pending.length})`}
-        >
-          <div className="pt-3">
-            <SkeletonDataTable
-              columns={columns}
-              data={filteredByStatus.pending}
-              searchPlaceholder={searchPlaceHolder}
-              loading={loading}
-            />
-          </div>
-        </Tab>
-        <Tab
-          eventKey="released"
-          title={`Released (${filteredByStatus.released.length})`}
-        >
-          <div className="pt-3">
-            <SkeletonDataTable
-              columns={columns}
-              data={filteredByStatus.released}
-              searchPlaceholder={searchPlaceHolder}
-              loading={loading}
-            />
-          </div>
-        </Tab>
+        {
+          eventKeys[advanceSet].map(item => {
+            return <Tab eventKey={item.key} key={item.key} title={`${item.value} (${filteredByStatus[item.key].length})`}>
+              <div className="pt-3">
+                <SkeletonDataTable
+                    columns={columns}
+                    data={filteredByStatus[item.key]}
+                    searchPlaceholder={searchPlaceHolder}
+                    loading={loading}
+                />
+              </div>
+            </Tab>
+          })
+        }
       </Tabs>
 
       <AdvanceRequestAction

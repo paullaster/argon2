@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import "./SalaryAdvanceForm.css";
-import ProgressIndicator from "./Operational/ProgressIndicator";
+import VerticalProgressCard from "./VerticalProgressCard";
 import OperationalHeaderStep from "./Operational/OperationalHeaderStep";
 import OperationalLineStep from "./Operational/OperationalLineStep";
-import { ExpenseItem, FormData } from "@/app/types/advance";
+import { ExpenseItem, FormData, SalaryAdvanceData } from "@/app/types/advance";
 import {
   checkIfMissingRequiredProperty,
   constructDimension,
@@ -13,6 +13,7 @@ import {
   removeNullAndUndefinedFromObject,
   removeObjectProps,
   safeTypechecker,
+  suggestImprestType,
 } from "@/app/utils/helpers";
 import { useMySetups } from "@/app/context/SetupContext";
 import { useSession } from "next-auth/react";
@@ -44,6 +45,7 @@ export default function OperationalAdvanceForm({
     employeeBanks,
     DEPARTMENTS,
     PROJECT,
+    OC,
     expenseCodes,
     fetchSetups,
   } = useMySetups();
@@ -53,29 +55,111 @@ export default function OperationalAdvanceForm({
   const { dispatcher: loaderDispatcher } = loaderActions;
   const { data } = useSession();
 
+  function isValidStatus(status: any): status is SalaryAdvanceData["status"] {
+    return [
+      "Open",
+      "Pending Approval",
+      "Released",
+      "Settled",
+      "Accounted",
+      "Rejected",
+      "Issued",
+    ].includes(status);
+  }
+
   const handleFormChange = (field: keyof FormData, value: string) => {
     dispatcher({
       type: "CHANGE_ADVANCE_FORMDATA_FIELD",
       payload: { [field]: value },
     });
     handleSettingPaymentMethodType();
+    handleSettingReletedTravelRequestControl(field, value);
   };
-
+  async function handleSettingReletedTravelRequestControl(field: keyof FormData, value: string) {
+    const assumedImprestTypes = ["OPERATION", "TRAVEL"];
+    let imprestType: string;
+    if (field === 'imprestType') {
+      for (const type of assumedImprestTypes) {
+        const suggestedType = suggestImprestType(type, value);
+        if (suggestedType)
+          imprestType = suggestedType;
+      }
+      switch (imprestType) {
+        case 'TRAVEL': {
+          loaderDispatcher({
+            type: 'PATCH_LOADING_STATE',
+            payload: {
+              loading: true,
+              message: '',
+            }
+          });
+          if (data.user.profile.type === 'Employee') {
+            await fetchSetups([
+              {
+                'travelRequests': {
+                  filters: {
+                    documentType: 'Employee',
+                    travellerNo: data?.user?.profile?.no,
+                    approvalStatus: 'Released',
+                  }
+                }
+              }
+            ]);
+            dispatcher({
+              type: 'SET_SHOW_ASSOCIATED_TRAVEL_REQUEST_CONTROL',
+              payload: true,
+            });
+          };
+        };
+          loaderDispatcher({
+            type: 'PATCH_LOADING_STATE',
+            payload: {
+              loading: false,
+              message: '',
+            }
+          });
+      }
+    }
+  }
   const handleExpenseChange = <K extends keyof ExpenseItem>(
     index: number,
     field: K,
     value: ExpenseItem[K]
   ) => {
+    const dimensionfields = {};
+    switch (field) {
+      case 'operationCenter': {
+        const selectedDimention = findObjectFromArray(OC, 'code', value);
+        if (selectedDimention) {
+          dimensionfields[`shortcutDimension${selectedDimention.globalDimensionNo}Code`] = value;
+        }
+        break;
+      };
+      case 'costCenter': {
+        const selectedDimention = findObjectFromArray(DEPARTMENTS, 'code', value);
+        if (selectedDimention) {
+          dimensionfields[`shortcutDimension${selectedDimention.globalDimensionNo}Code`] = value;
+        }
+        break;
+      };
+      case 'project': {
+        const selectedDimention = findObjectFromArray(PROJECT, 'code', value);
+        if (selectedDimention) {
+          dimensionfields[`shortcutDimension${selectedDimention.globalDimensionNo}Code`] = value;
+        }
+        break;
+      };
+    }
     dispatcher({
       type: "CHANGE_EXPENSE_LINE",
       payload: {
         index,
         update: {
           [field]: value,
+          ...dimensionfields,
         },
       },
     });
-
   };
 
   const handleFileChange = (index: number, file: File | null) => {
@@ -108,8 +192,12 @@ export default function OperationalAdvanceForm({
         expenseCode: "",
         unitCost: NaN,
         description: "",
-        costCenter: "",
-        project: "",
+        operationCenter: data?.user?.profile?.[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`],
+        costCenter: data?.user?.profile?.[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`],
+        project: data?.user?.profile?.[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`],
+        [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]: data?.user?.profile?.[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`],
+        [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]: data?.user?.profile?.[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`],
+        [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]: data?.user?.profile?.[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`],
       },
     });
   };
@@ -118,7 +206,7 @@ export default function OperationalAdvanceForm({
     const strippedFormData = removeNullAndUndefinedFromObject(formData);
     const missingRequiredValuesBeforeNext = checkIfMissingRequiredProperty(
       strippedFormData,
-      ["imprestType", "currencyCode"]
+      ["imprestType"]
     );
     if (
       !missingRequiredValuesBeforeNext ||
@@ -140,25 +228,33 @@ export default function OperationalAdvanceForm({
     setCurrentStep(1);
   };
   const postResourceAction = async (resourceCode: any) => {
-    const response = await getResource('imprest', {
+    const response = await getResource("imprest", {
       params: {
         filters: {
           no: resourceCode,
-        }
-      }
+        },
+      },
     });
     if (response.error) {
-      Swal.fire('Error!', 'Error retrieving the just created advance.', 'error');
+      Swal.fire(
+        "Error!",
+        "Error retrieving the just created advance.",
+        "error"
+      );
       closeModalHandler();
       return;
     }
     dispatcher({
-      type: 'OPEN_EXISTING_ADVANCE',
+      type: "OPEN_EXISTING_ADVANCE",
       payload: response.value?.at(0),
     });
     dispatcher({
-      type: 'ADVANCE_CREATION_STATUSES',
-      payload: { isNew: false, isEditing: response?.status === 'Open', setForView: true },
+      type: "ADVANCE_CREATION_STATUSES",
+      payload: {
+        isNew: false,
+        isEditing: response?.status === "Open",
+        setForView: true,
+      },
     });
     handlePrev();
   }
@@ -179,10 +275,12 @@ export default function OperationalAdvanceForm({
         employeeNo: data.user?.profile?.no,
         requestedBy: data.user?.profile?.no,
         requestedByFor: data.user?.profile?.no,
-        shortcutDimension1Code: data.user?.profile?.shortcutDimension1Code,
-        shortcutDimension2Code: data.user?.profile?.shortcutDimension2Code,
-        shortcutDimension3Code: data.user?.profile?.shortcutDimension3Code,
       };
+      for (const [key, value] of Object.entries(data?.user.profile)) {
+        if (key.toLocaleLowerCase().includes('shortcutDimension'.toLocaleLowerCase())) {
+          presets[key] = value;
+        }
+      }
       let savedLines = [];
       if (!expenses.length && (isEditing || formData?.status === 'Open')) {
         const res = await getResource('imprestLine', {
@@ -207,10 +305,14 @@ export default function OperationalAdvanceForm({
           type: 'PATCH_LOADING_STATE',
           payload: {
             loading: false,
-            message: ''
-          }
+            message: "",
+          },
         });
-        return Swal.fire('Error!', 'You must add at least one advance line to proceed!', 'warning');
+        return Swal.fire(
+          "Error!",
+          "You must add at least one advance line to proceed!",
+          "warning"
+        );
       }
       loaderDispatcher({
         type: 'PATCH_LOADING_STATE',
@@ -237,7 +339,6 @@ export default function OperationalAdvanceForm({
           "imprestType",
           "postingDate",
           "employeeNo",
-          "currencyCode",
           "paymentMethod",
           "Purpose",
         ]
@@ -276,6 +377,7 @@ export default function OperationalAdvanceForm({
       });
       let res: RequestResponse = {};
       if (isEditing || formData?.status === 'Open') {
+        if (knownSchema.currencyCode === "") knownSchema.currencyCode = "";
         const { currencyCode, imprestType, no, documentType, Purpose, phoneNo, paymentMethod } = knownSchema;
         res = await putResource("imprest", {
           primaryKey: ['no', 'documentType'],
@@ -305,20 +407,20 @@ export default function OperationalAdvanceForm({
       await handleSubmittingAdvanceLine(lineValidation, res as FormData);
       Swal.fire(
         "Success",
-        `${res.imprestType} advance was ${isEditing ? 'updated' : 'created'} successfully!`,
+        `${res.imprestType} advance was ${isEditing ? "updated" : "created"
+        } successfully!`,
         "success"
       ).then(async (result) => {
         if (result.isConfirmed) {
           loaderDispatcher({
-            type: 'PATCH_LOADING_STATE',
+            type: "PATCH_LOADING_STATE",
             payload: {
-              message: 'Just a second...',
-            }
+              message: "Just a second...",
+            },
           });
           await postResourceAction(res?.no);
         }
       });
-
     } catch (error: any) {
       loaderDispatcher({
         type: 'PATCH_LOADING_STATE',
@@ -344,6 +446,11 @@ export default function OperationalAdvanceForm({
       const expenseRequestOption: batchRequestOptions[] = [];
       const patchBatchRequestOptions = [];
       expenses.forEach((expense: ExpenseItem, index: number) => {
+        const operationCenterDimention = findObjectFromArray(
+          OC,
+          "code",
+          expense.operationCenter
+        );
         const costCenterDimension = findObjectFromArray(
           DEPARTMENTS,
           "code",
@@ -360,6 +467,7 @@ export default function OperationalAdvanceForm({
           expense.expenseCode
         );
         if (safeTypechecker(glAccount) !== "Object") throw new Error(`line ${index + 1} is invalid!`);
+        expense[constructDimension(operationCenterDimention)] = expense.operationCenter;
         expense[constructDimension(costCenterDimension)] = expense.costCenter;
         expense[constructDimension(projectDimension)] = expense.project;
         expense.description = glAccount.description as string;
@@ -367,12 +475,19 @@ export default function OperationalAdvanceForm({
           ...expense,
           Quantity: 1,
           documentType: "Imprest",
-          shortcutDimension1Code: data.user?.profile?.shortcutDimension1Code,
-          shortcutDimension3Code: data.user?.profile?.shortcutDimension3Code,
         };
+        for (const [key, value] of Object.entries(data?.user.profile)) {
+          if (key.toLocaleLowerCase().includes('shortcutDimension'.toLocaleLowerCase())) {
+            const preservedUpdates = [constructDimension(operationCenterDimention), constructDimension(costCenterDimension), constructDimension(projectDimension)];
+            if (!preservedUpdates.includes(key)) {
+              linePayload[key] = value;
+            }
+          }
+        }
         const strippedLinePayload =
           removeNullAndUndefinedFromObject(linePayload);
         const validSchema = removeObjectProps(strippedLinePayload, [
+          "operationCenter",
           "costCenter",
           "project",
         ]);
@@ -433,59 +548,6 @@ export default function OperationalAdvanceForm({
         });
       }
 
-      // expenses.forEach((expense: ExpenseItem, index: number) => {
-      //   const costCenterDimension = findObjectFromArray(
-      //     DEPARTMENTS,
-      //     "code",
-      //     expense.costCenter
-      //   );
-      //   const projectDimension = findObjectFromArray(
-      //     PROJECT,
-      //     "code",
-      //     expense.project
-      //   );
-      //   const glAccount = findObjectFromArray(
-      //     expenseCodes,
-      //     "code",
-      //     expense.expenseCode
-      //   );
-      //   if (safeTypechecker(glAccount) !== "Object") throw new Error(`line ${index + 1} is invalid!`);
-      //   expense[constructDimension(costCenterDimension)] = expense.costCenter;
-      //   expense[constructDimension(projectDimension)] = expense.project;
-      //   expense.description = glAccount.description as string;
-      //   const linePayload = {
-      //     ...expense,
-      //     ...defaults,
-      //   };
-      //   const strippedLinePayload =
-      //     removeNullAndUndefinedFromObject(linePayload);
-      //   const validSchema = removeObjectProps(strippedLinePayload, [
-      //     "costCenter",
-      //     "project",
-      //   ]);
-      //   const validateRequiredProps = checkIfMissingRequiredProperty(
-      //     validSchema,
-      //     ["documentNo", "documentType", "expenseCode", "unitCost", "Quantity"]
-      //   );
-      //   if (!validateRequiredProps) throw new Error(`Line ${index + 1} could noe be validated`);;
-      //   if (validateRequiredProps.missing) {
-      //     throw new Error(`Line ${index + 1} is missing ${validateRequiredProps.prop.join(',')} properties`);
-      //   }
-      //   if ((isEditing || formData?.status === 'Open') && validSchema?.lineNo >= 0) {
-      //     patchBatchRequestOptions.push(
-      //       patchResource('imprestLine', {
-      //         primaryKey: ['documentNo', 'documentType', 'lineNo'],
-      //         data: validSchema
-      //       })
-      //     );
-      //   } else {
-      //     expenseRequestOption.push({
-      //       method: "POST",
-      //       endpoint: "imprestLine",
-      //       data: validSchema,
-      //     } satisfies batchRequestOptions);
-      //   }
-      // });
       const addedLines = expenses.length;
       const lineCaption = addedLines > 1 ? "lines" : "line";
       if (!isEditing || !formData?.status) {
@@ -510,7 +572,10 @@ export default function OperationalAdvanceForm({
               }
             }
             if (failedLines) {
-              throw new Error(`${failedLines} ${failedLines > 1 ? 'lines' : 'line'} did not save!`);
+              throw new Error(
+                `${failedLines} ${failedLines > 1 ? "lines" : "line"
+                } did not save!`
+              );
             }
           }
         } else {
@@ -698,7 +763,7 @@ export default function OperationalAdvanceForm({
       ],
     };
     return conditionalButtons[condtion];
-  }
+  };
 
   const getProfileValues = async () => {
     if (!formData?.paymentMethod) return null;
@@ -707,6 +772,7 @@ export default function OperationalAdvanceForm({
         updateMobileMoneyFields();
         updateEmployeeBank(true);
         updateCashFields(true);
+
         break;
       }
       case "Cheques":
@@ -815,7 +881,7 @@ export default function OperationalAdvanceForm({
 
   return (
     <div className="container-fluid d-flex flex-column min-vh-100">
-      <div className="row flex-grow-1">
+      <div className="row flex-grow-1 gx-1">
         <div className="col-md-9">
           {currentStep === 1 ? (
             <OperationalHeaderStep
@@ -837,9 +903,12 @@ export default function OperationalAdvanceForm({
           )}
         </div>
         <div className="col-md-3">
-          <ProgressIndicator
-            currentStep={currentStep}
-            isSubmitted={['Pending Approval', 'Rejected', 'Approved', 'Released'].includes(formData?.status)}
+          <VerticalProgressCard
+            advance={
+              isValidStatus(formData.status)
+                ? { ...(formData as any), status: formData.status }
+                : null
+            }
           />
         </div>
       </div>

@@ -17,18 +17,26 @@ export default function OperationalHeaderStep({
   onFormChange,
   buttonsArray,
 }: OperationalHeaderStepProps) {
-  const { imprestTypes, banks, bankBranches, paymentMethods, globalCurrencies } =
-    useMySetups();
-  const { isNew } = useAdvance();
+  const {
+    imprestTypes,
+    travelRequests,
+    banks,
+    bankBranches,
+    paymentMethods,
+    currencies,
+  } = useMySetups();
 
+  const { isNew, showAssociatedTravelRequestControl } = useAdvance();
 
   const buttonSet = buttonsArray(
-    isNew ? 'isNew'
-      : formData?.imprestStatus === 'Issued' ? 'Issued'
-        : formData?.status === 'Open' || formData?.status === 'Pending Approval'
-          ? formData?.status : 'default'
+    isNew
+      ? "isNew"
+      : formData?.imprestStatus === "Issued"
+        ? "Issued"
+        : formData?.status === "Open" || formData?.status === "Pending Approval"
+          ? formData?.status
+          : "default"
   );
-
 
   const renderViewByTypes = (method: string) => {
     if (!method) return null;
@@ -48,10 +56,16 @@ export default function OperationalHeaderStep({
                   <input
                     type="tel"
                     className="form-control"
+                    style={
+                      !['Open', ''].includes(formData?.status)
+                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                          : {}
+                    }
                     id="mpesa-phone"
                     value={formData?.phoneNo}
                     onChange={(e) => onFormChange("phoneNo", e.target.value)}
                     maxLength={25}
+                    disabled={!['Open', ''].includes(formData?.status)}
                   />
                 </div>
               </div>
@@ -62,12 +76,18 @@ export default function OperationalHeaderStep({
                 <input
                   type="text"
                   className="form-control"
+                  style={
+                    !['Open', ''].includes(formData?.status)
+                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                        : {}
+                  }
                   id="id-passport"
                   value={formData?.idPassportNumber}
                   onChange={(e) =>
                     onFormChange("idPassportNumber", e.target.value)
                   }
                   placeholder="Enter ID or Passport number"
+                  disabled={!['Open', ''].includes(formData?.status)}
                 />
               </div>
             </div>
@@ -86,9 +106,15 @@ export default function OperationalHeaderStep({
                 <input
                   type="text"
                   className="form-control"
+                  style={
+                    !['Open', ''].includes(formData?.status)
+                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                        : {}
+                  }
                   id="account-no"
                   value={formData?.accountNo}
                   onChange={(e) => onFormChange("accountNo", e.target.value)}
+                  disabled={!['Open', ''].includes(formData?.status)}
                 />
               </div>
               <div className="col-md-4 mb-3">
@@ -97,9 +123,15 @@ export default function OperationalHeaderStep({
                 </label>
                 <select
                   className="form-select"
+                  style={
+                    !['Open', ''].includes(formData?.status)
+                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                        : {}
+                  }
                   id="bank"
                   value={formData?.bankNo}
                   onChange={(e) => onFormChange("bankNo", e.target.value)}
+                  disabled={!['Open', ''].includes(formData?.status)}
                 >
                   <option defaultValue={""}> --Select bank --</option>
                   {banks.map((bank: Record<string, any>) => {
@@ -117,9 +149,15 @@ export default function OperationalHeaderStep({
                 </label>
                 <select
                   className="form-select"
+                  style={
+                    !['Open', ''].includes(formData?.status)
+                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                        : {}
+                  }
                   id="branch"
                   value={formData?.branch}
                   onChange={(e) => onFormChange("branch", e.target.value)}
+                  disabled={!['Open', ''].includes(formData?.status)}
                 >
                   <option> --Select branch-- </option>
                   {bankBranches.map((branch: Record<string, any>) => {
@@ -141,9 +179,15 @@ export default function OperationalHeaderStep({
                 <input
                   type="text"
                   className="form-control"
+                  style={
+                    !['Open', ''].includes(formData?.status)
+                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                        : {}
+                  }
                   id="swift-code"
                   value={formData?.swiftCode}
                   onChange={(e) => onFormChange("swiftCode", e.target.value)}
+                  disabled={!['Open', ''].includes(formData?.status)}
                 />
               </div>
             </div>
@@ -162,11 +206,17 @@ export default function OperationalHeaderStep({
                   type="date"
                   id="cash-collection-date"
                   className="form-control"
+                  style={
+                    !['Open', ''].includes(formData?.status)
+                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                        : {}
+                  }
                   value={formData?.cashCollectionDate}
                   onChange={(e) =>
                     onFormChange("cashCollectionDate", e.target.value)
                   }
                   min={new Date().toISOString().split("T")[0]}
+                  disabled={!['Open', ''].includes(formData?.status)}
                   required
                 />
               </div>
@@ -177,8 +227,14 @@ export default function OperationalHeaderStep({
                 <select
                   id="cash-hours"
                   className="form-select"
+                  style={
+                    !['Open', ''].includes(formData?.status)
+                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                        : {}
+                  }
                   value={formData?.cashHours}
                   onChange={(e) => onFormChange("cashHours", e.target.value)}
+                  disabled={!['Open', ''].includes(formData?.status)}
                   required
                 >
                   <option value="Morning">Morning (8:00 AM - 12:00 PM)</option>
@@ -201,8 +257,11 @@ export default function OperationalHeaderStep({
         {formData?.amountToPayHeader && (
           <div className="badge text-dark fs-6">
             Total Advance:{" "}
-            {(findObjectFromArray(globalCurrencies, "code", formData?.currencyCode)
-              ?.displayName as string) || "KES"}{" "}
+            {(findObjectFromArray(
+              currencies,
+              "code",
+              formData?.currencyCode
+            )?.description as string) || ""}
             {formData?.amountToPayHeader}
           </div>
         )}
@@ -219,6 +278,7 @@ export default function OperationalHeaderStep({
                 className="form-select"
                 value={formData?.imprestType}
                 onChange={(e) => onFormChange("imprestType", e.target.value)}
+                disabled={!['Open', ''].includes(formData?.status)}
               >
                 <option defaultValue={""}>--select imprest type--</option>
                 {imprestTypes.map((type: Record<string, any>) => {
@@ -231,6 +291,35 @@ export default function OperationalHeaderStep({
               </select>
             </div>
             <div className="col-md-4 mb-3">
+              <label htmlFor="payment-method" className="form-label">
+                Payment Method
+              </label>
+              <select
+                id="payment-method"
+                className="form-select"
+                style={
+                  !['Open', ''].includes(formData?.status)
+                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                      : {}
+                }
+                value={formData?.paymentMethod}
+                onChange={(e) => onFormChange("paymentMethod", e.target.value)}
+                disabled={
+                  !['Open', ''].includes(formData?.status)
+                }
+              >
+                <option defaultValue={""}> -- Select payment method -- </option>
+                {paymentMethods
+                  .map((method: Record<string, any>) => {
+                    return (
+                      <option value={method.code} key={method.code}>
+                        {method.description}
+                      </option>
+                    );
+                  })}
+              </select>
+            </div>
+            <div className="col-md-4 mb-3">
               <label htmlFor="currency" className="form-label">
                 Currency
               </label>
@@ -239,33 +328,13 @@ export default function OperationalHeaderStep({
                 className="form-select"
                 value={formData?.currencyCode}
                 onChange={(e) => onFormChange("currencyCode", e.target.value)}
+                disabled={!['Open', ''].includes(formData?.status) || findObjectFromArray(paymentMethods, 'code', formData.paymentMethod)?.type === 'Mpesa'}
               >
-                <option defaultValue={""}> -- Select Currency -- </option>
-                {globalCurrencies.map((currency: Record<string, any>) => {
+                <option defaultValue={""} value="" selected> Kenya Shillings </option>
+                {currencies.map((currency: Record<string, any>) => {
                   return (
                     <option value={currency.code} key={currency.code}>
-                      {currency.displayName}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-
-            <div className="col-md-4 mb-3">
-              <label htmlFor="payment-method" className="form-label">
-                Payment Method
-              </label>
-              <select
-                id="payment-method"
-                className="form-select"
-                value={formData?.paymentMethod}
-                onChange={(e) => onFormChange("paymentMethod", e.target.value)}
-              >
-                <option defaultValue={""}> --Select payment method-- </option>
-                {paymentMethods.map((method: Record<string, any>) => {
-                  return (
-                    <option value={method.code} key={method.code}>
-                      {method.description}
+                      {currency.description}
                     </option>
                   );
                 })}
@@ -274,7 +343,32 @@ export default function OperationalHeaderStep({
           </div>
           {renderViewByTypes(formData?.paymentMethod)}
           <div className="row">
-            <div className="col-md-12 mb-3">
+            {
+              showAssociatedTravelRequestControl && <div className="col-md-6 mb-3">
+                <label htmlFor="reletedTravelRequest" className="form-label">
+                  Releted Travel Request
+                </label>
+                <select
+                  id="reletedTravelRequest"
+                  className="form-select"
+                  value={formData?.relatedDocNo}
+                  onChange={(e) => onFormChange("relatedDocNo", e.target.value)}
+                  disabled={!['Open', ''].includes(formData?.status)}
+                >
+                  <option defaultValue={""}> --Select associated Travel request-- </option>
+                  {
+                    travelRequests.map((request: Record<string, any>) => {
+                      return (
+                        <option value={request.no} key={request.no}>
+                          {`${request.no} - ${request.purposeOfTravel}`}
+                        </option>
+                      );
+                    })
+                  }
+                </select>
+              </div>
+            }
+            <div className={showAssociatedTravelRequestControl ? 'col-md-6 mb-3' : 'col-md-12 mb-3'}>
               <label htmlFor="purpose" className="form-label">
                 Purpose
               </label>
@@ -282,19 +376,26 @@ export default function OperationalHeaderStep({
                 type="text"
                 id="purpose"
                 className="form-control"
+                style={
+                  !['Open', ''].includes(formData?.status)
+                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                      : {}
+                }
                 placeholder="e.g. Fuel, petty cash..."
                 value={formData?.Purpose}
                 onChange={(e) => onFormChange("Purpose", e.target.value)}
+                disabled={!['Open', ''].includes(formData?.status)}
               />
             </div>
           </div>
 
           <div className="row mt-4">
             <div className="col-12 d-flex justify-content-end gap-3">
-              {
-                buttonSet.filter((btn: any) => {
-                  return btn.stepOne
-                }).map((button: any) => {
+              {buttonSet
+                .filter((btn: any) => {
+                  return btn.stepOne;
+                })
+                .map((button: any) => {
                   return (
                     <button
                       key={button.id}
@@ -305,7 +406,7 @@ export default function OperationalHeaderStep({
                       {button.icon}
                       {button.label}
                     </button>
-                  )
+                  );
                 })}
             </div>
           </div>

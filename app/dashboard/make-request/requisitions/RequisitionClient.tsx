@@ -79,6 +79,58 @@ export default function RequisitionClient() {
     return (
         <div className="page-content dashboard-container p-3">
             <div className="row gx-1 mb-2">
+                <div className="col-3">
+                    <div className="card">
+                        <div className="card-header pb-0 border-bottom border-1">
+                            <div className="d-flex justify-content-between">
+                                <div>
+                                    <h4 className="mb-0">Quick Items</h4>
+                                    <p>Pre-approved items you can quickly select.</p>
+                                </div>
+                                <div>
+                                    <span className="badge bg-primary p-1 ms-2">2 items</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="card-body">
+                            <div className="mb-3">
+                                <div className="d-flex justify-content-between border-bottom pb-2">
+                                    <div>
+                                        <h5 className="mb-0 fw-semibold">Stapler</h5>
+                                        <p className="mb-0 fw-light">KES 1,200 (8 in stock)</p>
+                                    </div>
+
+                                    <button className="btn btn-sm btn-outline-success px-2 py-1">
+                                        <i className="fa fa-plus" />
+                                    </button>
+                                </div>
+
+                                <div className="d-flex justify-content-between border-bottom py-2">
+                                    <div>
+                                        <h5 className="mb-0 fw-semibold">Mouse</h5>
+                                        <p className="mb-0 fw-light">KES 1,500 (10 in stock)</p>
+                                    </div>
+
+                                    <button className="btn btn-sm btn-outline-success px-2 py-1">
+                                        <i className="fa fa-plus" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button className="btn bg-danger text-white btn-md w-100" onClick={handleNewRequisitionRequestClick}>
+                                <i className="fa fa-plus me-1"/>
+                                Add To Requisition
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-4">
+                </div>
+                <div className="col-4">
+                </div>
+            </div>
+
+            <div className="row gx-1 mb-2">
                 <div className="col-12">
                     <SummaryCards
                         cards={cards}

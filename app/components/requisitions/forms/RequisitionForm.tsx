@@ -55,15 +55,16 @@ export default function RequisitionForm() {
                     </div>
 
                     <div className="col-md-4">
-                        <label htmlFor="description" className="form-label">
-                            Description <span className="text-danger">*</span>
+                        <label className="form-label fw-medium">
+                            Requested by
                         </label>
                         <input
-                            id="description"
+                            id="requested_by"
                             type="text"
                             className="form-control"
-                            placeholder="Enter Description"
-                            value=""
+                            placeholder=""
+                            value="John Doe"
+                            disabled={true}
                             onChange={(e) => console.log(e.target.value)}
                             required
                         />
@@ -91,19 +92,23 @@ export default function RequisitionForm() {
                 </div>
 
                 <div className="row flex-grow-1 mb-3">
-                    <div className="col-md-4">
-                        <label className="form-label">
-                            Due Date <span className="text-danger">*</span>
+                    <div className="col-md-12">
+                        <label htmlFor="description" className="form-label">
+                            Description <span className="text-danger">*</span>
                         </label>
-                        <input
-                            type="date"
+                        <textarea
+                            id="description"
                             className="form-control"
+                            placeholder="Enter Description"
+                            rows="2"
                             value=""
                             onChange={(e) => console.log(e.target.value)}
                             required
                         />
                     </div>
+                </div>
 
+                <div className="row flex-grow-1 mb-3">
                     <div className="col-md-4">
                         <label className="form-label">
                             <UploadCloud size={14} className="me-1" /> Upload Attachment

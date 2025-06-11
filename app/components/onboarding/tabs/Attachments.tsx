@@ -41,7 +41,7 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
     const manageAttachment = useCallback(async (attachmentData: ProfileAttachment) => {
         setLoading(true);
         try {
-            const res = await createResource('profileAttachments', {
+            const res = await createResource('travelAttachments', {
                 data: attachmentData
             });
 
@@ -116,6 +116,7 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
                                             accept=".pdf,.jpg,.jpeg,.png"
                                             className="form-control form-control-sm"
                                             placeholder="Add attachment"
+                                            onChange={(e) => handleFileChange(e, item.documentIDCode)}
                                         />
                                     </div>
                                 </div>

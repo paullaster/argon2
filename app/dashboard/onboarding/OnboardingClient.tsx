@@ -101,11 +101,9 @@ export default function OnboardingClient() {
             }
         };
 
-        // if (status === "authenticated") {
-            fetchDependants();
-            fetchVisitorTravelRequests();
-            fetchOnboardingRequest()
-        // }
+        fetchDependants();
+        fetchVisitorTravelRequests();
+        fetchOnboardingRequest()
     }, [status, profileNo, profileType]);
 
     return (

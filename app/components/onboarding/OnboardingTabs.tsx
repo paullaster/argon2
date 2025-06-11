@@ -37,7 +37,7 @@ export default function OnboardingTabs({
 
     const dependentDocuments =
         onboardingRequest?.stageDocumentChecklist?.filter(
-            (doc: any) => doc.documentIDCode === "BIRTH/GUARDIAN"
+            (doc: any) => doc.documentIDCode === "PHOTO"
         ) || [];
 
     return (

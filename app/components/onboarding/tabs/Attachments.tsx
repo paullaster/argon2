@@ -68,7 +68,6 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
         }
     }, [showSuccessMessage]);
 
-
     const handleFileUpload = useCallback(async (file: File, documentCode) => {
         try {
             const base64String = await fileToBase64(file);

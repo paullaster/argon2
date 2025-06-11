@@ -8,6 +8,7 @@ import CustomModal from "../../modals/CustomModal";
 import DependantForm from "../../profile/tabs/DependantForm";
 import SanitizedDataTable from "../../tables/SanitizedDataTable";
 import { formatDate } from "@/app/utils/dateFormats";
+import {createResource} from "@/app/lib/api/http";
 
 interface Dependant {
     name: string;
@@ -18,6 +19,16 @@ interface Dependant {
     profileNo?: string;
     lineNo?: number;
 }
+
+interface ProfileAttachment {
+    no: string;
+    lineNo: number;
+    documentCode: string;
+    attachment: string;
+    attachedDate: string;
+    relatedRecordId: string;
+}
+
 
 export default function Attachments({
                                           dependants,
@@ -207,13 +218,14 @@ export default function Attachments({
             },
             {
                 name: "Upload Attachment",
-                cell: (_: Dependant, index: number) => (
+                cell: (row: Dependant, index: number) => (
                     <div className="">
                         <input
                             type="file"
                             accept=".pdf,.jpg,.jpeg,.png"
                             className="form-control form-control-sm"
                             placeholder="Add attachment"
+                            onChange={(e) => handleFileChange(e, row)}
                         />
                     </div>
                 ),
@@ -236,6 +248,76 @@ export default function Attachments({
         ],
         [removeDependant]
     );
+
+    const manageAttachment = useCallback(async (attachmentData: ProfileAttachment) => {
+        setIsSaving(true);
+        try {
+            const res = await createResource('travelAttachments', {
+                data: attachmentData
+            });
+
+            if (res.error) {
+                throw new Error(res.error.message);
+            }
+
+            if (res) {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { attachment, ...savedFile } = res;
+                // setFormData(prev => ({
+                //     ...prev,
+                //     attachments: [...prev.attachments, savedFile],
+                // }));
+                // showSuccessMessage("Saved!");
+            } else {
+                throw new Error("No attachment was saved. Please try again.");
+            }
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Error saving attachment";
+            Swal.fire('Error', message, 'error');
+        } finally {
+            setIsSaving(false);
+        }
+    }, []);
+
+    // Memoized file conversion utility
+    const fileToBase64 = useCallback((file: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = (error) => reject(error);
+        });
+    }, []);
+
+    const handleFileUpload = useCallback(async (file: File, dependant) => {
+        try {
+            const base64String = await fileToBase64(file);
+            const base64Data = base64String.split(",")[1];
+
+            if (!base64Data) {
+                throw new Error("Invalid file data");
+            }
+
+            await manageAttachment({
+                no:'documentNo',
+                lineNo: dependant.lineNo,
+                documentCode: "",
+                attachment: base64Data,
+                attachedDate: new Date().toISOString(),
+                relatedRecordId: dependant.id,
+            });
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "File upload failed";
+            Swal.fire("Error", message, "error");
+        }
+    }, [fileToBase64, manageAttachment,]);
+
+
+    const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, documentCode: Dependant) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        await handleFileUpload(file, documentCode);
+    }, [handleFileUpload]);
 
     return (
         <>

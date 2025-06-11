@@ -17,7 +17,7 @@ interface ProfileAttachment {
 }
 
 
-export default function DependantsTab({onboardingRequest}: {onboardingRequest: Record<string, any>}) {
+export default function DependantsTab({onboardingRequest, profile}: {onboardingRequest: Record<string, any>, profile}) {
     const [successMessage, setSuccessMessage] = useState('');
     const [loading, setLoading] = useState(false);
 
@@ -80,11 +80,11 @@ export default function DependantsTab({onboardingRequest}: {onboardingRequest: R
 
             await manageAttachment({
                 no:'documentNo',
-                lineNo: 5,
+                lineNo: null,
                 documentCode: documentCode,
                 attachment: base64Data,
                 attachedDate: new Date().toISOString(),
-                relatedRecordId: "",
+                relatedRecordId: profile.id,
             });
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "File upload failed";

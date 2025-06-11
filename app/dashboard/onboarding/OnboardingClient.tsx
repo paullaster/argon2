@@ -112,7 +112,7 @@ export default function OnboardingClient() {
         <div className="page-content">
             <div className="container-xxl">
                 <div className="row mt-4">
-                    <OnboardingTabs dependants={dependants} setDependants={setDependants} onboardingRequest={onboardingRequest} />
+                    <OnboardingTabs dependants={dependants} setDependants={setDependants} onboardingRequest={onboardingRequest} profile={profile}/>
                 </div>
             </div>
         </div>

@@ -16,11 +16,13 @@ interface Dependant {
 export default function OnboardingTabs({
                                         dependants,
                                         setDependants,
-                                        onboardingRequest
+                                        onboardingRequest,
+                                        profile,
                                     }: {
     dependants: Dependant[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
     onboardingRequest;
+    profile;
 }) {
 
     const availableTabs = useMemo(() => {
@@ -59,7 +61,7 @@ export default function OnboardingTabs({
             <div className="tab-content">
                 {activeTab === "profile-attachments" && (
                     <div className="tab-pane fade show active">
-                        <Attachments onboardingRequest={onboardingRequest} />
+                        <Attachments onboardingRequest={onboardingRequest} profile={profile}/>
                     </div>
                 )}
 

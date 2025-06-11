@@ -13,23 +13,44 @@ import {
   removeNullAndUndefinedFromObject,
   removeObjectProps,
   safeTypechecker,
-  suggestImprestType,
+  // suggestImprestType,
 } from "@/app/utils/helpers";
 import { useMySetups } from "@/app/context/SetupContext";
 import { useSession } from "next-auth/react";
-import { batchRequest, codeUnit, createResource, getResource, patchResource, putResource } from "@/app/lib/api/http";
+import {
+  batchRequest,
+  codeUnit,
+  createResource,
+  getResource,
+  patchResource,
+  putResource,
+} from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { formatDate } from "@/app/utils/dateFormats";
-import { batchRequestOptions, BatchRequestResponse, RequestResponse } from "@/app/types/options";
+import {
+  batchRequestOptions,
+  BatchRequestResponse,
+  RequestResponse,
+} from "@/app/types/options";
 import { useAdvance } from "@/app/context/AdvanceContext";
-import { ArrowDown, ArrowRightCircle, Check, RefreshCw, Undo2, XCircle } from "lucide-react";
+<<<<<<< HEAD
+import {
+  ArrowDown,
+  ArrowRightCircle,
+  Check,
+  RefreshCw,
+  Undo2,
+  XCircle,
+} from "lucide-react";
+=======
+import { ArrowDown, Check, RefreshCw, Undo2, XCircle } from "lucide-react";
+>>>>>>> 462b752 (update fixes)
 import { usePageLoader } from "@/app/context/PageLoaderContext";
-
 
 interface ValidateLine {
   expenseRequestOption?: Array<Record<string, any>>;
   patchBatchRequestOptions?: Array<Record<string, any>>;
-};
+}
 
 export default function OperationalAdvanceForm({
   closeModalHandler,
@@ -73,61 +94,119 @@ export default function OperationalAdvanceForm({
       payload: { [field]: value },
     });
     handleSettingPaymentMethodType();
-    handleSettingReletedTravelRequestControl(field, value);
+    // handleSettingReletedTravelRequestControl(field, value);
   };
-  async function handleSettingReletedTravelRequestControl(field: keyof FormData, value: string) {
+<<<<<<< HEAD
+  async function handleSettingReletedTravelRequestControl(
+    field: keyof FormData,
+    value: string
+  ) {
     const assumedImprestTypes = ["OPERATION", "TRAVEL"];
     let imprestType: string;
-    if (field === 'imprestType') {
+    if (field === "imprestType") {
       for (const type of assumedImprestTypes) {
         const suggestedType = suggestImprestType(type, value);
-        if (suggestedType)
-          imprestType = suggestedType;
+        if (suggestedType) imprestType = suggestedType;
       }
       switch (imprestType) {
-        case 'TRAVEL': {
+        case "TRAVEL": {
           loaderDispatcher({
-            type: 'PATCH_LOADING_STATE',
+            type: "PATCH_LOADING_STATE",
             payload: {
               loading: true,
-              message: '',
-            }
+              message: "",
+            },
           });
-          if (data.user.profile.type === 'Employee') {
+          if (data.user.profile.type === "Employee") {
             await fetchSetups([
               {
-                'travelRequests': {
+                travelRequests: {
                   filters: {
-                    documentType: 'Employee',
+                    documentType: "Employee",
                     travellerNo: data?.user?.profile?.no,
-                    approvalStatus: 'Released',
-                  }
-                }
-              }
+                    approvalStatus: "Released",
+                  },
+                },
+              },
             ]);
             dispatcher({
-              type: 'SET_SHOW_ASSOCIATED_TRAVEL_REQUEST_CONTROL',
+              type: "SET_SHOW_ASSOCIATED_TRAVEL_REQUEST_CONTROL",
               payload: true,
             });
-          };
+          }
           loaderDispatcher({
-            type: 'PATCH_LOADING_STATE',
+            type: "PATCH_LOADING_STATE",
             payload: {
               loading: false,
-              message: '',
-            }
+              message: "",
+            },
           });
           break;
-        };
+        }
         default: {
           dispatcher({
-            type: 'SET_SHOW_ASSOCIATED_TRAVEL_REQUEST_CONTROL',
+            type: "SET_SHOW_ASSOCIATED_TRAVEL_REQUEST_CONTROL",
             payload: false,
           });
         }
       }
     }
   }
+=======
+  // async function handleSettingReletedTravelRequestControl(field: keyof FormData, value: string) {
+  //   const assumedImprestTypes = ["OPERATION", "TRAVEL"];
+  //   let imprestType: string;
+  //   if (field === 'imprestType') {
+  //     for (const type of assumedImprestTypes) {
+  //       const suggestedType = suggestImprestType(type, value);
+  //       if (suggestedType)
+  //         imprestType = suggestedType;
+  //     }
+  //     switch (imprestType) {
+  //       case 'TRAVEL': {
+  //         loaderDispatcher({
+  //           type: 'PATCH_LOADING_STATE',
+  //           payload: {
+  //             loading: true,
+  //             message: '',
+  //           }
+  //         });
+  //         if (data.user.profile.type === 'Employee') {
+  //           await fetchSetups([
+  //             {
+  //               'travelRequests': {
+  //                 filters: {
+  //                   documentType: 'Employee',
+  //                   travellerNo: data?.user?.profile?.no,
+  //                   approvalStatus: 'Released',
+  //                 }
+  //               }
+  //             }
+  //           ]);
+  //           dispatcher({
+  //             type: 'SET_SHOW_ASSOCIATED_TRAVEL_REQUEST_CONTROL',
+  //             payload: true,
+  //           });
+  //         };
+  //         loaderDispatcher({
+  //           type: 'PATCH_LOADING_STATE',
+  //           payload: {
+  //             loading: false,
+  //             message: '',
+  //           }
+  //         });
+  //         break;
+  //       };
+  //       default: {
+  //         dispatcher({
+  //           type: 'SET_SHOW_ASSOCIATED_TRAVEL_REQUEST_CONTROL',
+  //           payload: false,
+  //         });
+  //       }
+  //     }
+  //   }
+  // }
+>>>>>>> 462b752 (update fixes)
   const handleExpenseChange = <K extends keyof ExpenseItem>(
     index: number,
     field: K,
@@ -135,27 +214,37 @@ export default function OperationalAdvanceForm({
   ) => {
     const dimensionfields = {};
     switch (field) {
-      case 'operationCenter': {
-        const selectedDimention = findObjectFromArray(OC, 'code', value);
+      case "operationCenter": {
+        const selectedDimention = findObjectFromArray(OC, "code", value);
         if (selectedDimention) {
-          dimensionfields[`shortcutDimension${selectedDimention.globalDimensionNo}Code`] = value;
+          dimensionfields[
+            `shortcutDimension${selectedDimention.globalDimensionNo}Code`
+          ] = value;
         }
         break;
-      };
-      case 'costCenter': {
-        const selectedDimention = findObjectFromArray(DEPARTMENTS, 'code', value);
+      }
+      case "costCenter": {
+        const selectedDimention = findObjectFromArray(
+          DEPARTMENTS,
+          "code",
+          value
+        );
         if (selectedDimention) {
-          dimensionfields[`shortcutDimension${selectedDimention.globalDimensionNo}Code`] = value;
+          dimensionfields[
+            `shortcutDimension${selectedDimention.globalDimensionNo}Code`
+          ] = value;
         }
         break;
-      };
-      case 'project': {
-        const selectedDimention = findObjectFromArray(PROJECT, 'code', value);
+      }
+      case "project": {
+        const selectedDimention = findObjectFromArray(PROJECT, "code", value);
         if (selectedDimention) {
-          dimensionfields[`shortcutDimension${selectedDimention.globalDimensionNo}Code`] = value;
+          dimensionfields[
+            `shortcutDimension${selectedDimention.globalDimensionNo}Code`
+          ] = value;
         }
         break;
-      };
+      }
     }
     dispatcher({
       type: "CHANGE_EXPENSE_LINE",
@@ -170,7 +259,7 @@ export default function OperationalAdvanceForm({
   };
 
   const handleFileChange = (index: number, file: File | null) => {
-    console.log(index, file)
+    console.log(index, file);
   };
 
   function handleSettingPaymentMethodType() {
@@ -199,12 +288,30 @@ export default function OperationalAdvanceForm({
         expenseCode: "",
         unitCost: NaN,
         description: "",
-        operationCenter: data?.user?.profile?.[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`],
-        costCenter: data?.user?.profile?.[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`],
-        project: data?.user?.profile?.[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`],
-        [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]: data?.user?.profile?.[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`],
-        [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]: data?.user?.profile?.[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`],
-        [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]: data?.user?.profile?.[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`],
+        operationCenter:
+          data?.user?.profile?.[
+            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+          ],
+        costCenter:
+          data?.user?.profile?.[
+            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+          ],
+        project:
+          data?.user?.profile?.[
+            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+          ],
+        [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]:
+          data?.user?.profile?.[
+            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+          ],
+        [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]:
+          data?.user?.profile?.[
+            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+          ],
+        [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]:
+          data?.user?.profile?.[
+            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+          ],
       },
     });
   };
@@ -213,7 +320,7 @@ export default function OperationalAdvanceForm({
     const strippedFormData = removeNullAndUndefinedFromObject(formData);
     const missingRequiredValuesBeforeNext = checkIfMissingRequiredProperty(
       strippedFormData,
-      ["imprestType"]
+      ["imprestType", "currencyCode"]
     );
     if (
       !missingRequiredValuesBeforeNext ||
@@ -264,16 +371,16 @@ export default function OperationalAdvanceForm({
       },
     });
     handlePrev();
-  }
+  };
 
   const handleSubmit = async () => {
     try {
       loaderDispatcher({
-        type: 'PATCH_LOADING_STATE',
+        type: "PATCH_LOADING_STATE",
         payload: {
           loading: true,
-          message: 'Saving advance...'
-        }
+          message: "Saving advance...",
+        },
       });
       const pDate = new Date().toISOString();
       const presets: Record<string, any> = {
@@ -284,32 +391,36 @@ export default function OperationalAdvanceForm({
         requestedByFor: data.user?.profile?.no,
       };
       for (const [key, value] of Object.entries(data?.user.profile)) {
-        if (key.toLocaleLowerCase().includes('shortcutDimension'.toLocaleLowerCase())) {
+        if (
+          key
+            .toLocaleLowerCase()
+            .includes("shortcutDimension".toLocaleLowerCase())
+        ) {
           presets[key] = value;
         }
       }
       let savedLines = [];
-      if (!expenses.length && (isEditing || formData?.status === 'Open')) {
-        const res = await getResource('imprestLine', {
+      if (!expenses.length && (isEditing || formData?.status === "Open")) {
+        const res = await getResource("imprestLine", {
           params: {
             filters: {
               documentNo: formData?.no,
-            }
-          }
+            },
+          },
         });
         if (res.error) {
-          Swal.fire(res.error.code, res.error.message, 'error');
+          Swal.fire(res.error.code, res.error.message, "error");
           return;
         }
         savedLines = res.value;
         dispatcher({
-          type: 'SET_EXISTING_ADVANCE_LINES',
+          type: "SET_EXISTING_ADVANCE_LINES",
           payload: res.value,
         });
       }
       if (!expenses.length && !savedLines.length) {
         loaderDispatcher({
-          type: 'PATCH_LOADING_STATE',
+          type: "PATCH_LOADING_STATE",
           payload: {
             loading: false,
             message: "",
@@ -322,10 +433,10 @@ export default function OperationalAdvanceForm({
         );
       }
       loaderDispatcher({
-        type: 'PATCH_LOADING_STATE',
+        type: "PATCH_LOADING_STATE",
         payload: {
-          message: 'Preparing data...'
-        }
+          message: "Preparing data...",
+        },
       });
       const strippedPayLoad = removeNullAndUndefinedFromObject({
         ...formData,
@@ -352,43 +463,70 @@ export default function OperationalAdvanceForm({
       );
       if (!isMissingRequiredProp) {
         loaderDispatcher({
-          type: 'PATCH_LOADING_STATE',
+          type: "PATCH_LOADING_STATE",
           payload: {
             loading: false,
-            message: '',
-          }
+            message: "",
+          },
         });
         return Swal.fire("Validation Error!", `Not a valid payload`);
       }
       if (isMissingRequiredProp.missing) {
         loaderDispatcher({
-          type: 'PATCH_LOADING_STATE',
+          type: "PATCH_LOADING_STATE",
           payload: {
             loading: false,
-            message: '',
-          }
+            message: "",
+          },
         });
         return Swal.fire(
           "Validation Error!",
-          `Missing [${isMissingRequiredProp.prop.join(",")}] ${isMissingRequiredProp.prop.length > 1 ? "Properties" : "Property"
+          `Missing [${isMissingRequiredProp.prop.join(",")}] ${
+            isMissingRequiredProp.prop.length > 1 ? "Properties" : "Property"
           }`
         );
       }
       const lineValidation = handleLineValidation();
-      if (!lineValidation) return Swal.fire('Error.', 'Lines could not be validated');
+      if (!lineValidation)
+        return Swal.fire("Error.", "Lines could not be validated");
       loaderDispatcher({
-        type: 'PATCH_LOADING_STATE',
+        type: "PATCH_LOADING_STATE",
         payload: {
-          message: 'Submitting...',
-        }
+          message: "Submitting...",
+        },
       });
       let res: RequestResponse = {};
-      if (isEditing || formData?.status === 'Open') {
+<<<<<<< HEAD
+      if (isEditing || formData?.status === "Open") {
         if (knownSchema.currencyCode === "") knownSchema.currencyCode = "";
+        const {
+          currencyCode,
+          imprestType,
+          no,
+          documentType,
+          Purpose,
+          phoneNo,
+          paymentMethod,
+        } = knownSchema;
+=======
+      if (knownSchema.currencyCode === "KES") {
+        knownSchema.currencyCode = " ";
+      };
+      console.log('currency code after implicit mod: ', knownSchema.currencyCode);
+      if (isEditing || formData?.status === 'Open') {
         const { currencyCode, imprestType, no, documentType, Purpose, phoneNo, paymentMethod } = knownSchema;
+>>>>>>> 462b752 (update fixes)
         res = await putResource("imprest", {
-          primaryKey: ['no', 'documentType'],
-          data: { currencyCode, imprestType, no, documentType, Purpose, phoneNo, paymentMethod },
+          primaryKey: ["no", "documentType"],
+          data: {
+            currencyCode,
+            imprestType,
+            no,
+            documentType,
+            Purpose,
+            phoneNo,
+            paymentMethod,
+          },
         });
       } else {
         res = await createResource("imprest", {
@@ -397,24 +535,25 @@ export default function OperationalAdvanceForm({
       }
       if (res.error) {
         loaderDispatcher({
-          type: 'PATCH_LOADING_STATE',
+          type: "PATCH_LOADING_STATE",
           payload: {
             loading: false,
-            message: '',
-          }
+            message: "",
+          },
         });
         return Swal.fire(res.error.code, res.error.message, "error");
       }
       loaderDispatcher({
-        type: 'PATCH_LOADING_STATE',
+        type: "PATCH_LOADING_STATE",
         payload: {
-          message: 'Submitting advance lines...',
-        }
+          message: "Submitting advance lines...",
+        },
       });
       await handleSubmittingAdvanceLine(lineValidation, res as FormData);
       Swal.fire(
         "Success",
-        `${res.imprestType} advance was ${isEditing ? "updated" : "created"
+        `${res.imprestType} advance was ${
+          isEditing ? "updated" : "created"
         } successfully!`,
         "success"
       ).then(async (result) => {
@@ -425,25 +564,26 @@ export default function OperationalAdvanceForm({
               message: "Just a second...",
             },
           });
-          await postResourceAction(res?.no);
+          await handleSendForApproval(res?.no);
+          // await postResourceAction(res?.no);
         }
       });
     } catch (error: any) {
       loaderDispatcher({
-        type: 'PATCH_LOADING_STATE',
+        type: "PATCH_LOADING_STATE",
         payload: {
           loading: false,
-          message: '',
-        }
+          message: "",
+        },
       });
       Swal.fire("Error!", error.message, "error");
     } finally {
       loaderDispatcher({
-        type: 'PATCH_LOADING_STATE',
+        type: "PATCH_LOADING_STATE",
         payload: {
           loading: false,
-          message: '',
-        }
+          message: "",
+        },
       });
     }
   };
@@ -473,8 +613,10 @@ export default function OperationalAdvanceForm({
           "code",
           expense.expenseCode
         );
-        if (safeTypechecker(glAccount) !== "Object") throw new Error(`line ${index + 1} is invalid!`);
-        expense[constructDimension(operationCenterDimention)] = expense.operationCenter;
+        if (safeTypechecker(glAccount) !== "Object")
+          throw new Error(`line ${index + 1} is invalid!`);
+        expense[constructDimension(operationCenterDimention)] =
+          expense.operationCenter;
         expense[constructDimension(costCenterDimension)] = expense.costCenter;
         expense[constructDimension(projectDimension)] = expense.project;
         expense.description = glAccount.description as string;
@@ -484,8 +626,16 @@ export default function OperationalAdvanceForm({
           documentType: "Imprest",
         };
         for (const [key, value] of Object.entries(data?.user.profile)) {
-          if (key.toLocaleLowerCase().includes('shortcutDimension'.toLocaleLowerCase())) {
-            const preservedUpdates = [constructDimension(operationCenterDimention), constructDimension(costCenterDimension), constructDimension(projectDimension)];
+          if (
+            key
+              .toLocaleLowerCase()
+              .includes("shortcutDimension".toLocaleLowerCase())
+          ) {
+            const preservedUpdates = [
+              constructDimension(operationCenterDimention),
+              constructDimension(costCenterDimension),
+              constructDimension(projectDimension),
+            ];
             if (!preservedUpdates.includes(key)) {
               linePayload[key] = value;
             }
@@ -502,15 +652,23 @@ export default function OperationalAdvanceForm({
           validSchema,
           ["documentType", "expenseCode", "unitCost", "Quantity"]
         );
-        if (!validateRequiredProps) throw new Error(`Line ${index + 1} could noe be validated`);;
+        if (!validateRequiredProps)
+          throw new Error(`Line ${index + 1} could noe be validated`);
         if (validateRequiredProps.missing) {
-          throw new Error(`Line ${index + 1} is missing ${validateRequiredProps.prop.join(',')} properties`);
+          throw new Error(
+            `Line ${index + 1} is missing ${validateRequiredProps.prop.join(
+              ","
+            )} properties`
+          );
         }
-        if ((isEditing || formData?.status === 'Open') && validSchema?.lineNo >= 0) {
+        if (
+          (isEditing || formData?.status === "Open") &&
+          validSchema?.lineNo >= 0
+        ) {
           patchBatchRequestOptions.push(
-            patchResource('imprestLine', {
-              primaryKey: ['documentNo', 'documentType', 'lineNo'],
-              data: validSchema
+            patchResource("imprestLine", {
+              primaryKey: ["documentNo", "documentType", "lineNo"],
+              data: validSchema,
             })
           );
         } else {
@@ -526,7 +684,10 @@ export default function OperationalAdvanceForm({
       throw new Error(`Error when validating advance lines. ${error.message}`);
     }
   }
-  async function handleSubmittingAdvanceLine(validatedLine: ValidateLine, header: FormData) {
+  async function handleSubmittingAdvanceLine(
+    validatedLine: ValidateLine,
+    header: FormData
+  ) {
     try {
       if (safeTypechecker(header) !== "Object" || !Object.keys(header).length) {
         throw new Error("We ran into an error!, Try again later!");
@@ -538,21 +699,34 @@ export default function OperationalAdvanceForm({
       const { expenseRequestOption, patchBatchRequestOptions } = validatedLine;
       const batchRequestOption: batchRequestOptions[] = [];
       if (expenseRequestOption.length) {
-        expenseRequestOption.forEach((option: batchRequestOptions, index: number) => {
-          option.data = {
-            ...option.data,
-            ...defaults,
-          };
-          const validateRequiredProps = checkIfMissingRequiredProperty(
-            option.data,
-            ["documentNo", "documentType", "expenseCode", "unitCost", "Quantity"]
-          );
-          if (!validateRequiredProps) throw new Error(`Line ${index + 1} could noe be validated`);;
-          if (validateRequiredProps.missing) {
-            throw new Error(`Line ${index + 1} is missing ${validateRequiredProps.prop.join(',')} properties`);
+        expenseRequestOption.forEach(
+          (option: batchRequestOptions, index: number) => {
+            option.data = {
+              ...option.data,
+              ...defaults,
+            };
+            const validateRequiredProps = checkIfMissingRequiredProperty(
+              option.data,
+              [
+                "documentNo",
+                "documentType",
+                "expenseCode",
+                "unitCost",
+                "Quantity",
+              ]
+            );
+            if (!validateRequiredProps)
+              throw new Error(`Line ${index + 1} could noe be validated`);
+            if (validateRequiredProps.missing) {
+              throw new Error(
+                `Line ${index + 1} is missing ${validateRequiredProps.prop.join(
+                  ","
+                )} properties`
+              );
+            }
+            batchRequestOption.push(option);
           }
-          batchRequestOption.push(option);
-        });
+        );
       }
 
       const addedLines = expenses.length;
@@ -562,7 +736,8 @@ export default function OperationalAdvanceForm({
           if (batchRequestOption.length !== expenses.length)
             Swal.fire(
               "Alert!",
-              `${addedLines > 1 ? "Some" : "The"
+              `${
+                addedLines > 1 ? "Some" : "The"
               } advance ${lineCaption} will not be submitted due to errors`,
               "info"
             );
@@ -580,7 +755,8 @@ export default function OperationalAdvanceForm({
             }
             if (failedLines) {
               throw new Error(
-                `${failedLines} ${failedLines > 1 ? "lines" : "line"
+                `${failedLines} ${
+                  failedLines > 1 ? "lines" : "line"
                 } did not save!`
               );
             }
@@ -595,21 +771,23 @@ export default function OperationalAdvanceForm({
           batchRequest({
             batch: batchRequestOption,
           }),
-          Promise.all(patchBatchRequestOptions)
-        ]).then((response) => {
-          response.flat(Infinity).forEach((result: Record<string, any>) => {
-            if (result?.imprestLine) {
-              if (result['imprestLine']?.error) {
-                res.error = result['imprestLine']?.error;
+          Promise.all(patchBatchRequestOptions),
+        ])
+          .then((response) => {
+            response.flat(Infinity).forEach((result: Record<string, any>) => {
+              if (result?.imprestLine) {
+                if (result["imprestLine"]?.error) {
+                  res.error = result["imprestLine"]?.error;
+                }
               }
-            }
-            if (result.error) {
-              res.error = result.error;
-            }
+              if (result.error) {
+                res.error = result.error;
+              }
+            });
           })
-        }).catch((error: any) => {
-          throw error;
-        });
+          .catch((error: any) => {
+            throw error;
+          });
         if (res.error) {
           throw new Error(`${res.error.code}. ${res.error.message}`);
         }
@@ -618,152 +796,224 @@ export default function OperationalAdvanceForm({
       throw new Error(error.message);
     }
   }
-  const handleSendForApproval = async () => {
+  const handleSendForApproval = async (no: string) => {
     try {
+<<<<<<< HEAD
       if (formData.no) {
-        const response = await codeUnit('SendAdvanceForApproval', {
+        const response = await codeUnit("SendAdvanceForApproval", {
           data: {
             docNo: formData.no,
+          },
+=======
+      if (no) {
+        const response = await codeUnit('SendAdvanceForApproval', {
+          data: {
+            docNo: no,
           }
+>>>>>>> 462b752 (update fixes)
         });
         if (response.error) {
-          return Swal.fire(response.error.code, response.error.message, 'error');
+          return Swal.fire(
+            response.error.code,
+            response.error.message,
+            "error"
+          );
         }
+<<<<<<< HEAD
+        Swal.fire(
+          "Success",
+          `${formData.imprestType} advance successfully sent for approval`,
+          "success"
+        ).then(async (result) => {
+          if (result.isConfirmed) {
+            await postResourceAction(formData.no);
+          }
+        });
+=======
         Swal.fire('Success', `${formData.imprestType} advance successfully sent for approval`, 'success')
           .then(async (result) => {
             if (result.isConfirmed) {
-              await postResourceAction(formData.no);
+              await postResourceAction(no);
             }
           })
+>>>>>>> 462b752 (update fixes)
       }
     } catch (error: any) {
-      Swal.fire('Error', error.message, 'error');
+      Swal.fire("Error", error.message, "error");
     }
-  }
+  };
 
   const handleCancelApprovalRequest = async () => {
     try {
       if (formData.no) {
-        const response = await codeUnit('CancelAdvanceApprovalRequest', {
+        const response = await codeUnit("CancelAdvanceApprovalRequest", {
           data: {
             docNo: formData.no,
-          }
+          },
         });
         if (response.error) {
-          return Swal.fire(response.error.code, response.error.message, 'error');
+          return Swal.fire(
+            response.error.code,
+            response.error.message,
+            "error"
+          );
         }
-        Swal.fire('Success', `${formData.imprestType} advance approval request successfully cancelled`, 'success')
-          .then(async (result) => {
-            if (result.isConfirmed) {
-              await postResourceAction(formData.no);
-            }
-          })
+        Swal.fire(
+          "Success",
+          `${formData.imprestType} advance approval request successfully cancelled`,
+          "success"
+        ).then(async (result) => {
+          if (result.isConfirmed) {
+            await postResourceAction(formData.no);
+          }
+        });
       }
     } catch (error: any) {
-      Swal.fire('Error', error.message, 'error');
+      Swal.fire("Error", error.message, "error");
     }
-  }
+  };
   const handleSettlementButton = () => {
-    openSettlmentModalFactory(formData, 'isSettlement');
-  }
+    openSettlmentModalFactory(formData, "isSettlement");
+  };
   const getConditionButtons = (condtion: any) => {
     const conditionalButtons = {
       default: [
         {
+<<<<<<< HEAD
+          id: "klkfrtrsjro",
+          action: () => {},
+          label: "Save & Continue",
+=======
           id: 'klkfrtrsjro',
           action: () => { },
-          label: 'Save & Continue',
+          label: 'View Expense Lines',
+>>>>>>> 462b752 (update fixes)
           icon: <ArrowDown size={16} />,
-          classes: 'btn btn-primary d-flex align-items-center gap-2 fw-semibold',
+          classes:
+            "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
           stepOne: true,
           stepTwo: false,
         },
       ],
       isNew: [
         {
-          id: 'ewrtyujhht',
+          id: "ewrtyujhht",
           action: async () => await handleNext(),
-          label: 'Save & Continue',
+<<<<<<< HEAD
+          label: "Save & Continue",
+=======
+          label: 'View Expense Lines',
+>>>>>>> 462b752 (update fixes)
           icon: <ArrowDown size={16} />,
-          classes: 'btn btn-primary d-flex align-items-center gap-2 fw-semibold',
+          classes:
+            "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
           stepOne: true,
           stepTwo: false,
         },
         {
-          id: 'fghgjgttuyutr',
+          id: "fghgjgttuyutr",
           action: async () => await handleSubmit(),
-          label: 'Submit Advance',
+          label: "Submit Advance",
           icon: <Check size={16} />,
-          classes: 'btn btn-success  d-flex align-items-center gap-2',
+          classes: "btn btn-success  d-flex align-items-center gap-2",
           stepOne: false,
           stepTwo: true,
         },
       ],
       Open: [
         {
-          id: 'ggjifojoiejfefocnnei',
+          id: "ggjifojoiejfefocnnei",
           action: async () => await handleSubmit(),
-          label: 'Update Advance',
-          classes: 'btn btn-outline-primary d-flex align-items-center gap-2 fw-semibold',
+          label: "Update Advance",
+          classes:
+            "btn btn-outline-primary d-flex align-items-center gap-2 fw-semibold",
           icon: <RefreshCw size={16} />,
           stepOne: true,
           stepTwo: true,
         },
+<<<<<<< HEAD
         {
-          id: 'rsgrthpokpoktr',
+          id: "rsgrthpokpoktr",
           action: async () => handleSendForApproval(),
-          label: 'Send For Approval',
-          classes: 'btn btn-info d-flex align-items-center gap-2 fw-semibold',
+          label: "Send For Approval",
+          classes: "btn btn-info d-flex align-items-center gap-2 fw-semibold",
           icon: <ArrowRightCircle size={16} />,
           stepOne: true,
           stepTwo: true,
         },
+=======
+        // {
+        //   id: 'rsgrthpokpoktr',
+        //   action: async () => handleSendForApproval(),
+        //   label: 'Send For Approval',
+        //   classes: 'btn btn-info d-flex align-items-center gap-2 fw-semibold',
+        //   icon: <ArrowRightCircle size={16} />,
+        //   stepOne: true,
+        //   stepTwo: true,
+        // },
+>>>>>>> 462b752 (update fixes)
         {
-          id: 'hoiyhjtoigjfoieje',
+          id: "hoiyhjtoigjfoieje",
           action: async () => await handleNext(),
-          label: 'Save & Continue',
+<<<<<<< HEAD
+          label: "Save & Continue",
+=======
+          label: 'View Expense Lines',
+>>>>>>> 462b752 (update fixes)
           icon: <ArrowDown size={16} />,
-          classes: 'btn btn-primary d-flex align-items-center gap-2 fw-semibold',
+          classes:
+            "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
           stepOne: true,
           stepTwo: false,
         },
       ],
-      'Pending Approval': [
+      "Pending Approval": [
         {
-          id: 'poeirtorwfnviwireu',
+          id: "poeirtorwfnviwireu",
           action: async () => await handleCancelApprovalRequest(),
-          label: 'Cancel Approval Request',
+          label: "Cancel Approval Request",
           icon: <XCircle size={16} />,
-          classes: 'btn btn-outline-danger d-flex align-items-center gap-2 fw-semibold',
+          classes:
+            "btn btn-outline-danger d-flex align-items-center gap-2 fw-semibold",
           stepOne: true,
           stepTwo: true,
         },
         {
-          id: 'qsfrgjorijioji',
+          id: "qsfrgjorijioji",
           action: async () => await handleNext(),
-          label: 'Save & Continue',
+<<<<<<< HEAD
+          label: "Save & Continue",
+=======
+          label: 'View Expense Lines',
+>>>>>>> 462b752 (update fixes)
           icon: <ArrowDown size={16} />,
-          classes: 'btn btn-primary d-flex align-items-center gap-2 fw-semibold',
+          classes:
+            "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
           stepOne: true,
           stepTwo: false,
         },
       ],
       Issued: [
         {
-          id: 'yiourwivenunnuw',
+          id: "yiourwivenunnuw",
           action: () => handleSettlementButton(),
-          label: 'Settle Advance',
+          label: "Settle Advance",
           icon: <Undo2 size={16} />,
-          classes: 'btn btn-outline-warning d-flex align-items-center gap-2',
+          classes: "btn btn-outline-warning d-flex align-items-center gap-2",
           stepOne: true,
           stepTwo: true,
         },
         {
-          id: 'iutieorvtrutnriewh',
+          id: "iutieorvtrutnriewh",
           action: async () => await handleNext(),
-          label: 'Save & Continue',
+<<<<<<< HEAD
+          label: "Save & Continue",
+=======
+          label: 'View Expense Lines',
+>>>>>>> 462b752 (update fixes)
           icon: <ArrowDown size={16} />,
-          classes: 'btn btn-primary d-flex align-items-center gap-2 fw-semibold',
+          classes:
+            "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
           stepOne: true,
           stepTwo: false,
         },
@@ -880,7 +1130,7 @@ export default function OperationalAdvanceForm({
   useEffect(() => {
     updateEmployeeBank(
       paymentMethodType !== "Cheques" &&
-      paymentMethodType !== "Bank_x0020_Transfer"
+        paymentMethodType !== "Bank_x0020_Transfer"
     );
     updateMobileMoneyFields(paymentMethodType !== "Mpesa");
     updateCashFields(paymentMethodType !== "Cash");
@@ -889,7 +1139,7 @@ export default function OperationalAdvanceForm({
   return (
     <div className="container-fluid d-flex flex-column">
       <div className="row flex-grow-1 gx-1">
-        <div className="col-md-9">
+        <div className="col-md-8">
           {currentStep === 1 ? (
             <OperationalHeaderStep
               formData={formData}
@@ -909,7 +1159,7 @@ export default function OperationalAdvanceForm({
             />
           )}
         </div>
-        <div className="col-md-3">
+        <div className="col-md-4">
           <VerticalProgressCard
             advance={
               isValidStatus(formData.status)
@@ -923,8 +1173,9 @@ export default function OperationalAdvanceForm({
         {[1, 2].map((step) => (
           <div
             key={step}
-            className={`rounded-circle ${currentStep === step ? "bg-danger" : "bg-secondary"
-              }`}
+            className={`rounded-circle ${
+              currentStep === step ? "bg-danger" : "bg-secondary"
+            }`}
             style={{
               width: "10px",
               height: "10px",

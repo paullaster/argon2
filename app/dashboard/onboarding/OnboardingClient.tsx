@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {useCallback, useEffect, useState} from "react";
 import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 import { useSession } from "next-auth/react";
 import { getResource } from "@/app/lib/api/http";
@@ -20,6 +20,7 @@ export default function OnboardingClient() {
     const { data: session, status } = useSession();
     const [dependants, setDependants] = useState<Dependant[]>([]);
     const [travelRequests, setTravelRequests] = useState<any[]>([]);
+    const [onboardingRequest, setOnboardingRequest] = useState<Record<string, any>>({});
 
     const profile = session?.user?.profile;
     const profileNo = profile?.no || "";
@@ -32,7 +33,33 @@ export default function OnboardingClient() {
         ]);
     }, [setBreadcrumb]);
 
+
     useEffect(() => {
+        const fetchOnboardingRequest = async () => {
+            try {
+                const employeeNo = profileNo;
+
+                if (!employeeNo) return;
+
+                const res = await getResource("nonResidentOnboarding", {
+                    params: {
+                        filters: { employeeNo: employeeNo },
+                        $expand: "*",
+                    },
+                });
+
+
+                if (res?.error) {
+                    console.error("Error fetching onboarding request:", res.error);
+                    return;
+                }
+
+                console.log('res', [...res?.value])
+                setOnboardingRequest(prevState => ({...prevState, ...res.value.at(0)}));
+            } catch (error: any) {
+                console.error("Error loading onboarding request:", error.message);
+            }
+        };
         const fetchDependants = async () => {
             if (!profileNo) return;
 
@@ -74,17 +101,18 @@ export default function OnboardingClient() {
             }
         };
 
-        if (status === "authenticated") {
+        // if (status === "authenticated") {
             fetchDependants();
             fetchVisitorTravelRequests();
-        }
+            fetchOnboardingRequest()
+        // }
     }, [status, profileNo, profileType]);
 
     return (
         <div className="page-content">
             <div className="container-xxl">
                 <div className="row mt-4">
-                    <OnboardingTabs dependants={dependants} setDependants={setDependants} />
+                    <OnboardingTabs dependants={dependants} setDependants={setDependants} onboardingRequest={onboardingRequest} />
                 </div>
             </div>
         </div>

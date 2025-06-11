@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { Trash2, User } from "lucide-react";
 import Swal from "sweetalert2";
@@ -22,9 +22,11 @@ interface Dependant {
 export default function Attachments({
                                           dependants,
                                           setDependants,
+                                          dependentDocuments,
                                       }: {
     dependants: Dependant[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
+    dependentDocuments;
 }) {
     const { data: session } = useSession();
     const [showModal, setShowModal] = useState(false);
@@ -202,6 +204,20 @@ export default function Attachments({
             {
                 name: "Gender",
                 selector: (row: Dependant) => row.gender ?? "-",
+            },
+            {
+                name: "Upload Attachment",
+                cell: (_: Dependant, index: number) => (
+                    <div className="">
+                        <input
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            className="form-control form-control-sm"
+                            placeholder="Add attachment"
+                        />
+                    </div>
+                ),
+                ignoreRowClick: true,
             },
             {
                 name: "Action",

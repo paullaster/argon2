@@ -16,9 +16,11 @@ interface Dependant {
 export default function OnboardingTabs({
                                         dependants,
                                         setDependants,
+                                        onboardingRequest
                                     }: {
     dependants: Dependant[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
+    onboardingRequest;
 }) {
 
     const availableTabs = useMemo(() => {
@@ -30,6 +32,11 @@ export default function OnboardingTabs({
     }, []);
 
     const [activeTab, setActiveTab] = useState("profile-attachments");
+
+    const dependentDocuments =
+        onboardingRequest?.stageDocumentChecklist?.filter(
+            (doc: any) => doc.documentIDCode === "BIRTH/GUARDIAN"
+        ) || [];
 
     return (
         <div className="col-md-12">
@@ -52,7 +59,7 @@ export default function OnboardingTabs({
             <div className="tab-content">
                 {activeTab === "profile-attachments" && (
                     <div className="tab-pane fade show active">
-                        <Attachments />
+                        <Attachments onboardingRequest={onboardingRequest} />
                     </div>
                 )}
 
@@ -61,6 +68,7 @@ export default function OnboardingTabs({
                         <DependantsTab
                             dependants={dependants}
                             setDependants={setDependants}
+                            dependentDocuments={dependentDocuments}
                         />
                     </div>
                 )}

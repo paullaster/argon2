@@ -17,11 +17,8 @@ interface ProfileAttachment {
 }
 
 
-export default function DependantsTab() {
-    const { data: session } = useSession();
-    const [formData, setFormData] = useState({});
+export default function DependantsTab({onboardingRequest}: {onboardingRequest: Record<string, any>}) {
     const [successMessage, setSuccessMessage] = useState('');
-    const [attachments, setAttachments] = useState([]);
     const [loading, setLoading] = useState(false);
 
     // Memoized file conversion utility
@@ -106,69 +103,49 @@ export default function DependantsTab() {
         <>
             <div className="card">
                 <div className="card-body pt-2">
-                    <div className="mb-4">
-                        <div className="">
-                            <p className="card-title">Academic papers</p>
-                            <div className="">
-                                <input
-                                    type="file"
-                                    onChange={(e) => handleFileChange(e, 'PASSPORT')}
-                                    disabled={loading}
-                                    accept=".pdf,.jpg,.jpeg,.png"
-                                    className="form-control form-control-sm"
-                                    placeholder="Add attachment"
-                                />
-                            </div>
-                        </div>
+                    <p className="">{onboardingRequest.currentStage}</p>
+                    {onboardingRequest?.stageDocumentChecklist?.map(item => {
+                        return (
+                            <div key={item.documentIDCode} className="mb-4">
+                                <div className="">
+                                    <p className="card-title">{ item.description}</p>
+                                    <div className="">
+                                        <input
+                                            type="file"
+                                            disabled={loading}
+                                            accept=".pdf,.jpg,.jpeg,.png"
+                                            className="form-control form-control-sm"
+                                            placeholder="Add attachment"
+                                        />
+                                    </div>
+                                </div>
 
-                        <div className="mt-3">
-                            <div className="mb-2">
-                                <div className="btn-group">
-                                    <button
-                                        type="button"
-                                        onClick={() => (console.log('sdgs'))}
-                                        className="btn btn-outline-danger btn-sm"
-                                        title="Download attachment"
-                                    >
-                                        Download File
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => (console.log('sdgs'))}
-                                        className="btn btn-danger dropdown-toggle dropdown-toggle-split"
-                                        title="Delete attachment"
-                                    >
-                                        <span className="me-1">delete</span>
-                                        <XCircle size={16} />
-                                    </button>
+                                <div className="mt-3">
+                                    <div className="mb-2">
+                                        <div className="btn-group">
+                                            <button
+                                                type="button"
+                                                onClick={() => (console.log('sdgs'))}
+                                                className="btn btn-outline-danger btn-sm"
+                                                title="Download attachment"
+                                            >
+                                                Download File
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => (console.log('sdgs'))}
+                                                className="btn btn-danger dropdown-toggle dropdown-toggle-split"
+                                                title="Delete attachment"
+                                            >
+                                                <span className="me-1">delete</span>
+                                                <XCircle size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div className="">
-                                <div className="btn-group">
-                                    <button
-                                        type="button"
-                                        onClick={() => (console.log('sdgs'))}
-                                        className="btn btn-outline-danger btn-sm"
-                                        title="Download attachment"
-                                    >
-                                        Download File
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => (console.log('sdgs'))}
-                                        className="btn btn-danger dropdown-toggle dropdown-toggle-split"
-                                        title="Delete attachment"
-                                    >
-                                        <span className="me-1">delete</span>
-                                        <XCircle size={16} />
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="">
-                        <p className="card-title">Passport size photos</p>
-                    </div>
+                        )
+                    }) }
                 </div>
             </div>
         </>

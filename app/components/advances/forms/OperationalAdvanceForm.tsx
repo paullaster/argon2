@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import "./SalaryAdvanceForm.css";
 import VerticalProgressCard from "./VerticalProgressCard";
 import OperationalHeaderStep from "./Operational/OperationalHeaderStep";
@@ -49,7 +49,6 @@ export default function OperationalAdvanceForm({
   openSettlmentModalFactory?: (data: FormData, ...args: any) => void;
 }) {
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
-  const [paymentMethodType, setPaymentMethodType] = useState<string>("");
   const {
     paymentMethods,
     employeeBanks,
@@ -82,9 +81,16 @@ export default function OperationalAdvanceForm({
       type: "CHANGE_ADVANCE_FORMDATA_FIELD",
       payload: { [field]: value },
     });
-    handleSettingPaymentMethodType();
+    handleSettingPaymentMethodType(field, value);
     // handleSettingReletedTravelRequestControl(field, value);
+    fetchBankBranchesIfBankIsSet(field, value);
+
   };
+  async function fetchBankBranchesIfBankIsSet(property: keyof FormData, value: string) {
+    if (property === 'bankNo' && value) {
+      await getBankBranches(value);
+    }
+  }
   // async function handleSettingReletedTravelRequestControl(field: keyof FormData, value: string) {
   //   const assumedImprestTypes = ["OPERATION", "TRAVEL"];
   //   let imprestType: string;
@@ -193,14 +199,14 @@ export default function OperationalAdvanceForm({
     console.log(index, file);
   };
 
-  function handleSettingPaymentMethodType() {
-    if (!formData?.paymentMethod) return null;
+  function handleSettingPaymentMethodType(property: keyof FormData, value: string) {
+    if (property !== 'paymentMethod' || !value || value.trim() === "") return null;
     const type: string = findObjectFromArray(
       paymentMethods,
       "code",
-      formData?.paymentMethod
+      value
     )?.type as string;
-    setPaymentMethodType(type);
+    getProfileValues(type);
   }
 
   const removeExpenseLine = (index: number) => {
@@ -880,8 +886,8 @@ export default function OperationalAdvanceForm({
     return conditionalButtons[condtion];
   };
 
-  const getProfileValues = async () => {
-    if (!formData?.paymentMethod) return null;
+  async function getProfileValues(paymentMethodType: string) {
+    if (!paymentMethodType) return null;
     switch (paymentMethodType) {
       case "Mpesa": {
         updateMobileMoneyFields();
@@ -893,7 +899,7 @@ export default function OperationalAdvanceForm({
       case "Cheques":
       case "Bank_x0020_Transfer": {
         if (data.user?.profile?.type !== "Employee") return;
-        Promise.allSettled([
+        await Promise.allSettled([
           fetchSetups(["banks"]),
           fetchSetups(
             [
@@ -909,6 +915,9 @@ export default function OperationalAdvanceForm({
             true
           ),
         ]);
+        updateEmployeeBank();
+        updateMobileMoneyFields(true);
+        updateCashFields(true);
         break;
       }
       case "Cash": {
@@ -919,11 +928,11 @@ export default function OperationalAdvanceForm({
     }
   };
 
-  const getBankBranches = async () => {
+  const getBankBranches = async (bank: string) => {
     if (
-      !formData?.bankNo ||
-      formData?.bankNo === "undefined" ||
-      formData?.bankNo === "null"
+      safeTypechecker(bank) !== 'String' ||
+      bank === "undefined" ||
+      bank === "null"
     )
       return null;
     await fetchSetups(
@@ -931,7 +940,7 @@ export default function OperationalAdvanceForm({
         {
           bankBranches: {
             filters: {
-              mainBank: formData?.bankNo,
+              mainBank: bank,
             },
           },
         },
@@ -944,10 +953,10 @@ export default function OperationalAdvanceForm({
       handleFormChange("phoneNo", "");
       handleFormChange("idPassportNumber", "");
     } else {
-      handleFormChange("phoneNo", String(data.user?.profile?.phoneNo));
+      handleFormChange("phoneNo", isEditing ? formData.phoneNo : String(data.user?.profile?.phoneNo));
       handleFormChange(
         "idPassportNumber",
-        String(data.user?.profile?.identificationDocumentNo)
+        String(isEditing ? formData.idPassportNumber : data.user?.profile?.identificationDocumentNo)
       );
     }
   }
@@ -961,11 +970,11 @@ export default function OperationalAdvanceForm({
     } else {
       const bankDetails = employeeBanks[0];
       if (bankDetails && Object.keys(bankDetails).length) {
-        handleFormChange("accountNo", bankDetails.accountNo);
-        handleFormChange("accountName", bankDetails.name);
-        handleFormChange("bankNo", bankDetails.bankCode);
-        handleFormChange("branch", bankDetails.bankBranch);
-        handleFormChange("swiftCode", bankDetails.swiftCode);
+        handleFormChange("accountNo", String(isEditing ? formData.bankNo : bankDetails.accountNo));
+        handleFormChange("accountName", String(isEditing ? formData.accountName : bankDetails.name));
+        handleFormChange("bankNo", String(isEditing ? formData.bankNo : bankDetails.bankCode));
+        handleFormChange("branch", String(isEditing ? formData.branch : bankDetails.bankBranch));
+        handleFormChange("swiftCode", String(isEditing ? formData.swiftCode : bankDetails.swiftCode));
       }
     }
   }
@@ -976,23 +985,6 @@ export default function OperationalAdvanceForm({
       handleFormChange("cashHours", "");
     }
   }
-
-  useEffect(() => {
-    getProfileValues();
-  }, [paymentMethodType]);
-
-  useEffect(() => {
-    getBankBranches();
-  }, [formData?.bankNo]);
-
-  useEffect(() => {
-    updateEmployeeBank(
-      paymentMethodType !== "Cheques" &&
-      paymentMethodType !== "Bank_x0020_Transfer"
-    );
-    updateMobileMoneyFields(paymentMethodType !== "Mpesa");
-    updateCashFields(paymentMethodType !== "Cash");
-  }, [employeeBanks, formData?.paymentMethod, paymentMethodType]);
 
   return (
     <div className="container-fluid d-flex flex-column">

@@ -1,10 +1,10 @@
 "use client";
 
 import TabbedRequisitionRequests from "@/app/components/requisitions/TabbedRequisitionRequests";
-import React, {useEffect, useState} from "react";
+import React, {FormEvent, useEffect, useState} from "react";
 import {getResource} from "@/app/lib/api/http";
 import {toast} from "react-toastify";
-import {ArrowRight, Briefcase, PlusCircle, ShoppingCartIcon, Store, User} from "lucide-react";
+import {ArrowRight, Briefcase, FilterIcon, PlusCircle, ShoppingCartIcon, Store, Trash2, User} from "lucide-react";
 import SummaryCards from "@/app/components/cards/SummaryCards";
 import CustomModal from "@/app/components/modals/CustomModal";
 import RequisitionForm from "@/app/components/requisitions/forms/RequisitionForm";
@@ -55,8 +55,8 @@ export default function RequisitionClient() {
             value: 40,
             description: "Pending Requisitions",
             icon: <User size={28} />,
-            bgColorClass: "bg-light-success",
-            textColorClass: "text-success",
+            bgColorClass: "bg-light-primary",
+            textColorClass: "text-primary",
         },
         {
             title: "Approved Requisitions",
@@ -76,11 +76,21 @@ export default function RequisitionClient() {
         },
     ];
 
+    const handleSearch = (e) => {
+        e.preventDefault();
+        console.log("Search submitted with query: ", e);
+    };
+
+    const handleChange = (val) => {
+        console.log("Selected value: ", val)
+    }
+
+
     return (
         <div className="page-content dashboard-container p-3">
             <div className="row gx-3 mb-2">
                 <div className="col-12 col-md-4">
-                    <div className="card">
+                    <div className="card h-100">
                         <div className="card-header pb-0 border-bottom border-1">
                             <div className="d-flex justify-content-between">
                                 <div>
@@ -105,7 +115,7 @@ export default function RequisitionClient() {
                                             </div>
                                         </div>
                                     </div>
-                                    <button className="btn btn-link text-success p-0">
+                                    <button className="btn btn-link text-primary p-0">
                                         <span>View Details</span>
                                         <ArrowRight className="ms-1" size={16} />
                                     </button>
@@ -122,18 +132,18 @@ export default function RequisitionClient() {
 
                                         <div>
                                             <div className="badge p-2" style={{ backgroundColor: '#f0fdf4'}}>
-                                                <span className="fs-16 text-success">5</span>
+                                                <span className="fs-16 text-primary">5</span>
                                             </div>
                                         </div>
                                     </div>
-                                    <button className="btn btn-link text-success p-0">
+                                    <button className="btn btn-link text-primary p-0">
                                         <span>View Details</span>
                                         <ArrowRight className="ms-1" size={16} />
                                     </button>
                                 </div>
                             </div>
 
-                            <div className="card border-3" style={{borderLeft: '4px solid red'}}>
+                            <div className="card border-3 mb-0" style={{borderLeft: '4px solid red'}}>
                                 <div className="card-body">
                                     <div className="d-flex justify-content-between">
                                         <div>
@@ -147,7 +157,7 @@ export default function RequisitionClient() {
                                             </div>
                                         </div>
                                     </div>
-                                    <button className="btn btn-link text-success p-0">
+                                    <button className="btn btn-link text-primary p-0">
                                         <span>View Details</span>
                                         <ArrowRight className="ms-1" size={16} />
                                     </button>
@@ -158,7 +168,7 @@ export default function RequisitionClient() {
                 </div>
 
                 <div className="col-12 col-md-4">
-                    <div className="card">
+                    <div className="card h-100">
                         <div className="card-header pb-0 border-bottom border-1">
                             <div className="d-flex justify-content-between">
                                 <div>
@@ -170,15 +180,26 @@ export default function RequisitionClient() {
                                 </div>
                             </div>
                         </div>
-                        <div className="card-body">
-                            <div className="mb-3">
+                        <div className="card-body position-relative">
+                            <div class="input-group mb-3">
+                                <input type="text" class="form-control" aria-label="Text input with dropdown button" placeholder="Search..."/>
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><FilterIcon size={16}/></button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="#">All</a></li>
+                                    <li><a class="dropdown-item" href="#">Stationery</a></li>
+                                    <li><a class="dropdown-item" href="#">IT</a></li>
+                                    <li><a class="dropdown-item" href="#">Office</a></li>
+                                </ul>
+                            </div>
+
+                            <div className="" style={{maxHeight: '300px', overflowY: 'scroll'}}>
                                 <div className="d-flex justify-content-between border-bottom pb-2">
                                     <div>
                                         <h5 className="mb-0 fw-semibold">Stapler</h5>
                                         <p className="mb-0 fw-light">KES 1,200</p>
                                     </div>
 
-                                    <button className="btn btn-sm btn-outline-success px-2 py-1">
+                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
                                         <i className="fa fa-plus" />
                                     </button>
                                 </div>
@@ -189,7 +210,7 @@ export default function RequisitionClient() {
                                         <p className="mb-0 fw-light">KES 1,500</p>
                                     </div>
 
-                                    <button className="btn btn-sm btn-outline-success px-2 py-1">
+                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
                                         <i className="fa fa-plus" />
                                     </button>
                                 </div>
@@ -200,7 +221,7 @@ export default function RequisitionClient() {
                                         <p className="mb-0 fw-light">KES 20</p>
                                     </div>
 
-                                    <button className="btn btn-sm btn-outline-success px-2 py-1">
+                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
                                         <i className="fa fa-plus" />
                                     </button>
                                 </div>
@@ -211,16 +232,42 @@ export default function RequisitionClient() {
                                         <p className="mb-0 fw-light">KES 450</p>
                                     </div>
 
-                                    <button className="btn btn-sm btn-outline-success px-2 py-1">
+                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                        <i className="fa fa-plus" />
+                                    </button>
+                                </div>
+
+                                <div className="d-flex justify-content-between py-2">
+                                    <div>
+                                        <h5 className="mb-0 fw-semibold">Wireless Keyboard</h5>
+                                        <p className="mb-0 fw-light">KES 2050</p>
+                                    </div>
+
+                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
                                         <i className="fa fa-plus" />
                                     </button>
                                 </div>
                             </div>
 
-                            <button className="btn bg-danger text-white btn-md w-100" onClick={handleNewRequisitionRequestClick}>
-                                <i className="fa fa-plus me-1"/>
-                                Add To Requisition
-                            </button>
+                            <div className="card-footer bottom-0 position-absolute w-100 start-0">
+                                <div className="d-flex justify-content-between align-items-center mb-3">
+                                    <p className="mb-0 fs-16">Selected:</p>
+                                    <div className="badge bg-primary fs-14 rounded-circle">
+                                        0
+                                    </div>
+                                </div>
+
+                                <div className="d-flex align-items-center">
+                                    <button className="btn btn-outline-secondary me-3 w-25">
+                                        <Trash2 size={20} />
+                                    </button>
+
+                                    <button className="btn bg-danger text-white btn-md w-75" onClick={handleNewRequisitionRequestClick}>
+                                        <i className="fa fa-plus me-1"/>
+                                        Add To Requisition
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -271,15 +271,11 @@ export default function RequisitionClient() {
                         </div>
                     </div>
                 </div>
-                <div className="col-4">
-                </div>
-            </div>
 
-            <div className="row gx-1 mb-2">
-                <div className="col-12">
+                <div className="col-12 col-md-4">
                     <SummaryCards
                         cards={cards}
-                        layout="horizontal"
+                        layout="vertical"
                         currentPlacement="top"
                         actionButton={
                             <button

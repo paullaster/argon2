@@ -1,10 +1,10 @@
 "use client";
 
 import TabbedRequisitionRequests from "@/app/components/requisitions/TabbedRequisitionRequests";
-import {useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import {getResource} from "@/app/lib/api/http";
 import {toast} from "react-toastify";
-import {Briefcase, PlusCircle, ShoppingCartIcon, Store, User} from "lucide-react";
+import {ArrowRight, Briefcase, PlusCircle, ShoppingCartIcon, Store, User} from "lucide-react";
 import SummaryCards from "@/app/components/cards/SummaryCards";
 import CustomModal from "@/app/components/modals/CustomModal";
 import RequisitionForm from "@/app/components/requisitions/forms/RequisitionForm";
@@ -78,13 +78,91 @@ export default function RequisitionClient() {
 
     return (
         <div className="page-content dashboard-container p-3">
-            <div className="row gx-1 mb-2">
-                <div className="col-12 col-md-3">
+            <div className="row gx-3 mb-2">
+                <div className="col-12 col-md-4">
                     <div className="card">
                         <div className="card-header pb-0 border-bottom border-1">
                             <div className="d-flex justify-content-between">
                                 <div>
-                                    <h4 className="mb-0">Quick Items</h4>
+                                    <h4 className="mb-0 fw-semibold">Requisition Status</h4>
+                                    <p>Have an overview of the most important actions</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="card-body">
+                            <div className="card border-3" style={{borderLeft: '4px solid blue'}}>
+                                <div className="card-body">
+                                    <div className="d-flex justify-content-between">
+                                        <div>
+                                            <h5 className="card-title fs-20">Released</h5>
+                                            <p className="fw-light mb-3">Items that have been released</p>
+                                        </div>
+
+                                        <div>
+                                            <div className="badge p-2" style={{ backgroundColor: '#eff6ff'}}>
+                                                <span className="fs-16 text-info">8</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button className="btn btn-link text-success p-0">
+                                        <span>View Details</span>
+                                        <ArrowRight className="ms-1" size={16} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="card border-3" style={{borderLeft: '4px solid green'}}>
+                                <div className="card-body">
+                                    <div className="d-flex justify-content-between">
+                                        <div>
+                                            <h5 className="card-title fs-20">In Progress</h5>
+                                            <p className="fw-light mb-3">Items that are being processed</p>
+                                        </div>
+
+                                        <div>
+                                            <div className="badge p-2" style={{ backgroundColor: '#f0fdf4'}}>
+                                                <span className="fs-16 text-success">5</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button className="btn btn-link text-success p-0">
+                                        <span>View Details</span>
+                                        <ArrowRight className="ms-1" size={16} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="card border-3" style={{borderLeft: '4px solid red'}}>
+                                <div className="card-body">
+                                    <div className="d-flex justify-content-between">
+                                        <div>
+                                            <h5 className="card-title fs-20">Rejected</h5>
+                                            <p className="fw-light mb-3">Items that require attention</p>
+                                        </div>
+
+                                        <div>
+                                            <div className="badge p-2" style={{ backgroundColor: '#fef2f2'}}>
+                                                <span className="fs-16 text-danger">2</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button className="btn btn-link text-success p-0">
+                                        <span>View Details</span>
+                                        <ArrowRight className="ms-1" size={16} />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="col-12 col-md-4">
+                    <div className="card">
+                        <div className="card-header pb-0 border-bottom border-1">
+                            <div className="d-flex justify-content-between">
+                                <div>
+                                    <h4 className="mb-0 fw-semibold">Quick Items</h4>
                                     <p>Pre-approved items you can quickly select.</p>
                                 </div>
                                 <div>
@@ -97,7 +175,7 @@ export default function RequisitionClient() {
                                 <div className="d-flex justify-content-between border-bottom pb-2">
                                     <div>
                                         <h5 className="mb-0 fw-semibold">Stapler</h5>
-                                        <p className="mb-0 fw-light">KES 1,200 (8 in stock)</p>
+                                        <p className="mb-0 fw-light">KES 1,200</p>
                                     </div>
 
                                     <button className="btn btn-sm btn-outline-success px-2 py-1">
@@ -108,7 +186,7 @@ export default function RequisitionClient() {
                                 <div className="d-flex justify-content-between border-bottom py-2">
                                     <div>
                                         <h5 className="mb-0 fw-semibold">Mouse</h5>
-                                        <p className="mb-0 fw-light">KES 1,500 (10 in stock)</p>
+                                        <p className="mb-0 fw-light">KES 1,500</p>
                                     </div>
 
                                     <button className="btn btn-sm btn-outline-success px-2 py-1">
@@ -119,7 +197,7 @@ export default function RequisitionClient() {
                                 <div className="d-flex justify-content-between border-bottom py-2">
                                     <div>
                                         <h5 className="mb-0 fw-semibold">Printing Paper Reams</h5>
-                                        <p className="mb-0 fw-light">KES 20 (100 in stock)</p>
+                                        <p className="mb-0 fw-light">KES 20</p>
                                     </div>
 
                                     <button className="btn btn-sm btn-outline-success px-2 py-1">
@@ -130,7 +208,7 @@ export default function RequisitionClient() {
                                 <div className="d-flex justify-content-between border-bottom py-2">
                                     <div>
                                         <h5 className="mb-0 fw-semibold">Paper Punch</h5>
-                                        <p className="mb-0 fw-light">KES 450 (30 in stock)</p>
+                                        <p className="mb-0 fw-light">KES 450</p>
                                     </div>
 
                                     <button className="btn btn-sm btn-outline-success px-2 py-1">
@@ -145,8 +223,6 @@ export default function RequisitionClient() {
                             </button>
                         </div>
                     </div>
-                </div>
-                <div className="col-4">
                 </div>
                 <div className="col-4">
                 </div>

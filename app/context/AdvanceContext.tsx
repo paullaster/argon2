@@ -415,7 +415,7 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             fetchAdvances,
             fetchAdvanceLines,
         }
-    }), [advance, fetchAdvanceTypes, dispatcherCaller, handleFetchingSetup, fetchLineSetup, fetchImprestsPendingSettlement, fetchAdvances]);
+    }), [advance, fetchAdvanceTypes, dispatcherCaller, handleFetchingSetup, fetchLineSetup, fetchImprestsPendingSettlement, fetchAdvances, fetchAdvanceLines]);
 
     return (
         <AdvanceContext.Provider value={contextValue} >

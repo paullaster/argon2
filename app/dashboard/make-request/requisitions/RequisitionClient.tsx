@@ -79,7 +79,7 @@ export default function RequisitionClient() {
     return (
         <div className="page-content dashboard-container p-3">
             <div className="row gx-1 mb-2">
-                <div className="col-3">
+                <div className="col-12 col-md-3">
                     <div className="card">
                         <div className="card-header pb-0 border-bottom border-1">
                             <div className="d-flex justify-content-between">
@@ -88,7 +88,7 @@ export default function RequisitionClient() {
                                     <p>Pre-approved items you can quickly select.</p>
                                 </div>
                                 <div>
-                                    <span className="badge bg-primary p-1 ms-2">2 items</span>
+                                    <span className="badge bg-primary p-1 ms-2">4 items</span>
                                 </div>
                             </div>
                         </div>
@@ -109,6 +109,28 @@ export default function RequisitionClient() {
                                     <div>
                                         <h5 className="mb-0 fw-semibold">Mouse</h5>
                                         <p className="mb-0 fw-light">KES 1,500 (10 in stock)</p>
+                                    </div>
+
+                                    <button className="btn btn-sm btn-outline-success px-2 py-1">
+                                        <i className="fa fa-plus" />
+                                    </button>
+                                </div>
+
+                                <div className="d-flex justify-content-between border-bottom py-2">
+                                    <div>
+                                        <h5 className="mb-0 fw-semibold">Printing Paper Reams</h5>
+                                        <p className="mb-0 fw-light">KES 20 (100 in stock)</p>
+                                    </div>
+
+                                    <button className="btn btn-sm btn-outline-success px-2 py-1">
+                                        <i className="fa fa-plus" />
+                                    </button>
+                                </div>
+
+                                <div className="d-flex justify-content-between border-bottom py-2">
+                                    <div>
+                                        <h5 className="mb-0 fw-semibold">Paper Punch</h5>
+                                        <p className="mb-0 fw-light">KES 450 (30 in stock)</p>
                                     </div>
 
                                     <button className="btn btn-sm btn-outline-success px-2 py-1">

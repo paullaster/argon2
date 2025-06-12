@@ -4,7 +4,7 @@ import TabbedRequisitionRequests from "@/app/components/requisitions/TabbedRequi
 import React, {FormEvent, useEffect, useState} from "react";
 import {getResource} from "@/app/lib/api/http";
 import {toast} from "react-toastify";
-import {ArrowRight, Briefcase, FilterIcon, PlusCircle, ShoppingCartIcon, Store, Trash2, User} from "lucide-react";
+import {ArrowRight, Briefcase, FilterIcon, PlusCircle, ShoppingCartIcon, GitGraphIcon, Trash2, User} from "lucide-react";
 import SummaryCards from "@/app/components/cards/SummaryCards";
 import CustomModal from "@/app/components/modals/CustomModal";
 import RequisitionForm from "@/app/components/requisitions/forms/RequisitionForm";
@@ -67,12 +67,20 @@ export default function RequisitionClient() {
             textColorClass: "text-info",
         },
         {
+            title: "Rejected Requisitions",
+            value: 2,
+            description: "Rejected Requisition",
+            icon: <Trash2 size={28} />,
+            bgColorClass: "bg-danger-subtle",
+            textColorClass: "text-danger",
+        },
+        {
             title: "Total Requisitions",
             value: 13,
             description: "Total Requisition",
-            icon: <Store size={28} />,
-            bgColorClass: "bg-light-warning",
-            textColorClass: "text-warning",
+            icon: <GitGraphIcon size={28} />,
+            bgColorClass: "bg-light-subtle",
+            textColorClass: "text-dark",
         },
     ];
 
@@ -264,7 +272,7 @@ export default function RequisitionClient() {
 
                                     <button className="btn bg-danger text-white btn-md w-75" onClick={handleNewRequisitionRequestClick}>
                                         <i className="fa fa-plus me-1"/>
-                                        Add To Requisition
+                                        Quick Add
                                     </button>
                                 </div>
                             </div>

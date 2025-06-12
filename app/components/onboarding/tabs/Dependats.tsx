@@ -8,17 +8,9 @@ import CustomModal from "../../modals/CustomModal";
 import DependantForm from "../../profile/tabs/DependantForm";
 import SanitizedDataTable from "../../tables/SanitizedDataTable";
 import { formatDate } from "@/app/utils/dateFormats";
-import {createResource} from "@/app/lib/api/http";
-
-interface Dependant {
-    name: string;
-    relation: string;
-    countryOfOrigin: string;
-    dob?: string;
-    gender?: string;
-    profileNo?: string;
-    lineNo?: number;
-}
+import {codeUnit, createResource} from "@/app/lib/api/http";
+import {downloadFileFromBase64} from "@/app/utils/downloadBas64";
+import { Dependant } from "@/app/types/profiles";
 
 interface ProfileAttachment {
     no: string;
@@ -34,10 +26,12 @@ export default function Attachments({
                                           dependants,
                                           setDependants,
                                           dependentDocuments,
+                                          requestDocNo,
                                       }: {
     dependants: Dependant[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
     dependentDocuments;
+    requestDocNo: String;
 }) {
     const { data: session } = useSession();
     const [showModal, setShowModal] = useState(false);
@@ -48,6 +42,7 @@ export default function Attachments({
         countryOfOrigin: "",
         dob: "",
         gender: "",
+        id: ""
     });
 
     const profileNo = session?.user?.profile?.no;
@@ -116,6 +111,7 @@ export default function Attachments({
                 countryOfOrigin: "",
                 dob: "",
                 gender: "",
+                id: ""
             });
 
             Swal.fire({
@@ -191,6 +187,27 @@ export default function Attachments({
         [dependants, setDependants]
     );
 
+
+    const downLoadForm = async (dependent) => {
+        try{
+            const res = await codeUnit('getForm28', {
+                data: {
+                    "docNo": requestDocNo,
+                    "employeeNo": profileNo,
+                    "dependantLineNo": dependent.lineNo
+                }
+            })
+
+            if (res.error) {
+                throw new Error(res.error.message);
+            }
+            downloadFileFromBase64(res?.value, "Form28");
+        } catch (e) {
+            console.error("Error loading onboarding request:", e.message);
+            Swal.fire('Error', e.message, 'error')
+        }
+    }
+
     const columns = useMemo(
         () => [
             {
@@ -209,10 +226,6 @@ export default function Attachments({
                 sortable: true,
             },
             {
-                name: "Birth Date",
-                selector: (row: Dependant) => formatDate(row.dob) || 'N/A',
-            },
-            {
                 name: "Gender",
                 selector: (row: Dependant) => row.gender ?? "-",
             },
@@ -228,6 +241,20 @@ export default function Attachments({
                             onChange={(e) => handleFileChange(e, row)}
                         />
                     </div>
+                ),
+                ignoreRowClick: true,
+            },
+            {
+                name: "Upload Attachment",
+                cell: (row: Dependant, index: number) => (
+                    <button
+                        type="button"
+                        onClick={() => (downLoadForm(row))}
+                        className="btn btn-outline-danger btn-sm"
+                        title="Download attachment"
+                    >
+                        Download Form 28
+                    </button>
                 ),
                 ignoreRowClick: true,
             },
@@ -261,13 +288,7 @@ export default function Attachments({
             }
 
             if (res) {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const { attachment, ...savedFile } = res;
-                // setFormData(prev => ({
-                //     ...prev,
-                //     attachments: [...prev.attachments, savedFile],
-                // }));
-                // showSuccessMessage("Saved!");
+                Swal.fire("Success", "Document Uploaded successfully", "success");
             } else {
                 throw new Error("No attachment was saved. Please try again.");
             }
@@ -294,14 +315,16 @@ export default function Attachments({
             const base64String = await fileToBase64(file);
             const base64Data = base64String.split(",")[1];
 
+            console.log('dependant info', dependant)
+
             if (!base64Data) {
                 throw new Error("Invalid file data");
             }
 
             await manageAttachment({
-                no:'documentNo',
+                no: "",
                 lineNo: dependant.lineNo,
-                documentCode: "",
+                documentCode: "BIRTH/GUARDIAN",
                 attachment: base64Data,
                 attachedDate: new Date().toISOString(),
                 relatedRecordId: dependant.id,
@@ -313,10 +336,10 @@ export default function Attachments({
     }, [fileToBase64, manageAttachment,]);
 
 
-    const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, documentCode: Dependant) => {
+    const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, document: Dependant) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        await handleFileUpload(file, documentCode);
+        await handleFileUpload(file, document);
     }, [handleFileUpload]);
 
     return (

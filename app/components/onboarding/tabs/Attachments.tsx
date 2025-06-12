@@ -1,35 +1,46 @@
 "use client";
 
-import React, {useState, useMemo, useCallback} from "react";
-import { useSession } from "next-auth/react";
-import {Download, XCircle} from "lucide-react";
-import SanitizedDataTable from "../../tables/SanitizedDataTable";
+import React, { useState, useCallback } from "react";
+import { Download, XCircle } from "lucide-react";
 import Swal from "sweetalert2";
-import {createResource} from "@/app/lib/api/http";
-import {ChecklistItem} from "@/app/types/ChecklistItem";
+import { codeUnit, createResource } from "@/app/lib/api/http";
+import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
+import { Profile } from "@/app/types/profiles";
+
 interface ProfileAttachment {
     no: string;
-    lineNo: number;
+    lineNo: number | null;
     documentCode: string;
     attachment: string;
     attachedDate: string;
     relatedRecordId: string;
 }
 
+interface StageDocumentChecklistItem {
+    documentIDCode: string;
+    description: string;
+}
 
-export default function DependantsTab({onboardingRequest, profile}: {onboardingRequest: Record<string, any>, profile}) {
-    const [successMessage, setSuccessMessage] = useState('');
+interface DependantsTabProps {
+    onboardingRequest: {
+        travelRequestNo: string;
+        currentStage: string;
+        stageDocumentChecklist?: StageDocumentChecklistItem[];
+    };
+    profile: Profile;
+}
+
+const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = (error) => reject(error);
+    });
+};
+
+export default function DependantsTab({ onboardingRequest, profile }: DependantsTabProps) {
     const [loading, setLoading] = useState(false);
-
-    // Memoized file conversion utility
-    const fileToBase64 = useCallback((file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = (error) => reject(error);
-        });
-    }, []);
 
     const manageAttachment = useCallback(async (attachmentData: ProfileAttachment) => {
         setLoading(true);
@@ -43,12 +54,6 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
             }
 
             if (res) {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const { attachment, ...savedFile } = res;
-                // setFormData(prev => ({
-                //     ...prev,
-                //     attachments: [...prev.attachments, savedFile],
-                // }));
                 Swal.fire('Success', "Document uploaded successfully", 'success');
             } else {
                 throw new Error("No attachment was saved. Please try again.");
@@ -61,7 +66,7 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
         }
     }, []);
 
-    const handleFileUpload = useCallback(async (file: File, documentCode) => {
+    const handleFileUpload = useCallback(async (file: File, documentCode: string) => {
         try {
             const base64String = await fileToBase64(file);
             const base64Data = base64String.split(",")[1];
@@ -71,9 +76,9 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
             }
 
             await manageAttachment({
-                no:'documentNo',
+                no: 'documentNo',
                 lineNo: null,
-                documentCode: documentCode,
+                documentCode,
                 attachment: base64Data,
                 attachedDate: new Date().toISOString(),
                 relatedRecordId: profile.id,
@@ -82,8 +87,7 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
             const message = error instanceof Error ? error.message : "File upload failed";
             Swal.fire("Error", message, "error");
         }
-    }, [fileToBase64, manageAttachment,]);
-
+    }, [manageAttachment, profile.id]);
 
     const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, documentCode: string) => {
         const file = e.target.files?.[0];
@@ -91,56 +95,113 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
         await handleFileUpload(file, documentCode);
     }, [handleFileUpload]);
 
+    const downloadForm = async ( fileName: string) => {
+        try {
+            const res = await codeUnit("getForm25", {
+                data: {
+                    "docNo": onboardingRequest.travelRequestNo,
+                    "employeeNo": profile.no,
+                }
+            });
+
+            if (res.error) {
+                throw new Error(res.error.message);
+            }
+            downloadFileFromBase64(res?.value, fileName);
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Failed to download file";
+            console.error("Error downloading file:", message);
+            Swal.fire('Error', message, 'error');
+        }
+    };
+
+    const handleDownloadForm25 = () => downloadForm('Form 25');
+
     return (
-        <>
-            <div className="card">
-                <div className="card-body pt-2">
-                    <p className="">{onboardingRequest.currentStage}</p>
-                    {onboardingRequest?.stageDocumentChecklist?.map(item => {
-                        return (
-                            <div key={item.documentIDCode} className="mb-4">
-                                <div className="">
-                                    <p className="card-title">{ item.description}</p>
-                                    <div className="">
-                                        <input
-                                            type="file"
+        <div className="card">
+            <div className="card-body pt-2">
+                <div className="d-flex justify-content-between">
+                    <p>{onboardingRequest.currentStage}</p>
+                    <button
+                        type="button"
+                        className="btn btn-outline-danger btn-sm me-4"
+                        title="Download attachment"
+                        onClick={handleDownloadForm25}
+                        disabled={loading}
+                    >
+                        Download Form 25
+                    </button>
+                </div>
+
+                {onboardingRequest.stageDocumentChecklist?.map((item) => (
+                    <div key={item.documentIDCode} className="mb-4 row">
+                        <div className="col-md-4">
+                            <p className="card-title">{item.description}</p>
+                            <div>
+                                <input
+                                    type="file"
+                                    disabled={loading}
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    className="form-control form-control-sm"
+                                    onChange={(e) => handleFileChange(e, item.documentIDCode)}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="col-md-8">
+                            <p className="">Upload {item.description}</p>
+                            <div className="d-flex gap-2">
+                                <div className="mb-2">
+                                    <div className="btn-group">
+                                        <button
+                                            type="button"
+                                            onClick={() => console.log('Download file')}
+                                            className="btn btn-outline-danger btn-sm"
+                                            title="Download attachment"
                                             disabled={loading}
-                                            accept=".pdf,.jpg,.jpeg,.png"
-                                            className="form-control form-control-sm"
-                                            placeholder="Add attachment"
-                                            onChange={(e) => handleFileChange(e, item.documentIDCode)}
-                                        />
+                                        >
+                                            Download File
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => console.log('Delete file')}
+                                            className="btn btn-danger dropdown-toggle dropdown-toggle-split"
+                                            title="Delete attachment"
+                                            disabled={loading}
+                                        >
+                                            <span className="me-1">delete</span>
+                                            <XCircle size={16} />
+                                        </button>
                                     </div>
                                 </div>
-
-                                <div className="mt-3">
-                                    <div className="mb-2">
-                                        <div className="btn-group">
-                                            <button
-                                                type="button"
-                                                onClick={() => (console.log('sdgs'))}
-                                                className="btn btn-outline-danger btn-sm"
-                                                title="Download attachment"
-                                            >
-                                                Download File
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => (console.log('sdgs'))}
-                                                className="btn btn-danger dropdown-toggle dropdown-toggle-split"
-                                                title="Delete attachment"
-                                            >
-                                                <span className="me-1">delete</span>
-                                                <XCircle size={16} />
-                                            </button>
-                                        </div>
+                                <div className="mb-2">
+                                    <div className="btn-group">
+                                        <button
+                                            type="button"
+                                            onClick={() => console.log('Download file')}
+                                            className="btn btn-outline-danger btn-sm"
+                                            title="Download attachment"
+                                            disabled={loading}
+                                        >
+                                            Download File
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => console.log('Delete file')}
+                                            className="btn btn-danger dropdown-toggle dropdown-toggle-split"
+                                            title="Delete attachment"
+                                            disabled={loading}
+                                        >
+                                            <span className="me-1">delete</span>
+                                            <XCircle size={16} />
+                                        </button>
                                     </div>
                                 </div>
                             </div>
-                        )
-                    }) }
-                </div>
+                        </div>
+                    </div>
+                ))}
             </div>
-        </>
+        </div>
     );
 }

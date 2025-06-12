@@ -64,14 +64,18 @@ export default function OnboardingClient() {
             if (!profileNo) return;
 
             try {
-                const res = await fetch(
-                    `/api/bc/users/dependants?employeeNo=${profileNo}`
-                );
-                const result = await res.json();
-                if (res.ok && Array.isArray(result?.data?.value)) {
-                    setDependants(result.data.value);
+                const res = await getResource('profileDependants', {
+                    params: {
+                        filters: {
+                            profileNo: profileNo
+                        }
+                    }
+                })
+                console.log('dependants', res)
+                if (res && Array.isArray(res?.value)) {
+                    setDependants(prevState => ([...prevState, ...res?.value]));
                 } else {
-                    console.warn("Failed to load dependants:", result?.error);
+                    console.warn("Failed to load dependants:", res?.error);
                 }
             } catch (error) {
                 console.error("Error fetching dependants:", error);

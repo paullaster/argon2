@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import classNames from "classnames";
 import Attachments from "./tabs/Attachments";
 import DependantsTab from "./tabs/Dependats";
+import {codeUnit, getResource} from "@/app/lib/api/http";
+import {downloadFileFromBase64} from "@/app/utils/downloadBas64";
 
 interface Dependant {
     name: string;
@@ -13,32 +15,113 @@ interface Dependant {
     gender?: string;
 }
 
-export default function OnboardingTabs({
-                                        dependants,
-                                        setDependants,
-                                        onboardingRequest,
-                                        profile,
-                                    }: {
+interface OnboardingRequest {
+    stageDocumentChecklist?: Array<{
+        documentIDCode: string;
+        [key: string]: any;
+    }>;
+    [key: string]: any;
+}
+
+interface Profile {
+    [key: string]: any;
+}
+
+interface OnboardingTabsProps {
     dependants: Dependant[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
-    onboardingRequest;
-    profile;
-}) {
+    onboardingRequest: OnboardingRequest;
+    profile: Profile;
+}
 
-    const availableTabs = useMemo(() => {
-        return [
+interface Tab {
+    id: string;
+    label: string;
+}
+
+export default function OnboardingTabs({
+                                           dependants,
+                                           setDependants,
+                                           onboardingRequest,
+                                           profile,
+                                       }: OnboardingTabsProps) {
+    const [activeTab, setActiveTab] = useState<string>("profile-attachments");
+
+    const availableTabs: Tab[] = useMemo(
+        () => [
             { id: "profile-attachments", label: "Profile Attachments" },
-            { id: "dependants", label: "Dependants" }, // Always include this tab
-            { id: "gallery", label: "Gallery" },
-        ];
-    }, []);
+            { id: "dependants", label: "Dependants" },
+            { id: "profile-forms", label: "Down Forms 25 and 28" },
+        ],
+        []
+    );
 
-    const [activeTab, setActiveTab] = useState("profile-attachments");
+    const dependentDocuments = useMemo(
+        () =>
+            onboardingRequest?.stageDocumentChecklist?.filter(
+                (doc) => doc.documentIDCode === "PHOTO"
+            ) || [],
+        [onboardingRequest?.stageDocumentChecklist]
+    );
 
-    const dependentDocuments =
-        onboardingRequest?.stageDocumentChecklist?.filter(
-            (doc: any) => doc.documentIDCode === "PHOTO"
-        ) || [];
+    const downLoadForm = async (docType) => {
+        try{
+            const res = await codeUnit(docType, {
+                data: {
+                    "docType": 2,//Travel Request document type: Non-Resident is "2"
+                    "docNo": onboardingRequest.travelRequestNo
+                }
+            })
+
+            if (res?.error) {
+                console.error("Error fetching onboarding request:", res.error);
+                return;
+            }
+
+            console.log('res', [...res?.value])
+            downloadFileFromBase64(res?.value, "Introductory Letter");
+        } catch (e) {
+            console.error("Error loading onboarding request:", e.message);
+        }
+    }
+
+    const renderTabContent = () => {
+        switch (activeTab) {
+            case "profile-attachments":
+                return <Attachments onboardingRequest={onboardingRequest} profile={profile} />;
+            case "dependants":
+                return (
+                    <DependantsTab
+                        dependants={dependants}
+                        setDependants={setDependants}
+                        dependentDocuments={dependentDocuments}
+                    />
+                );
+            case "profile-forms":
+                return (
+                    <div className="p-3">
+                        <button
+                            type="button"
+                            className="btn btn-outline-danger btn-sm me-4"
+                            title="Download attachment"
+                            onClick={() => (downLoadForm('getForm25'))}
+                        >
+                            Download Form 25
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => (downLoadForm('getForm28'))}
+                            className="btn btn-outline-danger btn-sm"
+                            title="Download attachment"
+                        >
+                            Download Form 28
+                        </button>
+                    </div>
+                );
+            default:
+                return null;
+        }
+    };
 
     return (
         <div className="col-md-12">
@@ -51,6 +134,7 @@ export default function OnboardingTabs({
                             })}
                             onClick={() => setActiveTab(tab.id)}
                             role="tab"
+                            aria-selected={activeTab === tab.id}
                         >
                             {tab.label}
                         </button>
@@ -59,27 +143,9 @@ export default function OnboardingTabs({
             </ul>
 
             <div className="tab-content">
-                {activeTab === "profile-attachments" && (
-                    <div className="tab-pane fade show active">
-                        <Attachments onboardingRequest={onboardingRequest} profile={profile}/>
-                    </div>
-                )}
-
-                {activeTab === "dependants" && (
-                    <div className="tab-pane fade show active">
-                        <DependantsTab
-                            dependants={dependants}
-                            setDependants={setDependants}
-                            dependentDocuments={dependentDocuments}
-                        />
-                    </div>
-                )}
-
-                {activeTab === "gallery" && (
-                    <div className="tab-pane fade show active p-3" id="gallery">
-                        <p className="text-muted">No content in gallery yet.</p>
-                    </div>
-                )}
+                <div className="tab-pane fade show active">
+                    {renderTabContent()}
+                </div>
             </div>
         </div>
     );

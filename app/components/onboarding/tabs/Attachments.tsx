@@ -31,17 +31,10 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
         });
     }, []);
 
-    // Handle success messages with timeout
-    const showSuccessMessage = useCallback((message: string) => {
-        setSuccessMessage(message);
-        const timer = setTimeout(() => setSuccessMessage(''), 2000);
-        return () => clearTimeout(timer);
-    }, []);
-
     const manageAttachment = useCallback(async (attachmentData: ProfileAttachment) => {
         setLoading(true);
         try {
-            const res = await createResource('travelAttachments', {
+            const res = await createResource('profileAttachments', {
                 data: attachmentData
             });
 
@@ -56,7 +49,7 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
                 //     ...prev,
                 //     attachments: [...prev.attachments, savedFile],
                 // }));
-                showSuccessMessage("Saved!");
+                Swal.fire('Success', "Document uploaded successfully", 'success');
             } else {
                 throw new Error("No attachment was saved. Please try again.");
             }
@@ -66,7 +59,7 @@ export default function DependantsTab({onboardingRequest, profile}: {onboardingR
         } finally {
             setLoading(false);
         }
-    }, [showSuccessMessage]);
+    }, []);
 
     const handleFileUpload = useCallback(async (file: File, documentCode) => {
         try {

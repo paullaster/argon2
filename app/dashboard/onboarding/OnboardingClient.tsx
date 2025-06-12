@@ -1,120 +1,144 @@
 "use client";
 
-import {useCallback, useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 import { useSession } from "next-auth/react";
 import { getResource } from "@/app/lib/api/http";
 import { toast } from "react-toastify";
 import OnboardingTabs from "@/app/components/onboarding/OnboardingTabs";
-
-interface Dependant {
-    name: string;
-    relation: string;
-    countryOfOrigin: string;
-    dob?: string;
-    gender?: string;
-}
+import { Dependant, OnboardingRequest, Profile } from "@/app/types/profiles";
+import Skeleton from "react-loading-skeleton";
+import "react-loading-skeleton/dist/skeleton.css";
 
 export default function OnboardingClient() {
     const { setBreadcrumb } = useBreadcrumb();
-    const { data: session, status } = useSession();
+    const { data: session, status: sessionStatus } = useSession();
     const [dependants, setDependants] = useState<Dependant[]>([]);
-    const [travelRequests, setTravelRequests] = useState<any[]>([]);
-    const [onboardingRequest, setOnboardingRequest] = useState<Record<string, any>>({});
+    const [onboardingRequest, setOnboardingRequest] = useState<OnboardingRequest>({
+        travelRequestNo: '',
+        currentStage: '',
+        stageDocumentChecklist: [],
+    });
+    const [loading, setLoading] = useState(true);
 
-    const profile = session?.user?.profile;
+    const profile = session?.user?.profile as Profile | undefined;
     const profileNo = profile?.no || "";
     const profileType = profile?.type || "";
 
+    // Set breadcrumb on mount
     useEffect(() => {
         setBreadcrumb([
             { label: "Dashboard", path: "/dashboard" },
-            { label: "Onboarding", path: "/dashboard/Onboarding" },
+            { label: "Onboarding", path: "/dashboard/onboarding" },
         ]);
     }, [setBreadcrumb]);
 
-
+    // Fetch all required data
     useEffect(() => {
+        if (!profileNo) {
+            if (sessionStatus === "authenticated") {
+                setLoading(false);
+            }
+            return;
+        }
+
+        const fetchData = async () => {
+            try {
+                setLoading(true);
+                await Promise.all([
+                    fetchDependants(),
+                    fetchOnboardingRequest(),
+                ]);
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
         const fetchOnboardingRequest = async () => {
             try {
-                const employeeNo = profileNo;
-
-                if (!employeeNo) return;
-
                 const res = await getResource("nonResidentOnboarding", {
                     params: {
-                        filters: { employeeNo: employeeNo },
+                        filters: { employeeNo: profileNo },
                         $expand: "*",
                     },
                 });
 
-
                 if (res?.error) {
-                    console.error("Error fetching onboarding request:", res.error);
-                    return;
+                    throw new Error(res.error.message);
                 }
 
-                console.log('res', [...res?.value])
-                setOnboardingRequest(prevState => ({...prevState, ...res.value.at(0)}));
-            } catch (error: any) {
-                console.error("Error loading onboarding request:", error.message);
+                setOnboardingRequest(res.value?.at(0) || {});
+            } catch (error) {
+                console.error("Error fetching onboarding request:", error);
+                toast.error("Failed to load onboarding data");
             }
         };
-        const fetchDependants = async () => {
-            if (!profileNo) return;
 
+        const fetchDependants = async () => {
             try {
                 const res = await getResource('profileDependants', {
-                    params: {
-                        filters: {
-                            profileNo: profileNo
-                        }
-                    }
-                })
-                console.log('dependants', res)
-                if (res && Array.isArray(res?.value)) {
-                    setDependants(prevState => ([...prevState, ...res?.value]));
-                } else {
-                    console.warn("Failed to load dependants:", res?.error);
+                    params: { filters: { profileNo } }
+                });
+
+                if (res?.error) {
+                    throw new Error(res.error.message);
+                }
+
+                if (Array.isArray(res?.value)) {
+                    setDependants(res.value);
                 }
             } catch (error) {
                 console.error("Error fetching dependants:", error);
+                toast.error("Failed to load dependants");
             }
         };
 
-        const fetchVisitorTravelRequests = async () => {
-            if (!profileNo || profileType !== "Visitor") return;
+        fetchData();
+    }, [profileNo, profileType, sessionStatus]);
 
-            try {
-                const res = await getResource("travelRequests", {
-                    params: {
-                        filters: {
-                            travellerNo: profileNo,
-                        },
-                    },
-                });
-
-                if (res.error) {
-                    console.warn("Error fetching travel requests:", res.error);
-                    toast.error(res.error.message);
-                } else {
-                    setTravelRequests([...res.value]);
-                }
-            } catch (error: any) {
-                console.error("Error fetching travel requests!", error.message);
-            }
-        };
-
-        fetchDependants();
-        fetchVisitorTravelRequests();
-        fetchOnboardingRequest()
-    }, [status, profileNo, profileType]);
+    if (loading || sessionStatus === "loading") {
+        return (
+            <div className="page-content">
+                <div className="container-xxl">
+                    <div className="row mt-4">
+                        <div className="col-12">
+                            <div className="card">
+                                <div className="card-body">
+                                    <Skeleton height={40} className="mb-4" />
+                                    <div className="d-flex gap-4 mb-4">
+                                        <Skeleton width={120} height={40} />
+                                        <Skeleton width={120} height={40} />
+                                        <Skeleton width={120} height={40} />
+                                    </div>
+                                    <div className="row">
+                                        <div className="col-md-6">
+                                            <Skeleton height={300} />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <Skeleton height={300} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="page-content">
             <div className="container-xxl">
                 <div className="row mt-4">
-                    <OnboardingTabs dependants={dependants} setDependants={setDependants} onboardingRequest={onboardingRequest} profile={profile}/>
+                    <OnboardingTabs
+                        dependants={dependants}
+                        setDependants={setDependants}
+                        onboardingRequest={onboardingRequest}
+                        profile={profile}
+                    />
                 </div>
             </div>
         </div>

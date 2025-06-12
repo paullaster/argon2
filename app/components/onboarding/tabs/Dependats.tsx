@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { Trash2, User } from "lucide-react";
 import Swal from "sweetalert2";
 import CustomModal from "../../modals/CustomModal";
 import DependantForm from "../../profile/tabs/DependantForm";
 import SanitizedDataTable from "../../tables/SanitizedDataTable";
-import { formatDate } from "@/app/utils/dateFormats";
-import {codeUnit, createResource} from "@/app/lib/api/http";
-import {downloadFileFromBase64} from "@/app/utils/downloadBas64";
+import { codeUnit, createResource } from "@/app/lib/api/http";
+import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
 import { Dependant } from "@/app/types/profiles";
+import SectionLoader from "@/app/components/loaders/SectionLoader";
 
 interface ProfileAttachment {
     no: string;
@@ -21,63 +21,73 @@ interface ProfileAttachment {
     relatedRecordId: string;
 }
 
+interface DependentDocument {
+    // Define the structure of your dependentDocuments prop
+    [key: string]: any;
+}
 
-export default function Attachments({
-                                          dependants,
-                                          setDependants,
-                                          dependentDocuments,
-                                          requestDocNo,
-                                      }: {
+interface AttachmentsProps {
     dependants: Dependant[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
-    dependentDocuments;
-    requestDocNo: String;
-}) {
+    dependentDocuments: DependentDocument[];
+    requestDocNo: string;
+}
+
+const initialDependantState: Dependant = {
+    name: "",
+    relation: "",
+    countryOfOrigin: "",
+    dob: "",
+    gender: "",
+    id: "",
+    lineNo: 0,
+    profileNo: ""
+};
+
+export default function Attachments({
+                                        dependants,
+                                        setDependants,
+                                        dependentDocuments,
+                                        requestDocNo,
+                                    }: AttachmentsProps) {
     const { data: session } = useSession();
     const [showModal, setShowModal] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
-    const [newDependant, setNewDependant] = useState<Dependant>({
-        name: "",
-        relation: "",
-        countryOfOrigin: "",
-        dob: "",
-        gender: "",
-        id: ""
-    });
+    const [newDependant, setNewDependant] = useState<Dependant>(initialDependantState);
+    const [loading, setLoading] = useState(false);
 
     const profileNo = session?.user?.profile?.no;
 
     const handleNewFieldChange = (field: keyof Dependant, value: string) => {
-        setNewDependant({ ...newDependant, [field]: value });
+        setNewDependant(prev => ({ ...prev, [field]: value }));
     };
 
-    const refreshDependants = async () => {
+    const refreshDependants = useCallback(async () => {
         if (!profileNo) return;
         try {
-            const res = await fetch(
-                `/api/bc/users/dependants?employeeNo=${profileNo}`
-            );
+            const res = await fetch(`/api/bc/users/dependants?employeeNo=${profileNo}`);
             const result = await res.json();
             if (res.ok && Array.isArray(result?.data?.value)) {
                 setDependants(result.data.value);
             } else {
-                console.warn("❗ Failed to reload dependants:", result?.error);
+                console.warn("Failed to reload dependants:", result?.error);
+                throw new Error(result?.error?.message || "Failed to load dependants");
             }
         } catch (error) {
-            console.error("❌ Error fetching updated dependants:", error);
+            console.error("Error fetching updated dependants:", error);
+            Swal.fire("Error", "Failed to refresh dependants", "error");
         }
-    };
+    }, [profileNo, setDependants]);
 
-    const handleSaveDependant = async () => {
+    const handleSaveDependant = useCallback(async () => {
         if (!profileNo) return;
 
-        const payload = {
+        const payload: Dependant = {
             ...newDependant,
             profileNo,
         };
 
         try {
-            setIsSaving(true);
+            setLoading(true);
             const res = await fetch("/api/bc/users/dependants/create", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -86,240 +96,118 @@ export default function Attachments({
 
             const result = await res.json();
 
-            if (!res.ok || result.error || result.rawResponse?.error) {
-                const message =
-                    result.rawResponse?.error?.message ||
-                    result.error?.message ||
-                    result.message ||
-                    "Failed to save dependant.";
-
-                console.error("❌ API Error:", result);
-
-                await Swal.fire({
-                    icon: "error",
-                    title: "Failed to Save Dependant",
-                    text: message,
-                });
-                return;
+            if (!res.ok) {
+                const errorMessage = result.error?.message || "Failed to save dependant";
+                throw new Error(errorMessage);
             }
 
             await refreshDependants();
             setShowModal(false);
-            setNewDependant({
-                name: "",
-                relation: "",
-                countryOfOrigin: "",
-                dob: "",
-                gender: "",
-                id: ""
-            });
-
-            Swal.fire({
-                icon: "success",
-                title: "Success",
-                text: "Dependant saved successfully.",
-            });
-        } catch (error: any) {
-            console.error("❌ Unexpected error:", error);
-            Swal.fire("Error", error?.message || "Something went wrong", "error");
+            setNewDependant(initialDependantState);
+            Swal.fire("Success", "Dependant saved successfully", "success");
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Something went wrong";
+            Swal.fire("Error", message, "error");
         } finally {
-            setIsSaving(false);
+            setLoading(false);
         }
-    };
+    }, [newDependant, profileNo, refreshDependants]);
 
-    const removeDependant = useCallback(
-        async (index: number) => {
-            const dependant = dependants[index];
+    const removeDependant = useCallback(async (index: number) => {
+        const dependant = dependants[index];
+        if (!dependant?.profileNo || dependant.lineNo === undefined) return;
 
-            if (
-                !dependant ||
-                !dependant.profileNo ||
-                dependant.lineNo === undefined
-            ) {
-                return;
-            }
+        const confirmed = await Swal.fire({
+            title: "Are you sure?",
+            text: `Delete ${dependant.name}?`,
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+        });
 
-            const confirmed = await Swal.fire({
-                title: "Are you sure?",
-                text: `Do you want to delete ${dependant.name}?`,
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#d33",
-                cancelButtonColor: "#3085d6",
-                confirmButtonText: "Yes, delete it!",
+        if (!confirmed.isConfirmed) return;
+
+        try {
+            const res = await fetch("/api/bc/users/dependants/delete", {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    profileNo: dependant.profileNo,
+                    lineNo: dependant.lineNo,
+                }),
             });
 
-            if (confirmed.isConfirmed) {
-                try {
-                    const res = await fetch("/api/bc/users/dependants/delete", {
-                        method: "DELETE",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            profileNo: dependant.profileNo,
-                            lineNo: dependant.lineNo,
-                        }),
-                    });
+            const result = await res.json();
 
-                    const result = await res.json();
-
-                    if (!res.ok || result.error) {
-                        // Display the actual API error message
-                        const errorMessage =
-                            result.error?.message ||
-                            result.message ||
-                            "Failed to delete dependant";
-                        return Swal.fire(
-                            "Error",
-                            errorMessage, // This will show the API's error message
-                            "error"
-                        );
-                    }
-
-                    const updated = dependants.filter((_, i) => i !== index);
-                    setDependants(updated);
-                    Swal.fire("Deleted!", "The dependant has been removed.", "success");
-                } catch (err) {
-                    console.error("Delete error:", err);
-                    Swal.fire("Error", "Something went wrong while deleting.", "error");
-                }
+            if (!res.ok) {
+                throw new Error(result.error?.message || "Failed to delete dependant");
             }
-        },
-        [dependants, setDependants]
-    );
 
+            setDependants(prev => prev.filter((_, i) => i !== index));
+            Swal.fire("Deleted!", "Dependant removed successfully", "success");
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Deletion failed";
+            Swal.fire("Error", message, "error");
+        }
+    }, [dependants, setDependants]);
 
-    const downLoadForm = async (dependent) => {
-        try{
+    const downloadForm = useCallback(async (dependant: Dependant) => {
+        try {
+            setLoading(true);
             const res = await codeUnit('getForm28', {
                 data: {
-                    "docNo": requestDocNo,
-                    "employeeNo": profileNo,
-                    "dependantLineNo": dependent.lineNo
+                    docNo: requestDocNo,
+                    employeeNo: profileNo,
+                    dependantLineNo: dependant.lineNo
                 }
-            })
+            });
 
             if (res.error) {
                 throw new Error(res.error.message);
             }
             downloadFileFromBase64(res?.value, "Form28");
-        } catch (e) {
-            console.error("Error loading onboarding request:", e.message);
-            Swal.fire('Error', e.message, 'error')
-        }
-    }
-
-    const columns = useMemo(
-        () => [
-            {
-                name: "Name",
-                selector: (row: Dependant) => row.name,
-                sortable: true,
-            },
-            {
-                name: "Relationship",
-                selector: (row: Dependant) => row.relation,
-                sortable: true,
-            },
-            {
-                name: "Nationality",
-                selector: (row: Dependant) => row.countryOfOrigin,
-                sortable: true,
-            },
-            {
-                name: "Gender",
-                selector: (row: Dependant) => row.gender ?? "-",
-            },
-            {
-                name: "Upload Attachment",
-                cell: (row: Dependant, index: number) => (
-                    <div className="">
-                        <input
-                            type="file"
-                            accept=".pdf,.jpg,.jpeg,.png"
-                            className="form-control form-control-sm"
-                            placeholder="Add attachment"
-                            onChange={(e) => handleFileChange(e, row)}
-                        />
-                    </div>
-                ),
-                ignoreRowClick: true,
-            },
-            {
-                name: "Upload Attachment",
-                cell: (row: Dependant, index: number) => (
-                    <button
-                        type="button"
-                        onClick={() => (downLoadForm(row))}
-                        className="btn btn-outline-danger btn-sm"
-                        title="Download attachment"
-                    >
-                        Download Form 28
-                    </button>
-                ),
-                ignoreRowClick: true,
-            },
-            {
-                name: "Action",
-                cell: (_: Dependant, index: number) => (
-                    <button
-                        className="btn btn-sm btn-primary"
-                        onClick={() => removeDependant(index)}
-                        title="Delete"
-                    >
-                        <Trash2 size={16} />
-                    </button>
-                ),
-                ignoreRowClick: true,
-                width: "100px",
-            },
-        ],
-        [removeDependant]
-    );
-
-    const manageAttachment = useCallback(async (attachmentData: ProfileAttachment) => {
-        setIsSaving(true);
-        try {
-            const res = await createResource('travelAttachments', {
-                data: attachmentData
-            });
-
-            if (res.error) {
-                throw new Error(res.error.message);
-            }
-
-            if (res) {
-                Swal.fire("Success", "Document Uploaded successfully", "success");
-            } else {
-                throw new Error("No attachment was saved. Please try again.");
-            }
         } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Error saving attachment";
+            const message = error instanceof Error ? error.message : "Download failed";
             Swal.fire('Error', message, 'error');
         } finally {
-            setIsSaving(false);
+            setLoading(false);
         }
-    }, []);
+    }, [requestDocNo, profileNo]);
 
-    // Memoized file conversion utility
     const fileToBase64 = useCallback((file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.readAsDataURL(file);
             reader.onload = () => resolve(reader.result as string);
-            reader.onerror = (error) => reject(error);
+            reader.onerror = error => reject(error);
         });
     }, []);
 
-    const handleFileUpload = useCallback(async (file: File, dependant) => {
+    const manageAttachment = useCallback(async (attachmentData: ProfileAttachment) => {
+        setLoading(true);
+        try {
+            const res = await createResource('travelAttachments', {
+                data: attachmentData
+            });
+
+            if (res.error) throw new Error(res.error.message);
+            if (!res) throw new Error("Attachment not saved");
+
+            Swal.fire("Success", "Document uploaded successfully", "success");
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Upload failed";
+            Swal.fire('Error', message, 'error');
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const handleFileUpload = useCallback(async (file: File, dependant: Dependant) => {
         try {
             const base64String = await fileToBase64(file);
             const base64Data = base64String.split(",")[1];
-
-            console.log('dependant info', dependant)
-
-            if (!base64Data) {
-                throw new Error("Invalid file data");
-            }
+            if (!base64Data) throw new Error("Invalid file data");
 
             await manageAttachment({
                 no: "",
@@ -330,39 +218,103 @@ export default function Attachments({
                 relatedRecordId: dependant.id,
             });
         } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "File upload failed";
+            const message = error instanceof Error ? error.message : "Upload failed";
             Swal.fire("Error", message, "error");
         }
-    }, [fileToBase64, manageAttachment,]);
+    }, [fileToBase64, manageAttachment]);
 
-
-    const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, document: Dependant) => {
+    const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, dependant: Dependant) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        await handleFileUpload(file, document);
+        await handleFileUpload(file, dependant);
     }, [handleFileUpload]);
 
+    const columns = useMemo(() => [
+        {
+            name: "Name",
+            selector: (row: Dependant) => row.name,
+            sortable: true,
+        },
+        {
+            name: "Relationship",
+            selector: (row: Dependant) => row.relation,
+            sortable: true,
+        },
+        {
+            name: "Nationality",
+            selector: (row: Dependant) => row.countryOfOrigin,
+            sortable: true,
+        },
+        {
+            name: "Gender",
+            selector: (row: Dependant) => row.gender ?? "-",
+        },
+        {
+            name: "Upload Attachment",
+            cell: (row: Dependant) => (
+                <input
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    className="form-control form-control-sm"
+                    onChange={(e) => handleFileChange(e, row)}
+                    disabled={loading}
+                />
+            ),
+            ignoreRowClick: true,
+        },
+        {
+            name: "Form 28",
+            cell: (row: Dependant) => (
+                <button
+                    type="button"
+                    onClick={() => downloadForm(row)}
+                    className="btn btn-outline-danger btn-sm"
+                    disabled={loading}
+                >
+                    {loading && <SectionLoader size={16} />}
+                    Download Form 28
+                </button>
+            ),
+            ignoreRowClick: true,
+        },
+        {
+            name: "Action",
+            cell: (_: unknown, index: number) => (
+                <button
+                    className="btn btn-sm btn-primary"
+                    onClick={() => removeDependant(index)}
+                    title="Delete"
+                    disabled={loading}
+                >
+                    <Trash2 size={16} />
+                </button>
+            ),
+            ignoreRowClick: true,
+            width: "100px",
+        },
+    ], [handleFileChange, downloadForm, removeDependant, loading, loading]);
+
     return (
-        <>
-            <div className="card">
-                <div className="card-header d-flex justify-content-between align-items-center">
-                    <h4 className="card-title mb-0">Dependants</h4>
-                    <button
-                        className="btn btn-sm btn-danger"
-                        onClick={() => setShowModal(true)}
-                    >
-                        + Add Dependant
-                    </button>
-                </div>
-                <div className="card-body pt-2">
-                    <SanitizedDataTable
-                        title=""
-                        columns={columns}
-                        data={dependants}
-                        loading={false}
-                        searchPlaceholder="Search dependants..."
-                    />
-                </div>
+        <div className="card">
+            <div className="card-header d-flex justify-content-between align-items-center">
+                <h4 className="card-title mb-0">Dependants</h4>
+                <button
+                    className="btn btn-sm btn-danger"
+                    onClick={() => setShowModal(true)}
+                    disabled={loading}
+                >
+                    + Add Dependant
+                </button>
+            </div>
+
+            <div className="card-body pt-2">
+                <SanitizedDataTable
+                    title=""
+                    columns={columns}
+                    data={dependants}
+                    loading={false}
+                    searchPlaceholder="Search dependants..."
+                />
             </div>
 
             <CustomModal
@@ -377,9 +329,9 @@ export default function Attachments({
                     onChange={handleNewFieldChange}
                     onSave={handleSaveDependant}
                     onCancel={() => setShowModal(false)}
-                    loading={isSaving}
+                    loading={loading}
                 />
             </CustomModal>
-        </>
+        </div>
     );
 }

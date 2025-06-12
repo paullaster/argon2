@@ -4,17 +4,7 @@ import React, { useState, useMemo } from "react";
 import classNames from "classnames";
 import Attachments from "./tabs/Attachments";
 import DependantsTab from "./tabs/Dependats";
-import {Dependant, Profile} from "@/app/types/profiles";
-
-interface OnboardingRequest {
-    stageDocumentChecklist?: Array<{
-        documentIDCode: string;
-        [key: string]: any;
-    }>;
-    travelRequestNo?: string;
-    no?: string;
-    [key: string]: any;
-}
+import {Dependant, OnboardingRequest, Profile} from "@/app/types/profiles";
 
 interface Tab {
     id: string;

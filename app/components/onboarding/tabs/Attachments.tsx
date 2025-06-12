@@ -6,6 +6,8 @@ import Swal from "sweetalert2";
 import { codeUnit, createResource } from "@/app/lib/api/http";
 import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
 import { Profile } from "@/app/types/profiles";
+import SectionLoader from "@/app/components/loaders/SectionLoader";
+import Skeleton from "react-loading-skeleton";
 
 interface ProfileAttachment {
     no: string;
@@ -97,6 +99,7 @@ export default function DependantsTab({ onboardingRequest, profile }: Dependants
 
     const downloadForm = async ( fileName: string) => {
         try {
+            setLoading(true)
             const res = await codeUnit("getForm25", {
                 data: {
                     "docNo": onboardingRequest.travelRequestNo,
@@ -112,6 +115,8 @@ export default function DependantsTab({ onboardingRequest, profile }: Dependants
             const message = error instanceof Error ? error.message : "Failed to download file";
             console.error("Error downloading file:", message);
             Swal.fire('Error', message, 'error');
+        } finally {
+            setLoading(false)
         }
     };
 
@@ -120,7 +125,7 @@ export default function DependantsTab({ onboardingRequest, profile }: Dependants
     return (
         <div className="card">
             <div className="card-body pt-2">
-                <div className="d-flex justify-content-between">
+                <div className="d-flex justify-content-between mb-3">
                     <p>{onboardingRequest.currentStage}</p>
                     <button
                         type="button"
@@ -129,6 +134,7 @@ export default function DependantsTab({ onboardingRequest, profile }: Dependants
                         onClick={handleDownloadForm25}
                         disabled={loading}
                     >
+                        {loading && <SectionLoader size={16} classes={'button-icon'} />}
                         Download Form 25
                     </button>
                 </div>

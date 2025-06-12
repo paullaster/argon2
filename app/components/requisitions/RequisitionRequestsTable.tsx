@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import { EyeIcon, Pencil } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "@/app/utils/dateFormats";
-import { decodeValue, formatNumber } from "@/app/utils/helpers";
+import { decodeValue, formatCurrency } from "@/app/utils/helpers";
 import RequisitionForm from "@/app/components/requisitions/forms/RequisitionForm";
 import CustomModal from "@/app/components/modals/CustomModal";
 import FormInput from "@/app/components/inputs/FormInput";
@@ -20,6 +20,48 @@ interface FilterState {
     category: string;
     orderDate: string | null;
 }
+
+interface OrderDateFilterProps {
+  disabled: boolean;
+  value: string | null;
+  onChange: (date: string | null) => void;
+}
+
+const OrderDateFilter = ({ disabled, value, onChange }: OrderDateFilterProps) => (
+  <div className="d-flex ps-2">
+    <FormInput
+      type="date"
+      id="orderDate"
+      placeholder="Order Date"
+      value={value || ""}
+      onChange={(value) => onChange(value || null)}
+      disabled={disabled}
+      styles="mb-0"
+    />
+  </div>
+);
+
+interface CategoryFilterProps {
+  disabled: boolean;
+  value: string;
+  onChange: (category: string) => void;
+}
+
+const CategoryFilter = ({ disabled, value, onChange }: CategoryFilterProps) => (
+  <div className="d-flex">
+    <select
+      className="form-select"
+      disabled={disabled}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      <option value="all">All Categories</option>
+      <option value="User Requisition">User Requisition</option>
+      <option value="Purchase Requisition">Purchase Requisition</option>
+      <option value="Store Requisition">Store Requisition</option>
+    </select>
+  </div>
+);
 
 export default function RequisitionRequestsTable({ data, loading, onRefresh }: RequisitionRequestsTableProps) {
     const [filters, setFilters] = useState<FilterState>({
@@ -78,7 +120,7 @@ export default function RequisitionRequestsTable({ data, loading, onRefresh }: R
         {
             name: "Amount",
             selector: (row: Record<string, any>) =>
-              `${row.currencyCode || "KES"} ${formatNumber(row.amount)}`,
+              `${formatCurrency(row.amount, row.currencyCode)}`,
         },
         {
             name: "Order Date",
@@ -191,45 +233,3 @@ export default function RequisitionRequestsTable({ data, loading, onRefresh }: R
       </>
     );
 }
-
-interface OrderDateFilterProps {
-    disabled: boolean;
-    value: string | null;
-    onChange: (date: string | null) => void;
-}
-
-const OrderDateFilter = ({ disabled, value, onChange }: OrderDateFilterProps) => (
-  <div className="d-flex ps-2">
-      <FormInput
-        type="date"
-        id="orderDate"
-        placeholder="Order Date"
-        value={value || ""}
-        onChange={(value) => onChange(value || null)}
-        disabled={disabled}
-        styles="mb-0"
-      />
-  </div>
-);
-
-interface CategoryFilterProps {
-    disabled: boolean;
-    value: string;
-    onChange: (category: string) => void;
-}
-
-const CategoryFilter = ({ disabled, value, onChange }: CategoryFilterProps) => (
-  <div className="d-flex">
-      <select
-        className="form-select"
-        disabled={disabled}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-          <option value="all">All Categories</option>
-          <option value="User Requisition">User Requisition</option>
-          <option value="Purchase Requisition">Purchase Requisition</option>
-          <option value="Store Requisition">Store Requisition</option>
-      </select>
-  </div>
-);

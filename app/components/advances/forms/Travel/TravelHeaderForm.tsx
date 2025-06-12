@@ -6,6 +6,7 @@ import { TravelRequest } from "../../../../types/travel";
 import { getResource } from "../../../../lib/api/http";
 import FormSelect from "../../../../components/inputs/FormSelect";
 import FormInput from "../../../../components/inputs/FormInput";
+import FormSwitch from "@/app/components/inputs/FormSwitch";
 
 // Constants moved outside the component
 const TRAVEL_TYPES = [
@@ -197,29 +198,18 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
 
           {requiredFields.includes('annualTrip') && formData.citizenNonCitizen === 'Non-Citizen' && (
             <div className="col-md-4">
-              <label className="form-label d-block">
-                Annual Trip <span className="text-danger">*</span>
-              </label>
-              <div className="form-check form-switch">
-                <input
-                    className="form-check-input"
-                    type="checkbox"
-                    id="annualTripSwitch"
-                    checked={formData.annualTrip}
-                    onChange={(e) => {
-                      const isAnnual = e.target.checked;
-                      onFormChange('annualTrip', isAnnual);
-                      if (isAnnual) {
-                        onFormChange('purposeOfTravel', '');
-                      }
-                    }}
-                    disabled={isReadOnly}
-                  />
-
-                <label className="form-check-label" htmlFor="annualTripSwitch">
-                  {formData.annualTrip ? 'Yes' : 'No'}
-                </label>
-              </div>
+              <FormSwitch
+                label="Annual Trip"
+                id="annualTrip"
+                value={formData.annualTrip}
+                onChange={(value) => {
+                  onFormChange('annualTrip', value);
+                  if (value) {
+                    onFormChange('purposeOfTravel', '');
+                  }
+                }}
+                disabled={isReadOnly}
+              />
             </div>
           )}
 

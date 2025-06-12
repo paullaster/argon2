@@ -65,7 +65,7 @@ export default function SidebarBrand() {
         <span className={isCollapsed ? "d-none" : ""}>
           {theme === "light" ? (
             <Image
-              src="/assets/images/logo-light.png"
+              src="/assets/images/logo-light.svg"
               alt="logo-light"
               width={140}
               height={40}

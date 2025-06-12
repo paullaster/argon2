@@ -129,10 +129,10 @@ export default function LandingPage() {
       >
         <div className="container-fluid d-flex justify-content-between align-items-center px-4">
           <Image
-            src="/assets/images/logo-light.png"
+            src="/assets/images/logo-light.svg"
             alt="Logo"
-            width={120}
-            height={50}
+            width={140}
+            height={40}
           />
           <button
             className="btn btn-danger d-flex align-items-center gap-2"

@@ -36,6 +36,30 @@ export default function SkeletonDataTable({
     return values.includes(search.toLowerCase());
   });
 
+  interface SearchInputProps {
+    value: string;
+    onChange: (value: string) => void;
+    placeholder: string;
+    disabled: boolean;
+  }
+
+  const SearchInput = ({ value, onChange, placeholder, disabled }: SearchInputProps) => (
+    <div className="position-relative">
+      <Search
+        className="position-absolute top-50 start-0 translate-middle-y ms-2 text-muted"
+        size={16}
+      />
+      <input
+        type="text"
+        className="form-control ps-4"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+      />
+    </div>
+  );
+
   const handleExportCSV = () => {
     if (!title || !session?.user?.profile?.number) return;
 
@@ -112,28 +136,3 @@ export default function SkeletonDataTable({
     </div>
   );
 }
-
-// Sub-components for better organization
-interface SearchInputProps {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-  disabled: boolean;
-}
-
-const SearchInput = ({ value, onChange, placeholder, disabled }: SearchInputProps) => (
-  <div className="position-relative me-2">
-    <Search
-      className="position-absolute top-50 start-0 translate-middle-y ms-2 text-muted"
-      size={16}
-    />
-    <input
-      type="text"
-      className="form-control ps-4"
-      placeholder={placeholder}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      disabled={disabled}
-    />
-  </div>
-);

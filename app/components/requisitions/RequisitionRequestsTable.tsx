@@ -17,7 +17,7 @@ interface RequisitionRequestsTableProps {
 
 interface FilterState {
   search: string;
-  category: string;
+  status: string;
   orderDate: string | null;
 }
 
@@ -32,7 +32,7 @@ const OrderDateFilter = ({
   value,
   onChange,
 }: OrderDateFilterProps) => (
-  <div className="d-flex ps-2">
+  <div className="d-flex">
     <FormInput
       type="date"
       id="orderDate"
@@ -45,13 +45,13 @@ const OrderDateFilter = ({
   </div>
 );
 
-interface CategoryFilterProps {
+interface StatusFilterProps {
   disabled: boolean;
   value: string;
   onChange: (category: string) => void;
 }
 
-const CategoryFilter = ({ disabled, value, onChange }: CategoryFilterProps) => (
+const StatusFilter = ({ disabled, value, onChange }: StatusFilterProps) => (
   <div className="d-flex">
     <select
       className="form-select"
@@ -59,10 +59,10 @@ const CategoryFilter = ({ disabled, value, onChange }: CategoryFilterProps) => (
       value={value}
       onChange={(e) => onChange(e.target.value)}
     >
-      <option value="all">All Categories</option>
-      <option value="User Requisition">User Requisition</option>
-      <option value="Purchase Requisition">Purchase Requisition</option>
-      <option value="Store Requisition">Store Requisition</option>
+      <option value="all">All Statuses</option>
+      <option value="Open">Open</option>
+      <option value="Pending Approval">Pending Approval</option>
+      <option value="Released">Released</option>
     </select>
   </div>
 );
@@ -74,7 +74,7 @@ export default function RequisitionRequestsTable({
 }: RequisitionRequestsTableProps) {
   const [filters, setFilters] = useState<FilterState>({
     search: "",
-    category: "all",
+    status: "all",
     orderDate: null,
   });
   const [requisitionNo, setRequisitionNo] = useState<string | null>(null);
@@ -87,10 +87,10 @@ export default function RequisitionRequestsTable({
         .toLowerCase()
         .includes(filters.search.toLowerCase());
 
-      // Category filter
-      const matchesCategory =
-        filters.category === "all" ||
-        decodeValue(item.documentType) === filters.category;
+      // Status filter
+      const matchesStatus =
+        filters.status === "all" ||
+        decodeValue(item.status) === filters.status;
 
       // Order date filter
       const matchesOrderDate =
@@ -98,7 +98,7 @@ export default function RequisitionRequestsTable({
         new Date(item.orderDate).toDateString() ===
           new Date(filters.orderDate).toDateString();
 
-      return matchesSearch && matchesCategory && matchesOrderDate;
+      return matchesSearch && matchesStatus && matchesOrderDate;
     });
   }, [data, filters]);
 
@@ -151,25 +151,25 @@ export default function RequisitionRequestsTable({
       selector: (row: Record<string, any>) => row.RequestedForName,
     },
     {
-      name: "Category",
+      name: "Status",
       cell: (row: Record<string, any>) => {
-        const documentType = decodeValue(row.documentType);
+        const status = decodeValue(row.status);
 
         const badgeClasses = {
-          "User Requisition": "badge bg-info-subtle text-info",
-          "Store Requisition": "badge bg-success-subtle text-success",
-          "Purchase Requisition": "badge bg-warning-subtle text-warning",
+          Open: "badge bg-info-subtle text-info",
+          Released: "badge bg-success-subtle text-success",
+          "Pending Approval": "badge bg-warning-subtle text-warning",
         };
 
         const iconClasses = {
-          "User Requisition": "fas fa-user me-1",
-          "Store Requisition": "fas fa-store me-1",
-          "Purchase Requisition": "fas fa-cart-shopping me-1",
+          Open: "fas fa-folder-open me-1",
+          Released: "fas fa-check-circle me-1",
+          "Pending Approval": "fas fa-clock me-1",
         };
 
         return (
-          <span className={badgeClasses[documentType]}>
-            <i className={iconClasses[documentType]} /> {documentType}
+          <span className={badgeClasses[status]}>
+            <i className={iconClasses[status]} /> {status}
           </span>
         );
       },
@@ -208,10 +208,10 @@ export default function RequisitionRequestsTable({
         value={filters.orderDate}
         onChange={(date) => handleFilterChange("orderDate", date)}
       />
-      <CategoryFilter
+      <StatusFilter
         disabled={loading}
-        value={filters.category}
-        onChange={(category) => handleFilterChange("category", category)}
+        value={filters.status}
+        onChange={(category) => handleFilterChange("status", category)}
       />
     </>
   );

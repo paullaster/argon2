@@ -14,28 +14,24 @@ export default function TabbedRequisitionRequests({
   isLoading,
   onRefresh,
 }: Props) {
-  const openRequisitions = useMemo(() => {
-    return records.filter((item) => item.status === "Open");
+  const userRequisitions = useMemo(() => {
+    return records.filter((item) => decodeValue(item.documentType) === "User Requisition");
   }, [records]);
 
-  const pendingApprovalRequisitions = useMemo(() => {
+  const storeRequisitions = useMemo(() => {
     return records.filter(
-      (item) => decodeValue(item.status) === "Pending Approval"
+      (item) => decodeValue(item.documentType) === "Store Requisition"
     );
   }, [records]);
 
-  const releasedRequisitions = useMemo(() => {
-    return records.filter((item) => item.status === "Released");
+  const purchaseRequisitions = useMemo(() => {
+    return records.filter((item) => decodeValue(item.documentType) === "Purchase Requisition");
   }, [records]);
 
   const tabData = [
-    { key: "open", label: "Open", data: openRequisitions },
-    {
-      key: "pending-approval",
-      label: "Pending Approval",
-      data: pendingApprovalRequisitions,
-    },
-    { key: "released", label: "Released", data: releasedRequisitions },
+    { key: "user", label: "User Requisitions", data: userRequisitions },
+    { key: "store", label: "Store Requisitions", data: storeRequisitions },
+    { key: "purchase", label: "Purchase Requisitions", data: purchaseRequisitions },
   ];
 
   return (

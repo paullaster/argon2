@@ -5,11 +5,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { codeUnit, getResource } from "../../../lib/api/http";
 import { ToastContainer } from "react-toastify";
 import {
+  CircleCheckIcon,
+  Clock,
+  FolderOpen,
   Layers,
   PlusCircle,
-  ShoppingCartIcon,
-  Store,
-  User,
 } from "lucide-react";
 import SummaryCards from "../../../components/cards/SummaryCards";
 import CustomModal from "../../../components/modals/CustomModal";
@@ -20,9 +20,15 @@ import Swal from "sweetalert2";
 
 interface Statistics {
   totalRequisitions: number;
-  totalUserRequisitions: number;
-  totalPurchaseRequisitions: number;
-  totalStoreRequisitions: number;
+  totalOpenUserRequisitions: number;
+  totalOpenPurchaseRequisitions: number;
+  totalOpenStoreRequisitions: number;
+  totalPendingApprovalUserRequisitions: number;
+  totalPendingApprovalPurchaseRequisitions: number;
+  totalPendingApprovalStoreRequisitions: number;
+  totalReleasedUserRequisitions: number;
+  totalReleasedPurchaseRequisitions: number;
+  totalReleasedStoreRequisitions: number;
 }
 
 export default function RequisitionClient() {
@@ -33,21 +39,27 @@ export default function RequisitionClient() {
 
   const [statistics, setStatistics] = useState<Statistics>({
     totalRequisitions: 0,
-    totalUserRequisitions: 0,
-    totalPurchaseRequisitions: 0,
-    totalStoreRequisitions: 0,
+    totalOpenUserRequisitions: 0,
+    totalOpenPurchaseRequisitions: 0,
+    totalOpenStoreRequisitions: 0,
+    totalPendingApprovalUserRequisitions: 0,
+    totalPendingApprovalPurchaseRequisitions: 0,
+    totalPendingApprovalStoreRequisitions: 0,
+    totalReleasedUserRequisitions: 0,
+    totalReleasedPurchaseRequisitions: 0,
+    totalReleasedStoreRequisitions: 0,
   });
 
   const fetchRequisitions = useCallback(
-    async (documentType?: string) => {
+    async (status?: string) => {
       setIsLoading(true);
       try {
         let filters = `contains(requestedByFor, '${
           session?.user?.profile?.no || ""
         }')`;
 
-        if (documentType) {
-          filters += ` and documentType eq '${documentType}'`;
+        if (status) {
+          filters += ` and status eq '${status}'`;
         }
 
         const res = await getResource("requisitions", {
@@ -105,36 +117,36 @@ export default function RequisitionClient() {
   const cards = useMemo(
     () => [
       {
-        title: "User Requisitions",
-        value: statistics.totalUserRequisitions,
-        description: "User Requisitions",
-        icon: <User size={28} />,
-        bgColorClass: "bg-light-success",
-        textColorClass: "text-success",
-        onClick: async () => {
-          await fetchRequisitions("User Requisition");
-        },
-      },
-      {
-        title: "Store Requisitions",
-        value: statistics.totalStoreRequisitions,
-        description: "Store Requisitions",
-        icon: <Store size={28} />,
-        bgColorClass: "bg-light-warning",
-        textColorClass: "text-warning",
-        onClick: async () => {
-          await fetchRequisitions("Store Requisition");
-        },
-      },
-      {
-        title: "Purchase Requisitions",
-        value: statistics.totalPurchaseRequisitions,
-        description: "Purchase Requisitions",
-        icon: <ShoppingCartIcon size={28} />,
+        title: "Open Requisitions",
+        value: (Number(statistics.totalOpenUserRequisitions) + Number(statistics.totalOpenStoreRequisitions) + Number(statistics.totalOpenPurchaseRequisitions)),
+        description: "Open Requisitions",
+        icon: <FolderOpen size={28} />,
         bgColorClass: "bg-light-info",
         textColorClass: "text-info",
         onClick: async () => {
-          await fetchRequisitions("Purchase Requisition");
+          await fetchRequisitions("Open");
+        },
+      },
+      {
+        title: "Pending Requisitions",
+        value: (Number(statistics.totalPendingApprovalUserRequisitions) + Number(statistics.totalPendingApprovalStoreRequisitions) + Number(statistics.totalPendingApprovalPurchaseRequisitions)),
+        description: "Pending Requisitions",
+        icon: <Clock size={28} />,
+        bgColorClass: "bg-light-warning",
+        textColorClass: "text-warning",
+        onClick: async () => {
+          await fetchRequisitions("Pending Approval");
+        },
+      },
+      {
+        title: "Released Requisitions",
+        value: (Number(statistics.totalReleasedUserRequisitions) + Number(statistics.totalReleasedStoreRequisitions) + Number(statistics.totalReleasedPurchaseRequisitions)),
+        description: "Released Requisitions",
+        icon: <CircleCheckIcon size={28} />,
+        bgColorClass: "bg-light-success",
+        textColorClass: "text-success",
+        onClick: async () => {
+          await fetchRequisitions("Released");
         },
       },
       {
@@ -142,20 +154,14 @@ export default function RequisitionClient() {
         value: statistics.totalRequisitions,
         description: "Total Requisitions",
         icon: <Layers size={28} />,
-        bgColorClass: "bg-light-warning",
-        textColorClass: "text-warning",
+        bgColorClass: "bg-light-primary",
+        textColorClass: "text-primary",
         onClick: async () => {
           await fetchRequisitions();
         },
       },
     ],
-    [
-      fetchRequisitions,
-      statistics.totalPurchaseRequisitions,
-      statistics.totalRequisitions,
-      statistics.totalStoreRequisitions,
-      statistics.totalUserRequisitions,
-    ]
+    [fetchRequisitions, statistics.totalOpenPurchaseRequisitions, statistics.totalOpenStoreRequisitions, statistics.totalOpenUserRequisitions, statistics.totalPendingApprovalPurchaseRequisitions, statistics.totalPendingApprovalStoreRequisitions, statistics.totalPendingApprovalUserRequisitions, statistics.totalReleasedPurchaseRequisitions, statistics.totalReleasedStoreRequisitions, statistics.totalReleasedUserRequisitions, statistics.totalRequisitions]
   );
 
   return (

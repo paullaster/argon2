@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from "react";
 import { Download, XCircle } from "lucide-react";
 import Swal from "sweetalert2";
-import { codeUnit, createResource } from "@/app/lib/api/http";
+import {codeUnit, createResource, deleteResource} from "@/app/lib/api/http";
 import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
 import { Profile } from "@/app/types/profiles";
 import SectionLoader from "@/app/components/loaders/SectionLoader";
@@ -30,6 +30,8 @@ interface DependantsTabProps {
         stageDocumentChecklist?: StageDocumentChecklistItem[];
     };
     profile: Profile;
+    uploadedAttachments?: Record<string, any>;
+    onSubmit: () => void;
 }
 
 const fileToBase64 = (file: File): Promise<string> => {
@@ -41,7 +43,7 @@ const fileToBase64 = (file: File): Promise<string> => {
     });
 };
 
-export default function DependantsTab({ onboardingRequest, profile }: DependantsTabProps) {
+export default function DependantsTab({ onboardingRequest, profile, uploadedAttachments, onSubmit}: DependantsTabProps) {
     const [loading, setLoading] = useState(false);
 
     const manageAttachment = useCallback(async (attachmentData: ProfileAttachment) => {
@@ -60,6 +62,8 @@ export default function DependantsTab({ onboardingRequest, profile }: Dependants
             } else {
                 throw new Error("No attachment was saved. Please try again.");
             }
+
+            onSubmit()
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Error saving attachment";
             Swal.fire('Error', message, 'error');
@@ -120,6 +124,32 @@ export default function DependantsTab({ onboardingRequest, profile }: Dependants
         }
     };
 
+    const handleDownload = async(base64, fileName) => {
+        downloadFileFromBase64(base64, fileName);
+    }
+
+    const handleDelete = async (docId) => {
+        try {
+            setLoading(true)
+            const res = await deleteResource("profileAttachments", {
+                data: { keyID: docId },
+                primaryKey: ['keyID']
+            });
+
+            if (res.error) {
+                throw new Error(res.error.message);
+            }
+
+            Swal.fire('Deleted', "Document deleted successfully", 'success');
+            onSubmit();
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Failed to download file";
+            Swal.fire('Error', message, 'error');
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const handleDownloadForm25 = () => downloadForm('Form 25');
 
     return (
@@ -139,74 +169,61 @@ export default function DependantsTab({ onboardingRequest, profile }: Dependants
                     </button>
                 </div>
 
-                {onboardingRequest.stageDocumentChecklist?.map((item) => (
-                    <div key={item.documentIDCode} className="mb-4 row">
-                        <div className="col-md-4">
-                            <p className="card-title">{item.description}</p>
-                            <div>
-                                <input
-                                    type="file"
-                                    disabled={loading}
-                                    accept=".pdf,.jpg,.jpeg,.png"
-                                    className="form-control form-control-sm"
-                                    onChange={(e) => handleFileChange(e, item.documentIDCode)}
-                                />
-                            </div>
-                        </div>
+                {onboardingRequest.stageDocumentChecklist?.map((item) => {
+                    const documentAttachments = uploadedAttachments[item.documentIDCode] || [];
 
-                        <div className="col-md-8">
-                            <p className="">Upload {item.description}</p>
-                            <div className="d-flex gap-2">
-                                <div className="mb-2">
-                                    <div className="btn-group">
-                                        <button
-                                            type="button"
-                                            onClick={() => console.log('Download file')}
-                                            className="btn btn-outline-danger btn-sm"
-                                            title="Download attachment"
-                                            disabled={loading}
-                                        >
-                                            Download File
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => console.log('Delete file')}
-                                            className="btn btn-danger dropdown-toggle dropdown-toggle-split"
-                                            title="Delete attachment"
-                                            disabled={loading}
-                                        >
-                                            <span className="me-1">delete</span>
-                                            <XCircle size={16} />
-                                        </button>
-                                    </div>
-                                </div>
-                                <div className="mb-2">
-                                    <div className="btn-group">
-                                        <button
-                                            type="button"
-                                            onClick={() => console.log('Download file')}
-                                            className="btn btn-outline-danger btn-sm"
-                                            title="Download attachment"
-                                            disabled={loading}
-                                        >
-                                            Download File
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => console.log('Delete file')}
-                                            className="btn btn-danger dropdown-toggle dropdown-toggle-split"
-                                            title="Delete attachment"
-                                            disabled={loading}
-                                        >
-                                            <span className="me-1">delete</span>
-                                            <XCircle size={16} />
-                                        </button>
-                                    </div>
+                    return (
+                        <div key={item.documentIDCode} className="mb-4 row">
+                            <div className="col-md-4">
+                                <p className="card-title">{item.description}</p>
+                                <div>
+                                    <input
+                                        type="file"
+                                        disabled={loading}
+                                        accept=".pdf,.jpg,.jpeg,.png"
+                                        className="form-control form-control-sm"
+                                        onChange={(e) => handleFileChange(e, item.documentIDCode)}
+                                    />
                                 </div>
                             </div>
+
+                            <div className="col-md-8">
+                                <p className="">Upload {item.description}</p>
+                                {documentAttachments.length > 0 ? (
+                                    <div className="d-flex flex-wrap gap-2">
+                                        {documentAttachments.map((attachment) => (
+                                            <div key={attachment.id} className="mb-2">
+                                                <div className="btn-group">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDownload(attachment, item.documentIDCode)}
+                                                        className="btn btn-outline-danger btn-sm"
+                                                        title="Download attachment"
+                                                        disabled={loading}
+                                                    >
+                                                        {attachment.fileName || "Download File"}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDelete(attachment.keyID)}
+                                                        className="btn btn-danger dropdown-toggle dropdown-toggle-split"
+                                                        title="Delete attachment"
+                                                        disabled={loading}
+                                                    >
+                                                        <span className="me-1">delete</span>
+                                                        <XCircle size={16} />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="text-muted">No attachments uploaded yet</p>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
             </div>
         </div>
     );

@@ -16,6 +16,8 @@ export default function OnboardingTabs({
                                            setDependants,
                                            onboardingRequest,
                                            profile,
+                                           uploadedAttachments,
+                                           onSubmit
                                        }: OnboardingTabsProps) {
     const [activeTab, setActiveTab] = useState<string>("profile-attachments");
 
@@ -42,6 +44,8 @@ export default function OnboardingTabs({
                     <Attachments
                         onboardingRequest={onboardingRequest}
                         profile={profile}
+                        uploadedAttachments={uploadedAttachments}
+                        onSubmit={onSubmit}
                     />
                 );
             case "dependants":
@@ -89,4 +93,6 @@ interface OnboardingTabsProps {
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
     onboardingRequest: OnboardingRequest;
     profile: Profile;
+    uploadedAttachments: Record<string, any>;
+    onSubmit: () => void
 }

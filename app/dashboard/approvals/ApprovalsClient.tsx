@@ -15,7 +15,7 @@ export default function ApprovalsClient() {
         <div className="page-content dashboard-container p-3">
             <ToastContainer position="top-right" autoClose={5000} />
 
-            <ApprovalDataTableTable employeeNo={employee?.user?.profile?.number} />
+            <ApprovalDataTableTable employeeNo={employee?.user?.profile?.no} />
 
         </div>
     );

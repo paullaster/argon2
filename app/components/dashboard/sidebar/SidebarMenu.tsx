@@ -54,12 +54,15 @@ export default function SidebarMenu() {
               status: "Open",
               approverID: profile.no,
             },
-            $count: true,
           },
         });
 
-        setApprovalCount(res["@odata.count"] || 0);
-      } catch (error) {
+        if (res.error) {
+          throw new Error(res.error.message);
+        }
+
+        setApprovalCount(res.value.length);
+      } catch (error: any) {
         console.error("Failed to fetch approval count:", error);
       }
     };

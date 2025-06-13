@@ -289,17 +289,6 @@ export default function OtherAdvancesClient() {
     />
   );
 
-  const renderModalContent = () => (
-    <div className="row">
-      <div className="col-md-12">
-        <OperationalAdvanceForm
-          closeModalHandler={handleCloseModal}
-          openSettlmentModalFactory={handleSetSelectedRow}
-        />
-      </div>
-    </div>
-  );
-
   return (
     <>
       <div className="page-content dashboard-container p-3">
@@ -342,7 +331,14 @@ export default function OtherAdvancesClient() {
           size="xl"
           titleIcon={<Wallet size={18} className="text-white" />}
         >
-          {renderModalContent()}
+          <div className="row">
+            <div className="col-md-12">
+              <OperationalAdvanceForm
+                closeModalHandler={handleCloseModal}
+                openSettlmentModalFactory={handleSetSelectedRow}
+              />
+            </div>
+          </div>
         </CustomModal>
 
         <CustomModal

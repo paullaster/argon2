@@ -43,9 +43,6 @@ export default function SidebarMenu() {
     }
   };
 
-  // const isGroupActive = (prefix: string) =>
-  //   !loading && currentPath.startsWith(prefix) && currentPath !== "/dashboard";
-
   useEffect(() => {
     if (!profile?.no || isExternalUser) return;
 

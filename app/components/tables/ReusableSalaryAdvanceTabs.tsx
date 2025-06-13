@@ -145,7 +145,6 @@ export default function ReusableSalaryAdvanceTabs({
     }
 
     const advancesByImprestStatus = Map.groupBy(data, ({ imprestStatus }) => decodeValue(imprestStatus));
-    console.log(advancesByImprestStatus)
     return {
       open: advancesByImprestStatus.get("Draft") || [],
       pending: advancesByImprestStatus.get("Pending") || [],

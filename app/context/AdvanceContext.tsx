@@ -196,7 +196,7 @@ function AdvanceReducer(state: AdvanceState, action: ReducerFunctionActionType) 
                 ...state,
                 selectedAdvanceLineForViewAccountingDetails: action.payload,
             }
-        };
+        }
         case 'SET_SHOW_ASSOCIATED_TRAVEL_REQUEST_CONTROL': {
             return {
                 ...state,
@@ -329,7 +329,6 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
                 '$filter': `no eq '${session?.user?.profile?.no}' and ${query}`,
             }
         });
-        console.log('imprest count: ', imprest);
         dispatcher({
             type: 'PATCH_ADVANCE_TYPES_DISABLE_STATUS',
             payload: {

@@ -154,8 +154,8 @@ export default function RequisitionClient() {
         value: statistics.totalRequisitions,
         description: "Total Requisitions",
         icon: <Layers size={28} />,
-        bgColorClass: "bg-light-primary",
-        textColorClass: "text-primary",
+        bgColorClass: "bg-light-warning",
+        textColorClass: "text-secondary",
         onClick: async () => {
           await fetchRequisitions();
         },

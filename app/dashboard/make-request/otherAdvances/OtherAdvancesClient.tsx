@@ -14,8 +14,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { FormData } from "../../../types/advance";
-// import { getResource } from "../../../lib/api/http";
-// import Swal from "sweetalert2";
 import { useMySetups } from "../../../context/SetupContext";
 import { useAdvance } from "../../../context/AdvanceContext";
 import AdvanceSettlement from "../../../components/advances/forms/AdvanceSettlement";
@@ -28,13 +26,35 @@ const ReusableSalaryAdvanceTabs = dynamic(
   { ssr: false }
 );
 
-export default function OtherAdvancesClient() {
-  const [activeStatusTab] = useState<string>("open");
+type Placement = "right" | "top" | "bottom" | "left";
 
-  const [placement, setPlacement] = useState<
-    "right" | "top" | "bottom" | "left"
-  >("top");
+const DEFAULT_FORM_DATA = {
+  imprestType: "",
+  Purpose: "",
+  amountToPayHeader: null,
+  currencyCode: "KES",
+  paymentMethod: "",
+  cashCollectionDate: "",
+  cashHours: "",
+  idPassportNumber: "",
+  accountNo: "",
+  bankNo: "",
+  branch: "",
+  swiftCode: "",
+  phoneNo: "",
+  accountName: "",
+  no: "",
+  imprestStatus: "",
+  status: "",
+};
+
+export default function OtherAdvancesClient() {
+  // State management
+  const [activeStatusTab] = useState<string>("open");
+  const [placement, setPlacement] = useState<Placement>("top");
   const [showModal, setShowModal] = useState(false);
+
+  // Context hooks
   const { setBreadcrumb } = useBreadcrumb();
   const { fetchSetups } = useMySetups();
   const {
@@ -54,27 +74,74 @@ export default function OtherAdvancesClient() {
     fetchAdvances,
     fetchAdvanceLines,
   } = actions;
+
   const { actions: loaderActions, loading } = usePageLoader();
   const { dispatcher: loaderDispatcher } = loaderActions;
   const searchParams = useSearchParams();
   const advanceNo = searchParams?.get("advanceNo");
 
+  // Card data
+  const cards = [
+    {
+      title: "Open",
+      value: `${advanceCounts?.open} Open`,
+      description: "Open Advances",
+      icon: <FileClock size={28} />,
+      bgColorClass: "bg-light-info",
+      textColorClass: "text-info",
+    },
+    {
+      title: "Approvals",
+      value: `${advanceCounts?.pending} Pending`,
+      description: "Pending Approval",
+      icon: <ClipboardList size={28} />,
+      bgColorClass: "bg-light-warning",
+      textColorClass: "text-warning",
+    },
+    {
+      title: "Approved",
+      value: `${advanceCounts?.released} Approved`,
+      description: "Released Advances",
+      icon: <BadgeCheck size={28} />,
+      bgColorClass: "bg-light-success",
+      textColorClass: "text-success",
+    },
+    {
+      title: "Total",
+      value: `${advanceCounts?.total} Total`,
+      description: "Total Requests",
+      icon: <Layers3 size={28} />,
+      bgColorClass: "bg-light-warning",
+      textColorClass: "text-secondary",
+    },
+  ];
+
+  // Handlers
+  const resetAdvanceState = useCallback(() => {
+    setShowModal(false);
+    dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: DEFAULT_FORM_DATA });
+    dispatcher({
+      type: "ADVANCE_CREATION_STATUSES",
+      payload: { isNew: false, isEditing: false, setForView: false },
+    });
+  }, [dispatcher]);
+
   const handleSetSelectedRow = useCallback(
-    async function (advance: FormData | null = null, ...args: any) {
+    async (advance: FormData | null = null, ...args: any) => {
+      loaderDispatcher({
+        type: "PATCH_LOADING_STATE",
+        payload: { loading: true, message: "" },
+      });
+
       if (advance) {
-        loaderDispatcher({
-          type: "PATCH_LOADING_STATE",
-          payload: {
-            loading: true,
-            message: "",
-          },
-        });
         await handleFetchingSetup();
         await fetchLineSetup();
+
         dispatcher({
           type: "OPEN_EXISTING_ADVANCE",
           payload: advance,
         });
+
         dispatcher({
           type: "ADVANCE_CREATION_STATUSES",
           payload: {
@@ -83,116 +150,37 @@ export default function OtherAdvancesClient() {
             setForView: true,
           },
         });
+
         if (args.length && args[0].length) {
           const [isSettlement] = args[0];
           if (isSettlement) {
-            dispatcher({
-              type: "SET_SETTLEMENT_MODAL",
-              payload: true,
-            });
-            loaderDispatcher({
-              type: "PATCH_LOADING_STATE",
-              payload: {
-                loading: false,
-                message: "",
-              },
-            });
+            dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
             await fetchAdvanceLines(advance?.no, true);
           }
         } else {
           setShowModal(true);
-          loaderDispatcher({
-            type: "PATCH_LOADING_STATE",
-            payload: {
-              loading: false,
-              message: "",
-            },
-          });
         }
       } else {
-        setShowModal(false);
-        dispatcher({
-          type: "OPEN_EXISTING_ADVANCE",
-          payload: {
-            imprestType: "",
-            Purpose: "",
-            amountToPayHeader: null,
-            currencyCode: "KES",
-            paymentMethod: "",
-            cashCollectionDate: "",
-            cashHours: "",
-            idPassportNumber: "",
-            accountNo: "",
-            bankNo: "",
-            branch: "",
-            swiftCode: "",
-            phoneNo: "",
-            accountName: "",
-            no: "",
-            imprestStatus: "",
-            status: "",
-          },
-        });
-        dispatcher({
-          type: "ADVANCE_CREATION_STATUSES",
-          payload: { isNew: false, isEditing: false, setForView: false },
-        });
-        loaderDispatcher({
-          type: "PATCH_LOADING_STATE",
-          payload: {
-            loading: false,
-            message: "",
-          },
-        });
+        resetAdvanceState();
       }
-    }, [dispatcher, fetchLineSetup, handleFetchingSetup, loaderDispatcher, fetchAdvanceLines]
+
+      loaderDispatcher({
+        type: "PATCH_LOADING_STATE",
+        payload: { loading: false, message: "" },
+      });
+    },
+    [loaderDispatcher, handleFetchingSetup, fetchLineSetup, dispatcher, fetchAdvanceLines, resetAdvanceState]
   );
 
-  useEffect(() => {
-    if (advanceNo && advanceData.length) {
-      const advance = advanceData.find((a) => a.no === advanceNo);
-      if (advance) {
-        handleSetSelectedRow(advance as FormData);
-      }
-    }
-  }, [advanceNo, advanceData, handleSetSelectedRow]);
-
-  const handleChangePlacement = (newPlacement: typeof placement) => {
+  const handleChangePlacement = (newPlacement: Placement) => {
     setPlacement(newPlacement);
     localStorage.setItem("advancePlacement", newPlacement);
   };
 
   const handleSettlementClosing = () => {
-    dispatcher({
-      type: "SET_SETTLEMENT_MODAL",
-      payload: false,
-    });
-    dispatcher({
-      type: "OPEN_EXISTING_ADVANCE",
-      payload: {
-        imprestType: "",
-        Purpose: "",
-        amountToPayHeader: null,
-        currencyCode: "KES",
-        paymentMethod: "",
-        cashCollectionDate: "",
-        cashHours: "",
-        idPassportNumber: "",
-        accountNo: "",
-        bankNo: "",
-        branch: "",
-        swiftCode: "",
-        phoneNo: "",
-        accountName: "",
-        no: "",
-        imprestStatus: "",
-        status: "",
-      },
-    });
-    dispatcher({
-      type: "SET_EXISTING_ADVANCE_LINES",
-      payload: [],
-    });
+    dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: false });
+    dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: DEFAULT_FORM_DATA });
+    dispatcher({ type: "SET_EXISTING_ADVANCE_LINES", payload: [] });
     dispatcher({
       type: "ADVANCE_CREATION_STATUSES",
       payload: { isNew: false, isEditing: false, setForView: false },
@@ -212,10 +200,7 @@ export default function OtherAdvancesClient() {
       type: "SET_ACCOUNTING_LINES_FOR_SELECTED_ADVANCE_LINE_TO_VIEW_SETTLEMENT_DETAILS",
       payload: [],
     });
-    dispatcher({
-      type: "SET_SETTLEMENT_MODAL",
-      payload: true,
-    });
+    dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
   };
 
   const handleNewRequestClick = async () => {
@@ -227,73 +212,19 @@ export default function OtherAdvancesClient() {
     });
     setShowModal(true);
   };
-  const handleCloseModal = () => {
-    dispatcher({
-      type: "OPEN_EXISTING_ADVANCE",
-      payload: {
-        imprestType: "",
-        Purpose: "",
-        amountToPayHeader: null,
-        currencyCode: "KES",
-        paymentMethod: "",
-        cashCollectionDate: "",
-        cashHours: "",
-        idPassportNumber: "",
-        accountNo: "",
-        bankNo: "",
-        branch: "",
-        swiftCode: "",
-        phoneNo: "",
-        accountName: "",
-        no: "",
-        imprestStatus: "",
-        status: "",
-      },
-    });
-    dispatcher({
-      type: "ADVANCE_CREATION_STATUSES",
-      payload: { isNew: false, isEditing: false, setForView: false },
-    });
-    setShowModal(false);
-    (async () => {
-      await fetchAdvances();
-    })();
+
+  const handleCloseModal = async () => {
+    resetAdvanceState();
+    await fetchAdvances();
   };
 
-  const cards = [
-    {
-      title: "Open",
-      value: `${advanceCounts?.open} Open`,
-      description: "Open Advances",
-      icon: <FileClock size={28} />,
-      bgColorClass: "bg-light-warning",
-      textColorClass: "text-warning",
-    },
-    {
-      title: "Approvals",
-      value: `${advanceCounts?.pending} Pending`,
-      description: "Pending Approval",
-      icon: <ClipboardList size={28} />,
-      bgColorClass: "bg-light-success",
-      textColorClass: "text-success",
-    },
-    {
-      title: "Approved",
-      value: `${advanceCounts?.released} Approved`,
-      description: "Released Advances",
-      icon: <BadgeCheck size={28} />,
-      bgColorClass: "bg-light-info",
-      textColorClass: "text-info",
-    },
-    {
-      title: "Total",
-      value: `${advanceCounts?.total} Total`,
-      description: "Total Requests",
-      icon: <Layers3 size={28} />,
-      bgColorClass: "bg-light-warning",
-      textColorClass: "text-secondary",
-    },
-  ];
+  // Effects
+  useEffect(() => {
+    if (advanceNo && advanceData.length) {
+      const advance = advanceData.find((a) => a.no === advanceNo);
+      if (advance) handleSetSelectedRow(advance as FormData);
+    }
+  }, [advanceNo, advanceData, handleSetSelectedRow]);
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -302,11 +233,9 @@ export default function OtherAdvancesClient() {
   }, [fetchAdvances, fetchSetups]);
 
   useEffect(() => {
-    const saved = localStorage.getItem("advancePlacement") as
-      | typeof placement
-      | null;
-    if (saved && saved !== placement) {
-      setPlacement(saved);
+    const savedPlacement = localStorage.getItem("advancePlacement") as Placement | null;
+    if (savedPlacement && savedPlacement !== placement) {
+      setPlacement(savedPlacement);
     }
   }, [placement]);
 
@@ -314,20 +243,19 @@ export default function OtherAdvancesClient() {
     setBreadcrumb([
       { label: "Dashboard", path: "/dashboard" },
       { label: "Make Request", path: "/dashboard/make-request" },
-      {
-        label: "Advance Requests",
-        path: "/dashboard/make-request/advance requests",
-      },
+      { label: "Advance Requests", path: "/dashboard/make-request/advance requests" },
     ]);
   }, [setBreadcrumb]);
 
   useEffect(() => {
-    fetchAdvanceLines(formData?.no);
+    if (formData?.no) fetchAdvanceLines(formData.no);
   }, [formData?.no, fetchAdvanceLines]);
 
   useEffect(() => {
     fetchImprestsPendingSettlement();
   }, [fetchImprestsPendingSettlement]);
+
+  // Render functions
   const renderSummary = () => (
     <SummaryCards
       title="Advance Requests"
@@ -338,11 +266,7 @@ export default function OtherAdvancesClient() {
       actionButton={
         <button
           className="btn bg-danger text-white btn-md"
-          disabled={
-            findObjectFromArray(advanceTypes, "key", "Other")?.disabled
-              ? true
-              : false
-          }
+          disabled={!!findObjectFromArray(advanceTypes, "key", "Other")?.disabled}
           onClick={handleNewRequestClick}
         >
           <i className="fa fa-plus me-1" />
@@ -350,6 +274,30 @@ export default function OtherAdvancesClient() {
         </button>
       }
     />
+  );
+
+  const renderTabs = () => (
+    <ReusableSalaryAdvanceTabs
+      key={activeStatusTab}
+      data={advanceData}
+      loading={loading}
+      initialTab={activeStatusTab}
+      refetch={fetchAdvances}
+      setSelectedRowHandler={(advance: FormData, ...args: any) =>
+        handleSetSelectedRow(advance, args)
+      }
+    />
+  );
+
+  const renderModalContent = () => (
+    <div className="row">
+      <div className="col-md-12">
+        <OperationalAdvanceForm
+          closeModalHandler={handleCloseModal}
+          openSettlmentModalFactory={handleSetSelectedRow}
+        />
+      </div>
+    </div>
   );
 
   return (
@@ -366,18 +314,7 @@ export default function OtherAdvancesClient() {
             <>
               <div className="col-lg-3">{renderSummary()}</div>
               <div className="col-lg-9">
-                <div className="card h-100 p-2">
-                  <ReusableSalaryAdvanceTabs
-                    key={activeStatusTab}
-                    data={advanceData}
-                    loading={loading}
-                    initialTab={activeStatusTab}
-                    refetch={fetchAdvances}
-                    setSelectedRowHandler={(advance: FormData, ...args: any) =>
-                      handleSetSelectedRow(advance, args)
-                    }
-                  />
-                </div>
+                <div className="card h-100 p-2">{renderTabs()}</div>
               </div>
             </>
           )}
@@ -385,39 +322,17 @@ export default function OtherAdvancesClient() {
           {placement === "right" && (
             <>
               <div className="col-lg-9">
-                <div className="card h-100 p-2">
-                  <ReusableSalaryAdvanceTabs
-                    key={activeStatusTab}
-                    data={advanceData}
-                    loading={loading}
-                    initialTab={activeStatusTab}
-                    refetch={fetchAdvances}
-                    setSelectedRowHandler={(advance: FormData, ...args: any) =>
-                      handleSetSelectedRow(advance, args)
-                    }
-                  />
-                </div>
+                <div className="card h-100 p-2">{renderTabs()}</div>
               </div>
               <div className="col-lg-3">{renderSummary()}</div>
             </>
           )}
 
-          {placement === "top" || placement === "bottom" ? (
+          {(placement === "top" || placement === "bottom") && (
             <div className="col-12">
-              <div className="card h-100 p-2">
-                <ReusableSalaryAdvanceTabs
-                  key={activeStatusTab}
-                  data={advanceData}
-                  loading={loading}
-                  initialTab={activeStatusTab}
-                  refetch={fetchAdvances}
-                  setSelectedRowHandler={(advance: FormData, ...args: any) =>
-                    handleSetSelectedRow(advance, args)
-                  }
-                />
-              </div>
+              <div className="card h-100 p-2">{renderTabs()}</div>
             </div>
-          ) : null}
+          )}
         </div>
 
         <CustomModal
@@ -427,34 +342,29 @@ export default function OtherAdvancesClient() {
           size="xl"
           titleIcon={<Wallet size={18} className="text-white" />}
         >
-          <div className="row">
-            <div className="col-md-12">
-              <OperationalAdvanceForm
-                closeModalHandler={handleCloseModal}
-                openSettlmentModalFactory={handleSetSelectedRow}
-              />
-            </div>
-          </div>
+          {renderModalContent()}
+        </CustomModal>
+
+        <CustomModal
+          show={showAdvannceSettlementForm}
+          onClose={handleSettlementClosing}
+          title="Settle Advance"
+          titleIcon={<i className="las la-wallet fs-18" />}
+          size="xl"
+        >
+          <AdvanceSettlement closeSettlementDialog={handleSettlementClosing} />
+        </CustomModal>
+
+        <CustomModal
+          show={showAdvanceAccountedLineDetailsModal}
+          onClose={handleClosingAdvanceAccountedLineDetailsModal}
+          title="Acoounted Line Details"
+          titleIcon={<i className="las la-wallet fs-18" />}
+          size="xl"
+        >
+          <AdvanceSettlement />
         </CustomModal>
       </div>
-      <CustomModal
-        show={showAdvannceSettlementForm}
-        onClose={handleSettlementClosing}
-        title="Settle Advance"
-        titleIcon={<i className="las la-wallet fs-18" />}
-        size="xl"
-      >
-        <AdvanceSettlement closeSettlementDialog={handleSettlementClosing} />
-      </CustomModal>
-      <CustomModal
-        show={showAdvanceAccountedLineDetailsModal}
-        onClose={handleClosingAdvanceAccountedLineDetailsModal}
-        title="Acoounted Line Details"
-        titleIcon={<i className="las la-wallet fs-18" />}
-        size="xl"
-      >
-        <AdvanceSettlement />
-      </CustomModal>
     </>
   );
 }

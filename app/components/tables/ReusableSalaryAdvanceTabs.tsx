@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { GetColumnByType } from "../advances/AdvanceTableColumns";
 import { useAdvance } from "../../context/AdvanceContext";
 import { useMySetups } from "../../context/SetupContext";
-import { suggestImprestType } from "../../utils/helpers";
+import { decodeValue, suggestImprestType } from "../../utils/helpers";
 
 interface Props {
   data: Advance[];
@@ -17,17 +17,69 @@ interface Props {
   loading: boolean;
   initialTab?: string;
   refetch: (updatedStatus?: string) => void;
-  setSelectedRowHandler: (Advance: Advance | null) => void;
+  setSelectedRowHandler: (advance: Advance | null) => void;
 }
 
+interface TabDefinition {
+  key: string;
+  value: string;
+}
+
+interface StatusCounts {
+  [key: string]: number;
+  total: number;
+}
+
+const ADVANCE_TAB_DEFINITIONS: Record<AdvanceTypeKey, TabDefinition[]> = {
+  Other: [
+    { key: "open", value: "Open" },
+    { key: "pending", value: "Pending" },
+    { key: "rejected", value: "Rejected" },
+    { key: "released", value: "Released" },
+    { key: "issued", value: "Issued" },
+    { key: "pendingVerification", value: "Pending Verification" },
+    { key: "surrendered", value: "Surrendered" },
+    { key: "surrenderRejected", value: "Surrender Rejected" },
+    { key: "settled", value: "Settled" },
+  ],
+  Salary: [
+    { key: "open", value: "Open" },
+    { key: "pending", value: "Pending" },
+    { key: "released", value: "Released" },
+    { key: "disbursed", value: "Disbursed" },
+  ],
+};
+
+const VALID_INITIAL_TABS = [
+  "open",
+  "pending",
+  "released",
+  "disbursed",
+  "pendingVerification",
+  "surrenderRejected",
+  "surrendered",
+  "partiallySettled",
+  "Settled",
+  "Accounted",
+  "Rejected",
+];
+
+const TYPE_ICONS: Record<AdvanceTypeKey, any> = {
+  Salary: "fa-solid fa-money-bill",
+  Other: {
+    TRAVEL: "fa-solid fa-plane",
+    OPERATION: "fa-solid fa-gear",
+  },
+};
+
 export default function ReusableSalaryAdvanceTabs({
-  data,
-  selectedAdvance,
-  loading,
-  initialTab,
-  refetch,
-  setSelectedRowHandler,
-}: Props) {
+                                                    data,
+                                                    selectedAdvance,
+                                                    loading,
+                                                    initialTab,
+                                                    refetch,
+                                                    setSelectedRowHandler,
+                                                  }: Props) {
   const [activeTab, setActiveTab] = useState("open");
   const didSetInitialTab = useRef(false);
   const path = usePathname();
@@ -37,40 +89,16 @@ export default function ReusableSalaryAdvanceTabs({
 
   const isOtherAdvances = path.includes("otherAdvances");
   const advanceSet: AdvanceTypeKey = isOtherAdvances ? "Other" : "Salary";
-  const eventKeys = {
-    Other: [
-      { key: "open", value: "Open" },
-      { key: "pending", value: "Pending" },
-      { key: "rejected", value: "Rejected" },
-      { key: "released", value: "Released" },
-      { key: "issued", value: "Issued" },
-      { key: "pendingVerification", value: "Pending Verification" },
-      { key: "surrendered", value: "Surrendered" },
-      { key: "surrenderRejected", value: "Surrender Rejected" },
-      { key: "settled", value: "Settled" },
-    ],
-    Salary: [
-      { key: "open", value: "Open" },
-      { key: "pending", value: "Pending" },
-      { key: "released", value: "Released" },
-      { key: "disbursed", value: "Disbursed" },
-    ],
-  };
+  const eventKeys = ADVANCE_TAB_DEFINITIONS[advanceSet];
   const searchPlaceHolder = isOtherAdvances
     ? "Search advances..."
     : "Search salary advances...";
+
   const getTypeIcon = useCallback(
     (type: string, ...args: any) => {
-      const icons: Record<AdvanceTypeKey, any> = {
-        Salary: "fa-solid fa-money-bill",
-        Other: {
-          TRAVEL: "fa-solid fa-plane",
-          OPERATION: "fa-solid fa-gear",
-        },
-      };
       if (isOtherAdvances) {
         let passedImprestType = "";
-        for (const prop in icons[type]) {
+        for (const prop in TYPE_ICONS.Other) {
           if (args.length && args[0].length) {
             const [value] = args;
             const type = suggestImprestType(prop, value);
@@ -79,137 +107,85 @@ export default function ReusableSalaryAdvanceTabs({
             }
           }
         }
-        return icons["Other"][passedImprestType] || "fa-solid fa-file-alt";
+        return TYPE_ICONS.Other[passedImprestType] || "fa-solid fa-file-alt";
       }
-      return icons[type] || "fa-solid fa-file-alt";
+      return TYPE_ICONS[type] || "fa-solid fa-file-alt";
     },
     [isOtherAdvances]
   );
 
-  const columns = useMemo(() => {
-    return GetColumnByType(advanceSet, setSelectedRowHandler, {
-      currentTab: activeTab,
-      currencies,
-      imprestTypes,
-      getTypeIcon,
-    });
-  }, [
-    advanceSet,
-    setSelectedRowHandler,
-    activeTab,
-    getTypeIcon,
-    imprestTypes,
-    currencies,
-  ]);
+  const columns = useMemo(
+    () =>
+      GetColumnByType(advanceSet, setSelectedRowHandler, {
+        currentTab: activeTab,
+        currencies,
+        imprestTypes,
+        getTypeIcon,
+      }),
+    [advanceSet, setSelectedRowHandler, activeTab, getTypeIcon, imprestTypes, currencies]
+  );
 
   const filteredByStatus = useMemo(() => {
     const advanceByStatus = Map.groupBy(data, ({ status }) => status);
     const disbursed = data.filter((item) => item.disbursed === true);
-    let open = advanceByStatus.get("Open") || [];
-    let pending = advanceByStatus.get("Pending Approval") || [];
-    let released = advanceByStatus.get("Released") || [];
-    let settled = advanceByStatus.get("Settled") || [];
-    let rejected = advanceByStatus.get("Rejected") || [];
-    let surrenderRejected = advanceByStatus.get("Surrender Rejected") || [];
-    let issued = advanceByStatus.get("Issued") || [];
-    let pendingVerification =
-      advanceByStatus.get("Pending_x0020_Liquidation") || [];
-    let surrendered = advanceByStatus.get("Surrendered") || [];
 
-    if (isOtherAdvances) {
-      const advancesByImprestStatus = Map.groupBy(
-        data,
-        ({ imprestStatus }) => imprestStatus
-      );
-      open = advancesByImprestStatus.get("Draft") || [];
-      pending = advancesByImprestStatus.get("Pending") || [];
-      settled = advancesByImprestStatus.get("Settled") || [];
-      rejected = advancesByImprestStatus.get("Rejected") || [];
-      surrenderRejected =
-        advancesByImprestStatus.get("Surrender Rejected") || [];
-      issued = advancesByImprestStatus.get("Issued") || [];
-      pendingVerification =
-        advancesByImprestStatus.get("Pending_x0020_Liquidation") || [];
-      surrendered = advancesByImprestStatus.get("Surrendered") || [];
-      released = [
+    if (!isOtherAdvances) {
+      return {
+        open: advanceByStatus.get("Open") || [],
+        pending: advanceByStatus.get("Pending Approval") || [],
+        released: advanceByStatus.get("Released") || [],
+        settled: advanceByStatus.get("Settled") || [],
+        rejected: advanceByStatus.get("Rejected") || [],
+        surrenderRejected: advanceByStatus.get("Surrender Rejected") || [],
+        issued: advanceByStatus.get("Issued") || [],
+        pendingVerification: advanceByStatus.get("Pending_x0020_Liquidation") || [],
+        surrendered: advanceByStatus.get("Surrendered") || [],
+        disbursed,
+      };
+    }
+
+    const advancesByImprestStatus = Map.groupBy(data, ({ imprestStatus }) => decodeValue(imprestStatus));
+    console.log(advancesByImprestStatus)
+    return {
+      open: advancesByImprestStatus.get("Draft") || [],
+      pending: advancesByImprestStatus.get("Pending") || [],
+      settled: advancesByImprestStatus.get("Settled") || [],
+      rejected: advancesByImprestStatus.get("Rejected") || [],
+      surrenderRejected: advancesByImprestStatus.get("Surrender Rejected") || [],
+      issued: advancesByImprestStatus.get("Issued") || [],
+      pendingVerification: advancesByImprestStatus.get("Pending Liquidation") || [],
+      surrendered: advancesByImprestStatus.get("Accounted") || [],
+      released: [
         ...(advancesByImprestStatus.get("Approved") || []),
         ...(advancesByImprestStatus.get("Posted") || []),
         ...(advancesByImprestStatus.get("Pending Liquidation") || []),
         ...(advancesByImprestStatus.get("Liquidation Rejected") || []),
         ...(advancesByImprestStatus.get("Reversed") || []),
-      ];
-    }
-
-    return {
-      open,
-      pending,
-      released,
-      issued,
-      pendingVerification,
-      surrenderRejected,
-      surrendered,
-      rejected,
-      settled,
+      ],
       disbursed,
     };
   }, [data, isOtherAdvances]);
 
   useEffect(() => {
-    const statuses = [
-      "open",
-      "pending",
-      "released",
-      "issued",
-      "pendingVerification",
-      "surrenderRejected",
-      "surrendered",
-      "settled",
-      "rejected",
-      "disbursed",
-    ];
-    const counts = {
-      open: filteredByStatus.open.length,
-      pending: filteredByStatus.pending.length,
-      released: filteredByStatus.released.length,
-      pendingVerification: filteredByStatus.pendingVerification.length,
-      surrenderRejected: filteredByStatus.surrenderRejected.length,
-      surrendered: filteredByStatus.surrendered.length,
-      settled: filteredByStatus.settled.length,
-      rejected: filteredByStatus.rejected.length,
-      issued: filteredByStatus.issued.length,
-      disbursed: filteredByStatus.disbursed.length,
-      total: statuses.reduce(
-        (sum, status) => sum + filteredByStatus[status].length,
-        0
-      ),
-    };
+    const statusCounts = Object.entries(filteredByStatus).reduce(
+      (acc, [key, value]) => ({
+        ...acc,
+        [key]: value.length,
+        total: acc.total + value.length,
+      }),
+      { total: 0 } as StatusCounts
+    );
 
-    if (counts.total > 0) {
+    if (statusCounts.total > 0) {
       dispatcher({
         type: "SET_ADVANCES_COUNTS",
-        payload: counts,
+        payload: statusCounts,
       });
     }
   }, [filteredByStatus, dispatcher]);
 
   useEffect(() => {
-    if (
-      !didSetInitialTab.current &&
-      initialTab &&
-      [
-        "open",
-        "pending",
-        "released",
-        "disbursed",
-        "pendingVerification",
-        "surrenderRejected",
-        "surrendered",
-        "partiallySettled",
-        "Settled",
-        "Accounted",
-        "Rejected",
-      ].includes(initialTab)
-    ) {
+    if (!didSetInitialTab.current && initialTab && VALID_INITIAL_TABS.includes(initialTab)) {
       setActiveTab(initialTab);
       didSetInitialTab.current = true;
     }
@@ -219,37 +195,38 @@ export default function ReusableSalaryAdvanceTabs({
     if (isOtherAdvances) {
       fetchSetups(["imprestTypes"]);
     }
-  });
+  }, [isOtherAdvances, fetchSetups]);
+
+  const handleTabSelect = (key: string | null) => setActiveTab(key || "open");
+  const handleRefetch = (updatedStatus?: string) => {
+    setSelectedRowHandler(selectedAdvance);
+    refetch(updatedStatus);
+  };
 
   return (
     <div>
-      <Tabs activeKey={activeTab} onSelect={(k) => setActiveTab(k || "open")}>
-        {eventKeys[advanceSet].map((item) => {
-          return (
-            <Tab
-              eventKey={item.key}
-              key={item.key}
-              title={`${item.value} (${filteredByStatus[item.key].length})`}
-            >
-              <div className="pt-3">
-                <SkeletonDataTable
-                  columns={columns}
-                  data={filteredByStatus[item.key] || []}
-                  searchPlaceholder={searchPlaceHolder}
-                  loading={loading}
-                />
-              </div>
-            </Tab>
-          );
-        })}
+      <Tabs activeKey={activeTab} onSelect={handleTabSelect}>
+        {eventKeys.map(({ key, value }) => (
+          <Tab
+            eventKey={key}
+            key={key}
+            title={`${value} (${filteredByStatus[key]?.length || 0})`}
+          >
+            <div className="pt-3">
+              <SkeletonDataTable
+                columns={columns}
+                data={filteredByStatus[key] || []}
+                searchPlaceholder={searchPlaceHolder}
+                loading={loading}
+              />
+            </div>
+          </Tab>
+        ))}
       </Tabs>
 
       <AdvanceRequestAction
         advance={selectedAdvance}
-        refetch={(updatedStatus) => {
-          setSelectedRowHandler(selectedAdvance);
-          refetch(updatedStatus);
-        }}
+        refetch={handleRefetch}
         setSelectedRowHandlerCallback={setSelectedRowHandler}
         onCloseView={() => setSelectedRowHandler(null)}
       />

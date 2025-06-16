@@ -11,8 +11,8 @@ import "./datatable-custom.css";
 
 interface SkeletonDataTableProps {
   title?: string;
-  columns: any[]; // Consider defining a proper type for columns
-  data: any[]; // Consider defining a proper type for your data
+  columns: any[];
+  data: any[];
   filters?: React.ReactNode;
   actions?: React.ReactNode;
   searchPlaceholder?: string;
@@ -20,14 +20,14 @@ interface SkeletonDataTableProps {
 }
 
 export default function SkeletonDataTable({
-                                            title,
-                                            columns,
-                                            data,
-                                            filters,
-                                            actions,
-                                            searchPlaceholder = "Search...",
-                                            loading = false,
-                                          }: SkeletonDataTableProps) {
+  title,
+  columns,
+  data,
+  filters,
+  actions,
+  searchPlaceholder = "Search...",
+  loading = false,
+}: SkeletonDataTableProps) {
   const [search, setSearch] = useState("");
   const { data: session } = useSession();
 
@@ -43,7 +43,12 @@ export default function SkeletonDataTable({
     disabled: boolean;
   }
 
-  const SearchInput = ({ value, onChange, placeholder, disabled }: SearchInputProps) => (
+  const SearchInput = ({
+    value,
+    onChange,
+    placeholder,
+    disabled,
+  }: SearchInputProps) => (
     <div className="position-relative">
       <Search
         className="position-absolute top-50 start-0 translate-middle-y ms-2 text-muted"
@@ -65,7 +70,9 @@ export default function SkeletonDataTable({
 
     const csv = Papa.unparse(filteredData);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const fileName = `${title.split(" ").join("")}-${session.user.profile.number}-${Date.now()}.csv`;
+    const fileName = `${title.split(" ").join("")}-${
+      session.user.profile.number
+    }-${Date.now()}.csv`;
     saveAs(blob, fileName);
   };
 
@@ -109,7 +116,7 @@ export default function SkeletonDataTable({
   );
 
   return (
-    <div className="container mt-1">
+    <div className="container-fluid px-3 mt-1">
       {title && <h5 className="fw-bold mb-3">{title}</h5>}
 
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
@@ -120,18 +127,20 @@ export default function SkeletonDataTable({
       {loading ? (
         renderLoadingSkeleton()
       ) : (
-        <DataTable
-          className="react-data-table"
-          columns={columns}
-          data={filteredData}
-          pagination
-          highlightOnHover
-          striped
-          responsive
-          selectableRows
-          persistTableHead
-          defaultSortFieldId={1}
-        />
+        <div className="datatable-scroll-container">
+          <DataTable
+            className="react-data-table"
+            columns={columns}
+            data={filteredData}
+            pagination
+            highlightOnHover
+            striped
+            responsive
+            selectableRows
+            persistTableHead
+            defaultSortFieldId={1}
+          />
+        </div>
       )}
     </div>
   );

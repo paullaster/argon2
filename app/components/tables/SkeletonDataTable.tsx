@@ -11,8 +11,8 @@ import "./datatable-custom.css";
 
 interface SkeletonDataTableProps {
   title?: string;
-  columns: any[]; // Consider defining a proper type for columns
-  data: any[]; // Consider defining a proper type for your data
+  columns: any[];
+  data: any[];
   filters?: React.ReactNode;
   actions?: React.ReactNode;
   searchPlaceholder?: string;
@@ -116,8 +116,9 @@ export default function SkeletonDataTable({
   );
 
   return (
-    <div className="mt-1">
+    <div className="container-fluid px-3 mt-1">
       {title && <h5 className="fw-bold mb-3">{title}</h5>}
+
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
         {renderSearchAndFilters()}
         {renderExportButton()}
@@ -126,18 +127,20 @@ export default function SkeletonDataTable({
       {loading ? (
         renderLoadingSkeleton()
       ) : (
-        <DataTable
-          className="react-data-table"
-          columns={columns}
-          data={filteredData}
-          pagination
-          highlightOnHover
-          striped
-          responsive
-          selectableRows
-          persistTableHead
-          defaultSortFieldId={1}
-        />
+        <div className="datatable-scroll-container">
+          <DataTable
+            className="react-data-table"
+            columns={columns}
+            data={filteredData}
+            pagination
+            highlightOnHover
+            striped
+            responsive
+            selectableRows
+            persistTableHead
+            defaultSortFieldId={1}
+          />
+        </div>
       )}
     </div>
   );

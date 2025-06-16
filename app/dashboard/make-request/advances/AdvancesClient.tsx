@@ -156,7 +156,7 @@ export default function AdvancesClient() {
       onPlacementChange={handleChangePlacement}
       actionButton={
         <button
-          className="btn btn-danger text-white btn-sm w-md-auto"
+          className="btn bg-danger text-white btn-md"
           onClick={handleNewRequestClick}
         >
           <i className="fa fa-plus me-1" />

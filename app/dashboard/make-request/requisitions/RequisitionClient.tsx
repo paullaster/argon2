@@ -8,11 +8,17 @@ import {ArrowRight, FilterIcon, PlusCircle, ShoppingCartIcon, GitGraphIcon, Tras
 import CustomModal from "@/app/components/modals/CustomModal";
 import RequisitionForm from "@/app/components/requisitions/forms/RequisitionForm";
 import Image from "next/image";
+import PreApprovedItemsForm from "@/app/components/requisitions/forms/PreApprovedItemsForm";
 
 export default function RequisitionClient() {
     const [requisitions, setRequisitions] = useState([])
 
-    const handleNewRequisitionRequestClick = () => setShowModal(true);
+    const [modalType, setModalType] = useState("requisition");
+
+    const handleNewRequisitionRequestClick = (type) => {
+        setModalType(type);
+        setShowModal(true)
+    };
     const handleCloseModal = () => setShowModal(false);
 
     const [showModal, setShowModal] = useState(false);
@@ -65,7 +71,7 @@ export default function RequisitionClient() {
 
                     <button
                         className="btn bg-danger text-white btn-md"
-                        onClick={handleNewRequisitionRequestClick}>
+                        onClick={() => handleNewRequisitionRequestClick('requisition')}>
                         <i className="fa fa-plus me-1" />
                         New Requisition
                     </button>
@@ -286,7 +292,7 @@ export default function RequisitionClient() {
                                         <Trash2 size={20} />
                                     </button>
 
-                                    <button className="btn bg-danger text-white btn-md w-75" onClick={handleNewRequisitionRequestClick}>
+                                    <button className="btn bg-danger text-white btn-md w-75" onClick={() => handleNewRequisitionRequestClick('quickAdd')}>
                                         <i className="fa fa-plus me-1"/>
                                         Quick Add
                                     </button>
@@ -370,13 +376,14 @@ export default function RequisitionClient() {
             <CustomModal
                 show={showModal}
                 onClose={handleCloseModal}
-                title="New Requisition"
+                title={modalType === "requisition" ? "New Requisition" : "Submit Your Added Items"}
                 size="xl"
                 titleIcon={<PlusCircle size={18} className="text-white" />}
             >
                 <div className="row">
                     <div className="col-md-12">
-                        <RequisitionForm />
+                        {modalType === "requisition" && (<RequisitionForm />)}
+                        {modalType === "quickAdd" && (<PreApprovedItemsForm />)}
                     </div>
                 </div>
             </CustomModal>

@@ -207,9 +207,17 @@ export default function RequisitionClient() {
                                         <p className="mb-0 fw-light">KES 1,200</p>
                                     </div>
 
-                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
-                                        <i className="fa fa-plus" />
-                                    </button>
+                                    <div className="d-flex align-items-center">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                            <i className="fa fa-minus" />
+                                        </button>
+
+                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                            <i className="fa fa-plus" />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div className="d-flex justify-content-between border-bottom py-2">
@@ -218,9 +226,17 @@ export default function RequisitionClient() {
                                         <p className="mb-0 fw-light">KES 1,500</p>
                                     </div>
 
-                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
-                                        <i className="fa fa-plus" />
-                                    </button>
+                                    <div className="d-flex align-items-center">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                            <i className="fa fa-minus" />
+                                        </button>
+
+                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                            <i className="fa fa-plus" />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div className="d-flex justify-content-between border-bottom py-2">
@@ -229,9 +245,17 @@ export default function RequisitionClient() {
                                         <p className="mb-0 fw-light">KES 20</p>
                                     </div>
 
-                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
-                                        <i className="fa fa-plus" />
-                                    </button>
+                                    <div className="d-flex align-items-center">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                            <i className="fa fa-minus" />
+                                        </button>
+
+                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                            <i className="fa fa-plus" />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div className="d-flex justify-content-between border-bottom py-2">
@@ -240,9 +264,17 @@ export default function RequisitionClient() {
                                         <p className="mb-0 fw-light">KES 450</p>
                                     </div>
 
-                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
-                                        <i className="fa fa-plus" />
-                                    </button>
+                                    <div className="d-flex align-items-center">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                            <i className="fa fa-minus" />
+                                        </button>
+
+                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                            <i className="fa fa-plus" />
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div className="d-flex justify-content-between py-2">
@@ -251,9 +283,17 @@ export default function RequisitionClient() {
                                         <p className="mb-0 fw-light">KES 2050</p>
                                     </div>
 
-                                    <button className="btn btn-sm btn-outline-primary px-2 py-1">
-                                        <i className="fa fa-plus" />
-                                    </button>
+                                    <div className="d-flex align-items-center">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                            <i className="fa fa-minus" />
+                                        </button>
+
+                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                            <i className="fa fa-plus" />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 

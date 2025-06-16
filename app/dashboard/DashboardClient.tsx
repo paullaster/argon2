@@ -51,7 +51,7 @@ export default function DashboardClient() {
 
   return (
     <div className="page-content">
-      <div className="container-xxl">
+      <div className="container-fluid px-3">
         <div className="row my-2 justify-content-center">
           <div className="col-md-6 col-lg-4">
             <AdvanceStatsCard employee={employeeData} />

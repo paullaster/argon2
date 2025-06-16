@@ -45,9 +45,9 @@ export default function SidebarMenu() {
   };
 
   useEffect(() => {
-    if (!profile?.no || isExternalUser) return;
-
     const fetchApprovalCount = async () => {
+      if (!profile?.no || isExternalUser) return;
+
       try {
         const res = await getResource("approvalEntries", {
           params: {
@@ -58,10 +58,7 @@ export default function SidebarMenu() {
           },
         });
 
-        if (res.error) {
-          throw new Error(res.error.message);
-        }
-
+        if (res.error) throw new Error(res.error.message);
         setApprovalCount(res.value.length);
       } catch (error: any) {
         console.error("Failed to fetch approval count:", error);
@@ -72,7 +69,6 @@ export default function SidebarMenu() {
   }, [profile?.no, isExternalUser]);
 
   // Prevent flicker
-  if (status === "loading") return null;
 
   useEffect(() => {
     if (currentPath.startsWith("/dashboard/make-request/travel")) {
@@ -90,6 +86,8 @@ export default function SidebarMenu() {
       setOpenSection(null);
     }
   }, [currentPath]);
+
+  if (status === "loading") return null;
 
   return (
     <ul className="navbar-nav mb-auto w-100">
@@ -180,7 +178,7 @@ export default function SidebarMenu() {
               ],
               pathStartsWith: "/dashboard/make-request/requisitions",
             },
-          ].map(({ key, label, icon, subItems, pathStartsWith }) => {
+          ].map(({ key, label, icon, subItems }) => {
             const isOpen = openSection === key;
             return (
               <li className="nav-item" key={key}>

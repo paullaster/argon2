@@ -8,14 +8,13 @@ import {
   BadgeCheck,
   Users,
   LayoutDashboard,
-  ArrowRight,
   Home,
   Info,
   Grid3X3,
   Globe,
 } from "lucide-react";
 import PageLoader from "./components/loaders/PageLoader";
-import "./LandingPage.css"
+import "./LandingPage.css";
 
 export default function LandingPage() {
   const { status } = useSession();
@@ -27,20 +26,23 @@ export default function LandingPage() {
     {
       icon: <ShieldCheck size={24} className="text-white" />,
       title: "Leave Management",
-      description: "Apply for leave, check balances, and get approvals in real-time with our streamlined workflow system.",
-      color: "from-emerald-500 to-emerald-600"
+      description:
+        "Apply for leave, check balances, and get approvals in real-time with our streamlined workflow system.",
+      color: "from-emerald-500 to-emerald-600",
     },
     {
       icon: <BadgeCheck size={24} className="text-white" />,
       title: "Advances & Claims",
-      description: "Submit and track salary advances, travel reimbursements, and expense claims efficiently.",
-      color: "from-blue-500 to-blue-600"
+      description:
+        "Submit and track salary advances, travel reimbursements, and expense claims efficiently.",
+      color: "from-blue-500 to-blue-600",
     },
     {
       icon: <Users size={24} className="text-white" />,
       title: "Workflow Approvals",
-      description: "Managers can review and approve requests from anywhere with instant notifications.",
-      color: "from-purple-500 to-purple-600"
+      description:
+        "Managers can review and approve requests from anywhere with instant notifications.",
+      color: "from-purple-500 to-purple-600",
     },
   ];
 
@@ -101,7 +103,7 @@ export default function LandingPage() {
                   />
                 </div>
               </div>
-              
+
               <div className="d-flex align-items-center gap-3">
                 <nav className="nav-links">
                   {navLinks.map((link, index) => (
@@ -111,7 +113,7 @@ export default function LandingPage() {
                     </a>
                   ))}
                 </nav>
-                
+
                 <button
                   className="btn btn-outline-custom"
                   onClick={handleSSORedirect}
@@ -119,7 +121,10 @@ export default function LandingPage() {
                 >
                   {isLoggingIn ? (
                     <>
-                      <div className="spinner-border spinner-border-sm me-2" role="status">
+                      <div
+                        className="spinner-border spinner-border-sm me-2"
+                        role="status"
+                      >
                         <span className="visually-hidden">Loading...</span>
                       </div>
                       <span className="d-none d-sm-inline">Redirecting...</span>
@@ -144,13 +149,15 @@ export default function LandingPage() {
               <div className="col-lg-6 col-md-12">
                 <div className={`animate-left ${isLoaded ? "loaded" : ""}`}>
                   <h1 className="hero-title">
-                    Empowering Communities<br className="d-none d-lg-block" />
+                    Empowering Communities
+                    <br className="d-none d-lg-block" />
                     With <span className="accent">Digital Solutions</span>
                   </h1>
                   <p className="hero-description">
-                    Built on Ubuntu values — a unified, respectful, and accessible
-                    employee self-service system. Integrated with Microsoft Business Central
-                    for seamless humanitarian operations.
+                    Built on Ubuntu values — a unified, respectful, and
+                    accessible employee self-service system. Integrated with
+                    Microsoft Business Central for seamless humanitarian
+                    operations.
                   </p>
                   <div className="d-flex flex-column flex-sm-row gap-3 align-items-start">
                     <button
@@ -172,25 +179,29 @@ export default function LandingPage() {
                       <div
                         key={index}
                         className={`feature-card ${
-                          index === activeFeature 
-                            ? 'active' 
-                            : index === (activeFeature - 1 + features.length) % features.length 
-                              ? 'prev' 
-                              : ''
+                          index === activeFeature
+                            ? "active"
+                            : index ===
+                              (activeFeature - 1 + features.length) %
+                                features.length
+                            ? "prev"
+                            : ""
                         }`}
                       >
-                        <div className="feature-icon">
-                          {feature.icon}
-                        </div>
+                        <div className="feature-icon">{feature.icon}</div>
                         <h4 className="feature-title">{feature.title}</h4>
-                        <p className="feature-description">{feature.description}</p>
+                        <p className="feature-description">
+                          {feature.description}
+                        </p>
                       </div>
                     ))}
                     <div className="dots-container">
                       {features.map((_, i) => (
                         <span
                           key={i}
-                          className={`dot ${activeFeature === i ? "active" : ""}`}
+                          className={`dot ${
+                            activeFeature === i ? "active" : ""
+                          }`}
                           onClick={() => setActiveFeature(i)}
                         ></span>
                       ))}
@@ -207,7 +218,9 @@ export default function LandingPage() {
             <div className="footer-content">
               <div className="footer-left">
                 <Globe size={16} className="text-danger" />
-                <span>&copy; {new Date().getFullYear()} MSF-EA · ERP Portal</span>
+                <span>
+                  &copy; {new Date().getFullYear()} MSF-EA · ERP Portal
+                </span>
               </div>
               <div>Powered by Kinetics Technologies</div>
             </div>

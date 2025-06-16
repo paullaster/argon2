@@ -39,50 +39,52 @@ export default function SummaryCards({
   actionButton,
   title,
 }: SummaryCardsProps) {
-  const colClass = layout === "horizontal" ? "col-12 col-md-3" : "col-6";
+  const colClass = layout === "horizontal" ? "col-12 col-sm-6 col-md-4 col-lg-3" : "col-12 col-sm-6";
   const [showModal, setShowModal] = useState(false);
 
   return (
     <>
       <div className="card h-100 quick-actions-card w-100">
         <div className="card-body" style={{ paddingBottom: "0.15rem" }}>
-          <div className="d-flex justify-content-between align-items-center mb-2 pt-2">
-            <div className="d-flex align-items-center gap-2">
-              <div className="dropdown d-inline-block">
-                <a
-                  className="dropdown-toggle arrow-none text-secondary"
-                  data-bs-toggle="dropdown"
-                  href="#"
-                  role="button"
-                  aria-haspopup="true"
-                  aria-expanded="false"
-                >
-                  <i className="fa-solid fa-ellipsis-vertical fs-16"></i>
-                </a>
-                <div className="dropdown-menu">
-                  {["right", "top", "left", "bottom"].map((pos) => (
-                    <a
-                      key={pos}
-                      className={`dropdown-item ${
-                        currentPlacement === pos ? "active" : ""
-                      }`}
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onPlacementChange?.(pos as any);
-                      }}
-                    >
-                      {pos.charAt(0).toUpperCase() + pos.slice(1)}
-                    </a>
-                  ))}
-                </div>
-              </div>
+          <div className="row align-items-center mb-3 pt-2">
+  <div className="col-12 col-md-6 d-flex align-items-center gap-2 mb-2 mb-md-0">
+    <div className="dropdown d-inline-block">
+      <a
+        className="dropdown-toggle arrow-none text-secondary"
+        data-bs-toggle="dropdown"
+        href="#"
+        role="button"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <i className="fa-solid fa-ellipsis-vertical fs-16"></i>
+      </a>
+      <div className="dropdown-menu">
+        {["right", "top", "left", "bottom"].map((pos) => (
+          <a
+            key={pos}
+            className={`dropdown-item ${currentPlacement === pos ? "active" : ""}`}
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              onPlacementChange?.(pos as any);
+            }}
+          >
+            {pos.charAt(0).toUpperCase() + pos.slice(1)}
+          </a>
+        ))}
+      </div>
+    </div>
+    <h5 className="card-title mb-0">{title || "Summary"}</h5>
+  </div>
 
-              <h5 className="card-title mb-0">{title || "Summary"}</h5>
-            </div>
+  {actionButton && (
+    <div className="col-12 col-md-6 text-md-end text-start">
+      {actionButton}
+    </div>
+  )}
+</div>
 
-            {actionButton && <div>{actionButton}</div>}
-          </div>
 
           <div className="row g-1">
             {cards.map((card, index) => (

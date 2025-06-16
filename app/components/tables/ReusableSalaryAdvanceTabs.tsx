@@ -126,44 +126,51 @@ export default function ReusableSalaryAdvanceTabs({
   );
 
   const filteredByStatus = useMemo(() => {
+  const disbursed = data.filter((item) => item.disbursed === true);
+
+  if (!isOtherAdvances) {
     const advanceByStatus = Map.groupBy(data, ({ status }) => status);
-    const disbursed = data.filter((item) => item.disbursed === true);
 
-    if (!isOtherAdvances) {
-      return {
-        open: advanceByStatus.get("Open") || [],
-        pending: advanceByStatus.get("Pending Approval") || [],
-        released: advanceByStatus.get("Released") || [],
-        settled: advanceByStatus.get("Settled") || [],
-        rejected: advanceByStatus.get("Rejected") || [],
-        surrenderRejected: advanceByStatus.get("Surrender Rejected") || [],
-        issued: advanceByStatus.get("Issued") || [],
-        pendingVerification: advanceByStatus.get("Pending_x0020_Liquidation") || [],
-        surrendered: advanceByStatus.get("Surrendered") || [],
-        disbursed,
-      };
-    }
+    const released = (advanceByStatus.get("Released") || []).filter(
+      (item) => !item.disbursed
+    );
 
-    const advancesByImprestStatus = Map.groupBy(data, ({ imprestStatus }) => decodeValue(imprestStatus));
     return {
-      open: advancesByImprestStatus.get("Draft") || [],
-      pending: advancesByImprestStatus.get("Pending") || [],
-      settled: advancesByImprestStatus.get("Settled") || [],
-      rejected: advancesByImprestStatus.get("Rejected") || [],
-      surrenderRejected: advancesByImprestStatus.get("Surrender Rejected") || [],
-      issued: advancesByImprestStatus.get("Issued") || [],
-      pendingVerification: advancesByImprestStatus.get("Pending Liquidation") || [],
-      surrendered: advancesByImprestStatus.get("Accounted") || [],
-      released: [
-        ...(advancesByImprestStatus.get("Approved") || []),
-        ...(advancesByImprestStatus.get("Posted") || []),
-        ...(advancesByImprestStatus.get("Pending Liquidation") || []),
-        ...(advancesByImprestStatus.get("Liquidation Rejected") || []),
-        ...(advancesByImprestStatus.get("Reversed") || []),
-      ],
+      open: advanceByStatus.get("Open") || [],
+      pending: advanceByStatus.get("Pending Approval") || [],
+      released,
+      settled: advanceByStatus.get("Settled") || [],
+      rejected: advanceByStatus.get("Rejected") || [],
+      surrenderRejected: advanceByStatus.get("Surrender Rejected") || [],
+      issued: advanceByStatus.get("Issued") || [],
+      pendingVerification: advanceByStatus.get("Pending_x0020_Liquidation") || [],
+      surrendered: advanceByStatus.get("Surrendered") || [],
       disbursed,
     };
-  }, [data, isOtherAdvances]);
+  }
+
+  const advancesByImprestStatus = Map.groupBy(data, ({ imprestStatus }) => decodeValue(imprestStatus));
+
+  return {
+    open: advancesByImprestStatus.get("Draft") || [],
+    pending: advancesByImprestStatus.get("Pending") || [],
+    settled: advancesByImprestStatus.get("Settled") || [],
+    rejected: advancesByImprestStatus.get("Rejected") || [],
+    surrenderRejected: advancesByImprestStatus.get("Surrender Rejected") || [],
+    issued: advancesByImprestStatus.get("Issued") || [],
+    pendingVerification: advancesByImprestStatus.get("Pending Liquidation") || [],
+    surrendered: advancesByImprestStatus.get("Accounted") || [],
+    released: [
+      ...(advancesByImprestStatus.get("Approved") || []),
+      ...(advancesByImprestStatus.get("Posted") || []),
+      ...(advancesByImprestStatus.get("Pending Liquidation") || []),
+      ...(advancesByImprestStatus.get("Liquidation Rejected") || []),
+      ...(advancesByImprestStatus.get("Reversed") || []),
+    ],
+    disbursed,
+  };
+}, [data, isOtherAdvances]);
+
 
   useEffect(() => {
     const statusCounts = Object.entries(filteredByStatus).reduce(

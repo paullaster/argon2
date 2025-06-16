@@ -101,7 +101,7 @@ export default function RequisitionRequestsTable({data, loading}: RequisitionReq
                 title=""
                 columns={columns}
                 data={loading ? [] : filteredData}
-                searchPlaceholder="Search travel requests..."
+                searchPlaceholder="Search requisitions..."
                 loading={loading}
                 includeStatusFilter={true}
                 includeDateFilter={true}

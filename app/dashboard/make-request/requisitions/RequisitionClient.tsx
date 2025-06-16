@@ -1,13 +1,13 @@
 "use client";
 
 import TabbedRequisitionRequests from "@/app/components/requisitions/TabbedRequisitionRequests";
-import React, {FormEvent, useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import {getResource} from "@/app/lib/api/http";
 import {toast} from "react-toastify";
-import {ArrowRight, Briefcase, FilterIcon, PlusCircle, ShoppingCartIcon, GitGraphIcon, Trash2, User} from "lucide-react";
-import SummaryCards from "@/app/components/cards/SummaryCards";
+import {ArrowRight, FilterIcon, PlusCircle, ShoppingCartIcon, GitGraphIcon, Trash2, User} from "lucide-react";
 import CustomModal from "@/app/components/modals/CustomModal";
 import RequisitionForm from "@/app/components/requisitions/forms/RequisitionForm";
+import Image from "next/image";
 
 export default function RequisitionClient() {
     const [requisitions, setRequisitions] = useState([])
@@ -40,62 +40,38 @@ export default function RequisitionClient() {
         fetchRequisitions();
     }, [])
 
-    const cards = [
-        {
-            title: "Open Requisitions",
-            value: 79,
-            description: "Open Requisitions",
-            icon: <Briefcase size={28} />,
-            bgColorClass: "bg-light-warning",
-            textColorClass: "text-warning",
-            onClick: () => { }, // You can add modal trigger logic later
-        },
-        {
-            title: "Pending Requisitions",
-            value: 40,
-            description: "Pending Requisitions",
-            icon: <User size={28} />,
-            bgColorClass: "bg-light-primary",
-            textColorClass: "text-primary",
-        },
-        {
-            title: "Approved Requisitions",
-            value: 27,
-            description: "Approved Requisitions",
-            icon: <ShoppingCartIcon size={28} />,
-            bgColorClass: "bg-light-info",
-            textColorClass: "text-info",
-        },
-        {
-            title: "Rejected Requisitions",
-            value: 2,
-            description: "Rejected Requisition",
-            icon: <Trash2 size={28} />,
-            bgColorClass: "bg-danger-subtle",
-            textColorClass: "text-danger",
-        },
-        {
-            title: "Total Requisitions",
-            value: 13,
-            description: "Total Requisition",
-            icon: <GitGraphIcon size={28} />,
-            bgColorClass: "bg-light-subtle",
-            textColorClass: "text-dark",
-        },
-    ];
+    const [addedQuickItems, setPreApprovedItems] = useState([]);
 
-    const handleSearch = (e) => {
-        e.preventDefault();
-        console.log("Search submitted with query: ", e);
+    const addPreApprovedItem = () => {
+        const newItem = {
+            id: addedQuickItems.length + 1,
+            item: "",
+            quantity: 0,
+            unitPrice: 0,
+            totalPrice: 0
+        };
+        setPreApprovedItems([...addedQuickItems, newItem]);
     };
 
-    const handleChange = (val) => {
-        console.log("Selected value: ", val)
-    }
-
+    const removePreApprovedItem = (id) => {
+        setPreApprovedItems(addedQuickItems.filter(item => item.id !== id));
+    };
 
     return (
         <div className="page-content dashboard-container p-3">
+            <div className="row mb-3">
+                <div className="d-flex justify-content-between align-items-center">
+                    <h3 className="fw-semibold mb-0">Your Requisitions 🗒️</h3>
+
+                    <button
+                        className="btn bg-danger text-white btn-md"
+                        onClick={handleNewRequisitionRequestClick}>
+                        <i className="fa fa-plus me-1" />
+                        New Requisition
+                    </button>
+                </div>
+            </div>
+
             <div className="row gx-3 mb-2">
                 <div className="col-12 col-md-4">
                     <div className="card h-100">
@@ -208,13 +184,13 @@ export default function RequisitionClient() {
                                     </div>
 
                                     <div className="d-flex align-items-center">
-                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1" onClick={addPreApprovedItem}>
                                             <i className="fa fa-minus" />
                                         </button>
 
                                         <p className="mb-0 mx-2 fw-semibold">0</p>
 
-                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(1)}>
                                             <i className="fa fa-plus" />
                                         </button>
                                     </div>
@@ -227,13 +203,13 @@ export default function RequisitionClient() {
                                     </div>
 
                                     <div className="d-flex align-items-center">
-                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1" onClick={addPreApprovedItem}>
                                             <i className="fa fa-minus" />
                                         </button>
 
                                         <p className="mb-0 mx-2 fw-semibold">0</p>
 
-                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(2)}>
                                             <i className="fa fa-plus" />
                                         </button>
                                     </div>
@@ -246,13 +222,13 @@ export default function RequisitionClient() {
                                     </div>
 
                                     <div className="d-flex align-items-center">
-                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1" onClick={addPreApprovedItem}>
                                             <i className="fa fa-minus" />
                                         </button>
 
                                         <p className="mb-0 mx-2 fw-semibold">0</p>
 
-                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(3)}>
                                             <i className="fa fa-plus" />
                                         </button>
                                     </div>
@@ -265,13 +241,13 @@ export default function RequisitionClient() {
                                     </div>
 
                                     <div className="d-flex align-items-center">
-                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1" onClick={addPreApprovedItem}>
                                             <i className="fa fa-minus" />
                                         </button>
 
                                         <p className="mb-0 mx-2 fw-semibold">0</p>
 
-                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(4)}>
                                             <i className="fa fa-plus" />
                                         </button>
                                     </div>
@@ -284,13 +260,13 @@ export default function RequisitionClient() {
                                     </div>
 
                                     <div className="d-flex align-items-center">
-                                        <button className="btn btn-sm btn-outline-danger px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-danger px-2 py-1" onClick={addPreApprovedItem}>
                                             <i className="fa fa-minus" />
                                         </button>
 
                                         <p className="mb-0 mx-2 fw-semibold">0</p>
 
-                                        <button className="btn btn-sm btn-outline-primary px-2 py-1">
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(5)}>
                                             <i className="fa fa-plus" />
                                         </button>
                                     </div>
@@ -321,20 +297,65 @@ export default function RequisitionClient() {
                 </div>
 
                 <div className="col-12 col-md-4">
-                    <SummaryCards
-                        cards={cards}
-                        layout="vertical"
-                        currentPlacement="top"
-                        actionButton={
-                            <button
-                                className="btn bg-danger text-white btn-md"
-                                onClick={handleNewRequisitionRequestClick}
-                            >
-                                <i className="fa fa-plus me-1" />
-                                New Requisition
-                            </button>
-                        }
-                    />
+                    <div className="card h-100">
+                        { addedQuickItems.length > 0 ? (
+                            <div className="d-flex flex-column align-items-center justify-content-center h-100">
+                                <Image
+                                    src="/assets/images/no_data.svg"
+                                    alt="No items added"
+                                    width={200}
+                                    height={120}
+                                    className="img-fluid mb-4"
+                                />
+
+                                <h5 className="fw-semibold mb-1">No pre-approved items added.</h5>
+                                <p>All your added items will appear here.</p>
+                            </div>
+                        ) : (
+                            <div className="py-4 px-2">
+                            <h4 className="">Your added items</h4>
+
+                            <hr/>
+
+                            <div className="d-flex justify-content-between">
+                                <table class="table table-striped">
+                                    <thead>
+                                    <tr>
+                                        <th scope="col">Item Added</th>
+                                        <th scope="col">Quantity</th>
+                                        <th scope="col">Total Price</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td>
+                                            <h5 className="mb-0 fw-semibold">Wireless Keyboard</h5>
+                                            <p className="mb-0 fw-light">@KES 2050</p>
+                                        </td>
+                                        <td>
+                                            <p className="fw-semibold">1</p>
+                                        </td>
+                                        <td>
+                                            <p className="fw-semibold">KES 2050</p>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="border-top pt-2 px-2">
+                                <div className="row">
+                                    <div className="col-8 text-end">
+                                         <p className="fw-semibold mb-0">Total Amt.</p>
+                                    </div>
+                                    <div className="col-4 text-end">
+                                        <p className="mb-0">KES 2050</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        )}
+                    </div>
                 </div>
             </div>
 

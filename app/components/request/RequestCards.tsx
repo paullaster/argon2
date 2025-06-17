@@ -16,6 +16,8 @@ import { usePageLoader } from "../../context/PageLoaderContext";
 import { useRouter } from "next/navigation";
 import { useAdvance } from "../../context/AdvanceContext";
 import { AdvanceType } from "../../types/advance";
+import { useSidebarContext } from "../../context/SidebarContext";
+import "../../dashboard/DashboardClient.css";
 
 type AdvanceTypeKey = "Salary" | "Other" | null;
 type RequestType = "Advance" | "Expense" | "Requisition" | null;
@@ -41,11 +43,14 @@ export default function RequestCards() {
   const { actions: loaderActions } = usePageLoader();
   const { dispatcher: dispatchLoader } = loaderActions;
   const { advanceTypes, actions } = useAdvance();
+  const [isUltraWideScreen, setIsUltraWideScreen] = useState(false);
+
   const {
     dispatcher,
     handleFetchingSetup,
     fetchAdvances: otherAdvances,
   } = actions;
+  const { isCollapsed } = useSidebarContext();
 
   const handleNavigate = (e: React.MouseEvent, href: string) => {
     e.stopPropagation();
@@ -161,16 +166,34 @@ export default function RequestCards() {
   useEffect(() => {
     router.prefetch("/dashboard/make-request/advances");
     router.prefetch("/dashboard/make-request/travel");
-  }, [router]); //
+  }, [router]);
   useEffect(() => {
     if (activeIndex === 0 && !metrics && !isLoading) {
       fetchAdvances();
     }
   }, [activeIndex, metrics, isLoading, fetchAdvances]);
 
+  useEffect(() => {
+    const checkWidth = () => {
+      setIsUltraWideScreen(window.innerWidth >= 2560);
+    };
+
+    checkWidth();
+    window.addEventListener("resize", checkWidth);
+    return () => window.removeEventListener("resize", checkWidth);
+  }, []);
+
   return (
     <>
-      <div className="row row-cols-1 row-cols-md-4 g-3">
+      <div
+        className={`row g-3 ${
+          isUltraWideScreen
+            ? "row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4"
+            : isCollapsed
+            ? "row-cols-1 row-cols-md-2 row-cols-lg-4"
+            : "row-cols-1 row-cols-md-2 row-cols-lg-3"
+        }`}
+      >
         <div className="col">
           <div
             className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
@@ -197,7 +220,7 @@ export default function RequestCards() {
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
               <div className="mb-2">
                 <Wallet className="text-primary card-icon" size={28} />
-                <h6 className="card-title mt-2 fw-semibold small text-uppercase">
+                <h6 className="mt-2 fw-semibold small text-uppercase">
                   Advances
                 </h6>
               </div>
@@ -329,7 +352,7 @@ export default function RequestCards() {
           >
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
               <Wallet className="text-primary card-icon" size={28} />
-              <h6 className="card-title mt-2 fw-semibold small text-uppercase">
+              <h6 className="mt-2 fw-semibold small text-uppercase">
                 Travel Requests
               </h6>
             </div>
@@ -361,7 +384,7 @@ export default function RequestCards() {
           <div className="card request-hover-card h-100 text-center d-flex flex-column p-2 bg-light-secondary">
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
               <Wallet className="text-primary card-icon" size={28} />
-              <h6 className="card-title mt-2 fw-semibold small text-uppercase">
+              <h6 className="mt-2 fw-semibold small text-uppercase">
                 Requisitions
               </h6>
             </div>
@@ -396,7 +419,7 @@ export default function RequestCards() {
             </div>
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
               <Wallet className="text-muted card-icon" size={28} />
-              <h6 className="card-title mt-2 fw-semibold small text-uppercase text-muted">
+              <h6 className="mt-2 fw-semibold small text-uppercase text-muted">
                 Record Expenses
               </h6>
             </div>

@@ -18,11 +18,7 @@ export default function SidebarBrand() {
         setTheme(themeAttr);
       }
     };
-
-    // Initial check
     updateState();
-
-    // Observe changes to data attributes
     const sidebarObserver = new MutationObserver(updateState);
     sidebarObserver.observe(document.body, {
       attributes: true,
@@ -42,8 +38,6 @@ export default function SidebarBrand() {
       clearInterval(themeInterval);
     };
   }, [theme]);
-
-  // Handler for close button (mobile)
   const handleCloseSidebar = () => {
     document.body.setAttribute("data-sidebar-size", "collapsed");
     document.body.classList.remove("startbar-enable");
@@ -82,8 +76,6 @@ export default function SidebarBrand() {
           )}
         </span>
       </a>
-
-      {/* Mobile Close Button */}
       <button
         onClick={handleCloseSidebar}
         className="btn btn-link d-xl-none ms-auto p-0"

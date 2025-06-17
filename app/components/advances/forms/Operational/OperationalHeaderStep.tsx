@@ -99,7 +99,7 @@ export default function OperationalHeaderStep({
         return (
           <div className="fade-in">
             <div className="row">
-              <div className="col-md-3 mb-3">
+              <div className="col-md-4 mb-3">
                 <label htmlFor="account-no" className="form-label">
                   Account No.
                 </label>
@@ -118,6 +118,24 @@ export default function OperationalHeaderStep({
                 />
               </div>
               <div className="col-md-4 mb-3">
+                <label htmlFor="account-no" className="form-label">
+                  Account Name
+                </label>
+                <input
+                    type="text"
+                    className="form-control"
+                    style={
+                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                          : {}
+                    }
+                    id="account-no"
+                    value={formData?.collectingAccountName	}
+                    onChange={(e) => onFormChange("collectingAccountName", e.target.value)}
+                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                />
+              </div>
+              <div className="col-md-4 mb-3">
                 <label htmlFor="bank" className="form-label">
                   Select Bank
                 </label>
@@ -129,8 +147,8 @@ export default function OperationalHeaderStep({
                       : {}
                   }
                   id="bank"
-                  value={formData?.bankNo}
-                  onChange={(e) => onFormChange("bankNo", e.target.value)}
+                  value={formData?.bankCode	}
+                  onChange={(e) => onFormChange("bankCode", e.target.value)}
                   disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 >
                   <option defaultValue={""}> --Select bank --</option>
@@ -143,58 +161,58 @@ export default function OperationalHeaderStep({
                   })}
                 </select>
               </div>
-              <div className="col-md-5 mb-3">
+            </div>
+            <div className="row">
+              <div className="col-md-6 mb-3">
                 <label htmlFor="branch" className="form-label">
                   Select Branch
                 </label>
                 <select
-                  className="form-select"
-                  style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                      : {}
-                  }
-                  id="branch"
-                  value={formData?.branch}
-                  onChange={(e) => onFormChange("branch", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                    className="form-select"
+                    style={
+                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                          : {}
+                    }
+                    id="branch"
+                    value={formData?.bankBranchCode}
+                    onChange={(e) => onFormChange("bankBranchCode", e.target.value)}
+                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 >
                   <option> --Select branch-- </option>
                   {bankBranches.map((branch: Record<string, any>) => {
                     return (
-                      <option key={branch.branchNo} value={branch.branchNo}>
-                        {branch.name}
-                      </option>
+                        <option key={branch.branchNo} value={branch.branchNo}>
+                          {branch.name}
+                        </option>
                     );
                   })}
                 </select>
               </div>
-            </div>
 
-            <div className="row">
               <div className="col-6 mb-3">
                 <label htmlFor="swift-code" className="form-label">
                   Swift Code
                 </label>
                 <input
-                  type="text"
-                  className="form-control"
-                  style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                      : {}
-                  }
-                  id="swift-code"
-                  value={formData?.swiftCode}
-                  onChange={(e) => onFormChange("swiftCode", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                    type="text"
+                    className="form-control"
+                    style={
+                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                          : {}
+                    }
+                    id="swift-code"
+                    value={formData?.swiftCode}
+                    onChange={(e) => onFormChange("swiftCode", e.target.value)}
+                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 />
               </div>
             </div>
           </div>
         );
       }
-      case "Cash": {
+      case "Cashyarn watch": {
         return (
           <div className="fade-in">
             <div className="row">
@@ -334,7 +352,7 @@ export default function OperationalHeaderStep({
                 onChange={(e) => onFormChange("currencyCode", e.target.value)}
                 disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus) || findObjectFromArray(paymentMethods, 'code', formData.paymentMethod)?.type === 'Mpesa'}
               >
-                <option defaultValue="KES" selected> Kenya Shillings </option>
+                <option defaultValue="KES"> Kenya Shillings </option>
                 {currencies.map((currency: Record<string, any>) => {
                   return (
                     <option value={currency.code} key={currency.code}>

@@ -16,6 +16,10 @@ import { useSidebarContext } from "../context/SidebarContext";
 import { useThemeContext } from "../context/ThemeContext";
 import SettingsPanel from "../components/settings/SettingsPanel";
 
+import { getResource } from "@/app/lib/api/http";
+import { toast } from "react-toastify";
+import { OnboardingRequest } from "@/app/types/profiles";
+
 export default function DashboardClient() {
   const { setBreadcrumb } = useBreadcrumb();
   const { data: session } = useSession();
@@ -23,6 +27,9 @@ export default function DashboardClient() {
   const [showModal, setShowModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [isFirstVisit, setIsFirstVisit] = useState(false);
+  const [onboardingRequest, setOnboardingRequest] =
+    useState<OnboardingRequest | null>(null);
+
   const { setIsCollapsed } = useSidebarContext();
   const { setTheme } = useThemeContext();
 
@@ -59,18 +66,35 @@ export default function DashboardClient() {
     if (session?.needsProfileSetup) {
       setShowModal(true);
     }
-  }, [session]);
+
+    const fetchOnboardingRequest = async () => {
+      try {
+        const res = await getResource("nonResidentOnboarding", {
+          params: {
+            filters: { employeeNo: employeeData.number },
+          },
+        });
+
+        if (res?.error) {
+          throw new Error(res.error.message);
+        }
+
+        setOnboardingRequest(res.value?.at(0) ?? null);
+        console.log("nonResidentOnboarding", res.value?.at(0));
+      } catch (error) {
+        console.error("Error fetching onboarding request:", error);
+        toast.error("Failed to load onboarding data");
+      }
+    };
+
+    if (employeeData.number) {
+      fetchOnboardingRequest();
+    }
+  }, [session, employeeData.number]);
 
   const applySettings = (newSettings) => {
     setTheme(newSettings.theme);
     setIsCollapsed(newSettings.sidebarState === "collapsed");
-  };
-
-  const updateSetting = (key, value) => {
-    const newSettings = { ...settings, [key]: value };
-    setSettings(newSettings);
-    applySettings(newSettings);
-    localStorage.setItem("portal_settings", JSON.stringify(newSettings));
   };
 
   const handleModalClose = () => {
@@ -116,6 +140,15 @@ export default function DashboardClient() {
             </div>
           )}
 
+          {onboardingRequest?.currentStage && (
+            <div className="alert alert-danger" role="alert">
+              You have an onboarding request, click{" "}
+              <a href="/dashboard/onboarding" className="text-danger ms-1">
+                here to upload documents
+              </a>
+            </div>
+          )}
+
           <div className="row my-2 justify-content-center gx-2 gx-md-2 gx-lg-2 gx-xl-3 extra-wide-gutter">
             <div className="col-md-6 col-lg-4">
               <AdvanceStatsCard employee={employeeData} />
@@ -138,19 +171,15 @@ export default function DashboardClient() {
           size="lg"
           closable={true}
         >
-          <ProfileCreationForm
-            onSuccess={() => {
-              setShowModal(false);
-            }}
-          />
+          <ProfileCreationForm onSuccess={() => setShowModal(false)} />
         </ProfileModal>
       </div>
+
       <SettingsPanel
         showSettings={showSettings}
         setShowSettings={setShowSettings}
       />
 
-      {/* Settings Panel Backdrop */}
       {showSettings && (
         <div
           className="settings-backdrop"

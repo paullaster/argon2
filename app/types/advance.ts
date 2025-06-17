@@ -54,11 +54,11 @@ export interface FormData {
   cashHours: string;
   idPassportNumber: string;
   accountNo: string;
-  bankNo: string;
-  branch: string;
+  bankCode: string;
+  bankBranchCode: string;
   swiftCode: string;
   phoneNo: string;
-  accountName: string;
+  collectingAccountName: string;
   no?: string;
   [key: string]: any;
 }

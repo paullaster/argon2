@@ -212,7 +212,7 @@ export default function OperationalHeaderStep({
           </div>
         );
       }
-      case "Cash": {
+      case "Cashyarn watch": {
         return (
           <div className="fade-in">
             <div className="row">

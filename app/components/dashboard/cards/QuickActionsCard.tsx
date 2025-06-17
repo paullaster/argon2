@@ -3,12 +3,14 @@
 import React, { startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { usePageLoader } from "../../../context/PageLoaderContext";
+import { useSidebarContext } from "../../../context/SidebarContext"; // <-- Added
 import "./Cards.css";
 
 export default function QuickActionsCard() {
   const router = useRouter();
   const { actions } = usePageLoader();
   const { dispatcher } = actions;
+  const { isCollapsed } = useSidebarContext(); // <-- Added
 
   const quickActions = [
     {
@@ -43,7 +45,6 @@ export default function QuickActionsCard() {
       payload: { loading: true, message: "" },
     });
 
-    // Navigate inside startTransition for responsiveness
     startTransition(() => {
       router.push(href);
       dispatcher({
@@ -68,7 +69,10 @@ export default function QuickActionsCard() {
 
         <div className="row g-1">
           {quickActions.map((action, index) => (
-            <div key={index} className="col-4">
+            <div
+              key={index}
+              className={`col-6 ${isCollapsed ? "col-sm-4" : "col-sm-6"}`}
+            >
               <a
                 href={action.href}
                 className={`action-card ${action.bgColor} py-3 px-2 rounded-3 text-center d-block text-white text-decoration-none shadow-sm position-relative overflow-hidden transition-all`}

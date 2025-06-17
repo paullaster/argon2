@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, {useState, useEffect, useRef} from "react";
 import SettlementExpenseForm from "./SettlementExpenseForm";
 import {
   AlertTriangle,
@@ -31,6 +31,7 @@ import { RequestResponse } from "../../../types/options";
 import { usePageLoader } from "../../../context/PageLoaderContext";
 import AccountingExpenseDetailsForm from "./AccountingExpenseDetailsForm";
 import VerticalProgressCard from "./VerticalProgressCard";
+import {useSession} from "next-auth/react";
 
 interface Props {
   closeSettlementDialog?: () => void;
@@ -42,7 +43,10 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
     useState<string>("No");
   const [selectedRecipient, setSelectedRecipient] = useState<string>("");
   const [selectedDeliverer, setSelectedDeliverer] = useState<string>("");
+  const descriptionRef = useRef(null);
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null);
+
+  const { data: user} = useSession();
 
   const {
     actions,
@@ -498,6 +502,35 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
             message: "Sending for approval...",
           },
         });
+
+        if(returnAdvanceBalance === 'Yes') {
+          const cashBackPayload = {
+            documentType: formData.documentType,
+            documentNo: formData.no,
+            cashBackAmount: totalBalanceAmount,
+            description:  `${descriptionRef.current.value} by ${selectedDeliverer}`,
+            isCashBack:	true
+          }
+
+          console.log('cashBackPayload', cashBackPayload)
+
+          const cashBackLine = async (cashBackPayload) => {
+            try {
+              const res = await createResource('imprestLine', {
+                data: cashBackPayload
+              })
+
+              if(res.error) {
+                throw new Error(`${res.error.code}. ${res.error.message}`)
+              }
+            } catch (e) {
+              throw e;
+            }
+          }
+          await cashBackLine(cashBackPayload)
+        }
+
+
         const res = await codeUnit("AdvnaceLiquidation", {
           data: {
             docNo: formData?.no,
@@ -578,6 +611,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
 
   useEffect(() => {
     fetchSetups(["userProfiles"]);
+    setSelectedDeliverer(user?.user?.profile?.no)
   });
 
   useEffect(() => {
@@ -859,8 +893,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                           value={selectedRecipient}
                           onChange={(e) => setSelectedRecipient(e.target.value)}
                         >
-                          <option defaultValue="">
-                            -- Select Recipient --
+                          <option defaultValue={user?.user?.profile?.no}>
+                            {`${user?.user?.profile?.firstName} ${user?.user?.profile?.secondName} ${user?.user?.profile?.lastName}`}
                           </option>
                           {userProfiles?.map((profile: Record<string, any>) => (
                             <option key={profile?.no} value={profile?.no}>
@@ -900,8 +934,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                           value={selectedDeliverer}
                           onChange={(e) => setSelectedDeliverer(e.target.value)}
                         >
-                          <option defaultValue="">
-                            -- Select Deliverer --
+                          <option defaultValue={user?.user?.profile?.no}>
+                            {`${user?.user?.profile?.firstName} ${user?.user?.profile?.secondName} ${user?.user?.profile?.lastName}`}
                           </option>
                           {userProfiles?.map((profile: Record<string, any>) => (
                             <option key={profile?.no} value={profile?.no}>
@@ -911,6 +945,19 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                         </select>
                       </div>
                     )}
+
+                    <div className="">
+                      <label className="form-label fw-medium">
+                        Payment Description
+                      </label>
+
+                      <input
+                          type="text"
+                          className="form-control"
+                          ref={descriptionRef}
+                          placeholder="Enter description"
+                      />
+                    </div>
                   </div>
                 )}
               </>

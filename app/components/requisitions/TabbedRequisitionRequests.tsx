@@ -8,19 +8,19 @@ interface Props {
 }
 export default function TabbedRequisitionRequests({ records }: Props) {
     const openRequisitions = useMemo(() => {
-        return records.filter((item) => item.documentType === 'Purchase_x0020_Requisition')
+        return records.filter((item) => item.status === 'Open')
     }, [records])
 
     const pendingRequisitions = useMemo(() => {
-        return records.filter((item) => item.documentType === 'Purchase_x0020_Requisition')
+        return records.filter((item) => item.status === 'Pending')
     }, [records])
 
     const approvedRequisitions = useMemo(() => {
-        return records.filter((item) => item.documentType === 'Purchase_x0020_Requisition')
+        return records.filter((item) => item.status === 'Released')
     }, [records])
 
     const rejectedRequisitions = useMemo(() => {
-        return records.filter((item) => item.documentType === 'Purchase_x0020_Requisition')
+        return records.filter((item) => item.status === 'Rejected')
     }, [records])
 
     const tabData = [

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "@/app/utils/dateFormats";
+import {Laptop} from "lucide-react";
 
 interface RequisitionRequestsTableProps {
     data: Array<Record<string, any>>;
@@ -21,9 +22,20 @@ export default function RequisitionRequestsTable({data, loading}: RequisitionReq
         });
     }, [search, data]);
 
+    const formatDocumentType = (type: string) => {
+        switch (type) {
+            case "Purchase_x0020_Requisition":
+                return "Purchase Requisition";
+            case "User_x0020_Requisition":
+                return "User Requisition";
+            default:
+                return type;
+        }
+    }
+
     const columns = [
         {
-            name: "Reference",
+            name: "Requisition #",
             sortable: true,
             cell: (row: Record<string, any>) => (
                 <span
@@ -36,57 +48,67 @@ export default function RequisitionRequestsTable({data, loading}: RequisitionReq
         },
         {
             name: "Title",
-            selector: (row: Record<string, any>) => row.description,
+            cell: (row: Record<string, any>) => (
+                <div className="d-flex align-items-center">
+                    <span className="badge p-1" style={{ backgroundColor: '#f0fdf4'}}>
+                        <span className="fs-16 text-info"><Laptop className="fs-12 text-primary"/></span>
+                    </span>
+                    <span className="fw-normal">
+                        {row.description}
+                    </span>
+                </div>
+            )
         },
         {
-            name: "Amount",
-            selector: (row: Record<string, any>) =>
-                `${
-                    row.currencyCode || "KES"
-                } ${row.amount.toLocaleString()}`,
+            name: "Type",
+            selector: (row: Record<string, any>) => formatDocumentType(row.documentType),
         },
         {
-            name: "Order Date",
+            name: "Requested By",
+            selector: (row: Record<string, any>) => row.RequestedByName,
+        },
+        {
+            name: "Date",
             selector: (row: Record<string, any>) => formatDate(row.orderDate),
-        },
-        {
-            name: "Due Date",
-            selector: (row: Record<string, any>) => formatDate(row.dueDate),
-        },
-        {
-            name: "Requested For",
-            selector: (row: Record<string, any>) => row.RequestedForName,
         },
         {
             name: "Status",
             cell: (row: Record<string, any>) => {
                 const badgeMap = {
-                    Open: "badge bg-info-subtle text-info",
-                    Released: "badge bg-success-subtle text-success",
-                    "Pending Approval": "badge bg-warning-subtle text-warning",
+                    Open: "badge bg-info-subtle text-info fs-12",
+                    Released: "badge bg-success-subtle text-success fs-12",
+                    "Pending Approval": "badge bg-warning-subtle text-warning fs-12",
                 };
                 const iconMap = {
-                    Open: "fas fa-folder-open me-1",
-                    Released: "fas fa-check-circle me-1",
-                    "Pending Approval": "fas fa-clock me-1",
+                    Open: "fas fa-folder-open me-1 fs-12",
+                    Released: "fas fa-check-circle me-1 fs-12",
+                    "Pending Approval": "fas fa-clock me-1 fs-12",
                 };
                 return (
                     <span className={badgeMap[row.status]}>
-            <i className={iconMap[row.status]}/> {row.status}
-          </span>
+                        <i className={iconMap[row.status]}/> {row.status}
+                    </span>
                 );
             },
         },
         {
             name: "Actions",
             cell: (row: Record<string, any>) => (
-                <div className="d-flex gap-2">
+                <div className="d-flex gap-0">
                     <button
                         className="text-primary border-0 bg-transparent"
                         title="View"
                         onClick={() => console.log("open", row)}
                     >
                         <i className="las la-eye fs-18"/>
+                    </button>
+
+                    <button
+                        className="text-secondary border-0 bg-transparent"
+                        title="Edit"
+                        onClick={() => console.log("edit", row)}
+                    >
+                        <i className="las la-pen fs-18"/>
                     </button>
                 </div>
             ),

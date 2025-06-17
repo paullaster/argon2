@@ -37,6 +37,7 @@ export default function RequisitionClient() {
                     toast.error(res.error.message)
                 } else {
                     setRequisitions([...res.value])
+                    console.log('Fetched requisitions: ', res.value)
                 }
             } catch (error: any) {
                 console.log('Error fetching requisitions!', error.message)
@@ -194,7 +195,13 @@ export default function RequisitionClient() {
                                             <i className="fa fa-minus" />
                                         </button>
 
-                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+                                        <select class="form-select mx-2" aria-label="">
+                                            <option selected>0</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="10">10</option>
+                                        </select>
 
                                         <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(1)}>
                                             <i className="fa fa-plus" />
@@ -213,9 +220,15 @@ export default function RequisitionClient() {
                                             <i className="fa fa-minus" />
                                         </button>
 
-                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+                                        <select class="form-select mx-2" aria-label="">
+                                            <option selected>0</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="10">10</option>
+                                        </select>
 
-                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(2)}>
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(1)}>
                                             <i className="fa fa-plus" />
                                         </button>
                                     </div>
@@ -232,9 +245,15 @@ export default function RequisitionClient() {
                                             <i className="fa fa-minus" />
                                         </button>
 
-                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+                                        <select class="form-select mx-2" aria-label="">
+                                            <option selected>0</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="10">10</option>
+                                        </select>
 
-                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(3)}>
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(1)}>
                                             <i className="fa fa-plus" />
                                         </button>
                                     </div>
@@ -251,9 +270,15 @@ export default function RequisitionClient() {
                                             <i className="fa fa-minus" />
                                         </button>
 
-                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+                                        <select class="form-select mx-2" aria-label="">
+                                            <option selected>0</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="10">10</option>
+                                        </select>
 
-                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(4)}>
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(1)}>
                                             <i className="fa fa-plus" />
                                         </button>
                                     </div>
@@ -270,9 +295,15 @@ export default function RequisitionClient() {
                                             <i className="fa fa-minus" />
                                         </button>
 
-                                        <p className="mb-0 mx-2 fw-semibold">0</p>
+                                        <select class="form-select mx-2" aria-label="">
+                                            <option selected>0</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="10">10</option>
+                                        </select>
 
-                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(5)}>
+                                        <button className="btn btn-sm btn-outline-primary px-2 py-1" onClick={() => removePreApprovedItem(1)}>
                                             <i className="fa fa-plus" />
                                         </button>
                                     </div>

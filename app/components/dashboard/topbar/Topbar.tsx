@@ -1,6 +1,6 @@
 "use client";
 
-import { useStickyTopbar } from "@/app/hooks/useStickyTopbar";
+import { useStickyTopbar } from "../../../hooks/useStickyTopbar";
 import MenuToggle from "./MenuToggle";
 import BreadcrumbNav from "./BreadcrumbNav";
 import SearchBar from "./SearchBar";
@@ -13,7 +13,7 @@ export default function Topbar() {
 
   return (
     <div className="topbar d-print-none">
-      <div className="container-xxl">
+      <div className="container-fluid px-3">
         <nav
           className="topbar-custom d-flex justify-content-between"
           id="topbar-custom"

@@ -1,18 +1,27 @@
-/* Custom styles for React Data Table to match dashboard UI */
-
+/* Core table layout */
 .react-data-table {
   font-family: inherit;
   font-size: 0.875rem;
-}
-
-.react-data-table .rdt_Table {
-  border-collapse: separate;
-  border-spacing: 0;
+  overflow-x: auto;
   width: 100%;
 }
 
+/* Make the table horizontally scrollable only */
+.table-responsive-wrapper {
+  overflow-x: auto;
+  width: 100%;
+}
+
+/* Table structure */
+.react-data-table .rdt_Table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 900px; /* force scroll if screen is narrow */
+}
+
+/* Header styling */
 .react-data-table .rdt_TableHead {
-  background-color: #f1f3f5; /* soft gray */
+  background-color: #f1f3f5;
 }
 
 .react-data-table .rdt_TableHeadRow {
@@ -26,13 +35,16 @@
   padding: 0.75rem;
   vertical-align: middle;
   text-align: left;
+  white-space: nowrap;
 }
 
+/* Body rows and cells */
 .react-data-table .rdt_TableCell {
   padding: 0.75rem;
   vertical-align: middle;
   text-align: left;
   font-weight: 400;
+  white-space: nowrap;
 }
 
 .react-data-table .rdt_TableRow {
@@ -43,13 +55,10 @@
   background-color: #f8f9fa;
 }
 
+/* Pagination controls */
 .react-data-table .rdt_Pagination {
   padding: 1rem;
   justify-content: flex-end;
-}
-
-.react-data-table .rdt_Pagination .sc-bczRLJ {
-  margin-left: 0;
 }
 
 .react-data-table .rdt_Pagination .sc-dkPtRN {
@@ -82,21 +91,20 @@
   border-color: #22c55e;
 }
 
-/* Rounded corners for header cells */
+/* Header corner rounding */
 .react-data-table .rdt_TableHeadRow .rdt_TableCol:first-child {
   border-radius: 8px 0 0 8px;
 }
-
 .react-data-table .rdt_TableHeadRow .rdt_TableCol:last-child {
   border-radius: 0 8px 8px 0;
 }
 
-/* Consistent border styles for last row */
+/* Remove last row bottom border */
 .react-data-table .rdt_TableBody .rdt_TableRow:last-child td {
   border-bottom: none;
 }
 
-/* Checkbox alignment fix */
+/* Checkbox styling */
 .react-data-table input[type="checkbox"] {
   margin: 0;
   transform: scale(1.2);
@@ -110,21 +118,20 @@
   gap: 0.5rem;
 }
 
-/* Make search bar and filters row spacing clean */
+/* Filter & search input consistency */
 .container .form-control {
   font-size: 0.875rem;
 }
 
-/* Table responsiveness fix */
-.react-data-table .rdt_TableCol {
-  white-space: nowrap;
-}
+/* Loading skeleton */
 .skeleton-row {
   display: flex;
   gap: 1rem;
   padding: 0.75rem;
   align-items: center;
   border-bottom: 1px solid #eee;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .skeleton-cell {
@@ -162,14 +169,19 @@
     background-position: -200% 0;
   }
 }
+
+/* Optional visual border for scroll container */
 .datatable-scrollable-container {
   border: 1px solid #eee;
   border-radius: 6px;
   overflow: hidden;
 }
+
+/* Spinner animation */
 .spin {
   animation: spin 0.8s linear infinite;
 }
+
 @keyframes spin {
   0% {
     transform: rotate(0deg);

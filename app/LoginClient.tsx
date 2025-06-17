@@ -3,26 +3,22 @@
 import { useEffect, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
 import Image from "next/image";
-import Particles from "react-particles";
-import { loadSlim } from "tsparticles-slim";
 import {
   ShieldCheck,
   BadgeCheck,
   Users,
   LayoutDashboard,
-  ArrowRight,
+  Home,
+  Info,
+  Grid3X3,
+  Globe,
 } from "lucide-react";
 import PageLoader from "./components/loaders/PageLoader";
-import type { ISourceOptions } from "tsparticles-engine";
 import "./LandingPage.css";
 
 export default function LandingPage() {
   const { status } = useSession();
-  const { data: session } = useSession();
-  const errorMessage = session?.error;
-
   const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [activeFeature, setActiveFeature] = useState(0);
 
@@ -31,33 +27,35 @@ export default function LandingPage() {
       icon: <ShieldCheck size={24} className="text-white" />,
       title: "Leave Management",
       description:
-        "Apply for leave, check balances, and get approvals in real-time.",
+        "Apply for leave, check balances, and get approvals in real-time with our streamlined workflow system.",
+      color: "from-emerald-500 to-emerald-600",
     },
     {
       icon: <BadgeCheck size={24} className="text-white" />,
       title: "Advances & Claims",
       description:
-        "Submit and track salary advances, travel reimbursements, and more.",
+        "Submit and track salary advances, travel reimbursements, and expense claims efficiently.",
+      color: "from-blue-500 to-blue-600",
     },
     {
       icon: <Users size={24} className="text-white" />,
       title: "Workflow Approvals",
-      description: "Managers can approve requests from anywhere, anytime.",
+      description:
+        "Managers can review and approve requests from anywhere with instant notifications.",
+      color: "from-purple-500 to-purple-600",
     },
   ];
 
-  const particlesInit = async (main: any) => await loadSlim(main);
-
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  const navLinks = [
+    { icon: <Home size={16} />, label: "Home", href: "#" },
+    { icon: <Info size={16} />, label: "About", href: "#" },
+    { icon: <Grid3X3 size={16} />, label: "Apps", href: "#" },
+  ];
 
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveFeature((prev) => (prev + 1) % features.length);
-    }, 5000);
+    }, 4000);
     return () => clearInterval(interval);
   }, [features.length]);
 
@@ -69,7 +67,7 @@ export default function LandingPage() {
     sessionStorage.setItem("loginAttempt", "true");
     setIsLoggingIn(true);
     await signIn("azure-ad", {
-      callbackUrl: "/dashboard",
+      callbackUrl: "/auth/callback",
     });
   };
 
@@ -81,124 +79,154 @@ export default function LandingPage() {
     );
   }
 
-  if (errorMessage) {
-    return (
-      <div className="d-flex justify-content-center align-items-center min-vh-100 bg-light">
-        <div className="alert alert-danger text-center w-50">
-          <h5 className="mb-3">Login Failed</h5>
-          <p>{errorMessage}</p>
-          <button
-            className="btn btn-outline-danger mt-3"
-            onClick={() => signIn("azure-ad")}
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const particleOptions: ISourceOptions = {
-    fullScreen: { enable: false },
-    background: { color: "transparent" },
-    particles: {
-      number: { value: 30 },
-      color: { value: "#e52129" },
-      size: { value: 1.5 },
-      opacity: { value: 0.2, random: true },
-      move: {
-        enable: true,
-        speed: 0.4,
-        direction: "none",
-        outModes: { default: "out" },
-      },
-    },
-  };
-
   return (
-    <div className="landing-container">
-      <Particles
-        id="particles"
-        init={particlesInit}
-        options={particleOptions}
-        className="particles-layer"
-      />
+    <>
+      <div className="landing-container">
+        <header className="header">
+          <div className="container">
+            <div className="d-flex justify-content-between align-items-center px-3">
+              <div className="d-flex align-items-center">
+                <div className="logo-section">
+                  <Image
+                    src="/assets/images/logo-light.svg"
+                    alt="MSF-EA Logo"
+                    width={140}
+                    height={35}
+                    className="d-none d-sm-block"
+                  />
+                  <Image
+                    src="/assets/images/logo-light.svg"
+                    alt="MSF-EA Logo"
+                    width={120}
+                    height={30}
+                    className="d-block d-sm-none"
+                  />
+                </div>
+              </div>
 
-      <header
-        className={`navbar fixed-top ${isScrolled ? "scrolled shadow-sm" : ""}`}
-      >
-        <div className="container-fluid d-flex justify-content-between align-items-center px-4">
-          <Image
-            src="/assets/images/logo-light.png"
-            alt="Logo"
-            width={120}
-            height={50}
-          />
-          <button
-            className="btn btn-danger d-flex align-items-center gap-2"
-            onClick={handleSSORedirect}
-            disabled={isLoggingIn}
-          >
-            {isLoggingIn ? (
-              "Redirecting..."
-            ) : (
-              <>
-                Staff Login <ArrowRight size={16} />
-              </>
-            )}
-          </button>
-        </div>
-      </header>
+              <div className="d-flex align-items-center gap-3">
+                <nav className="nav-links">
+                  {navLinks.map((link, index) => (
+                    <a key={index} href={link.href} className="nav-link">
+                      {link.icon}
+                      {link.label}
+                    </a>
+                  ))}
+                </nav>
 
-      <main className="container d-flex flex-column flex-md-row align-items-center justify-content-center min-vh-100 gap-5 pt-5">
-        <div
-          className={`col-md-6 text-white animate-left ${
-            isLoaded ? "loaded" : ""
-          }`}
-        >
-          <h1 className="display-5 fw-bold mb-4">
-            Empowering Staff Across Regions With <br />
-            <span className="text-danger">Employee Self Service</span>
-          </h1>
-          <p className="lead text-light">
-            Built on Ubuntu values — a unified, respectful, and accessible
-            system for everyone. Integrated with Microsoft Business Central.
-          </p>
-          <button
-            className="btn btn-danger btn-lg mt-4"
-            onClick={handleSSORedirect}
-          >
-            <LayoutDashboard className="me-2" size={20} />
-            Access Your Dashboard
-          </button>
-        </div>
-
-        <div className={`col-md-6 animate-right ${isLoaded ? "loaded" : ""}`}>
-          <div className="card bg-dark text-white p-4 rounded shadow feature-card">
-            <div className="mb-3">
-              {features[activeFeature].icon}
-              <h4 className="mt-2">{features[activeFeature].title}</h4>
-            </div>
-            <p>{features[activeFeature].description}</p>
-            <div className="d-flex gap-2 pt-3">
-              {features.map((_, i) => (
-                <span
-                  key={i}
-                  className={`dot ${activeFeature === i ? "active" : ""}`}
-                  onClick={() => setActiveFeature(i)}
-                ></span>
-              ))}
+                <button
+                  className="btn btn-outline-custom"
+                  onClick={handleSSORedirect}
+                  disabled={isLoggingIn}
+                >
+                  {isLoggingIn ? (
+                    <>
+                      <div
+                        className="spinner-border spinner-border-sm me-2"
+                        role="status"
+                      >
+                        <span className="visually-hidden">Loading...</span>
+                      </div>
+                      <span className="d-none d-sm-inline">Redirecting...</span>
+                      <span className="d-inline d-sm-none">...</span>
+                    </>
+                  ) : (
+                    <>
+                      <LayoutDashboard size={16} />
+                      <span className="d-none d-sm-inline">Staff Login</span>
+                      <span className="d-inline d-sm-none">Login</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      </main>
+        </header>
 
-      <footer className="footer text-center text-white-50 py-4 bg-dark border-top border-light">
-        <div className="container d-flex flex-column flex-md-row justify-content-between align-items-center">
-          <div>&copy; {new Date().getFullYear()} MSF-EA · ERP Portal</div>
-          <div>Powered by Kinetics Technologies</div>
-        </div>
-      </footer>
-    </div>
+        <main className="main-content">
+          <div className="container">
+            <div className="row align-items-center">
+              <div className="col-lg-6 col-md-12">
+                <div className={`animate-left ${isLoaded ? "loaded" : ""}`}>
+                  <h1 className="hero-title">
+                    Empowering Communities
+                    <br className="d-none d-lg-block" />
+                    With <span className="accent">Digital Solutions</span>
+                  </h1>
+                  <p className="hero-description">
+                    Built on Ubuntu values — a unified, respectful, and
+                    accessible employee self-service system. Integrated with
+                    Microsoft Business Central for seamless humanitarian
+                    operations.
+                  </p>
+                  <div className="d-flex flex-column flex-sm-row gap-3 align-items-start">
+                    <button
+                      className="btn-primary-custom"
+                      onClick={handleSSORedirect}
+                      disabled={isLoggingIn}
+                    >
+                      <LayoutDashboard size={20} />
+                      Access Dashboard
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-lg-6 col-md-12">
+                <div className={`animate-right ${isLoaded ? "loaded" : ""}`}>
+                  <div className="features-section">
+                    {features.map((feature, index) => (
+                      <div
+                        key={index}
+                        className={`feature-card ${
+                          index === activeFeature
+                            ? "active"
+                            : index ===
+                              (activeFeature - 1 + features.length) %
+                                features.length
+                            ? "prev"
+                            : ""
+                        }`}
+                      >
+                        <div className="feature-icon">{feature.icon}</div>
+                        <h4 className="feature-title">{feature.title}</h4>
+                        <p className="feature-description">
+                          {feature.description}
+                        </p>
+                      </div>
+                    ))}
+                    <div className="dots-container">
+                      {features.map((_, i) => (
+                        <span
+                          key={i}
+                          className={`dot ${
+                            activeFeature === i ? "active" : ""
+                          }`}
+                          onClick={() => setActiveFeature(i)}
+                        ></span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer className="footer">
+          <div className="container">
+            <div className="footer-content">
+              <div className="footer-left">
+                <Globe size={16} className="text-danger" />
+                <span>
+                  &copy; {new Date().getFullYear()} MSF-EA · ERP Portal
+                </span>
+              </div>
+              <div>Powered by Kinetics Technologies</div>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </>
   );
 }

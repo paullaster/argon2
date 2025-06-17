@@ -109,7 +109,7 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
       }
 
       try {
-        let missingEndpoints = [];
+        let missingEndpoints: any[];
         if (ignoreCache) {
           missingEndpoints = setupsArray;
         } else {
@@ -119,7 +119,6 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
             return !localSetupCache.has(key);
           });
           if (missingEndpoints.length === 0) {
-            console.log("✅ All requested setups loaded from cache.");
             return;
           }
         }

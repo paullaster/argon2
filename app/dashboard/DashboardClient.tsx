@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
+import { useBreadcrumb } from "../context/BreadcrumbContext";
 import QuickActionsCard from "../components/dashboard/cards/QuickActionsCard";
 import DashboardProfile from "../components/dashboard/cards/DashboardProfile";
 import AdvanceStatsCard from "../components/leave/AdvanceStatsCard";
@@ -79,47 +79,47 @@ export default function DashboardClient() {
   };
 
   return (
-      <div className="page-content">
-        <div className="container-xxl">
+    <div className="page-content">
+      <div className="container-fluid px-3">
           {onboardingRequest?.currentStage && (
               <div className="">
-                <div className="alert alert-danger" role="alert">You have an Onboarding request click
-                  <a
-                      href="/dashboard/onboarding"
-                  >
-                    <span className="ms-1 text-danger">here Upload documents</span>
-                  </a>
-                </div>
+                  <div className="alert alert-danger" role="alert">You have an Onboarding request click
+                      <a
+                          href="/dashboard/onboarding"
+                      >
+                          <span className="ms-1 text-danger">here Upload documents</span>
+                      </a>
+                  </div>
               </div>
           )}
-          <div className="row my-2 justify-content-center">
-            <div className="col-md-6 col-lg-4">
-              <AdvanceStatsCard employee={employeeData} />
-            </div>
-            <div className="col-md-6 col-lg-4">
-              <QuickActionsCard />
-            </div>
-            <div className="col-md-6 col-lg-4">
-              <DashboardProfile />
-            </div>
+        <div className="row my-2 justify-content-center">
+          <div className="col-md-6 col-lg-4">
+            <AdvanceStatsCard employee={employeeData} />
+          </div>
+          <div className="col-md-6 col-lg-4">
+            <QuickActionsCard />
+          </div>
+          <div className="col-md-6 col-lg-4">
+            <DashboardProfile />
           </div>
         </div>
-
-        <ProfileModal
-            show={showModal}
-            onClose={handleModalClose}
-            backdrop="static"
-            keyboard={false}
-            title={`${session?.user?.email}'s Profile Setup`}
-            size="lg"
-            closable={true}
-        >
-          <ProfileCreationForm
-              onSuccess={() => {
-                setShowModal(false);
-              }}
-          />
-        </ProfileModal>
       </div>
+
+      <ProfileModal
+        show={showModal}
+        onClose={handleModalClose}
+        backdrop="static"
+        keyboard={false}
+        title={`${session?.user?.email}'s Profile Setup`}
+        size="lg"
+        closable={true}
+      >
+        <ProfileCreationForm
+          onSuccess={() => {
+            setShowModal(false);
+          }}
+        />
+      </ProfileModal>
+    </div>
   );
 }

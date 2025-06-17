@@ -164,7 +164,7 @@ export default function OnboardingClient() {
 
     return (
         <div className="page-content">
-            <div className="container-xxl">
+            <div className="container-fluid">
                 <div className="row mt-4">
                     <OnboardingTabs
                         dependants={dependants}
@@ -184,7 +184,7 @@ export default function OnboardingClient() {
 
 const LoadingSkeleton = () => (
     <div className="page-content">
-        <div className="container-xxl">
+        <div className="container-fluid">
             <div className="row mt-4">
                 <div className="col-12">
                     <div className="card">

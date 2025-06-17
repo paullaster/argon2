@@ -1,5 +1,4 @@
 "use client";
-
 import { createContext, useContext, useEffect, useState } from "react";
 
 type SidebarContextType = {
@@ -11,7 +10,7 @@ type SidebarContextType = {
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false); // default = expanded
 
   const toggleSidebar = () => {
     const newState = !isCollapsed;
@@ -23,21 +22,14 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     document.body.classList.toggle("startbar-enable", !newState);
   };
 
-  const updateStateFromDOM = () => {
-    const sidebarSize = document.body.getAttribute("data-sidebar-size");
-    setIsCollapsed(sidebarSize === "collapsed");
-  };
-
   useEffect(() => {
-    updateStateFromDOM();
-    const observer = new MutationObserver(updateStateFromDOM);
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["data-sidebar-size"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
+    // Apply default state on load
+    document.body.setAttribute(
+      "data-sidebar-size",
+      isCollapsed ? "collapsed" : "default"
+    );
+    document.body.classList.toggle("startbar-enable", !isCollapsed);
+  }, [isCollapsed]);
 
   return (
     <SidebarContext.Provider

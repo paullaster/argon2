@@ -118,7 +118,7 @@ export default function SidebarMenu() {
     {
       key: "hub-services",
       label: "Hub Services",
-      icon: "square",
+      icon: "keyframes",
       subItems: [{ label: "Admin Support" }],
     },
     {

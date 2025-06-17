@@ -1,16 +1,9 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import { useEffect, useState } from "react";
-import { useThemeToggle } from "../../../hooks/useThemeToggle";
+import { useThemeContext } from "../../../context/ThemeContext";
 
 export default function ThemeToggle() {
-  const { theme, toggleTheme } = useThemeToggle();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const { toggleTheme } = useThemeContext();
 
   return (
     <li className="topbar-item">

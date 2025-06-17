@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
-import { Download, XCircle } from "lucide-react";
+import { XCircle } from "lucide-react";
 import Swal from "sweetalert2";
 import {codeUnit, createResource, deleteResource} from "@/app/lib/api/http";
 import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
 import { Profile } from "@/app/types/profiles";
 import SectionLoader from "@/app/components/loaders/SectionLoader";
-import Skeleton from "react-loading-skeleton";
 
 interface ProfileAttachment {
     no: string;
@@ -70,7 +69,7 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [onSubmit]);
 
     const handleFileUpload = useCallback(async (file: File, documentCode: string) => {
         try {
@@ -188,7 +187,7 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
                             </div>
 
                             <div className="col-md-8">
-                                <p className="">Upload {item.description}</p>
+                                <p className="card-title">Upload {item.description}</p>
                                 {documentAttachments.length > 0 ? (
                                     <div className="d-flex flex-wrap gap-2">
                                         {documentAttachments.map((attachment) => (

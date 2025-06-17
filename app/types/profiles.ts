@@ -14,11 +14,6 @@ export interface Profile {
     [key: string]: any;
 }
 
-interface StageDocumentChecklistItem {
-    documentIDCode: string;
-    description: string;
-    // Add other properties if they exist in your actual data
-}
 export interface OnboardingRequest {
     travelRequestNo: string;
     currentStage: string;

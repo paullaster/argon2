@@ -210,9 +210,9 @@ export default function Attachments({
             if (!base64Data) throw new Error("Invalid file data");
 
             await manageAttachment({
-                no: "",
+                no: "documentNo",
                 lineNo: dependant.lineNo,
-                documentCode: "BIRTH/GUARDIAN",
+                documentCode: dependant.relation === "Child" ? "BIRTH/GUARDIAN" : "MARRIAGE CERTS",
                 attachment: base64Data,
                 attachedDate: new Date().toISOString(),
                 relatedRecordId: dependant.id,

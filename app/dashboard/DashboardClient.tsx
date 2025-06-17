@@ -83,11 +83,11 @@ export default function DashboardClient() {
         <div className="container-xxl">
           {onboardingRequest?.currentStage && (
               <div className="">
-                <div className="alert alert-secondary" role="alert">You have an Onboarding request click
+                <div className="alert alert-danger" role="alert">You have an Onboarding request click
                   <a
                       href="/dashboard/onboarding"
                   >
-                    <span>here Upload documents</span>
+                    <span className="ms-1 text-danger">here Upload documents</span>
                   </a>
                 </div>
               </div>

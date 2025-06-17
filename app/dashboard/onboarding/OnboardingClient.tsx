@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 import { useSession } from "next-auth/react";
 import { getResource } from "@/app/lib/api/http";

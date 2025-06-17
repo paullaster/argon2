@@ -10,6 +10,7 @@ import ProfileModal from "../components/modals/ProfileModal";
 import ProfileCreationForm from "../components/profile/visitor-profiles/ProfileCreationForm";
 import Swal from "sweetalert2";
 import { signOut } from "next-auth/react";
+import "./DashboardClient.css";
 
 export default function DashboardClient() {
   const { setBreadcrumb } = useBreadcrumb();
@@ -52,7 +53,7 @@ export default function DashboardClient() {
   return (
     <div className="page-content">
       <div className="container-fluid px-3">
-        <div className="row my-2 justify-content-center">
+        <div className="row my-2 justify-content-center gx-2 gx-md-2 gx-lg-2 gx-xl-3 extra-wide-gutter">
           <div className="col-md-6 col-lg-4">
             <AdvanceStatsCard employee={employeeData} />
           </div>

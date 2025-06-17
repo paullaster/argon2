@@ -1,0 +1,14 @@
+/* DashboardClient.css */
+@media (min-width: 2560px) {
+  .row.extra-wide-gutter {
+    --bs-gutter-x: 5rem;
+    --bs-gutter-y: 5rem;
+  }
+}
+
+@media (min-width: 2560px) {
+  .force-xl-4 > .col {
+    flex: 0 0 25% !important;
+    max-width: 25% !important;
+  }
+}

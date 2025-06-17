@@ -91,7 +91,6 @@ export default function SidebarMenu() {
 
   return (
     <ul className="navbar-nav mb-auto w-100">
-      {/* MAIN MENU LABEL */}
       <li className="menu-label pt-0 mt-0">
         <small className="label-border">
           <div className="border_left hidden-xs"></div>

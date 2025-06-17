@@ -29,7 +29,7 @@ export function useSidebarToggle() {
   };
 
   useEffect(() => {
-    updateSidebarState(); // On mount
+    updateSidebarState();
 
     const handleResize = () => {
       updateSidebarState();

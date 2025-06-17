@@ -208,6 +208,7 @@ export default function Attachments({
             const base64String = await fileToBase64(file);
             const base64Data = base64String.split(",")[1];
             if (!base64Data) throw new Error("Invalid file data");
+            console.log('dependentDocuments', dependentDocuments)
 
             await manageAttachment({
                 no: "documentNo",

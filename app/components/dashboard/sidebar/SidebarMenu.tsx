@@ -326,18 +326,18 @@ export default function SidebarMenu() {
             </a>
           </li>
 
-          <li className="nav-item">
-            <a
-              href="/dashboard/onboarding"
-              className={`nav-link ${
-                currentPath === "/dashboard/onboarding" ? "active" : ""
-              }`}
-              onClick={(e) => handleNav(e, "/dashboard/onboarding")}
-            >
-              <i className="iconoir-system-restart menu-icon"></i>
-              <span>Onboarding</span>
-            </a>
-          </li>
+          {/*<li className="nav-item">*/}
+          {/*  <a*/}
+          {/*    href="/dashboard/onboarding"*/}
+          {/*    className={`nav-link ${*/}
+          {/*      currentPath === "/dashboard/onboarding" ? "active" : ""*/}
+          {/*    }`}*/}
+          {/*    onClick={(e) => handleNav(e, "/dashboard/onboarding")}*/}
+          {/*  >*/}
+          {/*    <i className="iconoir-system-restart menu-icon"></i>*/}
+          {/*    <span>Onboarding</span>*/}
+          {/*  </a>*/}
+          {/*</li>*/}
 
           {/* Help & Support */}
           <li className="menu-label mt-2">

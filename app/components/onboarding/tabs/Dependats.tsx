@@ -29,8 +29,8 @@ interface DependentDocument {
 interface AttachmentsProps {
     dependants: Dependant[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
-    dependentDocuments: DependentDocument[];
-    requestDocNo: string;
+    dependentDocuments?: DependentDocument[];
+    requestDocNo?: string;
 }
 
 const initialDependantState: Dependant = {
@@ -249,6 +249,7 @@ export default function Attachments({
             name: "Gender",
             selector: (row: Dependant) => row.gender ?? "-",
         },
+        ...(requestDocNo ? [
         {
             name: "Upload Attachment",
             cell: (row: Dependant) => (
@@ -277,6 +278,8 @@ export default function Attachments({
             ),
             ignoreRowClick: true,
         },
+        ] : []),
+
         {
             name: "Action",
             cell: (_: unknown, index: number) => (

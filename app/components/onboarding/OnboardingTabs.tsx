@@ -1,0 +1,98 @@
+"use client";
+
+import React, { useState, useMemo } from "react";
+import classNames from "classnames";
+import Attachments from "./tabs/Attachments";
+import DependantsTab from "./tabs/Dependats";
+import {Dependant, OnboardingRequest, Profile} from "@/app/types/profiles";
+
+interface Tab {
+    id: string;
+    label: string;
+}
+
+export default function OnboardingTabs({
+                                           dependants,
+                                           setDependants,
+                                           onboardingRequest,
+                                           profile,
+                                           uploadedAttachments,
+                                           onSubmit
+                                       }: OnboardingTabsProps) {
+    const [activeTab, setActiveTab] = useState<string>("profile-attachments");
+
+    const availableTabs: Tab[] = useMemo(
+        () => [
+            { id: "profile-attachments", label: "Profile Attachments" },
+            { id: "dependants", label: "Dependants" },
+        ],
+        []
+    );
+
+    const dependentDocuments = useMemo(
+        () =>
+            onboardingRequest?.stageDocumentChecklist?.filter(
+                (doc) => doc.documentIDCode === "PHOTO"
+            ) || [],
+        [onboardingRequest?.stageDocumentChecklist]
+    );
+
+    const renderTabContent = () => {
+        switch (activeTab) {
+            case "profile-attachments":
+                return (
+                    <Attachments
+                        onboardingRequest={onboardingRequest}
+                        profile={profile}
+                        uploadedAttachments={uploadedAttachments}
+                        onSubmit={onSubmit}
+                    />
+                );
+            case "dependants":
+                return (
+                    <DependantsTab
+                        dependants={dependants}
+                        setDependants={setDependants}
+                        requestDocNo={onboardingRequest.no}
+                        dependentDocuments={dependentDocuments}
+                    />
+                );
+            default:
+                return null;
+        }
+    };
+
+    return (
+        <div className="col-md-12">
+            <ul className="nav nav-tabs mb-3" role="tablist">
+                {availableTabs.map((tab) => (
+                    <li className="nav-item" role="presentation" key={tab.id}>
+                        <button
+                            className={classNames("nav-link fw-medium", {
+                                active: activeTab === tab.id,
+                            })}
+                            onClick={() => setActiveTab(tab.id)}
+                            role="tab"
+                            aria-selected={activeTab === tab.id}
+                        >
+                            {tab.label}
+                        </button>
+                    </li>
+                ))}
+            </ul>
+
+            <div className="tab-content">
+                <div className="tab-pane fade show active">{renderTabContent()}</div>
+            </div>
+        </div>
+    );
+}
+
+interface OnboardingTabsProps {
+    dependants: Dependant[];
+    setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
+    onboardingRequest: OnboardingRequest;
+    profile: Profile;
+    uploadedAttachments: Record<string, any>;
+    onSubmit: () => void
+}

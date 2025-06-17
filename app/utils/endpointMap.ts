@@ -78,6 +78,12 @@ export const endpointMap = {
   requisitionAttachments: "/api/kinetics/requisition/v1.0/attachments",
   sendRequisitionForApproval: "/ODataV4/Requisition_SendApprovalRequest",
   cancelRequisitionApprovalRequest: "/ODataV4/Requisition_CancelApprovalRequest",
+  profileAttachments: "/api/kinetics/enigma/v1.0/documentAttachments",
+  profileCertifications: "/api/kinetics/enigma/v1.0/profileCertifications",
+  documentAttachmentTypeCodes: "/api/kinetics/adminTravel/v1.0/documentAttachmentTypeCodes",
+  nonResidentOnboarding: "/api/kinetics/adminTravel/v1.0/nonResidentOnboarding",
+  getForm25: "/ODataV4/TravelManager_getForm25",
+  getForm28: "/ODataV4/TravelManager_getForm28",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

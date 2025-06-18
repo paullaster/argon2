@@ -1,38 +1,23 @@
 "use client";
 
 import TabbedRequisitionRequests from "../../../components/requisitions/TabbedRequisitionRequests";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { codeUnit, getResource } from "../../../lib/api/http";
+import { useCallback, useEffect, useState } from "react";
+import { codeUnit, getResource } from "@/app/lib/api/http";
 import { ToastContainer } from "react-toastify";
 import {
-  CircleCheckIcon,
-  Clock,
-  FolderOpen,
-  Layers,
   PlusCircle,
 } from "lucide-react";
-import SummaryCards from "../../../components/cards/SummaryCards";
 import CustomModal from "../../../components/modals/CustomModal";
 import RequisitionForm from "../../../components/requisitions/forms/RequisitionForm";
 import { useSession } from "next-auth/react";
-import { Requisition } from "../../../types/requisition";
+import { Requisition, Statistics } from "@/app/types/requisition";
 import Swal from "sweetalert2";
-
-interface Statistics {
-  totalRequisitions: number;
-  totalOpenUserRequisitions: number;
-  totalOpenPurchaseRequisitions: number;
-  totalOpenStoreRequisitions: number;
-  totalPendingApprovalUserRequisitions: number;
-  totalPendingApprovalPurchaseRequisitions: number;
-  totalPendingApprovalStoreRequisitions: number;
-  totalReleasedUserRequisitions: number;
-  totalReleasedPurchaseRequisitions: number;
-  totalReleasedStoreRequisitions: number;
-}
+import RequisitionSummary from "@/app/components/requisitions/RequisitionSummary";
+import QuickItemsSection from "@/app/components/requisitions/QuickItemsSection";
 
 export default function RequisitionClient() {
   const [requisitions, setRequisitions] = useState<Requisition[]>([]);
+  const [modalType, setModalType] = useState("requisition");
   const [isLoading, setIsLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const { data: session } = useSession();
@@ -104,8 +89,13 @@ export default function RequisitionClient() {
     fetchStatistics();
   };
 
-  const handleNewRequisitionRequestClick = () => setShowModal(true);
-  const handleCloseModal = () => setShowModal(false);
+  const handleNewRequisitionRequestClick = (type) => {
+    setModalType(type);
+    setShowModal(true);
+  };
+  const handleCloseModal = () => {
+    setShowModal(false);
+  };
 
   useEffect(() => {
     if (session?.user?.profile?.no) {
@@ -114,81 +104,34 @@ export default function RequisitionClient() {
     }
   }, [fetchRequisitions, fetchStatistics, session?.user?.profile?.no]);
 
-  const cards = useMemo(
-    () => [
-      {
-        title: "Open Requisitions",
-        value: (Number(statistics.totalOpenUserRequisitions) + Number(statistics.totalOpenStoreRequisitions) + Number(statistics.totalOpenPurchaseRequisitions)),
-        description: "Open Requisitions",
-        icon: <FolderOpen size={28} />,
-        bgColorClass: "bg-light-info",
-        textColorClass: "text-info",
-        onClick: async () => {
-          await fetchRequisitions("Open");
-        },
-      },
-      {
-        title: "Pending Requisitions",
-        value: (Number(statistics.totalPendingApprovalUserRequisitions) + Number(statistics.totalPendingApprovalStoreRequisitions) + Number(statistics.totalPendingApprovalPurchaseRequisitions)),
-        description: "Pending Requisitions",
-        icon: <Clock size={28} />,
-        bgColorClass: "bg-light-warning",
-        textColorClass: "text-warning",
-        onClick: async () => {
-          await fetchRequisitions("Pending Approval");
-        },
-      },
-      {
-        title: "Released Requisitions",
-        value: (Number(statistics.totalReleasedUserRequisitions) + Number(statistics.totalReleasedStoreRequisitions) + Number(statistics.totalReleasedPurchaseRequisitions)),
-        description: "Released Requisitions",
-        icon: <CircleCheckIcon size={28} />,
-        bgColorClass: "bg-light-success",
-        textColorClass: "text-success",
-        onClick: async () => {
-          await fetchRequisitions("Released");
-        },
-      },
-      {
-        title: "Total Requisitions",
-        value: statistics.totalRequisitions,
-        description: "Total Requisitions",
-        icon: <Layers size={28} />,
-        bgColorClass: "bg-light-warning",
-        textColorClass: "text-secondary",
-        onClick: async () => {
-          await fetchRequisitions();
-        },
-      },
-    ],
-    [fetchRequisitions, statistics.totalOpenPurchaseRequisitions, statistics.totalOpenStoreRequisitions, statistics.totalOpenUserRequisitions, statistics.totalPendingApprovalPurchaseRequisitions, statistics.totalPendingApprovalStoreRequisitions, statistics.totalPendingApprovalUserRequisitions, statistics.totalReleasedPurchaseRequisitions, statistics.totalReleasedStoreRequisitions, statistics.totalReleasedUserRequisitions, statistics.totalRequisitions]
-  );
-
   return (
     <div className="page-content dashboard-container p-3">
       <ToastContainer />
-      <div className="row gx-1 mb-2">
+      <div className="row mb-3">
         <div className="col-12">
-          <SummaryCards
-            cards={cards}
-            layout="horizontal"
-            currentPlacement="top"
-            actionButton={
-              <button
-                className="btn bg-danger text-white btn-md"
-                onClick={handleNewRequisitionRequestClick}
-                disabled={isLoading}
-              >
-                <i className="fa fa-plus me-1" />
-                New Requisition
-              </button>
-            }
-          />
+          <div className="d-flex justify-content-between align-items-center">
+            <h3 className="fw-semibold mb-0">Your Requisitions 🗒️</h3>
+
+            <button
+              className="btn bg-danger text-white btn-md"
+              onClick={() => handleNewRequisitionRequestClick('requisition')}>
+              <i className="fa fa-plus me-1" />
+              New Requisition
+            </button>
+          </div>
         </div>
       </div>
 
+      <div className="row gx-3 mb-2">
+        <div className="col-12 col-md-4">
+          <RequisitionSummary statistics={statistics} />
+        </div>
+
+        <QuickItemsSection />
+      </div>
+
       <div className="row gx-1">
-        <div className="col-lg-12">
+        <div className="col-12">
           <div className="card h-100 p-2">
             <TabbedRequisitionRequests
               records={requisitions}
@@ -202,7 +145,7 @@ export default function RequisitionClient() {
       <CustomModal
         show={showModal}
         onClose={handleCloseModal}
-        title="New Requisition"
+        title={modalType === "requisition" ? "New Requisition" : "Submit Your Added Items"}
         size="xl"
         titleIcon={<PlusCircle size={18} className="text-white" />}
       >

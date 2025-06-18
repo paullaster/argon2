@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { EyeIcon, Pencil } from "lucide-react";
+import { EyeIcon, Pencil, Laptop } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "../../utils/dateFormats";
 import { decodeValue, formatCurrency } from "../../utils/helpers";
@@ -131,12 +131,25 @@ export default function RequisitionRequestsTable({
     },
     {
       name: "Title",
-      selector: (row: Record<string, any>) => row.title,
+      cell: (row: Record<string, any>) => (
+        <div className="d-flex align-items-center">
+                    <span className="badge p-1" style={{ backgroundColor: '#f0fdf4'}}>
+                        <span className="fs-16 text-info"><Laptop className="fs-12 text-primary"/></span>
+                    </span>
+          <span className="fw-normal">
+                        {row.description}
+                    </span>
+        </div>
+      )
     },
     {
       name: "Amount",
       selector: (row: Record<string, any>) =>
         `${formatCurrency(row.amount, row.currencyCode)}`,
+    },
+    {
+      name: "Requested For",
+      selector: (row: Record<string, any>) => row.RequestedForName,
     },
     {
       name: "Order Date",
@@ -147,29 +160,24 @@ export default function RequisitionRequestsTable({
       selector: (row: Record<string, any>) => formatDate(row.dueDate),
     },
     {
-      name: "Requested For",
-      selector: (row: Record<string, any>) => row.RequestedForName,
-    },
-    {
       name: "Status",
       cell: (row: Record<string, any>) => {
         const status = decodeValue(row.status);
 
-        const badgeClasses = {
-          Open: "badge bg-info-subtle text-info",
-          Released: "badge bg-success-subtle text-success",
-          "Pending Approval": "badge bg-warning-subtle text-warning",
+        const badgeMap = {
+          Open: "badge bg-info-subtle text-info fs-12",
+          Released: "badge bg-success-subtle text-success fs-12",
+          "Pending Approval": "badge bg-warning-subtle text-warning fs-12",
         };
-
-        const iconClasses = {
-          Open: "fas fa-folder-open me-1",
-          Released: "fas fa-check-circle me-1",
-          "Pending Approval": "fas fa-clock me-1",
+        const iconMap = {
+          Open: "fas fa-folder-open me-1 fs-12",
+          Released: "fas fa-check-circle me-1 fs-12",
+          "Pending Approval": "fas fa-clock me-1 fs-12",
         };
 
         return (
-          <span className={badgeClasses[status]}>
-            <i className={iconClasses[status]} /> {status}
+          <span className={badgeMap[status]}>
+            <i className={iconMap[status]} /> {status}
           </span>
         );
       },
@@ -177,7 +185,7 @@ export default function RequisitionRequestsTable({
     {
       name: "Actions",
       cell: (row: Record<string, any>) => (
-        <div className="d-flex gap-2">
+        <div className="d-flex gap-0">
           <button
             className="text-primary border-0 bg-transparent"
             title="View"
@@ -187,11 +195,11 @@ export default function RequisitionRequestsTable({
           </button>
           {row.status === "Open" && (
             <button
-              className="text-primary border-0 bg-transparent"
+              className="text-secondary border-0 bg-transparent"
               title="Edit"
               onClick={() => handleOpenModal(row.no, "Edit")}
             >
-              <i className="la la-pencil fs-18" />
+              <i className="las la-pen fs-18" />
             </button>
           )}
         </div>

@@ -2,7 +2,7 @@
 
 import TabbedRequisitionRequests from "../../../components/requisitions/TabbedRequisitionRequests";
 import { useCallback, useEffect, useState } from "react";
-import { codeUnit, getResource } from "../../../lib/api/http";
+import { codeUnit, getResource } from "@/app/lib/api/http";
 import { ToastContainer } from "react-toastify";
 import {
   PlusCircle,
@@ -10,9 +10,8 @@ import {
 import CustomModal from "../../../components/modals/CustomModal";
 import RequisitionForm from "../../../components/requisitions/forms/RequisitionForm";
 import { useSession } from "next-auth/react";
-import { Requisition, Statistics } from "../../../types/requisition";
+import { Requisition, Statistics } from "@/app/types/requisition";
 import Swal from "sweetalert2";
-import PreApprovedItemsForm from "@/app/components/requisitions/forms/PreApprovedItemsForm";
 import RequisitionSummary from "@/app/components/requisitions/RequisitionSummary";
 import QuickItemsSection from "@/app/components/requisitions/QuickItemsSection";
 
@@ -96,7 +95,6 @@ export default function RequisitionClient() {
   };
   const handleCloseModal = () => {
     setShowModal(false);
-    console.log('hit', modalType);
   };
 
   useEffect(() => {
@@ -153,13 +151,10 @@ export default function RequisitionClient() {
       >
         <div className="row">
           <div className="col-md-12">
-            {modalType === "requisition" && (
-              <RequisitionForm
-                onClose={handleCloseModal}
-                onSuccess={handleRefresh}
-              />
-            )}
-            {modalType === "quickAdd" && (<PreApprovedItemsForm />)}
+            <RequisitionForm
+              onClose={handleCloseModal}
+              onSuccess={handleRefresh}
+            />
           </div>
         </div>
       </CustomModal>

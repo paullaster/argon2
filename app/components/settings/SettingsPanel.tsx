@@ -4,6 +4,9 @@ import { Tooltip } from "react-tooltip";
 import { useSidebarContext } from "../../context/SidebarContext";
 import { useThemeContext } from "../../context/ThemeContext";
 import { useEffect, useState } from "react";
+import { saveSettings, defaultSettings } from "@/app/lib/settings";
+import { useSession } from "next-auth/react";
+import { toast } from "react-toastify";
 
 type Theme = "light" | "dark";
 type SidebarState = "collapsed" | "expanded";
@@ -24,6 +27,7 @@ export default function SettingsPanel({
 }: SettingsPanelProps) {
   const { setIsCollapsed } = useSidebarContext();
   const { setTheme } = useThemeContext();
+  const { data: session } = useSession();
 
   const [settings, setSettings] = useState<Settings>({
     theme: "light",
@@ -45,7 +49,7 @@ export default function SettingsPanel({
     setIsCollapsed(newSettings.sidebarState === "collapsed");
   };
 
-  const updateSetting = <K extends keyof Settings>(
+  const updateSetting = async <K extends keyof Settings>(
     key: K,
     value: Settings[K]
   ) => {
@@ -53,18 +57,33 @@ export default function SettingsPanel({
     setSettings(newSettings);
     applySettings(newSettings);
     localStorage.setItem("portal_settings", JSON.stringify(newSettings));
+
+    const email = session?.user?.email;
+    if (email) {
+      const result = await saveSettings(email, newSettings);
+      if (result === "success") {
+        toast.success("Settings updated");
+      } else {
+        toast.error("Failed to update settings");
+      }
+    }
   };
 
-  const resetSettings = () => {
-    const defaultSettings: Settings = {
-      theme: "light",
-      sidebarState: "expanded",
-    };
+  const resetSettings = async () => {
     setSettings(defaultSettings);
     applySettings(defaultSettings);
     localStorage.setItem("portal_settings", JSON.stringify(defaultSettings));
-  };
 
+    const email = session?.user?.email;
+    if (email) {
+      const result = await saveSettings(email, defaultSettings);
+      if (result === "success") {
+        toast.success("Settings reset to default");
+      } else {
+        toast.error("Failed to reset settings");
+      }
+    }
+  };
   return (
     <>
       {/* Floating FAB */}

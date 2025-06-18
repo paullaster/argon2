@@ -1,6 +1,7 @@
 import { transport } from "@brainspore/hypernexus";
 import NextAuth, { type NextAuthOptions } from "next-auth";
 import AzureAD from "next-auth/providers/azure-ad";
+import { ensureUserSettings } from "@/app/lib/settings";
 
 interface UserProfile {
   no: string;
@@ -89,12 +90,12 @@ const handler = NextAuth({
           preferred_username?: string;
         };
 
-        try {
-          const email =
-            azureProfile?.email?.toLowerCase() ||
-            azureProfile?.preferred_username?.toLowerCase() ||
-            "";
+        const email =
+          azureProfile?.email?.toLowerCase() ||
+          azureProfile?.preferred_username?.toLowerCase() ||
+          "";
 
+        try {
           const rawResponse = await transport.get(
             "/api/kinetics/enigma/v1.0/userProfiles",
             {
@@ -103,19 +104,14 @@ const handler = NextAuth({
             }
           );
 
-          if (
-            !rawResponse ||
-            typeof rawResponse !== "object" ||
-            !Array.isArray((rawResponse as any).value)
-          ) {
-            throw new Error("Unexpected response structure or API failure.");
-          }
-
           const response = rawResponse as { value: any[] };
           const userProfile = response.value[0];
 
           token.profile = isValidProfile(userProfile) ? userProfile : null;
           token.needsProfileSetup = !token.profile;
+          if (email) {
+            await ensureUserSettings(email);
+          }
         } catch (error: any) {
           console.error("❌ Error fetching user profile:", {
             message: error?.message,

@@ -11,7 +11,6 @@ import ProfileCreationForm from "../components/profile/visitor-profiles/ProfileC
 import Swal from "sweetalert2";
 import { signOut } from "next-auth/react";
 import "./DashboardClient.css";
-import { Tooltip } from "react-tooltip";
 import { useSidebarContext } from "../context/SidebarContext";
 import { useThemeContext } from "../context/ThemeContext";
 import SettingsPanel from "../components/settings/SettingsPanel";
@@ -58,6 +57,7 @@ export default function DashboardClient() {
     if (savedSettings) {
       const parsed = JSON.parse(savedSettings);
       setSettings(parsed);
+      console.log('settings', settings)
       applySettings(parsed);
     }
   }, [setBreadcrumb]);

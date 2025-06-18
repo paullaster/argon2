@@ -286,7 +286,7 @@ export default function OperationalLineStep({
                               className="form-control"
                               value={exp.Quantity}
                               onChange={(e) =>
-                                  onExpenseChange(idx, "Quantity", e.target.value)
+                                  onExpenseChange(idx, "Quantity", Number(e.target.value))
                               }
                               placeholder="Days"
                               disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}

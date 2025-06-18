@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
-  Check,
   MessageCircle,
-  PencilIcon,
   CircleCheckIcon,
   CircleX,
   Plus,
@@ -207,7 +205,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
   };
 
   // Data fetching and operations
-  const loadRequisition = async (requisitionNo: string) => {
+  const loadRequisition = useCallback(async (requisitionNo: string) => {
     const res = await getResource("requisitions", {
       params: {
         filters: { no: requisitionNo },
@@ -229,7 +227,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       requisitionLines.length ? requisitionLines : [INITIAL_REQUEST_LINE]
     );
     setAttachments(attachments);
-  };
+  }, [employee.number]);
 
   const hydrateRequisitionLine = (
     line: Record<string, any>,
@@ -489,9 +487,9 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
           "employees",
           "locations",
           "dimensions",
-          "billingItems",
           "unitsOfMeasure",
           "globalCurrencies",
+          {billingItems: {filters: {type: "Item"}}},
         ]);
 
         if (requisitionNo) {
@@ -505,635 +503,322 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     };
 
     initialize();
-  }, [employee, fetchSetups, requisitionNo, dispatcher]);
+  }, [employee, fetchSetups, requisitionNo, dispatcher, loadRequisition]);
 
   // Render
   return (
     <div className="container-fluid d-flex flex-column">
-      <form className="p-2 pt-3" onSubmit={handleSubmit}>
-        {/* Header Section */}
-        <div className="row flex-grow-1 mb-3">
-          <div className="col-md-4">
-            <FormInput
-              label="Title"
-              value={formData.title}
-              onChange={(value) => handleFormChange("title", value)}
-              placeholder="Enter title"
-              required
-              disabled={isReadOnly}
-            />
-          </div>
-
-          <div className="col-md-4">
-            <FormInput
-              label="Description"
-              value={formData.description}
-              onChange={(value) => handleFormChange("description", value)}
-              placeholder="Enter brief description"
-              required
-              disabled={isReadOnly}
-            />
-          </div>
-
-          <div className="col-md-4">
-            <FormSelect
-              label="Who are you requesting for?"
-              value={requestFor}
-              onChange={setRequestFor}
-              options={REQUEST_FOR_OPTIONS}
-              required
-              disabled={isReadOnly}
-            />
-          </div>
-
-          {requestFor === "another" && (
-            <div className="col-md-4">
-              <FormSelect
-                label="Request For"
-                value={formData.requestedFor}
-                onChange={(value) => handleFormChange("requestedFor", value)}
-                options={employees.map((item) => ({
-                  code: item.number,
-                  description: employeeName(item),
-                }))}
-                required
-                disabled={isReadOnly}
-              />
-            </div>
-          )}
-
-          <div className="col-md-4">
-            <FormInput
-              type="date"
-              label="Due Date"
-              value={formData.dueDate}
-              onChange={(value) => handleFormChange("dueDate", value)}
-              required
-              disabled={isReadOnly}
-            />
-          </div>
-
-          <div className="col-md-4">
-            <FormSelect
-              label="Currency"
-              value={formData.currencyCode}
-              placeholder="-- Select Currency --"
-              onChange={(value) => handleFormChange("currencyCode", value)}
-              options={globalCurrencies.map((item) => ({
-                code: item.code,
-                description: item.displayName,
-              }))}
-              required
-              disabled={isReadOnly}
-            />
-          </div>
-
-          <div className="col-md-4">
-            <FormSelect
-              label="Location"
-              value={formData.locationCode}
-              placeholder="-- Select Location --"
-              onChange={(value) => handleFormChange("locationCode", value)}
-              options={locations.map((item) => ({
-                code: item.code,
-                description: item.name,
-              }))}
-              required
-              disabled={isReadOnly}
-            />
-          </div>
-
-          <div className="col-md-4">
-            <FormFileInput
-              label={
-                <>
-                  <UploadCloud size={14} className="me-1" /> Upload Attachment
-                </>
-              }
-              value={attachments}
-              multiple={true}
-              preview={isEdit}
-              onChange={setAttachments}
-              onView={handleViewAttachment}
-              onRemove={handleDeleteAttachment}
-              required
-              disabled={isReadOnly}
-            />
-          </div>
-
-          <div className="col-md-4">
-            <FormSwitch
-              label="Is urgent?"
-              id="urgent"
-              value={formData.urgent}
-              onChange={(value) => handleFormChange("urgent", value)}
-            />
-
-            {formData.urgent && (
-              <FormInput
-                value={formData.urgencyReasons}
-                onChange={(value) => handleFormChange("urgencyReasons", value)}
-                placeholder="Why is the request urgent?"
-                required
-                disabled={isReadOnly}
-              />
-            )}
-          </div>
-        </div>
-
-        {/* Dimensions Section */}
-        <div className="mb-3">
-          <label className="form-label">Specify Dimensions</label>
-          <div className="row flex-grow-1 mb-2">
-            <div className="col-md-6">
-              <FormSelect
-                label="Cost Center"
-                value={formData.globalDimension1Code}
-                placeholder="Select OC"
-                onChange={(value) =>
-                  handleFormChange("globalDimension1Code", value)
-                }
-                options={OC.map((d) => ({ code: d.code, description: d.name }))}
-                required
-                disabled={isReadOnly}
-              />
-            </div>
-            <div className="col-md-6">
-              <FormSelect
-                label="Department"
-                value={formData.globalDimension2Code}
-                placeholder="Select Department"
-                onChange={(value) =>
-                  handleFormChange("globalDimension2Code", value)
-                }
-                options={DEPARTMENTS.map((d) => ({
-                  code: d.code,
-                  description: d.name,
-                }))}
-                required
-                disabled={isReadOnly}
-              />
-            </div>
-            <div className="col-md-6">
-              <FormSelect
-                label="Country"
-                value={formData.globalDimension3Code}
-                placeholder="Select Country"
-                onChange={(value) =>
-                  handleFormChange("globalDimension3Code", value)
-                }
-                options={COUNTRY.map((d) => ({
-                  code: d.code,
-                  description: d.name,
-                }))}
-                disabled={isReadOnly}
-              />
-            </div>
-            <div className="col-md-6">
-              <FormSelect
-                label="Project"
-                value={formData.globalDimension4Code}
-                placeholder="Select Project"
-                onChange={(value) =>
-                  handleFormChange("globalDimension4Code", value)
-                }
-                options={PROJECT.map((d) => ({
-                  code: d.code,
-                  description: d.name,
-                }))}
-                disabled={isReadOnly}
-              />
-            </div>
-          </div>
-        </div>
-
-        <hr />
-
-        {/* Billing Items Section */}
-        <div className="mb-3">
-          <div
-            className="p-2 mb-3 bg-light d-flex justify-content-between align-items-center"
-            style={{ background: "#f43434" }}
-          >
-            <h5 className="mb-0 text-dark">Billing Items</h5>
-            {!isReadOnly && (
-              <button
-                type="button"
-                className="btn btn-success d-flex align-items-center gap-1"
-                onClick={addRequisitionLine}
-              >
-                <Plus size={16} />
-                Add Billing Item
-              </button>
-            )}
-          </div>
-
-          <div className="table-responsive">
-            <table className="table table-bordered mb-0 align-middle">
-              <thead className="table-light">
-                <tr>
-                  <th>Item</th>
-                  <th>Units</th>
-                  <th>Quantity</th>
-                  <th>Unit Cost</th>
-                  <th>Amount</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {requisitionLines.map((line, idx) => (
-                  <tr key={idx}>
-                    <td>
-                      <FormSelect
-                        value={line.billingItemCode}
-                        onChange={(value) =>
-                          handleRequisitionLineChange(
-                            idx,
-                            "billingItemCode",
-                            value
-                          )
-                        }
-                        options={billingItems.map((item) => ({
-                          code: item.code,
-                          description: item.description,
-                        }))}
-                        required
-                        disabled={isReadOnly}
-                        styles="mb-0"
-                      />
-                    </td>
-                    <td>
-                      <FormSelect
-                        value={line.unitOfMeasure}
-                        onChange={(value) =>
-                          handleRequisitionLineChange(
-                            idx,
-                            "unitOfMeasure",
-                            value
-                          )
-                        }
-                        options={unitsOfMeasure.map((item) => ({
-                          code: item.code,
-                          description: item.displayName,
-                        }))}
-                        required
-                        disabled={isReadOnly}
-                        styles="mb-0"
-                      />
-                    </td>
-                    <td>
-                      <FormInput
-                        value={line.quantity}
-                        onChange={(value) =>
-                          handleRequisitionLineChange(
-                            idx,
-                            "quantity",
-                            Number(value)
-                          )
-                        }
-                        required
-                        disabled={isReadOnly}
-                        styles="mb-0"
-                      />
-                    </td>
-                    <td>
-                      <FormInput
-                        value={line.unitCost}
-                        onChange={(value) =>
-                          handleRequisitionLineChange(
-                            idx,
-                            "unitCost",
-                            Number(value)
-                          )
-                        }
-                        required
-                        disabled={isReadOnly}
-                        styles="mb-0"
-                      />
-                    </td>
-                    <td>
-                      {getRequisitionLineAmount(line.unitCost, line.quantity)}
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => removeRequisitionLine(idx, line)}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot className="bg-light">
-                <tr>
-                  <td>Total Amount</td>
-                  <td colSpan={5} className="text-end">
-                    {formatCurrency(totalAmount, formData.currencyCode)}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="d-flex justify-content-between mt-4">
-          <div className="d-flex gap-2">
-            <button
-              type="button"
-              className="btn btn-outline-secondary"
-              onClick={onClose}
-            >
-              <ArrowLeft size={16} className="me-1" />
-              Go Back
-            </button>
-
-            {!isReadOnly && (
-              <>
-                <button
-                  type="submit"
-                  className="btn btn-danger d-flex align-items-center gap-1"
-                  onClick={() => setFormAction("save")}
-                >
-                  <Save size={16} />
-                  Save
-                </button>
-
-                <button
-                  type="submit"
-                  className="btn btn-success d-flex align-items-center gap-1"
-                  onClick={() => setFormAction("submit")}
-                >
-                  <CircleCheckIcon size={16} />
-                  Submit for Approval
-                </button>
-              </>
-            )}
-
-            {decodeValue(formData.status) === "Pending Approval" && (
-              <button
-                type="button"
-                className="btn btn-danger d-flex align-items-center gap-1"
-                onClick={handleCancelApprovalRequest}
-              >
-                <CircleX size={16} />
-                Cancel Approval
-              </button>
-            )}
-          </div>
-        </div>
-      </form>
-
       <div className="row flex-grow-1">
         <div className="col-md-9">
           <form className="p-2 pt-3" onSubmit={handleSubmit}>
+            {/* Header Section */}
             <div className="row flex-grow-1 mb-3">
               <div className="col-md-4">
-                <label htmlFor="title" className="form-label">
-                  Title <span className="text-danger">*</span>
-                </label>
-                <input
-                  id="title"
-                  type="text"
-                  className="form-control"
-                  placeholder="Enter Title"
-                  value=""
-                  onChange={(e) => console.log(e.target.value)}
+                <FormInput
+                  label="Title"
+                  value={formData.title}
+                  onChange={(value) => handleFormChange("title", value)}
+                  placeholder="Enter title"
                   required
+                  disabled={isReadOnly}
                 />
               </div>
 
               <div className="col-md-4">
-                <label className="form-label fw-medium">
-                  Requested by
-                </label>
-                <input
-                  id="requested_by"
-                  type="text"
-                  className="form-control"
-                  placeholder=""
-                  value="John Doe"
-                  disabled={true}
-                  onChange={(e) => console.log(e.target.value)}
+                <FormInput
+                  label="Description"
+                  value={formData.description}
+                  onChange={(value) => handleFormChange("description", value)}
+                  placeholder="Enter brief description"
                   required
+                  disabled={isReadOnly}
                 />
               </div>
 
               <div className="col-md-4">
-                <label className="form-label fw-medium">
-                  Who are you requesting for?
-                </label>
-                <select
-                  className="form-select"
-                  value=""
-                  onChange={(e) => console.log(e.target.value)}>
-                  <option value="">-- Select Recipient --</option>
-                  {[
-                    "Myself",
-                    "Another employee",
-                  ].map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
+                <FormSelect
+                  label="Who are you requesting for?"
+                  value={requestFor}
+                  onChange={setRequestFor}
+                  options={REQUEST_FOR_OPTIONS}
+                  required
+                  disabled={isReadOnly}
+                />
+              </div>
+
+              {requestFor === "another" && (
+                <div className="col-md-4">
+                  <FormSelect
+                    label="Request For"
+                    value={formData.requestedFor}
+                    onChange={(value) => handleFormChange("requestedFor", value)}
+                    options={employees.map((item) => ({
+                      code: item.number,
+                      description: employeeName(item),
+                    }))}
+                    required
+                    disabled={isReadOnly}
+                  />
+                </div>
+              )}
+
+              <div className="col-md-4">
+                <FormInput
+                  type="date"
+                  label="Due Date"
+                  value={formData.dueDate}
+                  onChange={(value) => handleFormChange("dueDate", value)}
+                  required
+                  disabled={isReadOnly}
+                />
+              </div>
+
+              <div className="col-md-4">
+                <FormSelect
+                  label="Currency"
+                  value={formData.currencyCode}
+                  placeholder="-- Select Currency --"
+                  onChange={(value) => handleFormChange("currencyCode", value)}
+                  options={globalCurrencies.map((item) => ({
+                    code: item.code,
+                    description: item.displayName,
+                  }))}
+                  required
+                  disabled={isReadOnly}
+                />
+              </div>
+
+              <div className="col-md-4">
+                <FormSelect
+                  label="Location"
+                  value={formData.locationCode}
+                  placeholder="-- Select Location --"
+                  onChange={(value) => handleFormChange("locationCode", value)}
+                  options={locations.map((item) => ({
+                    code: item.code,
+                    description: item.name,
+                  }))}
+                  required
+                  disabled={isReadOnly}
+                />
+              </div>
+
+              <div className="col-md-4">
+                <FormFileInput
+                  label={
+                    <>
+                      <UploadCloud size={14} className="me-1" /> Upload Attachment
+                    </>
+                  }
+                  value={attachments}
+                  multiple={true}
+                  preview={isEdit}
+                  onChange={setAttachments}
+                  onView={handleViewAttachment}
+                  onRemove={handleDeleteAttachment}
+                  required
+                  disabled={isReadOnly}
+                />
+              </div>
+
+              <div className="col-md-4">
+                <FormSwitch
+                  label="Is urgent?"
+                  id="urgent"
+                  value={formData.urgent}
+                  onChange={(value) => handleFormChange("urgent", value)}
+                />
+
+                {formData.urgent && (
+                  <FormInput
+                    value={formData.urgencyReasons}
+                    onChange={(value) => handleFormChange("urgencyReasons", value)}
+                    placeholder="Why is the request urgent?"
+                    required
+                    disabled={isReadOnly}
+                  />
+                )}
               </div>
             </div>
 
-            <div className="row flex-grow-1 mb-3">
-              <div className="col-md-12">
-                <label htmlFor="description" className="form-label">
-                  Description <span className="text-danger">*</span>
-                </label>
-                <textarea
-                  id="description"
-                  className="form-control"
-                  placeholder="Enter Description"
-                  rows="2"
-                  value=""
-                  onChange={(e) => console.log(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="row flex-grow-1 mb-3">
-              <div className="col-md-4">
-                <label className="form-label">
-                  <UploadCloud size={14} className="me-1" /> Upload Attachment
-                </label>
-
-                <input
-                  type="file"
-                  className="form-control"
-                  accept="image/*,.pdf"
-                  onChange={(e) => console.log(1, e.target.files?.[0] || null)}
-                />
-              </div>
-            </div>
-
+            {/* Dimensions Section */}
             <div className="mb-3">
-              <label className="form-label">
-                Specify Dimensions
-              </label>
-
+              <label className="form-label">Specify Dimensions</label>
               <div className="row flex-grow-1 mb-2">
                 <div className="col-md-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    value=""
-                    onChange={(e) => console.log(e.target.value)}
-                    placeholder="Select ENTITY"
-                  />
-                </div>
-
-                <div className="col-md-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    value=""
-                    onChange={(e) => console.log(e.target.value)}
+                  <FormSelect
+                    label="Cost Center"
+                    value={formData.globalDimension1Code}
                     placeholder="Select OC"
+                    onChange={(value) =>
+                      handleFormChange("globalDimension1Code", value)
+                    }
+                    options={OC.map((d) => ({ code: d.code, description: d.name }))}
+                    required
+                    disabled={isReadOnly}
                   />
                 </div>
-              </div>
-
-              <div className="row flex-grow-1">
                 <div className="col-md-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    value=""
-                    onChange={(e) => console.log(e.target.value)}
-                    placeholder="Select DEPARTMENTS"
+                  <FormSelect
+                    label="Department"
+                    value={formData.globalDimension2Code}
+                    placeholder="Select Department"
+                    onChange={(value) =>
+                      handleFormChange("globalDimension2Code", value)
+                    }
+                    options={DEPARTMENTS.map((d) => ({
+                      code: d.code,
+                      description: d.name,
+                    }))}
+                    required
+                    disabled={isReadOnly}
                   />
                 </div>
-
                 <div className="col-md-6">
-                  <input
-                    type="text"
-                    className="form-control"
-                    value=""
-                    onChange={(e) => console.log(e.target.value)}
-                    placeholder="Select COUNTRY"
+                  <FormSelect
+                    label="Country"
+                    value={formData.globalDimension3Code}
+                    placeholder="Select Country"
+                    onChange={(value) =>
+                      handleFormChange("globalDimension3Code", value)
+                    }
+                    options={COUNTRY.map((d) => ({
+                      code: d.code,
+                      description: d.name,
+                    }))}
+                    disabled={isReadOnly}
+                  />
+                </div>
+                <div className="col-md-6">
+                  <FormSelect
+                    label="Project"
+                    value={formData.globalDimension4Code}
+                    placeholder="Select Project"
+                    onChange={(value) =>
+                      handleFormChange("globalDimension4Code", value)
+                    }
+                    options={PROJECT.map((d) => ({
+                      code: d.code,
+                      description: d.name,
+                    }))}
+                    disabled={isReadOnly}
                   />
                 </div>
               </div>
             </div>
 
-            <hr/>
+            <hr />
 
+            {/* Billing Items Section */}
             <div className="mb-3">
-              <div className="p-2 mb-3 bg-light d-flex justify-content-between align-items-center"
-                   style={{ background: "#f43434" }}>
+              <div
+                className="p-2 mb-3 bg-light d-flex justify-content-between align-items-center"
+                style={{ background: "#f43434" }}
+              >
                 <h5 className="mb-0 text-dark">Billing Items</h5>
-                <button
-                  type="button"
-                  className="btn btn-success d-flex align-items-center gap-1"
-                  onClick={addBillingItem}>
-                  <Plus size={16} />
-                  Add Billing Item
-                </button>
+                {!isReadOnly && (
+                  <button
+                    type="button"
+                    className="btn btn-success d-flex align-items-center gap-1"
+                    onClick={addRequisitionLine}
+                  >
+                    <Plus size={16} />
+                    Add Billing Item
+                  </button>
+                )}
               </div>
 
-              <div className="">
+              <div className="table-responsive">
                 <table className="table table-bordered mb-0 align-middle">
                   <thead className="table-light">
                   <tr>
-                    <th>Description</th>
+                    <th>Item</th>
+                    <th>Units</th>
                     <th>Quantity</th>
                     <th>Unit Cost</th>
                     <th>Amount</th>
-                    <th>Dimensions</th>
                     <th>Actions</th>
                   </tr>
                   </thead>
                   <tbody>
-                  {billingItems.map((billingItem, idx) => (
-                    <tr key={`${idx}-${billingItem.id}`}>
+                  {requisitionLines.map((line, idx) => (
+                    <tr key={idx}>
                       <td>
-                        <div className="">
-                          <label className="form-label">
-                            Billing Item <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter Description"
-                            value=""
-                            onChange={(e) => console.log(e.target.value)}
-                            required
-                          />
-                        </div>
+                        <FormSelect
+                          value={line.billingItemCode}
+                          onChange={(value) =>
+                            handleRequisitionLineChange(
+                              idx,
+                              "billingItemCode",
+                              value
+                            )
+                          }
+                          options={billingItems.map((item) => ({
+                            code: item.code,
+                            description: item.description,
+                          }))}
+                          required
+                          disabled={isReadOnly}
+                          styles="mb-0"
+                        />
                       </td>
                       <td>
-                        <div className="">
-                          <label className="form-label">
-                            Quantity <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            className="form-control"
-                            placeholder="Enter Quantity"
-                            value=""
-                            onChange={(e) => console.log(e.target.value)}
-                            required
-                          />
-                        </div>
+                        <FormSelect
+                          value={line.unitOfMeasure}
+                          onChange={(value) =>
+                            handleRequisitionLineChange(
+                              idx,
+                              "unitOfMeasure",
+                              value
+                            )
+                          }
+                          options={unitsOfMeasure.map((item) => ({
+                            code: item.code,
+                            description: item.displayName,
+                          }))}
+                          required
+                          disabled={isReadOnly}
+                          styles="mb-0"
+                        />
                       </td>
                       <td>
-                        <div className="">
-                          <label className="form-label">
-                            Unit Cost <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            className="form-control"
-                            placeholder="Unit Cost"
-                            value=""
-                            onChange={(e) => console.log(e.target.value)}
-                            required
-                          />
-                        </div>
+                        <FormInput
+                          value={line.quantity}
+                          onChange={(value) =>
+                            handleRequisitionLineChange(
+                              idx,
+                              "quantity",
+                              Number(value)
+                            )
+                          }
+                          required
+                          disabled={isReadOnly}
+                          styles="mb-0"
+                        />
                       </td>
                       <td>
-                        <div className="">
-                          <label className="form-label">
-                            Amount <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            className="form-control"
-                            placeholder="Enter Amount"
-                            value=""
-                            onChange={(e) => console.log(e.target.value)}
-                            required
-                          />
-                        </div>
+                        <FormInput
+                          value={line.unitCost}
+                          onChange={(value) =>
+                            handleRequisitionLineChange(
+                              idx,
+                              "unitCost",
+                              Number(value)
+                            )
+                          }
+                          required
+                          disabled={isReadOnly}
+                          styles="mb-0"
+                        />
                       </td>
                       <td>
-                        <div className="">
-                          <label className="form-label">
-                            Dimensions
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            placeholder="Enter Dimensions"
-                            value=""
-                            onChange={(e) => console.log(e.target.value)}
-                            required
-                          />
-                        </div>
+                        {getRequisitionLineAmount(line.unitCost, line.quantity)}
                       </td>
-                      <td className="">
+                      <td>
                         <button
                           type="button"
                           className="btn btn-sm btn-outline-danger"
-                          onClick={() => removeBillingItem(billingItem.id)}
+                          onClick={() => removeRequisitionLine(idx, line)}
                         >
                           <Trash2 size={16} />
                         </button>
@@ -1141,40 +826,66 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
                     </tr>
                   ))}
                   </tbody>
+                  <tfoot className="bg-light">
+                  <tr>
+                    <td>Total Amount</td>
+                    <td colSpan={5} className="text-end">
+                      {formatCurrency(totalAmount, formData.currencyCode)}
+                    </td>
+                  </tr>
+                  </tfoot>
                 </table>
               </div>
             </div>
 
+            {/* Footer Actions */}
             <div className="d-flex justify-content-between mt-4">
               <div className="d-flex gap-2">
                 <button
                   type="button"
                   className="btn btn-outline-secondary"
-                  onClick={() => console.log("Go Back")}>
+                  onClick={onClose}
+                >
                   <ArrowLeft size={16} className="me-1" />
                   Go Back
                 </button>
 
-                <button
-                  type="button"
-                  className="btn btn-danger d-flex align-items-center gap-1"
-                  onClick={() => { console.log("✅ Submitting data:"); }}>
-                  <PencilIcon size={16} />
-                  Save Draft
-                </button>
+                {!isReadOnly && (
+                  <>
+                    <button
+                      type="submit"
+                      className="btn btn-danger d-flex align-items-center gap-1"
+                      onClick={() => setFormAction("save")}
+                    >
+                      <Save size={16} />
+                      Save
+                    </button>
 
-                <button
-                  type="button"
-                  className="btn btn-success d-flex align-items-center gap-1"
-                  onClick={() => { console.log("✅ Submitting data:"); }}>
-                  <Check size={16} />
-                  Submit for Approval
-                </button>
+                    <button
+                      type="submit"
+                      className="btn btn-success d-flex align-items-center gap-1"
+                      onClick={() => setFormAction("submit")}
+                    >
+                      <CircleCheckIcon size={16} />
+                      Submit for Approval
+                    </button>
+                  </>
+                )}
+
+                {decodeValue(formData.status) === "Pending Approval" && (
+                  <button
+                    type="button"
+                    className="btn btn-danger d-flex align-items-center gap-1"
+                    onClick={handleCancelApprovalRequest}
+                  >
+                    <CircleX size={16} />
+                    Cancel Approval
+                  </button>
+                )}
               </div>
             </div>
           </form>
         </div>
-
         <div className="col-md-3">
           <div className="card h-100">
             <div className="card-header bg-primary-subtle">

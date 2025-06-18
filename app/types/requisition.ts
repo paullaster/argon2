@@ -36,3 +36,24 @@ export interface RequisitionLine {
   globalDimension4Code?: string;
   [key: string]: any;
 }
+
+export interface Statistics {
+  totalRequisitions: number;
+  totalOpenUserRequisitions: number;
+  totalOpenPurchaseRequisitions: number;
+  totalOpenStoreRequisitions: number;
+  totalPendingApprovalUserRequisitions: number;
+  totalPendingApprovalPurchaseRequisitions: number;
+  totalPendingApprovalStoreRequisitions: number;
+  totalReleasedUserRequisitions: number;
+  totalReleasedPurchaseRequisitions: number;
+  totalReleasedStoreRequisitions: number;
+}
+
+export interface BillingItem {
+  code: string;
+  description: string;
+  quantity: number;
+  unitCost: number;
+  [key: string]: any;
+}

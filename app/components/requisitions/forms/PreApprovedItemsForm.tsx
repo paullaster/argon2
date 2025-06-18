@@ -8,7 +8,7 @@ export default function PreApprovedItemsForm() {
         <div className="container-fluid d-flex flex-column">
             <div className="row flex-grow-1">
                 <div className="col-md-9">
-                    <table class="table table-striped">
+                    <table className="table table-striped">
                         <thead>
                         <tr>
                             <th scope="col">Item</th>

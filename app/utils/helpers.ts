@@ -102,7 +102,7 @@ export const { format: formatNumber } = Intl.NumberFormat('en-US', {
     maximumFractionDigits: 2,
 });
 
-export const formatCurrency = (value: number, currency = 'KES', locale = 'en-US') => {
+export const formatCurrency = (value: number, currency = 'KES', precision = 2, locale = 'en-US') => {
     if (['EURO PAY', 'EURO'].includes(currency)) {
         currency = 'EUR'
     }
@@ -110,7 +110,7 @@ export const formatCurrency = (value: number, currency = 'KES', locale = 'en-US'
     const { format } = Intl.NumberFormat(locale, {
         style: 'currency',
         currency: currency || 'KES',
-        maximumFractionDigits: 2,
+        maximumFractionDigits: precision,
     })
     return format(value)
 }
@@ -123,4 +123,8 @@ export const suggestImprestType = (assumedCode: string, dynamicValue: string): s
     };
   }
   return suggestedType;
+}
+
+export const pluralize = (count: number, sing: string, plur: string): string => {
+    return count === 1 ? `${count} ${sing}` : `${count} ${plur}`
 }

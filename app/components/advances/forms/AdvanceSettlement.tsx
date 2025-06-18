@@ -510,6 +510,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           cashBackAmount: totalBalanceAmount,
           paymentMethod: paymentMethod,
           description:  `${descriptionRef.current.value}`,
+          isCashBack: true,
         }
 
         if(returnAdvanceBalance === 'Yes') {

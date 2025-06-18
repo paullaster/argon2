@@ -10,6 +10,7 @@ const FormSelect = ({
                       disabled,
                       placeholder = "-- Select --",
                       styles,
+                      helperText
                     }: {
   label?: string;
   id?: string;
@@ -42,6 +43,12 @@ const FormSelect = ({
         </option>
       ))}
     </select>
+
+      {helperText && (
+        <small className="d-block text-muted mt-1">
+          {helperText}
+        </small>
+      )}
   </div>
 );
 

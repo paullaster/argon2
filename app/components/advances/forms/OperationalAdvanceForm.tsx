@@ -229,6 +229,9 @@ export default function OperationalAdvanceForm({
         expenseCode: "",
         unitCost: NaN,
         description: "",
+        Quantity: 0,
+        missionType: "",
+        missionCountry: "",
         operationCenter:
           data?.user?.profile?.[
             `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
@@ -553,7 +556,7 @@ export default function OperationalAdvanceForm({
         expense.description = glAccount.description as string;
         const linePayload = {
           ...expense,
-          Quantity: 1,
+          Quantity: expense.Quantity ? parseInt(expense.Quantity.toString()) : 1,
           documentType: "Imprest",
         };
         for (const [key, value] of Object.entries(data?.user.profile)) {
@@ -1005,7 +1008,7 @@ export default function OperationalAdvanceForm({
   return (
     <div className="container-fluid d-flex flex-column">
       <div className="row flex-grow-1 gx-1">
-        <div className="col-md-8">
+        <div className="col-md-9">
           {currentStep === 1 ? (
             <OperationalHeaderStep
               formData={formData}
@@ -1022,10 +1025,11 @@ export default function OperationalAdvanceForm({
               onCancel={handlePrev}
               currency={formData?.currencyCode}
               buttonsArray={getConditionButtons}
+              advanceTpe={formData.imprestType}
             />
           )}
         </div>
-        <div className="col-md-4">
+        <div className="col-md-3">
           <VerticalProgressCard
             advance={
               isValidStatus(formData.status)

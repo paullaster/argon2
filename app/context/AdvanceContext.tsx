@@ -278,6 +278,8 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             'imprestTypes',
             'currencies',
             'globalCurrencies',
+            'missionTypes',
+            'countries',
             {
                 paymentMethods: {
                     filters: {

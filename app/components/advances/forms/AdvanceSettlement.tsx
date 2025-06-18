@@ -516,7 +516,6 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
         if(returnAdvanceBalance === 'Yes') {
           cashBackPayload['delivererEmployeeNo'] = selectedDeliverer;
 
-
           console.log('cashBackPayload', cashBackPayload)
 
           const cashBackLine = async (cashBackPayload) => {
@@ -534,7 +533,6 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           }
           await cashBackLine(cashBackPayload)
         }
-
 
         if(claimOverspent === 'Yes') {
             cashBackPayload['receivingEmployeeNo'] = selectedRecipient;
@@ -980,38 +978,35 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                     )}
                   </div>
                 )}
-                <div className="row g-3 mt-2">
-                  <div className="col-md-6">
-                    <label className="form-label fw-medium">
-                      Payment method:
-                    </label>
-                    <select
-                        className="form-select"
-                        onChange={(e) => setPaymentMethod(e.target.value)}
-                    >
-                      <option defaultValue="">
-                        --select payment method--
-                      </option>
-                      {paymentMethods?.map((item: Record<string, any>) => (
-                          <option key={item?.code} value={item?.code}>
-                            { item.description }
-                          </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label fw-medium">
-                      Payment Description
-                    </label>
-
-                    <input
-                        type="text"
-                        className="form-control"
-                        ref={descriptionRef}
-                        placeholder="Enter description"
-                    />
-                  </div>
-                </div>
+                {
+                    (returnAdvanceBalance === "Yes" || claimOverspent === "Yes") && (
+                        <div className="row g-3 mt-2">
+                          <div className="col-md-6">
+                            <label className="form-label fw-medium">Payment method:</label>
+                            <select
+                                className="form-select"
+                                onChange={(e) => setPaymentMethod(e.target.value)}
+                            >
+                              <option defaultValue="">--select payment method--</option>
+                              {paymentMethods?.map((item: Record<string, any>) => (
+                                  <option key={item?.code} value={item?.code}>
+                                    {item.description}
+                                  </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="col-md-6">
+                            <label className="form-label fw-medium">Payment Description</label>
+                            <input
+                                type="text"
+                                className="form-control"
+                                ref={descriptionRef}
+                                placeholder="Enter description"
+                            />
+                          </div>
+                        </div>
+                    )
+                }
               </>
               <div className="d-flex justify-content-between mt-4">
                 {showAdvannceSettlementForm && (

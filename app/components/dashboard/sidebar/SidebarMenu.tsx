@@ -2,15 +2,14 @@
 
 import { useRouter, usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { usePageLoader } from "../../../context/PageLoaderContext";
 import { useEffect, useState, startTransition } from "react";
 import { getResource } from "../../../lib/api/http";
+import { usePageLoader } from "../../../context/PageLoaderContext";
 import { normalizeDocType } from "../../../utils/normalizeDocType";
 
 export default function SidebarMenu() {
   const router = useRouter();
   const currentPath = usePathname();
-  const [approvalCount, setApprovalCount] = useState(0);
   const { data: session, status } = useSession();
   const { loading, actions } = usePageLoader();
   const { dispatcher } = actions;
@@ -19,26 +18,25 @@ export default function SidebarMenu() {
   const isEmployee = profile?.type === "Employee";
   const normalizedType = normalizeDocType(profile?.type);
   const isExternalUser = ["visitor", "non resident"].includes(normalizedType);
+
+  const [approvalCount, setApprovalCount] = useState(0);
   const [openSection, setOpenSection] = useState<string | null>(null);
+  const [selectedSection, setSelectedSection] = useState<string | null>(
+    "dashboard"
+  );
 
   const handleNav = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
     if (href !== currentPath && !loading) {
       dispatcher({
         type: "PATCH_LOADING_STATE",
-        payload: {
-          loading: true,
-          message: "",
-        },
+        payload: { loading: true, message: "" },
       });
       startTransition(() => {
         router.push(href);
         dispatcher({
           type: "PATCH_LOADING_STATE",
-          payload: {
-            loading: false,
-            message: "",
-          },
+          payload: { loading: false, message: "" },
         });
       });
     }
@@ -47,43 +45,110 @@ export default function SidebarMenu() {
   useEffect(() => {
     const fetchApprovalCount = async () => {
       if (!profile?.no || isExternalUser) return;
-
       try {
         const res = await getResource("approvalEntries", {
-          params: {
-            filters: {
-              status: "Open",
-              approverID: profile.no,
-            },
-          },
+          params: { filters: { status: "Open", approverID: profile.no } },
         });
-
         if (res.error) throw new Error(res.error.message);
         setApprovalCount(res.value.length);
       } catch (error: any) {
         console.error("Failed to fetch approval count:", error);
       }
     };
-
     fetchApprovalCount();
   }, [profile?.no, isExternalUser]);
 
-  // Prevent flicker
+  const menuSections = [
+    {
+      key: "my-services",
+      label: "My Services",
+      icon: "shopping-bag",
+      subItems: [
+        { href: "/dashboard/make-request", label: "My Requests" },
+        { label: "Track My Requests & View Payment Status" },
+        { label: "Employee Profile" },
+        { label: "Appraisals" },
+        { label: "Invoices" },
+      ],
+    },
+    {
+      key: "hr-recruitment",
+      label: "HR & Recruitment",
+      icon: "user",
+      subItems: [
+        { label: "Recruitment" },
+        { label: "Leave Mgt" },
+        { label: "Learning & Development" },
+        { label: "Onboarding & Offboarding" },
+        { label: "Org Structure" },
+        { href: "/dashboard/make-request/travel", label: "Travel" },
+      ],
+    },
+    {
+      key: "finance",
+      label: "Finance & Procurement",
+      icon: "wallet",
+      subItems: [
+        { href: "/dashboard/make-request/advances", label: "Salary Advances" },
+        {
+          href: "/dashboard/make-request/otherAdvances",
+          label: "Other Advances",
+        },
+        { label: "Procurement" },
+        { label: "Budgeting" },
+        { label: "Invoices" },
+      ],
+    },
+    {
+      key: "tools-admin",
+      label: "Tools & Admin",
+      icon: "settings",
+      subItems: [
+        {
+          href: "/dashboard/approvals",
+          label: "Approvals",
+          badge: {
+            text: approvalCount.toString(),
+            className: "bg-danger text-white rounded-pill ms-2",
+          },
+        },
+        { label: "Reports: Assets, HR, Finance" },
+      ],
+    },
+    {
+      key: "hub-services",
+      label: "Hub Services",
+      icon: "keyframes",
+      subItems: [{ label: "Admin Support" }],
+    },
+    {
+      key: "support-community",
+      label: "Support & Community",
+      icon: "group",
+      subItems: [
+        { label: "Helpdesk: FAQs, Contact Admin/IT/HR, Submit Ticket" },
+        { label: "Social Corner: Interest Groups, New Staff, Birthdays" },
+      ],
+    },
+  ];
 
   useEffect(() => {
-    if (currentPath.startsWith("/dashboard/make-request/travel")) {
-      setOpenSection("admin-travel");
-    } else if (
-      currentPath.startsWith("/dashboard/make-request/advances") ||
-      currentPath.startsWith("/dashboard/make-request/otherAdvances")
-    ) {
-      setOpenSection("finance");
-    } else if (currentPath.startsWith("/dashboard/make-request/requisitions")) {
-      setOpenSection("procurement");
-    } else if (currentPath.startsWith("/dashboard/make-request")) {
-      setOpenSection("my-requests");
-    } else {
+    const match = menuSections.find((section) =>
+      section.subItems.some((item) => item.href === currentPath)
+    );
+
+    if (match) {
+      setOpenSection(match.key);
+      setSelectedSection(match.key);
+      console.log("Active menu section:", match.key);
+    } else if (currentPath === "/dashboard") {
+      setSelectedSection("dashboard");
       setOpenSection(null);
+      console.log("Active menu section: dashboard");
+    } else {
+      setSelectedSection(null);
+      setOpenSection(null);
+      console.log("Active menu section: none");
     }
   }, [currentPath]);
 
@@ -91,7 +156,6 @@ export default function SidebarMenu() {
 
   return (
     <ul className="navbar-nav mb-auto w-100">
-      {/* MAIN MENU LABEL */}
       <li className="menu-label pt-0 mt-0">
         <small className="label-border">
           <div className="border_left hidden-xs"></div>
@@ -102,8 +166,17 @@ export default function SidebarMenu() {
       <li className="nav-item">
         <a
           href="/dashboard"
-          className={`nav-link ${currentPath === "/dashboard" ? "active" : ""}`}
-          onClick={(e) => handleNav(e, "/dashboard")}
+          className={`nav-link ${
+            selectedSection === "dashboard" && currentPath === "/dashboard"
+              ? "active"
+              : ""
+          }`}
+          onClick={(e) => {
+            e.preventDefault();
+            setSelectedSection("dashboard");
+            setOpenSection(null);
+            handleNav(e, "/dashboard");
+          }}
         >
           <i className="iconoir-home-simple menu-icon"></i>
           <span>Dashboard</span>
@@ -116,152 +189,79 @@ export default function SidebarMenu() {
             className={`nav-link ${
               currentPath === "/dashboard/make-request/travel" ? "active" : ""
             }`}
-            onClick={(e) => handleNav(e, "/dashboard/make-request/travel")}
+            onClick={(e) => {
+              setSelectedSection("travel");
+              handleNav(e, "/dashboard/make-request/travel");
+            }}
           >
             <i className="iconoir-airplane menu-icon"></i>
             <span>Travel Request</span>
           </a>
         </li>
       )}
-      {isEmployee && (
-        <>
-          {[
-            {
-              key: "my-requests",
-              label: "My Requests",
-              icon: "shopping-bag",
-              subItems: [
-                {
-                  href: "/dashboard/make-request",
-                  label: "Request Dashboard",
-                },
-              ],
-              pathStartsWith: "/dashboard/make-request",
-            },
-            {
-              key: "admin-travel",
-              label: "Admin & Travel",
-              icon: "airplane",
-              subItems: [
-                {
-                  href: "/dashboard/make-request/travel",
-                  label: "Travel Requests",
-                },
-              ],
-              pathStartsWith: "/dashboard/make-request/travel",
-            },
-            {
-              key: "finance",
-              label: "Finance Services",
-              icon: "wallet",
-              subItems: [
-                {
-                  href: "/dashboard/make-request/advances",
-                  label: "Salary Advances",
-                },
-                {
-                  href: "/dashboard/make-request/otherAdvances",
-                  label: "Other Advances",
-                },
-              ],
-              pathStartsWith: "/dashboard/make-request/advances",
-            },
-            {
-              key: "procurement",
-              label: "Procurement Services",
-              icon: "page",
-              subItems: [
-                {
-                  href: "/dashboard/make-request/requisitions",
-                  label: "Requisitions",
-                },
-              ],
-              pathStartsWith: "/dashboard/make-request/requisitions",
-            },
-          ].map(({ key, label, icon, subItems }) => {
-            const isOpen = openSection === key;
-            return (
-              <li className="nav-item" key={key}>
-                <a
-                  href={`#sidebar-${key}`}
-                  className={`nav-link ${isOpen ? "active" : ""}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setOpenSection(isOpen ? null : key);
-                  }}
-                  data-bs-toggle="collapse"
-                  aria-expanded={isOpen}
-                  aria-controls={`sidebar-${key}`}
-                >
-                  <i className={`iconoir-${icon} menu-icon`}></i>
-                  <span>{label}</span>
-                </a>
-                <div
-                  className={`collapse ${isOpen ? "show" : ""}`}
-                  id={`sidebar-${key}`}
-                >
-                  <ul className="nav flex-column">
-                    {subItems.map((item, idx) => (
-                      <li className="nav-item" key={idx}>
+      {isEmployee &&
+        menuSections.map(({ key, label, icon, subItems }) => {
+          const isOpen = openSection === key;
+          const isActive = selectedSection === key;
+
+          return (
+            <li className="nav-item" key={key}>
+              <a
+                href={`#sidebar-${key}`}
+                className={`nav-link ${isActive ? "active" : ""}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  const willOpen = openSection !== key;
+                  setOpenSection(willOpen ? key : null);
+                  setSelectedSection(willOpen ? key : null);
+                }}
+                data-bs-toggle="collapse"
+                aria-expanded={isOpen}
+                aria-controls={`sidebar-${key}`}
+              >
+                <i className={`iconoir-${icon} menu-icon`}></i>
+                <span>{label}</span>
+              </a>
+              <div
+                className={`collapse ${isOpen ? "show" : ""}`}
+                id={`sidebar-${key}`}
+              >
+                <ul className="nav flex-column">
+                  {subItems.map((item, idx) => (
+                    <li className="nav-item" key={idx}>
+                      {item.href ? (
                         <a
                           href={item.href}
                           className={`nav-link ${
                             currentPath === item.href ? "active" : ""
                           }`}
-                          onClick={(e) => handleNav(e, item.href)}
+                          onClick={(e) => {
+                            setSelectedSection(key);
+                            handleNav(e, item.href);
+                          }}
                         >
                           {item.label}
+                          {item.badge && (
+                            <span className={`badge ${item.badge.className}`}>
+                              {item.badge.text}
+                            </span>
+                          )}
                         </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            );
-          })}
-          <li className="nav-item">
-            <a
-              href="/dashboard/approvals"
-              className={`nav-link ${
-                currentPath === "/dashboard/approvals" ? "active" : ""
-              }`}
-              onClick={(e) => handleNav(e, "/dashboard/approvals")}
-            >
-              <i className="iconoir-check-circle menu-icon"></i>
-              <span>
-                Approvals & Reviews{" "}
-                <span className="badge bg-danger text-white rounded-pill ms-2">
-                  {approvalCount}
-                </span>
-              </span>
-            </a>
-          </li>
-          <li className="menu-label mt-2">
-            <small className="label-border">
-              <div className="border_left hidden-xs"></div>
-              <div className="border_right"></div>
-            </small>
-            <span>
-              Help & Support <span className="badge bg-warning ms-2">Soon</span>
-            </span>
-          </li>
-
-          {["FAQs", "Submit a Ticket", "Documentation"].map((label, index) => (
-            <li className="nav-item" key={label}>
-              <a className="nav-link" href="#">
-                <i
-                  className={`iconoir-${
-                    ["archive", "submit-document", "book"][index]
-                  } menu-icon`}
-                />
-                <span>
-                  {label} <span className="badge bg-warning ms-2">Soon</span>
-                </span>
-              </a>
+                      ) : (
+                        <span
+                          className="nav-link text-muted"
+                          style={{ cursor: "not-allowed" }}
+                        >
+                          {item.label}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </li>
-          ))}
-        </>
-      )}
+          );
+        })}
       <li className="nav-item">
         <a
           href="#"

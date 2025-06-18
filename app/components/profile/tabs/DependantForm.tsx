@@ -99,7 +99,7 @@ export default function DependantForm({
             <option value="">Select Country</option>
             {countries?.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.displayName}
+                {c.name}
               </option>
             ))}
           </select>

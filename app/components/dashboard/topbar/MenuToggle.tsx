@@ -1,9 +1,9 @@
 "use client";
 
-import { useSidebarToggle } from "../../../hooks/useSidebarToggle";
+import { useSidebarContext } from "../../../context/SidebarContext";
 
 export default function MenuToggle() {
-  const { toggleSidebar } = useSidebarToggle();
+  const { toggleSidebar } = useSidebarContext();
 
   return (
     <li>

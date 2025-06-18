@@ -91,7 +91,7 @@ export default function OperationalAdvanceForm({
 
   };
   async function fetchBankBranchesIfBankIsSet(property: keyof FormData, value: string) {
-    if (property === 'bankNo' && value) {
+    if (property === 'bankCode' && value) {
       await getBankBranches(value);
     }
   }
@@ -386,9 +386,6 @@ export default function OperationalAdvanceForm({
       const knownSchema = removeObjectProps(strippedPayLoad, [
         "cashCollectionDate",
         "idPassportNumber",
-        "accountNo",
-        "branch",
-        "swiftCode",
         "amountToPayHeader",
       ]);
       const isMissingRequiredProp = checkIfMissingRequiredProperty(
@@ -982,17 +979,17 @@ export default function OperationalAdvanceForm({
   function updateEmployeeBank(clear: boolean = false) {
     if (clear) {
       handleFormChange("accountNo", "");
-      handleFormChange("accountName", "");
-      handleFormChange("bankNo", "");
-      handleFormChange("branch", "");
+      handleFormChange("collectingAccountName", "");
+      handleFormChange("bankCode", "");
+      handleFormChange("bankBranchCode", "");
       handleFormChange("swiftCode", "");
     } else {
       const bankDetails = employeeBanks[0];
       if (bankDetails && Object.keys(bankDetails).length) {
-        handleFormChange("accountNo", String(isEditing ? formData.bankNo : bankDetails.accountNo));
-        handleFormChange("accountName", String(isEditing ? formData.accountName : bankDetails.name));
-        handleFormChange("bankNo", String(isEditing ? formData.bankNo : bankDetails.bankCode));
-        handleFormChange("branch", String(isEditing ? formData.branch : bankDetails.bankBranch));
+        handleFormChange("accountNo", String(isEditing ? formData.bankCode : bankDetails.accountNo));
+        handleFormChange("collectingAccountName", String(isEditing ? formData.collectingAccountName : bankDetails.name));
+        handleFormChange("bankCode", String(isEditing ? formData.bankCode : bankDetails.bankCode));
+        handleFormChange("bankBranchCode", String(isEditing ? formData.bankBranchCode : bankDetails.bankBranch));
         handleFormChange("swiftCode", String(isEditing ? formData.swiftCode : bankDetails.swiftCode));
       }
     }

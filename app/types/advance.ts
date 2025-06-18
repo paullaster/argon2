@@ -41,6 +41,9 @@ export interface ExpenseItem {
   operationCenter?: string;
   costCenter: string;
   project: string;
+  Quantity: number;
+  missionType: string;
+  missionCountry: string;
   [key: string]: any;
 }
 

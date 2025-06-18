@@ -1,6 +1,6 @@
 import QuickItemsList from "@/app/components/requisitions/QuickItemsList";
 import AddedQuickItemsList from "@/app/components/requisitions/AddedQuickItemsList";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { PlusCircle } from "lucide-react";
 import PreApprovedItemsForm from "@/app/components/requisitions/forms/PreApprovedItemsForm";
 import CustomModal from "@/app/components/modals/CustomModal";
@@ -58,27 +58,21 @@ const QuickItemsSection = () => {
     initializeBillingItems();
   }, []);
 
-  const handleUpdateSelectedItems = (updatedItem: BillingItem) => {
+  const handleUpdateSelectedItems = useCallback((updatedItem: BillingItem) => {
     setSelectedItems(prevItems => {
-      // If quantity is 0, remove the item from selected items
       if (updatedItem.quantity <= 0) {
         return prevItems.filter(item => item.code !== updatedItem.code);
       }
 
-      // Check if item already exists in selected items
       const existingItemIndex = prevItems.findIndex(item => item.code === updatedItem.code);
 
-      if (existingItemIndex >= 0) {
-        // Update existing item
-        const newItems = [...prevItems];
-        newItems[existingItemIndex] = updatedItem;
-        return newItems;
-      } else {
-        // Add new item
-        return [...prevItems, updatedItem];
-      }
+      return existingItemIndex >= 0
+        ? prevItems.map((item, idx) =>
+          idx === existingItemIndex ? updatedItem : item
+        )
+        : [...prevItems, updatedItem];
     });
-  };
+  }, []);
 
   const handleClearSelectedItems = () => {
     setSelectedItems([]);
@@ -86,9 +80,10 @@ const QuickItemsSection = () => {
     setBillingItems(prevItems => prevItems.map(item => ({...item, quantity: 0})));
   };
 
-  const handleOpenModal = () => setShowModal(true);
-
-  const handleCloseModal = () => setShowModal(false);
+  const modalHandlers = useMemo(() => ({
+    open: () => setShowModal(true),
+    close: () => setShowModal(false)
+  }), []);
 
   return (
     <>
@@ -98,24 +93,27 @@ const QuickItemsSection = () => {
           selectedItems={selectedItems}
           onUpdateSelectedItem={handleUpdateSelectedItems}
           onClearSelectedItems={handleClearSelectedItems}
-          onShowModal={handleOpenModal}
+          onShowModal={modalHandlers.open}
         />
       </div>
 
       <div className="col-12 col-md-4">
-        <AddedQuickItemsList items={selectedItems} />
+        <AddedQuickItemsList items={selectedItems}/>
       </div>
 
       <CustomModal
         show={showModal}
-        onClose={handleCloseModal}
+        onClose={modalHandlers.close}
         title="Submit Your Added Items"
         size="xl"
-        titleIcon={<PlusCircle size={18} className="text-white" />}
+        titleIcon={<PlusCircle size={18} className="text-white"/>}
       >
         <div className="row">
           <div className="col-md-12">
-            <PreApprovedItemsForm />
+            <PreApprovedItemsForm
+              items={selectedItems}
+              onClose={modalHandlers.close}
+            />
           </div>
         </div>
       </CustomModal>

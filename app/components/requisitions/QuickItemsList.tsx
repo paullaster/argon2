@@ -1,6 +1,6 @@
-import { FilterIcon, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { formatCurrency, formatNumber, pluralize } from "@/app/utils/helpers";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { BillingItem } from "@/app/types/requisition";
 
 interface QuickItemsListProps {
@@ -11,57 +11,50 @@ interface QuickItemsListProps {
   onShowModal: () => void;
 }
 
-const QuickItemsList: React.FC<QuickItemsListProps> = ({items, selectedItems = [], onUpdateSelectedItem, onClearSelectedItems, onShowModal}) => {
-  const [filteredItems, setFilteredItems] = useState<BillingItem[]>([]);
-
-  useEffect(() => {
-    setFilteredItems(items);
-  }, [items]);
-
-  const filterItems = (value: string) => {
-    if (!value) {
-      setFilteredItems(items);
-      return;
-    }
-    const filtered = items.filter(item =>
-      item.description.toLowerCase().includes(value.toLowerCase()) ||
-      item.code.toLowerCase().includes(value.toLowerCase())
-    );
-    setFilteredItems(filtered);
+const QuickItemsList: React.FC<QuickItemsListProps> = (
+  {
+    items,
+    selectedItems = [],
+    onUpdateSelectedItem,
+    onClearSelectedItems,
+    onShowModal
   }
+) => {
+  const [filteredItems, setFilteredItems] = useState<BillingItem[]>(items);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  const addItem = (item: BillingItem) => {
-    const existingItem = selectedItems.find(selected => selected.code === item.code);
-    const updatedItem = {
-      ...item,
-      quantity: existingItem ? existingItem.quantity + 1 : 1
-    };
-    onUpdateSelectedItem(updatedItem);
-  };
+  // Memoize filtered items
+  useEffect(() => {
+    setFilteredItems(
+      searchTerm
+        ? items.filter(item =>
+          item.description.toLowerCase().includes(searchTerm) ||
+          item.code.toLowerCase().includes(searchTerm)
+        )
+        : items
+    );
+  }, [items, searchTerm]);
 
-  const removeItem = (item: BillingItem) => {
-    const existingItem = selectedItems.find(selected => selected.code === item.code);
-    if (!existingItem) return;
-
-    const updatedItem = {
-      ...item,
-      quantity: Math.max(0, existingItem.quantity - 1)
-    };
-    onUpdateSelectedItem(updatedItem);
-  };
-
-  const clearSelectedItems = () => {
-    onClearSelectedItems();
-  };
-
-  const getItemQuantity = (item: BillingItem) => {
-    const selectedItem = selectedItems.find(selected => selected.code === item.code);
-    return selectedItem ? selectedItem.quantity : 0;
-  };
-
-  const totalQuantity = useMemo(() => {
-    return selectedItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
+  const itemQuantities = useMemo(() => {
+    const quantities = new Map<string, number>();
+    selectedItems.forEach(item => quantities.set(item.code, item.quantity));
+    return quantities;
   }, [selectedItems]);
+
+  const handleAddItem = useCallback((item: BillingItem) => {
+    const quantity = itemQuantities.get(item.code) || 0;
+    onUpdateSelectedItem({...item, quantity: quantity + 1});
+  }, [itemQuantities, onUpdateSelectedItem]);
+
+  const handleRemoveItem = useCallback((item: BillingItem) => {
+    const quantity = itemQuantities.get(item.code) || 0;
+    onUpdateSelectedItem({...item, quantity: Math.max(0, quantity - 1)});
+  }, [itemQuantities, onUpdateSelectedItem]);
+
+  const totalQuantity = useMemo(
+    () => selectedItems.reduce((sum, item) => sum + item.quantity, 0),
+    [selectedItems]
+  );
 
   return (
     <div className="card h-100">
@@ -72,7 +65,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = ({items, selectedItems = [
             <p>Pre-approved items you can quickly select.</p>
           </div>
           <div>
-            <span className="badge bg-primary p-1 ms-2">{ pluralize(selectedItems.length, 'item', 'items') }</span>
+            <span className="badge bg-primary p-1 ms-2">{pluralize(selectedItems.length, 'item', 'items')}</span>
           </div>
         </div>
       </div>
@@ -81,9 +74,9 @@ const QuickItemsList: React.FC<QuickItemsListProps> = ({items, selectedItems = [
           <input
             type="text"
             className="form-control"
-            aria-label="Text input with dropdown button"
             placeholder="Search item..."
-            onChange={(e) => filterItems(e.target.value)}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
           />
           {/*<button className="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><FilterIcon size={16}/></button>*/}
           {/*<ul className="dropdown-menu dropdown-menu-end">*/}
@@ -95,50 +88,76 @@ const QuickItemsList: React.FC<QuickItemsListProps> = ({items, selectedItems = [
         </div>
 
         <div className="" style={{maxHeight: '320px', overflowY: 'scroll'}}>
-          {filteredItems.map((item, index) => (
-            <div key={`${index}-${item.code}`} className="d-flex justify-content-between border-bottom py-2">
-              <div>
-                <h5 className="mb-0 fw-semibold">{ item.description }</h5>
-                <p className="mb-0 fw-light">{ formatCurrency(item.unitCost, 'KES', 0) }</p>
-              </div>
-
-              <div className="d-flex align-items-center">
-                <button onClick={() => removeItem(item)} className="btn btn-sm btn-outline-danger px-2 py-1">
-                  <i className="fa fa-minus" />
-                </button>
-
-                <p className="mb-0 mx-2 fw-semibold">{ getItemQuantity(item) }</p>
-
-                <button onClick={() => addItem(item)} className="btn btn-sm btn-outline-primary px-2 py-1">
-                  <i className="fa fa-plus" />
-                </button>
-              </div>
-            </div>
+          {filteredItems.map((item) => (
+            <QuickItemRow
+              key={item.code}
+              item={item}
+              quantity={itemQuantities.get(item.code) || 0}
+              onAdd={handleAddItem}
+              onRemove={handleRemoveItem}
+            />
           ))}
         </div>
 
-        <div className="card-footer bottom-0 position-absolute w-100 start-0">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <p className="mb-0 fs-16">Quantity:</p>
-            <div className="badge bg-primary fs-14 rounded-circle">
-              { formatNumber(totalQuantity) }
-            </div>
-          </div>
-
-          <div className="d-flex align-items-center">
-            <button onClick={clearSelectedItems} className="btn btn-outline-secondary me-3 w-25">
-              <Trash2 size={20} />
-            </button>
-
-            <button onClick={onShowModal} className="btn bg-danger text-white btn-md w-75">
-              <i className="fa fa-plus me-1"/>
-              Quick Add
-            </button>
-          </div>
-        </div>
+        <QuickItemsFooter
+          totalQuantity={totalQuantity}
+          onClear={onClearSelectedItems}
+          onShowModal={onShowModal}
+        />
       </div>
     </div>
   );
 };
+
+const QuickItemRow = React.memo(({item, quantity, onAdd, onRemove}: {
+  item: BillingItem;
+  quantity: number;
+  onAdd: (item: BillingItem) => void;
+  onRemove: (item: BillingItem) => void;
+}) => (
+  <div className="d-flex justify-content-between border-bottom py-2">
+    <div>
+      <h5 className="mb-0 fw-semibold">{item.description}</h5>
+      <p className="mb-0 fw-light">{formatCurrency(item.unitCost, 'KES', 0)}</p>
+    </div>
+    <div className="d-flex align-items-center">
+      <button onClick={() => onRemove(item)} className="btn btn-sm btn-outline-danger px-2 py-1">
+        <i className="fa fa-minus"/>
+      </button>
+      <p className="mb-0 mx-2 fw-semibold">{quantity}</p>
+      <button onClick={() => onAdd(item)} className="btn btn-sm btn-outline-primary px-2 py-1">
+        <i className="fa fa-plus"/>
+      </button>
+    </div>
+  </div>
+));
+
+QuickItemRow.displayName = 'QuickItemRow';
+
+const QuickItemsFooter = React.memo(({totalQuantity, onClear, onShowModal}: {
+  totalQuantity: number;
+  onClear: () => void;
+  onShowModal: () => void;
+}) => (
+  <div className="card-footer bottom-0 position-absolute w-100 start-0">
+    <div className="d-flex justify-content-between align-items-center mb-3">
+      <p className="mb-0 fs-16">Quantity:</p>
+      <div className="badge bg-primary fs-14 rounded-circle">
+        {formatNumber(totalQuantity)}
+      </div>
+    </div>
+    <div className="d-flex align-items-center">
+      <button onClick={onClear} className="btn btn-outline-secondary me-3 w-25">
+        <Trash2 size={20}/>
+      </button>
+      <button onClick={onShowModal} className="btn bg-danger text-white btn-md w-75">
+        <i className="fa fa-plus me-1"/>
+        Quick Add
+      </button>
+    </div>
+  </div>
+));
+
+QuickItemsFooter.displayName = 'QuickItemsFooter';
 
 export default QuickItemsList;

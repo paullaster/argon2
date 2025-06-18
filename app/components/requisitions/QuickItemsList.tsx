@@ -41,6 +41,10 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
     return quantities;
   }, [selectedItems]);
 
+  const handleQuantityChange = useCallback((item: BillingItem, newQuantity: number) => {
+    onUpdateSelectedItem({ ...item, quantity: newQuantity });
+  }, [onUpdateSelectedItem]);
+
   const handleAddItem = useCallback((item: BillingItem) => {
     const quantity = itemQuantities.get(item.code) || 0;
     onUpdateSelectedItem({...item, quantity: quantity + 1});
@@ -93,6 +97,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
               key={item.code}
               item={item}
               quantity={itemQuantities.get(item.code) || 0}
+              onQuantityChange={handleQuantityChange}
               onAdd={handleAddItem}
               onRemove={handleRemoveItem}
             />
@@ -109,28 +114,58 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
   );
 };
 
-const QuickItemRow = React.memo(({item, quantity, onAdd, onRemove}: {
+const QuickItemRow = React.memo(({item, quantity, onQuantityChange, onAdd, onRemove}: {
   item: BillingItem;
   quantity: number;
+  onQuantityChange: (item: BillingItem, quantity: number) => void;
   onAdd: (item: BillingItem) => void;
   onRemove: (item: BillingItem) => void;
-}) => (
-  <div className="d-flex justify-content-between border-bottom py-2">
-    <div>
-      <h5 className="mb-0 fw-semibold">{item.description}</h5>
-      <p className="mb-0 fw-light">{formatCurrency(item.unitCost, 'KES', 0)}</p>
+}) => {
+  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    onQuantityChange(item, parseInt(e.target.value, 10));
+  };
+
+  const baseOptions = [0, 1, 2, 3, 5, 10];
+  const options = Array.from(new Set([quantity, ...baseOptions])).sort((a, b) => a - b);
+
+  return (
+    <div className="d-flex justify-content-between border-bottom py-2">
+      <div>
+        <h5 className="mb-0 fw-semibold">{item.description}</h5>
+        <p className="mb-0 fw-light">{formatCurrency(item.unitCost, 'KES', 0)}</p>
+      </div>
+
+      <div className="d-flex align-items-center">
+        <button
+          onClick={() => onRemove(item)}
+          className="btn btn-sm btn-outline-danger px-2 py-1"
+          disabled={quantity <= 0}
+        >
+          <i className="fa fa-minus" />
+        </button>
+
+        <select
+          value={quantity}
+          onChange={handleSelectChange}
+          className="form-select mx-2"
+        >
+          {options.map((num) => (
+            <option key={num} value={num}>
+              {num}
+            </option>
+          ))}
+        </select>
+
+        <button
+          onClick={() => onAdd(item)}
+          className="btn btn-sm btn-outline-primary px-2 py-1"
+        >
+          <i className="fa fa-plus" />
+        </button>
+      </div>
     </div>
-    <div className="d-flex align-items-center">
-      <button onClick={() => onRemove(item)} className="btn btn-sm btn-outline-danger px-2 py-1">
-        <i className="fa fa-minus"/>
-      </button>
-      <p className="mb-0 mx-2 fw-semibold">{quantity}</p>
-      <button onClick={() => onAdd(item)} className="btn btn-sm btn-outline-primary px-2 py-1">
-        <i className="fa fa-plus"/>
-      </button>
-    </div>
-  </div>
-));
+  );
+});
 
 QuickItemRow.displayName = 'QuickItemRow';
 

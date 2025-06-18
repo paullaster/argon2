@@ -95,7 +95,10 @@ export default function SidebarMenu() {
           label: "Other Advances",
         },
         { label: "Procurement" },
-        { label: "Budgeting" },
+        {
+          href: "/dashboard/make-request/budgets",
+          label: "Budgeting"
+        },
         { label: "Invoices" },
       ],
     },

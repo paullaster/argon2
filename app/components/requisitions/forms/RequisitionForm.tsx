@@ -34,11 +34,11 @@ import {
   deleteResource,
   getResource,
   patchResource,
-} from "../../../lib/api/http";
-import { usePageLoader } from "../../../context/PageLoaderContext";
+} from "@/app/lib/api/http";
+import { usePageLoader } from "@/app/context/PageLoaderContext";
 import FormSwitch from "../../../components/inputs/FormSwitch";
 import FormFileInput from "../../../components/inputs/FormFileInput";
-import { downloadFileFromBase64 } from "../../../utils/downloadBas64";
+import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
 
 // Constants
 const INITIAL_REQUEST: Requisition = {

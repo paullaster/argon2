@@ -120,7 +120,7 @@ export const suggestImprestType = (assumedCode: string, dynamicValue: string): s
   if (dynamicValue) {
     if (dynamicValue.toLowerCase().split(' ').join("").includes(assumedCode.toLowerCase())) {
       suggestedType = assumedCode;
-    };
+    }
   }
   return suggestedType;
 }
@@ -128,3 +128,20 @@ export const suggestImprestType = (assumedCode: string, dynamicValue: string): s
 export const pluralize = (count: number, sing: string, plur: string): string => {
     return count === 1 ? `${count} ${sing}` : `${count} ${plur}`
 }
+
+export const capitalize = (str: any, options = {eachWord: false, strict: false}) => {
+    if (typeof str !== 'string' || !str) return str;
+
+    const { eachWord = false, strict = false } = options;
+    let result = str;
+
+    if (strict) {
+        result = result.toLowerCase();
+    }
+
+    if (eachWord) {
+        return result.replace(/\b\w/g, (char) => char.toUpperCase());
+    }
+
+    return result.charAt(0).toUpperCase() + result.slice(1);
+};

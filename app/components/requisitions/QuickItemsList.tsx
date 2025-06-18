@@ -2,10 +2,12 @@ import { Trash2 } from "lucide-react";
 import { formatCurrency, formatNumber, pluralize } from "@/app/utils/helpers";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { BillingItem } from "@/app/types/requisition";
+import Skeleton from "react-loading-skeleton";
 
 interface QuickItemsListProps {
   items: BillingItem[];
   selectedItems: BillingItem[];
+  loading: boolean;
   onUpdateSelectedItem: (item: BillingItem) => void;
   onClearSelectedItems: () => void;
   onShowModal: () => void;
@@ -15,6 +17,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
   {
     items,
     selectedItems = [],
+    loading = false,
     onUpdateSelectedItem,
     onClearSelectedItems,
     onShowModal
@@ -92,16 +95,22 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
         </div>
 
         <div className="" style={{maxHeight: '320px', overflowY: 'scroll'}}>
-          {filteredItems.map((item) => (
-            <QuickItemRow
-              key={item.code}
-              item={item}
-              quantity={itemQuantities.get(item.code) || 0}
-              onQuantityChange={handleQuantityChange}
-              onAdd={handleAddItem}
-              onRemove={handleRemoveItem}
-            />
-          ))}
+          {loading ? (
+            [...Array(5)].map((_, index) => (
+                <SkeletonLoader key={index}/>
+              ))
+          ) : (
+            filteredItems.map((item) => (
+              <QuickItemRow
+                key={item.code}
+                item={item}
+                quantity={itemQuantities.get(item.code) || 0}
+                onQuantityChange={handleQuantityChange}
+                onAdd={handleAddItem}
+                onRemove={handleRemoveItem}
+              />
+            ))
+          )}
         </div>
 
         <QuickItemsFooter
@@ -148,6 +157,7 @@ const QuickItemRow = React.memo(({item, quantity, onQuantityChange, onAdd, onRem
           value={quantity}
           onChange={handleSelectChange}
           className="form-select mx-2"
+          style={{minWidth: "78px"}}
         >
           {options.map((num) => (
             <option key={num} value={num}>
@@ -194,5 +204,20 @@ const QuickItemsFooter = React.memo(({totalQuantity, onClear, onShowModal}: {
 ));
 
 QuickItemsFooter.displayName = 'QuickItemsFooter';
+
+const SkeletonLoader = React.memo(() => (
+  <div className="d-flex justify-content-between border-bottom py-2">
+    <div>
+      <h5 className="mb-0 fw-semibold"><Skeleton width={120} height={14} /></h5>
+      <p className="mb-0 fw-light"><Skeleton width={50} height={10} /></p>
+    </div>
+
+    <div className="d-flex align-items-center">
+      <Skeleton width={60} height={14} />
+    </div>
+  </div>
+));
+
+SkeletonLoader.displayName = 'SkeletonLoader';
 
 export default QuickItemsList;

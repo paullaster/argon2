@@ -49,7 +49,9 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const descriptionRef = useRef(null);
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null);
-  const [attachedReceipt, setAttachedReceipt] = useState<{ attachment: string; attachmentName: string; }[] | null>(null);
+  const [attachedReceipt, setAttachedReceipt] = useState<
+    { attachment: string; attachmentName: string }[] | null
+  >(null);
   const { data: user } = useSession();
 
   const {
@@ -99,25 +101,26 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
       strippedPayLoad,
       Number(line.entryNo) >= 0
         ? [
-          "DetailedLineMgtDocType",
-          "DetailedLineMgtDocNo",
-          "DetailedLineMgtLineNo",
-          "amount",
-          "description",
-        ]
+            "DetailedLineMgtDocType",
+            "DetailedLineMgtDocNo",
+            "DetailedLineMgtLineNo",
+            "amount",
+            "description",
+          ]
         : [
-          "DetailedLineMgtDocType",
-          "DetailedLineMgtDocNo",
-          "DetailedLineMgtLineNo",
-          "amount",
-          "description",
-        ]
+            "DetailedLineMgtDocType",
+            "DetailedLineMgtDocNo",
+            "DetailedLineMgtLineNo",
+            "amount",
+            "description",
+          ]
     );
     if (!isMissingRequiredProp)
       throw new Error("Validation Error!. Not a valid payload");
     if (isMissingRequiredProp.missing) {
       throw new Error(
-        `Validation Error!. Missing [${isMissingRequiredProp.prop.join(",")}] ${isMissingRequiredProp.prop.length > 1 ? "Properties" : "Property"
+        `Validation Error!. Missing [${isMissingRequiredProp.prop.join(",")}] ${
+          isMissingRequiredProp.prop.length > 1 ? "Properties" : "Property"
         }`
       );
     }
@@ -311,38 +314,6 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
     });
   };
 
-  const handleUploadingReceipt = (e: ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
-
-    for (const file of files) {
-      if (file.size / (1024 * 1024) > 10) {
-        Swal.fire("Error!", "File size is too large (max 10 MB)", "error");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        const rawBase64 = reader.result as string;
-        setAttachedReceipt(prevState =>  {
-          if(prevState) {
-           return [...prevState, {
-              attachment: rawBase64.split(",")[1],
-              attachmentName: file.name,
-            }]
-          } else {
-            return [
-              {
-                attachment: rawBase64.split(",")[1],
-                attachmentName: file.name,
-              }
-            ]
-          }
-        });
-      }
-    }
-  };
   const handleDeleteDetailedExpesneLine = async (
     index: number,
     line: Record<string, any>
@@ -557,12 +528,18 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
               attachment: attachment.attachment,
             };
             try {
-              const cleanedPayload = removeNullAndUndefinedFromObject(settlementAttachmentPayload);
-              const isInValid = checkIfMissingRequiredProperty(cleanedPayload, ['no', 'fileName', 'attachment']);
+              const cleanedPayload = removeNullAndUndefinedFromObject(
+                settlementAttachmentPayload
+              );
+              const isInValid = checkIfMissingRequiredProperty(cleanedPayload, [
+                "no",
+                "fileName",
+                "attachment",
+              ]);
               if (!isInValid || isInValid.missing) {
-                throw new Error('Invalid settlement attachment upload.');
+                throw new Error("Invalid settlement attachment upload.");
               }
-              const res = await createResource('cashManagementAttachment', {
+              const res = await createResource("cashManagementAttachment", {
                 data: cleanedPayload,
               });
               if (res.error) {
@@ -832,12 +809,13 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 </div>
                 {showAdvannceSettlementForm && (
                   <div
-                    className={`toast d-flex align-items-center w-100 text-white border-0 show ${overspent
-                      ? "bg-danger"
-                      : fullyAccounted
+                    className={`toast d-flex align-items-center w-100 text-white border-0 show ${
+                      overspent
+                        ? "bg-danger"
+                        : fullyAccounted
                         ? "bg-success"
                         : "bg-dark"
-                      }`}
+                    }`}
                     role="alert"
                   >
                     <div className="toast-body d-flex align-items-center gap-2">
@@ -886,19 +864,20 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 )}
                 {showAdvanceAccountedLineDetailsModal && (
                   <div
-                    className={`toast d-flex align-items-center w-100 text-white border-0 show ${selectedAdvanceLineForView?.accountedAmount >
+                    className={`toast d-flex align-items-center w-100 text-white border-0 show ${
+                      selectedAdvanceLineForView?.accountedAmount >
                       selectedAdvanceLineForView?.amountToPay
-                      ? "bg-danger"
-                      : selectedAdvanceLineForView?.accountedAmount ===
-                        selectedAdvanceLineForView?.amountToPay
+                        ? "bg-danger"
+                        : selectedAdvanceLineForView?.accountedAmount ===
+                          selectedAdvanceLineForView?.amountToPay
                         ? "bg-success"
                         : "bg-warning"
-                      }`}
+                    }`}
                     role="alert"
                   >
                     <div className="toast-body d-flex align-items-center gap-2">
                       {selectedAdvanceLineForView?.accountedAmount >
-                        selectedAdvanceLineForView?.amountToPay ? (
+                      selectedAdvanceLineForView?.amountToPay ? (
                         <>
                           <AlertTriangle size={20} />
                           <div>
@@ -946,6 +925,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 )}
                 {showAdvannceSettlementForm && (
                   <SettlementExpenseForm
+                    formData={formData}
                     selectedLineIndex={activeLineIndex}
                     setActiveLineIndex={setActiveLineIndex}
                     selectedAdvanceLineForView={selectedAdvanceLineForView}
@@ -1007,26 +987,6 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                   </div>
                 )} */}
                 <div className="row g-4 mt-3 d-flex align-items-center">
-                  <div className="col-md-4">
-                    <label className={`btn btn-sm btn-outline-secondary w-100`}>
-                      {attachedReceipt ? (
-                        <>
-                          <CheckCheck size={48} className="me-1" /> Uploaded
-                        </>
-                      ) : (
-                        <>
-                          <UploadCloud size={48} className="me-1" /> Upload receipt
-                        </>
-                      )}
-                      <input
-                        type="file"
-                        multiple
-                        accept="image/*,.pdf"
-                        hidden
-                        onChange={(e) => handleUploadingReceipt(e)}
-                      />
-                    </label>
-                  </div>
                   {showAdvannceSettlementForm && underspent && (
                     <>
                       <div className="col-md-4">
@@ -1070,11 +1030,10 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                         </div>
                       )}
                     </>
-
                   )}
                   {showAdvannceSettlementForm && overspent && (
                     <>
-                      <div className="col-md-4">
+                      <div className="col-md-6">
                         <label className="form-label fw-medium">
                           Claim Overspent Amount?
                         </label>
@@ -1089,7 +1048,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                       </div>
 
                       {claimOverspent === "Yes" && (
-                        <div className="col-md-4">
+                        <div className="col-md-6">
                           <label className="form-label fw-medium">
                             Give the money to:
                           </label>
@@ -1163,38 +1122,38 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 )} */}
                 {(returnAdvanceBalance === "Yes" ||
                   claimOverspent === "Yes") && (
-                    <div className="row g-3 mt-2">
-                      <div className="col-md-6">
-                        <label className="form-label fw-medium">
-                          Payment method:
-                        </label>
-                        <select
-                          className="form-select"
-                          onChange={(e) => setPaymentMethod(e.target.value)}
-                        >
-                          <option defaultValue="">
-                            --select payment method--
+                  <div className="row g-3 mt-2">
+                    <div className="col-md-6">
+                      <label className="form-label fw-medium">
+                        Payment method:
+                      </label>
+                      <select
+                        className="form-select"
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                      >
+                        <option defaultValue="">
+                          --select payment method--
+                        </option>
+                        {paymentMethods?.map((item: Record<string, any>) => (
+                          <option key={item?.code} value={item?.code}>
+                            {item.description}
                           </option>
-                          {paymentMethods?.map((item: Record<string, any>) => (
-                            <option key={item?.code} value={item?.code}>
-                              {item.description}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="col-md-6">
-                        <label className="form-label fw-medium">
-                          Payment Description
-                        </label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          ref={descriptionRef}
-                          placeholder="Enter description"
-                        />
-                      </div>
+                        ))}
+                      </select>
                     </div>
-                  )}
+                    <div className="col-md-6">
+                      <label className="form-label fw-medium">
+                        Payment Description
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        ref={descriptionRef}
+                        placeholder="Enter description"
+                      />
+                    </div>
+                  </div>
+                )}
               </>
               <div className="d-flex justify-content-between mt-4">
                 {showAdvannceSettlementForm && (

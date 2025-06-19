@@ -108,6 +108,7 @@ export default function SalaryAdvanceForm({
   const advanceStatus = advance?.status || "Open";
   const [collectionDate, setCollectionDate] = useState("");
   const [cashHours, setCashHours] = useState("");
+  const effectiveViewMode = isViewMode || cutoffPassed;
 
   const {
     currencies,
@@ -189,7 +190,7 @@ export default function SalaryAdvanceForm({
             advance?.status !== "Released"
           ) {
             setCutoffPassed(true);
-            toast.error("The advance application deadline has passed.");
+            toast.error("Salary advance deadline has passed.");
           }
         }
       } else {
@@ -226,11 +227,9 @@ export default function SalaryAdvanceForm({
           : advanceMobilePhoneNo;
         setPhone(cleanPhone);
       }
-
       if (advanceIdNo) {
         setIdNumber(advanceIdNo);
       }
-
       const validBranch = (bankBranches as { branchNo: string }[]).find(
         (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
       ) as Record<string, any> | undefined;
@@ -426,7 +425,6 @@ export default function SalaryAdvanceForm({
         if (isEdit) {
           payload.no = advanceNo;
         }
-
         const res = await fetch(endpoint, {
           method,
           headers: { "Content-Type": "application/json" },
@@ -555,7 +553,6 @@ export default function SalaryAdvanceForm({
       advanceStatus,
     ]
   );
-
   return (
     <>
       <div className="row">
@@ -596,7 +593,7 @@ export default function SalaryAdvanceForm({
                   paymentMethods={paymentMethods}
                   advanceLimit={advanceLimit}
                   isLimitLoading={isLimitLoading}
-                  isViewMode={isViewMode}
+                  isViewMode={effectiveViewMode}
                   status={advance?.status || ""}
                 />
 
@@ -606,7 +603,7 @@ export default function SalaryAdvanceForm({
                     setPhone={setPhone}
                     idNumber={idNumber}
                     setIdNumber={setIdNumber}
-                    isViewMode={isViewMode}
+                    isViewMode={effectiveViewMode}
                     required={currency === "KES" && paymentMethod === "MPESA"}
                     status={advance?.status || ""}
                   />
@@ -627,7 +624,7 @@ export default function SalaryAdvanceForm({
                     paymentMethod={paymentMethod}
                     banks={banks}
                     filteredBranches={filteredBranches}
-                    isViewMode={isViewMode}
+                    isViewMode={effectiveViewMode}
                     status={advance?.status || ""}
                   />
                 ) : paymentMethod === "CASH" ? (
@@ -636,7 +633,7 @@ export default function SalaryAdvanceForm({
                     setCollectionDate={setCollectionDate}
                     cashHours={cashHours}
                     setCashHours={setCashHours}
-                    isViewMode={isViewMode}
+                    isViewMode={effectiveViewMode}
                   />
                 ) : null}
               </>
@@ -644,7 +641,7 @@ export default function SalaryAdvanceForm({
             <ActionButtons
               isSubmitting={isSubmitting}
               isLoading={isLoading}
-              isViewMode={isViewMode}
+              isViewMode={effectiveViewMode}
               cutoffPassed={cutoffPassed}
               limitExceeded={
                 typeof advanceLimit === "number" &&

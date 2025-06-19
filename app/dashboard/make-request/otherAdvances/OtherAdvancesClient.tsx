@@ -152,6 +152,10 @@ export default function OtherAdvancesClient() {
       type: "ADVANCE_CREATION_STATUSES",
       payload: { isNew: false, isEditing: false, setForView: false },
     });
+    dispatcher({
+      type: "SET_EXISTING_ADVANCE_LINES",
+      payload: []
+    })
   }, [dispatcher]);
 
   const handleSetSelectedRow = useCallback(
@@ -174,7 +178,7 @@ export default function OtherAdvancesClient() {
           type: "ADVANCE_CREATION_STATUSES",
           payload: {
             isNew: false,
-            isEditing: advance.status === "Open",
+            isEditing: ['Draft'].includes(advance.imprestStatus),
             setForView: true,
           },
         });

@@ -165,7 +165,7 @@ export default function OperationalLineStep({
                           onExpenseChange(idx, "mileage", e.target.value)
                         }
                         placeholder="Mileage"
-                        disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                        disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus) }
                       />
                     </td>
                   )}
@@ -253,7 +253,16 @@ export default function OperationalLineStep({
                               onChange={(e) =>
                                   onExpenseChange(idx, "missionType", e.target.value)
                               }
-                              disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
+                              disabled={
+                                  !['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status) ||
+                                  exp.expenseCode != "PERDIEM"
+                              }
+                              style={
+                                !['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status) ||
+                                exp.expenseCode != "PERDIEM"
+                                    ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                    : {}
+                              }
                           >
                             <option defaultValue={""}>-- Select Mission Type --</option>
                             {missionTypes.map((mission: Record<string, any>) => {
@@ -272,7 +281,16 @@ export default function OperationalLineStep({
                               onChange={(e) =>
                                   onExpenseChange(idx, "missionCountry", e.target.value)
                               }
-                              disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
+                              disabled={
+                                  !['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status) ||
+                                  exp.expenseCode != "PERDIEM"
+                              }
+                              style={
+                                !['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status) ||
+                                exp.expenseCode != "PERDIEM"
+                                    ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                    : {}
+                              }
                           >
                             <option defaultValue={""}>-- Select Country --</option>
                             {countries.map((country: Record<string, any>) => {

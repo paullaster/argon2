@@ -24,7 +24,7 @@ import { useSession } from "next-auth/react";
 import {
   batchRequest,
   codeUnit,
-  createResource,
+  createResource, deleteResource,
   getResource,
   patchResource,
   putResource,
@@ -216,13 +216,37 @@ export default function OperationalAdvanceForm({
     getProfileValues(type);
   }
 
-  const removeExpenseLine = (index: number) => {
-    dispatcher({
-      type: "REMOVE_EXPENSE_LINE",
-      payload: {
-        index,
-      },
-    });
+  const removeExpenseLine = async (index: number) => {
+    const line = expenses[index];
+    if (line && line.lineNo >= 0) {
+      try {
+        const deletedLine = await deleteResource('imprestLine', {
+          data: {
+            lineNo: line.lineNo,
+            documentType: line.documentType,
+            documentNo: line.documentNo,
+          },
+          primaryKey: ["lineNo", "documentType", "documentNo"]
+        })
+
+        if(deletedLine.error) {
+          throw new Error(deletedLine.error.message)
+        }
+
+        Swal.fire("Success", "Expense line deleted", "success")
+        await postResourceAction(line.documentNo)
+      } catch (e: any) {
+        Swal.fire("Error", e.message, "error")
+      }
+
+    } else {
+      dispatcher({
+        type: "REMOVE_EXPENSE_LINE",
+        payload: {
+          index,
+        },
+      });
+    }
   };
 
   const addExpenseLine = () => {
@@ -232,7 +256,7 @@ export default function OperationalAdvanceForm({
         expenseCode: "",
         unitCost: NaN,
         description: "",
-        Quantity: 0,
+        Quantity: 1,
         missionType: "",
         missionCountry: "",
       },
@@ -289,7 +313,7 @@ export default function OperationalAdvanceForm({
       type: "ADVANCE_CREATION_STATUSES",
       payload: {
         isNew: false,
-        isEditing: response?.status === "Open",
+        isEditing: response.value?.at(0).status === "Open",
         setForView: true,
       },
     });
@@ -395,8 +419,6 @@ export default function OperationalAdvanceForm({
         ...presets,
       });
       const knownSchema = removeObjectProps(strippedPayLoad, [
-        "cashCollectionDate",
-        "idPassportNumber",
         "amountToPayHeader",
         "operationCenter",
         "costCenter",
@@ -451,6 +473,7 @@ export default function OperationalAdvanceForm({
       if (knownSchema.currencyCode === "KES") {
         knownSchema.currencyCode = " ";
       }
+      console.log('knownSchema', knownSchema)
       if (isEditing || formData?.status === "Open") {
         const {
           currencyCode,
@@ -460,6 +483,10 @@ export default function OperationalAdvanceForm({
           Purpose,
           phoneNo,
           paymentMethod,
+          shortcutDimension1Code,
+          shortcutDimension2Code,
+          shortcutDimension4Code,
+          cashCollectionDate
         } = knownSchema;
         res = await putResource("imprest", {
           primaryKey: ["no", "documentType"],
@@ -471,6 +498,10 @@ export default function OperationalAdvanceForm({
             Purpose,
             phoneNo,
             paymentMethod,
+            shortcutDimension1Code,
+            shortcutDimension2Code,
+            shortcutDimension4Code,
+            cashCollectionDate
           },
         });
       } else {
@@ -612,10 +643,11 @@ export default function OperationalAdvanceForm({
           (isEditing || formData?.status === "Open") &&
           validSchema?.lineNo >= 0
         ) {
+          const {documentNo, documentType,lineNo, expenseCode, missionType, missionCountry, Quantity } = validSchema;
           patchBatchRequestOptions.push(
             patchResource("imprestLine", {
               primaryKey: ["documentNo", "documentType", "lineNo"],
-              data: validSchema,
+              data: {documentNo, documentType,lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && {missionType, missionCountry}), Quantity },
             })
           );
         } else {

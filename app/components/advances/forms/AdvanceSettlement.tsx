@@ -768,7 +768,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                         ? "bg-danger"
                         : fullyAccounted
                         ? "bg-success"
-                        : "bg-warning"
+                        : "bg-dark"
                     }`}
                     role="alert"
                   >

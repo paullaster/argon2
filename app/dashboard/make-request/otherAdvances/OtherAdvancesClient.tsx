@@ -49,7 +49,6 @@ const DEFAULT_FORM_DATA = {
 };
 
 export default function OtherAdvancesClient() {
-  // State management
   const [activeStatusTab] = useState<string>("open");
   const [placement, setPlacement] = useState<Placement>("top");
   const [showModal, setShowModal] = useState(false);

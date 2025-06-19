@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useBreadcrumb } from "../context/BreadcrumbContext";
 import QuickActionsCard from "../components/dashboard/cards/QuickActionsCard";
 import DashboardProfile from "../components/dashboard/cards/DashboardProfile";
 import AdvanceStatsCard from "../components/leave/AdvanceStatsCard";
@@ -11,56 +10,23 @@ import ProfileCreationForm from "../components/profile/visitor-profiles/ProfileC
 import Swal from "sweetalert2";
 import { signOut } from "next-auth/react";
 import "./DashboardClient.css";
-import { useSidebarContext } from "../context/SidebarContext";
-import { useThemeContext } from "../context/ThemeContext";
-import SettingsPanel from "../components/settings/SettingsPanel";
-
-import { getResource } from "@/app/lib/api/http";
+import { getResource } from "../../app/lib/api/http";
 import { toast } from "react-toastify";
-import { OnboardingRequest } from "@/app/types/profiles";
+import { OnboardingRequest } from "../../app/types/profiles";
 
 export default function DashboardClient() {
-  const { setBreadcrumb } = useBreadcrumb();
   const { data: session } = useSession();
 
   const [showModal, setShowModal] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [isFirstVisit, setIsFirstVisit] = useState(false);
+  const [isFirstVisit] = useState(false);
   const [onboardingRequest, setOnboardingRequest] =
     useState<OnboardingRequest | null>(null);
-
-  const { setIsCollapsed } = useSidebarContext();
-  const { setTheme } = useThemeContext();
-
-  const [settings, setSettings] = useState({
-    theme: "light",
-    sidebarState: "expanded",
-  });
 
   const employeeData = {
     number: session?.user?.profile?.no || "",
     nationalId: session?.user?.profile?.identificationDocumentNo || "",
     mobilePhone: session?.user?.profile?.phoneNo || "",
   };
-
-  useEffect(() => {
-    setBreadcrumb([]);
-    const hasVisited = localStorage.getItem("portal_visited");
-    if (!hasVisited) {
-      setIsFirstVisit(true);
-      localStorage.setItem("portal_visited", "true");
-      setTimeout(() => {
-        setShowSettings(true);
-      }, 2000);
-    }
-    const savedSettings = localStorage.getItem("portal_settings");
-    if (savedSettings) {
-      const parsed = JSON.parse(savedSettings);
-      setSettings(parsed);
-      console.log('settings', settings)
-      applySettings(parsed);
-    }
-  }, [setBreadcrumb]);
 
   useEffect(() => {
     if (session?.needsProfileSetup) {
@@ -91,11 +57,6 @@ export default function DashboardClient() {
       fetchOnboardingRequest();
     }
   }, [session, employeeData.number]);
-
-  const applySettings = (newSettings) => {
-    setTheme(newSettings.theme);
-    setIsCollapsed(newSettings.sidebarState === "collapsed");
-  };
 
   const handleModalClose = () => {
     Swal.fire({
@@ -174,18 +135,6 @@ export default function DashboardClient() {
           <ProfileCreationForm onSuccess={() => setShowModal(false)} />
         </ProfileModal>
       </div>
-
-      <SettingsPanel
-        showSettings={showSettings}
-        setShowSettings={setShowSettings}
-      />
-
-      {showSettings && (
-        <div
-          className="settings-backdrop"
-          onClick={() => setShowSettings(false)}
-        ></div>
-      )}
     </>
   );
 }

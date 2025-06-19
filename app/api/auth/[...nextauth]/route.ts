@@ -89,12 +89,12 @@ const handler = NextAuth({
           preferred_username?: string;
         };
 
-        try {
-          const email =
-            azureProfile?.email?.toLowerCase() ||
-            azureProfile?.preferred_username?.toLowerCase() ||
-            "";
+        const email =
+          azureProfile?.email?.toLowerCase() ||
+          azureProfile?.preferred_username?.toLowerCase() ||
+          "";
 
+        try {
           const rawResponse = await transport.get(
             "/api/kinetics/enigma/v1.0/userProfiles",
             {
@@ -102,14 +102,6 @@ const handler = NextAuth({
               company: process.env.BC_COMPANY_NAME,
             }
           );
-
-          if (
-            !rawResponse ||
-            typeof rawResponse !== "object" ||
-            !Array.isArray((rawResponse as any).value)
-          ) {
-            throw new Error("Unexpected response structure or API failure.");
-          }
 
           const response = rawResponse as { value: any[] };
           const userProfile = response.value[0];

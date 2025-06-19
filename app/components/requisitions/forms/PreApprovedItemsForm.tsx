@@ -46,11 +46,13 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClo
         shortcutDimension2Code: session?.user?.profile?.shortcutDimension2Code,
         shortcutDimension3Code: session?.user?.profile?.shortcutDimension3Code,
         shortcutDimension4Code: session?.user?.profile?.shortcutDimension4Code,
+        title: "Request for " + items.map(item => item.description).join(', '),
+        // Add more relevant fields here
       };
 
-      // const payload = {};
-
       const res = await createResource("requisitions", { data: requisitionPayload });
+
+      // Then post the items as requisition lines
 
       if (res.error) {
         throw new Error(res.error.message);

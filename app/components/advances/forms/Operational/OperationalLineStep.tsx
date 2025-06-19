@@ -94,9 +94,9 @@ export default function OperationalLineStep({
                 <th>Category</th>
                 <th>Amount ({selectedCurrency})</th>
                 {showMileageColumn && <th>Mileage</th>}
-                <th>Operation Center</th>
-                <th>Cost Center</th>
-                <th>Project</th>
+                {/*<th>Operation Center</th>*/}
+                {/*<th>Cost Center</th>*/}
+                {/*<th>Project</th>*/}
                 {isTravel && (
                     <>
                       <th>Mission Type</th>
@@ -165,81 +165,81 @@ export default function OperationalLineStep({
                       />
                     </td>
                   )}
-                  <td>
-                    <select
-                      className="form-select"
-                      value={
-                        exp[
-                        `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-                        ]
-                      }
-                      onChange={(e) =>
-                        onExpenseChange(idx, "operationCenter", e.target.value)
-                      }
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                    >
-                      <option defaultValue={""}>
-                        -- Select Operation Center --
-                      </option>
-                      {OC.map((oc: Record<string, any>) => {
-                        return (
-                          <option value={oc.code} key={oc.code}>
-                            {" "}
-                            {`${oc.code}-${oc.name}`}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      className="form-select"
-                      value={
-                        exp[
-                        `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-                        ]
-                      }
-                      onChange={(e) =>
-                        onExpenseChange(idx, "costCenter", e.target.value)
-                      }
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                    >
-                      <option defaultValue={""}>
-                        -- Select Cost Center --
-                      </option>
-                      {DEPARTMENTS.map((department: Record<string, any>) => {
-                        return (
-                          <option value={department.code} key={department.code}>
-                            {" "}
-                            {`${department.code}-${department.name}`}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      className="form-select"
-                      value={
-                        exp[
-                        `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-                        ]
-                      }
-                      onChange={(e) =>
-                        onExpenseChange(idx, "project", e.target.value)
-                      }
-                      disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
-                    >
-                      <option defaultValue={""}>-- Select Project --</option>
-                      {PROJECT.map((project: Record<string, any>) => {
-                        return (
-                          <option value={project.code} key={project.code}>
-                            {`${project.code}-${project.name}`}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
+                  {/*<td>*/}
+                  {/*  <select*/}
+                  {/*    className="form-select"*/}
+                  {/*    value={*/}
+                  {/*      exp[*/}
+                  {/*      `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`*/}
+                  {/*      ]*/}
+                  {/*    }*/}
+                  {/*    onChange={(e) =>*/}
+                  {/*      onExpenseChange(idx, "operationCenter", e.target.value)*/}
+                  {/*    }*/}
+                  {/*    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}*/}
+                  {/*  >*/}
+                  {/*    <option defaultValue={""}>*/}
+                  {/*      -- Select Operation Center --*/}
+                  {/*    </option>*/}
+                  {/*    {OC.map((oc: Record<string, any>) => {*/}
+                  {/*      return (*/}
+                  {/*        <option value={oc.code} key={oc.code}>*/}
+                  {/*          {" "}*/}
+                  {/*          {`${oc.code}-${oc.name}`}*/}
+                  {/*        </option>*/}
+                  {/*      );*/}
+                  {/*    })}*/}
+                  {/*  </select>*/}
+                  {/*</td>*/}
+                  {/*<td>*/}
+                  {/*  <select*/}
+                  {/*    className="form-select"*/}
+                  {/*    value={*/}
+                  {/*      exp[*/}
+                  {/*      `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`*/}
+                  {/*      ]*/}
+                  {/*    }*/}
+                  {/*    onChange={(e) =>*/}
+                  {/*      onExpenseChange(idx, "costCenter", e.target.value)*/}
+                  {/*    }*/}
+                  {/*    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}*/}
+                  {/*  >*/}
+                  {/*    <option defaultValue={""}>*/}
+                  {/*      -- Select Cost Center --*/}
+                  {/*    </option>*/}
+                  {/*    {DEPARTMENTS.map((department: Record<string, any>) => {*/}
+                  {/*      return (*/}
+                  {/*        <option value={department.code} key={department.code}>*/}
+                  {/*          {" "}*/}
+                  {/*          {`${department.code}-${department.name}`}*/}
+                  {/*        </option>*/}
+                  {/*      );*/}
+                  {/*    })}*/}
+                  {/*  </select>*/}
+                  {/*</td>*/}
+                  {/*<td>*/}
+                  {/*  <select*/}
+                  {/*    className="form-select"*/}
+                  {/*    value={*/}
+                  {/*      exp[*/}
+                  {/*      `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`*/}
+                  {/*      ]*/}
+                  {/*    }*/}
+                  {/*    onChange={(e) =>*/}
+                  {/*      onExpenseChange(idx, "project", e.target.value)*/}
+                  {/*    }*/}
+                  {/*    disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}*/}
+                  {/*  >*/}
+                  {/*    <option defaultValue={""}>-- Select Project --</option>*/}
+                  {/*    {PROJECT.map((project: Record<string, any>) => {*/}
+                  {/*      return (*/}
+                  {/*        <option value={project.code} key={project.code}>*/}
+                  {/*          {`${project.code}-${project.name}`}*/}
+                  {/*        </option>*/}
+                  {/*      );*/}
+                  {/*    })}*/}
+                  {/*  </select>*/}
+                  {/*</td>*/}
                   {isTravel && (
                       <>
                         <td>

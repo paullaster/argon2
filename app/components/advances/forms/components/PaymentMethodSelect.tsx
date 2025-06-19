@@ -11,7 +11,7 @@ export default function PaymentMethodSelect({
   setPaymentMethod,
 }: Props) {
   return (
-    <div className="col-md-4 mb-3">
+    <div className="col-12 col-md-6 col-lg-4 mb-3">
       <label htmlFor="payment-method" className="form-label">
         Payment Method
       </label>

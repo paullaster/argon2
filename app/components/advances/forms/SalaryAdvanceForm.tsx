@@ -559,7 +559,7 @@ export default function SalaryAdvanceForm({
   return (
     <>
       <div className="row">
-        <div className="col-md-8">
+        <div className="col-12 col-lg-8 col-xl-8 col-xxl-8">
           <ToastContainer position="top-right" autoClose={5000} />
           <form className="p-2 pt-3" onSubmit={handleSubmit}>
             {cutoffPassed && (
@@ -657,7 +657,7 @@ export default function SalaryAdvanceForm({
             />
           </form>
         </div>
-        <div className="col-md-4">
+        <div className="col-12 col-lg-4 col-xl-4 col-xxl-4">
           <VerticalProgressCard advance={advance ? advance : null} />
         </div>
       </div>

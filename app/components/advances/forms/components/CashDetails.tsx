@@ -29,7 +29,7 @@ export default function CashDetails({
 
   return (
     <div className="row">
-      <div className="col-md-6 mb-3">
+      <div className="col-12 col-md-6 mb-3">
         <label className="form-label">Collection Date</label>
         <input
           type="date"
@@ -41,7 +41,7 @@ export default function CashDetails({
           required
         />
       </div>
-      <div className="col-md-6 mb-3">
+      <div className="col-12 col-md-6 mb-3">
         <label className="form-label">Collection Time</label>
         <select
           id="cash-hours"

@@ -24,7 +24,10 @@ interface Props {
   selectedLineIndex?: number | null;
   setActiveLineIndex?: (index: number) => void;
   addNewEntryToAccount?: (exp: Record<string, any>) => void;
-  handleViewLineAccountingDetails?:(index: number, exp: Record<string, any>) => Promise<void>
+  handleViewLineAccountingDetails?: (
+    index: number,
+    exp: Record<string, any>
+  ) => Promise<void>;
 }
 
 export default function SettlementExpenseForm({
@@ -80,24 +83,27 @@ export default function SettlementExpenseForm({
                     >
                       <h2 className="accordion-header" id={`heading-${idx}`}>
                         <button
-                          className="accordion-button collapsed bg-light text-dark fw-medium py-2 px-3 border-0 shadow-none"
+                          className="accordion-button collapsed bg-white text-black fw-medium py-2 px-3 border-0 shadow-none"
                           type="button"
                           data-bs-toggle="collapse"
                           data-bs-target={`#collapse-${idx}`}
                           aria-expanded="false"
                           aria-controls={`collapse-${idx}`}
-                          onClick={() => {setActiveLineIndex?.(idx);handleViewLineAccountingDetails(idx, exp)}}
+                          onClick={() => {
+                            setActiveLineIndex?.(idx);
+                            handleViewLineAccountingDetails?.(idx, exp);
+                          }}
                         >
                           <div className="d-flex align-items-center justify-content-between w-100 me-2">
                             <div className="d-flex align-items-center flex-grow-1">
-                              <div className="bg-primary rounded-circle p-1 me-2">
+                              <div className="bg-danger rounded-circle p-1 me-2">
                                 <DollarSign size={12} className="text-white" />
                               </div>
                               <div className="me-3">
-                                <div className="fw-bold text-dark small">
+                                <div className="fw-bold text-black small">
                                   {exp.description || exp.expenseCode}
                                 </div>
-                                <small className="text-muted">
+                                <small className="text-black-50">
                                   Line #{exp.lineNo}
                                 </small>
                               </div>
@@ -105,33 +111,35 @@ export default function SettlementExpenseForm({
 
                             <div className="d-flex align-items-center gap-3 flex-shrink-0">
                               <div className="text-center">
-                                <div className="small text-muted">
+                                <div className="small text-black-50">
                                   Cost Center
                                 </div>
-                                <div className="fw-medium small">
+                                <div className="fw-medium small text-black">
                                   {departmentName || "N/A"}
                                 </div>
                               </div>
 
                               <div className="text-center">
-                                <div className="small text-muted">Project</div>
-                                <div className="fw-medium small">
+                                <div className="small text-black-50">
+                                  Project
+                                </div>
+                                <div className="fw-medium small text-black">
                                   {projectName || "N/A"}
                                 </div>
                               </div>
 
                               <div className="text-center">
-                                <div className="small text-muted">Amount</div>
-                                <div className="badge bg-success small">
+                                <div className="small text-black-50">Amount</div>
+                                <span className="badge bg-danger text-white small">
                                   KES {exp.amountToPay?.toLocaleString()}
-                                </div>
+                                </span>
                               </div>
 
                               <div className="text-center">
-                                <div className="small text-muted">
+                                <div className="small text-black-50">
                                   Surrendered
                                 </div>
-                                <div className="fw-medium small">
+                                <div className="fw-medium small text-black">
                                   KES{" "}
                                   {exp?.accountedAmount?.toLocaleString() ||
                                     "0"}
@@ -151,7 +159,7 @@ export default function SettlementExpenseForm({
                           <div className="d-flex justify-content-between align-items-center">
                             <button
                               type="button"
-                              className="btn btn-outline-primary btn-sm px-3 py-1"
+                              className="btn btn-outline-danger btn-sm px-3 py-1"
                               onClick={() => {
                                 addNewEntryToAccount?.(exp);
                               }}
@@ -161,11 +169,10 @@ export default function SettlementExpenseForm({
                             </button>
                           </div>
 
-                          {/* Accounting Details Form */}
                           {isCurrentLine && (
                             <div className="mt-3">
-                              <div className="card border-0 shadow-sm">
-                                <div className="card-body p-3">
+                              <div className="card border-danger border-1 shadow-sm">
+                                <div className="card-body p-3 bg-white">
                                   <AccountingExpenseDetailsForm
                                     saveAccountingLine={saveAccountingLine}
                                     deleteDetailedExpesneLine={

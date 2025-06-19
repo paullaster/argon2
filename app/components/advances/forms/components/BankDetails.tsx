@@ -55,7 +55,7 @@ export default function BankDetails({
   return (
     <div className="fade-in">
       <div className="row">
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="account-no" className="form-label">
             Account No. {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -78,7 +78,7 @@ export default function BankDetails({
           )}
         </div>
 
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="bank" className="form-label">
             Select Bank {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -109,7 +109,7 @@ export default function BankDetails({
       </div>
 
       <div className="row">
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="branch" className="form-label">
             Select Branch {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -138,7 +138,7 @@ export default function BankDetails({
           )}
         </div>
 
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="account-name" className="form-label">
             Account Name {isRequired && <span className="text-danger">*</span>}
           </label>

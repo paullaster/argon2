@@ -14,10 +14,9 @@ import "./DashboardClient.css";
 import { useSidebarContext } from "../context/SidebarContext";
 import { useThemeContext } from "../context/ThemeContext";
 import SettingsPanel from "../components/settings/SettingsPanel";
-
-import { getResource } from "@/app/lib/api/http";
+import { getResource } from "../../app/lib/api/http";
 import { toast } from "react-toastify";
-import { OnboardingRequest } from "@/app/types/profiles";
+import { OnboardingRequest } from "../../app/types/profiles";
 
 export default function DashboardClient() {
   const { setBreadcrumb } = useBreadcrumb();
@@ -112,6 +111,28 @@ export default function DashboardClient() {
       }
     });
   };
+
+  useEffect(() => {
+    const fetchUserSettingsByEmail = async () => {
+      try {
+        const email = encodeURIComponent(session.user.email);
+        const res = await fetch(`/api/settings/${email}`);
+        const data = await res.json();
+
+        if (res.ok) {
+          console.log("✅ User Settings for:", session.user.email, data);
+        } else {
+          console.warn("⚠️ Settings fetch failed:", data.error);
+        }
+      } catch (error) {
+        console.error("❌ Failed to fetch user settings by email:", error);
+      }
+    };
+
+    if (session?.user?.email) {
+      fetchUserSettingsByEmail();
+    }
+  }, [session?.user?.email]);
 
   return (
     <>

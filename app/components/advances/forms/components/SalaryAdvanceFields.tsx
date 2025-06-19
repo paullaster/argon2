@@ -65,9 +65,9 @@ export default function SalaryAdvanceFields({
 
   return (
     <div className="row">
-      <div className="col-md-4 mb-3">
+      <div className="col-12 col-md-6 col-lg-4 mb-3">
         <label htmlFor="currency" className="form-label">
-          Currency
+          Currency <span className="text-danger">*</span>
         </label>
         <select
           id="currency"
@@ -87,9 +87,9 @@ export default function SalaryAdvanceFields({
         </select>
       </div>
 
-      <div className="col-md-4 mb-3">
+      <div className="col-12 col-md-6 col-lg-4 mb-3">
         <label htmlFor="AdvanceAmount" className="form-label">
-          Advance Amount
+          Advance Amount <span className="text-danger">*</span>
         </label>
         <input
           id="AdvanceAmount"
@@ -124,9 +124,9 @@ export default function SalaryAdvanceFields({
         )}
       </div>
 
-      <div className="col-md-4 mb-3">
+      <div className="col-12 col-md-6 col-lg-4 mb-3">
         <label htmlFor="payment-method" className="form-label">
-          Payment Method
+          Payment Method <span className="text-danger">*</span>
         </label>
         <select
           id="payment-method"

@@ -5,7 +5,6 @@ import { FormData } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
-import {useSession} from "next-auth/react";
 
 interface OperationalHeaderStepProps {
   formData: FormData;
@@ -29,8 +28,6 @@ export default function OperationalHeaderStep({
     DEPARTMENTS,
     OC,
   } = useMySetups();
-
-  const { data: session } = useSession();
 
   const { isNew, showAssociatedTravelRequestControl } = useAdvance();
 
@@ -404,12 +401,15 @@ export default function OperationalHeaderStep({
                 </label>
                 <select
                     className="form-select"
-                    value={formData.shortcutDimension1Code ||
-                        session?.user?.profile?.[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`] || ""}
+                    value={
+                      formData[
+                          `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+                          ]
+                    }
                     onChange={(e) => {
                       const selectedDimention = findObjectFromArray(OC, "code", e.target.value);
                       if (selectedDimention) {
-                        onFormChange("shortcutDimension1Code", e.target.value);
+                        onFormChange("operationCenter", e.target.value);
                         onFormChange(
                             `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
                             e.target.value
@@ -433,12 +433,15 @@ export default function OperationalHeaderStep({
                 </label>
                 <select
                     className="form-select"
-                    value={formData.shortcutDimension2Code ||
-                        session?.user?.profile?.[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`] || ""}
+                    value={
+                      formData[
+                          `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+                          ]
+                    }
                     onChange={(e) => {
                       const selectedDimention = findObjectFromArray(DEPARTMENTS, "code", e.target.value);
                       if (selectedDimention) {
-                        onFormChange("shortcutDimension2Code", e.target.value);
+                        onFormChange("costCenter", e.target.value);
                         onFormChange(
                             `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
                             e.target.value
@@ -462,10 +465,13 @@ export default function OperationalHeaderStep({
                 </label>
                 <select
                     className="form-select"
-                    value={formData.shortcutDimension4Code ||
-                        session?.user?.profile?.shortcutDimension4Code || ""}
+                    value={
+                      formData[
+                          `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+                          ]
+                    }
                     onChange={(e) => {
-                      onFormChange("shortcutDimension4Code", e.target.value);
+                      onFormChange("project", e.target.value);
                     }}
                     disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
                 >

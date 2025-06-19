@@ -256,7 +256,7 @@ export default function OperationalAdvanceForm({
         expenseCode: "",
         unitCost: NaN,
         description: "",
-        Quantity: 0,
+        Quantity: 1,
         missionType: "",
         missionCountry: "",
       },
@@ -419,8 +419,6 @@ export default function OperationalAdvanceForm({
         ...presets,
       });
       const knownSchema = removeObjectProps(strippedPayLoad, [
-        "cashCollectionDate",
-        "idPassportNumber",
         "amountToPayHeader",
         "operationCenter",
         "costCenter",
@@ -475,6 +473,7 @@ export default function OperationalAdvanceForm({
       if (knownSchema.currencyCode === "KES") {
         knownSchema.currencyCode = " ";
       }
+      console.log('knownSchema', knownSchema)
       if (isEditing || formData?.status === "Open") {
         const {
           currencyCode,
@@ -487,6 +486,7 @@ export default function OperationalAdvanceForm({
           shortcutDimension1Code,
           shortcutDimension2Code,
           shortcutDimension4Code,
+          cashCollectionDate
         } = knownSchema;
         res = await putResource("imprest", {
           primaryKey: ["no", "documentType"],
@@ -501,7 +501,7 @@ export default function OperationalAdvanceForm({
             shortcutDimension1Code,
             shortcutDimension2Code,
             shortcutDimension4Code,
-
+            cashCollectionDate
           },
         });
       } else {

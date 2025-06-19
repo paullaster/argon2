@@ -118,28 +118,24 @@ export default function ApprovalDataTable({data, loading, onRefresh}: ApprovalDa
   const columns = useMemo(() => [
     {
       name: "Document No",
+      selector: (row: ApprovalEntry) => row.documentNo,
       sortable: true,
-      style: {minWidth: "140px"},
-      cell: (row: ApprovalEntry) => (
-        <span className="text-dark">{row.documentNo}</span>
-      ),
+      style: { minWidth: "150px" },
     },
     {
       name: "Submitted By",
       selector: (row: ApprovalEntry) => row.sendByName,
       sortable: true,
-      grow: 2,
-      cell: (row: ApprovalEntry) => <span>{row.sendByName.trim() || 'N/A'}</span>,
+      style: { minWidth: "180px" },
     },
     {
       name: "Status",
       selector: (row: ApprovalEntry) => row.status,
       sortable: true,
-      grow: 1,
-      style: {minWidth: "160px"},
+      style: { minWidth: "160px" },
       cell: (row: ApprovalEntry) => (
         <span className={BADGE_CLASSES[row.status]}>
-          <i className={ICON_CLASSES[row.status]}/> {row.status}
+          <i className={ICON_CLASSES[row.status]} /> {row.status}
         </span>
       ),
     },
@@ -147,24 +143,22 @@ export default function ApprovalDataTable({data, loading, onRefresh}: ApprovalDa
       name: "Due Date",
       selector: (row: ApprovalEntry) => row.dueDate,
       sortable: true,
-      grow: 1.2,
-      cell: (row: ApprovalEntry) => <span>{formatDate(row.dueDate) || ""}</span>,
+      style: { minWidth: "160px" },
+      cell: (row: ApprovalEntry) => <span>{formatDate(row.dueDate)}</span>,
     },
     {
       name: "Actions",
+      style: { minWidth: "100px" },
       cell: (row: ApprovalEntry) => (
-        <div className="d-flex gap-2">
-          <button
-            className="text-success border-0 bg-transparent"
-            title="View"
-            onClick={() => handleShowDetails(row)}
-          >
-            <i className="las la-eye fs-18"/>
-          </button>
-        </div>
+        <button
+          className="text-success border-0 bg-transparent"
+          title="View"
+          onClick={() => handleShowDetails(row)}
+        >
+          <i className="las la-eye fs-18" />
+        </button>
       ),
       ignoreRowClick: true,
-      style: {minWidth: "100px"},
     },
   ], []);
 

@@ -3,7 +3,7 @@ import { ReactNode } from "react";
 import { PlusCircle } from "lucide-react";
 import { codeUnit } from "../../lib/api/http";
 import Swal from "sweetalert2";
-import { ApprovalDocs } from "../../types/approval";
+import { ApprovalDocs } from "../../types/approvalEntry";
 
 const ApprovalDetailsModal = ({
     showModal,

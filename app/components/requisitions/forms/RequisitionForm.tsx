@@ -32,7 +32,7 @@ import RequisitionHeaderSection from "@/app/components/requisitions/forms/compon
 import DimensionsSection from "@/app/components/requisitions/forms/components/DimensionsSection";
 import BillingItemsSection from "@/app/components/requisitions/forms/components/BillingItemsSection";
 import FormActions from "@/app/components/requisitions/forms/components/FormActions";
-import ApprovalSidebar from "@/app/components/requisitions/forms/components/ApprovalSidebar";
+import ApprovalSidebar from "@/app/components/approvals/ApprovalSidebar";
 
 interface RequisitionFormProps {
   requisitionNo?: string;
@@ -93,7 +93,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     [requisitionLines]
   );
 
-  const isReadOnly = useMemo(
+  const isNotOpen = useMemo(
     () => formData.status && decodeValue(formData.status) !== "Open",
     [formData.status]
   );
@@ -147,7 +147,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       params: {
         filters: {no: requisitionNo},
         $expand:
-          "requisitionLines,attachments($select=tableID,no,documentType,lineNo,id,fileName)",
+          "requisitionLines,attachments($select=tableID,no,documentType,lineNo,id,fileName),approvalEntries($expand=user,approvalCommments)",
       },
     });
 
@@ -441,13 +441,13 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
   return (
     <div className="container-fluid d-flex flex-column">
       <div className="row flex-grow-1">
-        <div className="col-md-9">
+        <div className={isNotOpen ? 'col-md-9' : 'col-12'}>
           <form className="p-2 pt-3" onSubmit={handleSubmit}>
             <RequisitionHeaderSection
               formData={formData}
               requestFor={requestFor}
               attachments={attachments}
-              isReadOnly={isReadOnly}
+              isReadOnly={isNotOpen}
               isEdit={isEdit}
               employees={employees}
               locations={locations}
@@ -461,7 +461,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
             <DimensionsSection
               formData={formData}
-              isReadOnly={isReadOnly}
+              isReadOnly={isNotOpen}
               OC={OC}
               DEPARTMENTS={DEPARTMENTS}
               COUNTRY={COUNTRY}
@@ -475,7 +475,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
               billingItems={billingItems}
               unitsOfMeasure={unitsOfMeasure}
               totalAmount={totalAmount}
-              isReadOnly={isReadOnly}
+              isReadOnly={isNotOpen}
               handleRequisitionLineChange={handleRequisitionLineChange}
               getRequisitionLineAmount={getRequisitionLineAmount}
               addRequisitionLine={addRequisitionLine}
@@ -483,7 +483,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
             />
 
             <FormActions
-              isReadOnly={isReadOnly}
+              isReadOnly={isNotOpen}
               formData={formData}
               formAction={formAction}
               onClose={onClose}
@@ -493,7 +493,9 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
           </form>
         </div>
 
-        <ApprovalSidebar/>
+        {isNotOpen && (
+          <ApprovalSidebar documentNo={formData.no} documentDate={formData.documentDate}/>
+        )}
       </div>
     </div>
   );

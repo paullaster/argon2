@@ -49,9 +49,9 @@ const DEFAULT_FORM_DATA = {
 };
 
 export default function OtherAdvancesClient() {
-  const [activeStatusTab] = useState<string>("open");
   const [placement, setPlacement] = useState<Placement>("top");
   const [showModal, setShowModal] = useState(false);
+  const [activeStatusTab, setActiveStatusTab] = useState<string>("open");
 
   // Context hooks
   const { setBreadcrumb } = useBreadcrumb();
@@ -78,8 +78,6 @@ export default function OtherAdvancesClient() {
   const { dispatcher: loaderDispatcher } = loaderActions;
   const searchParams = useSearchParams();
   const advanceNo = searchParams?.get("advanceNo");
-
-  // Card data
   const cards = [
     {
       title: "Open",
@@ -88,6 +86,7 @@ export default function OtherAdvancesClient() {
       icon: <FileClock size={28} />,
       bgColorClass: "bg-light-info",
       textColorClass: "text-info",
+      onClick: () => setActiveStatusTab("open"),
     },
     {
       title: "Approvals",
@@ -96,6 +95,7 @@ export default function OtherAdvancesClient() {
       icon: <ClipboardList size={28} />,
       bgColorClass: "bg-light-warning",
       textColorClass: "text-warning",
+      onClick: () => setActiveStatusTab("pending"),
     },
     {
       title: "Approved",
@@ -104,6 +104,7 @@ export default function OtherAdvancesClient() {
       icon: <BadgeCheck size={28} />,
       bgColorClass: "bg-light-success",
       textColorClass: "text-success",
+      onClick: () => setActiveStatusTab("released"),
     },
     {
       title: "Total",
@@ -112,6 +113,7 @@ export default function OtherAdvancesClient() {
       icon: <Layers3 size={28} />,
       bgColorClass: "bg-light-warning",
       textColorClass: "text-secondary",
+      onClick: () => setActiveStatusTab("open"),
     },
   ];
 
@@ -168,7 +170,14 @@ export default function OtherAdvancesClient() {
         payload: { loading: false, message: "" },
       });
     },
-    [loaderDispatcher, handleFetchingSetup, fetchLineSetup, dispatcher, fetchAdvanceLines, resetAdvanceState]
+    [
+      loaderDispatcher,
+      handleFetchingSetup,
+      fetchLineSetup,
+      dispatcher,
+      fetchAdvanceLines,
+      resetAdvanceState,
+    ]
   );
 
   const handleChangePlacement = (newPlacement: Placement) => {
@@ -232,7 +241,9 @@ export default function OtherAdvancesClient() {
   }, [fetchAdvances, fetchSetups]);
 
   useEffect(() => {
-    const savedPlacement = localStorage.getItem("advancePlacement") as Placement | null;
+    const savedPlacement = localStorage.getItem(
+      "advancePlacement"
+    ) as Placement | null;
     if (savedPlacement && savedPlacement !== placement) {
       setPlacement(savedPlacement);
     }
@@ -242,7 +253,10 @@ export default function OtherAdvancesClient() {
     setBreadcrumb([
       { label: "Dashboard", path: "/dashboard" },
       { label: "Make Request", path: "/dashboard/make-request" },
-      { label: "Advance Requests", path: "/dashboard/make-request/advance requests" },
+      {
+        label: "Advance Requests",
+        path: "/dashboard/make-request/advance requests",
+      },
     ]);
   }, [setBreadcrumb]);
 
@@ -265,7 +279,9 @@ export default function OtherAdvancesClient() {
       actionButton={
         <button
           className="btn bg-danger text-white btn-md"
-          disabled={!!findObjectFromArray(advanceTypes, "key", "Other")?.disabled}
+          disabled={
+            !!findObjectFromArray(advanceTypes, "key", "Other")?.disabled
+          }
           onClick={handleNewRequestClick}
         >
           <i className="fa fa-plus me-1" />
@@ -278,9 +294,9 @@ export default function OtherAdvancesClient() {
   const renderTabs = () => (
     <ReusableSalaryAdvanceTabs
       key={activeStatusTab}
+      initialTab={activeStatusTab}
       data={advanceData}
       loading={loading}
-      initialTab={activeStatusTab}
       refetch={fetchAdvances}
       setSelectedRowHandler={(advance: FormData, ...args: any) =>
         handleSetSelectedRow(advance, args)

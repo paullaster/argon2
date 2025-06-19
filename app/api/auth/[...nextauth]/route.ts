@@ -1,7 +1,6 @@
 import { transport } from "@brainspore/hypernexus";
 import NextAuth, { type NextAuthOptions } from "next-auth";
 import AzureAD from "next-auth/providers/azure-ad";
-import { ensureUserSettings } from "@/app/lib/settings";
 
 interface UserProfile {
   no: string;
@@ -109,9 +108,6 @@ const handler = NextAuth({
 
           token.profile = isValidProfile(userProfile) ? userProfile : null;
           token.needsProfileSetup = !token.profile;
-          if (email) {
-            await ensureUserSettings(email);
-          }
         } catch (error: any) {
           console.error("❌ Error fetching user profile:", {
             message: error?.message,

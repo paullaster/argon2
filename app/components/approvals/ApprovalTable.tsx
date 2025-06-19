@@ -46,7 +46,7 @@ const approvalDocumentsReducer = (state: ApprovalDocs[], action: ApprovalReducer
 };
 
 // ======== Main Component ========
-export default function ApprovalDataTable({data, loading, onRefresh,}: ApprovalDataTableProps) {
+export default function ApprovalDataTable({data, loading, onRefresh}: ApprovalDataTableProps) {
   // State management
   const [opening, setOpening] = useState(false);
   const [allApprovalDocuments, dispatch] = useReducer(approvalDocumentsReducer, initialState);

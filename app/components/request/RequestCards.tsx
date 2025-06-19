@@ -18,6 +18,7 @@ import { useAdvance } from "../../context/AdvanceContext";
 import { AdvanceType } from "../../types/advance";
 import { useSidebarContext } from "../../context/SidebarContext";
 import "../../dashboard/DashboardClient.css";
+import {useMySetups} from "@/app/context/SetupContext";
 
 type AdvanceTypeKey = "Salary" | "Other" | null;
 type RequestType = "Advance" | "Expense" | "Requisition" | null;
@@ -45,6 +46,51 @@ export default function RequestCards() {
   const { advanceTypes, actions } = useAdvance();
   const [isUltraWideScreen, setIsUltraWideScreen] = useState(false);
   const [showAdvanceCounts, setShowAdvanceCounts] = useState(false);
+  const {OC, DEPARTMENTS, PROJECT} = useMySetups()
+
+  const DEFAULT_FORM_DATA = {
+    imprestType: "",
+    Purpose: "",
+    amountToPayHeader: null,
+    currencyCode: "KES",
+    paymentMethod: "",
+    cashCollectionDate: "",
+    cashHours: "",
+    idPassportNumber: "",
+    accountNo: "",
+    bankNo: "",
+    branch: "",
+    swiftCode: "",
+    phoneNo: "",
+    accountName: "",
+    no: "",
+    imprestStatus: "",
+    status: "",
+    operationCenter:
+        session?.user?.profile?.[
+            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    costCenter:
+        session?.user?.profile?.[
+            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    project:
+        session?.user?.profile?.[
+            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]:
+        session?.user?.profile?.[
+            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]:
+        session?.user?.profile?.[
+            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]:
+        session?.user?.profile?.[
+            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+            ],
+  };
 
   const {
     dispatcher,
@@ -96,6 +142,8 @@ export default function RequestCards() {
       }
       case "Other": {
         await handleFetchingSetup();
+        dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: DEFAULT_FORM_DATA });
+
         dispatcher({
           type: "ADVANCE_CREATION_STATUSES",
           payload: { isNew: true, isEditing: false, setForView: false },

@@ -47,9 +47,9 @@ const initialState = {
         imprestStatus: "",
         status: "",
         relatedDocNo: "",
-        shortcutDimension1Code: "",
-        shortcutDimension2Code: "",
-        shortcutDimension4Code: "",
+        operationCenter: "",
+        costCenter: "",
+        project: "",
     } satisfies FormData,
     expenses: [] as ExpenseItem[],
     advanceCounts: {
@@ -283,6 +283,7 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             'globalCurrencies',
             'missionTypes',
             'countries',
+            'dimensions',
             {
                 paymentMethods: {
                     filters: {
@@ -290,12 +291,7 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
                     }
                 }
             }
-        ]).catch((err) => {
-            Swal.fire({
-                title: "Error Fetching setups!",
-                text: "Please try again later. " + err.message,
-            });
-        });
+        ], true);
     }, [fetchSetups]);
     const fetchLineSetup = useCallback(async () => {
         Promise.all([

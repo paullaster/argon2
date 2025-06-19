@@ -404,12 +404,12 @@ export default function OperationalHeaderStep({
                 </label>
                 <select
                     className="form-select"
-                    value={formData.operationCenter ||
+                    value={formData.shortcutDimension1Code ||
                         session?.user?.profile?.[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`] || ""}
                     onChange={(e) => {
                       const selectedDimention = findObjectFromArray(OC, "code", e.target.value);
                       if (selectedDimention) {
-                        onFormChange("operationCenter", e.target.value);
+                        onFormChange("shortcutDimension1Code", e.target.value);
                         onFormChange(
                             `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
                             e.target.value
@@ -433,12 +433,12 @@ export default function OperationalHeaderStep({
                 </label>
                 <select
                     className="form-select"
-                    value={formData.costCenter ||
+                    value={formData.shortcutDimension2Code ||
                         session?.user?.profile?.[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`] || ""}
                     onChange={(e) => {
                       const selectedDimention = findObjectFromArray(DEPARTMENTS, "code", e.target.value);
                       if (selectedDimention) {
-                        onFormChange("costCenter", e.target.value);
+                        onFormChange("shortcutDimension2Code", e.target.value);
                         onFormChange(
                             `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
                             e.target.value
@@ -462,17 +462,10 @@ export default function OperationalHeaderStep({
                 </label>
                 <select
                     className="form-select"
-                    value={formData.project ||
-                        session?.user?.profile?.[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`] || ""}
+                    value={formData.shortcutDimension4Code ||
+                        session?.user?.profile?.shortcutDimension4Code || ""}
                     onChange={(e) => {
-                      const selectedDimention = findObjectFromArray(PROJECT, "code", e.target.value);
-                      if (selectedDimention) {
-                        onFormChange("project", e.target.value);
-                        onFormChange(
-                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                            e.target.value
-                        );
-                      }
+                      onFormChange("shortcutDimension4Code", e.target.value);
                     }}
                     disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
                 >

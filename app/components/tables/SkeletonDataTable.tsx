@@ -139,6 +139,14 @@ export default function SkeletonDataTable({
             selectableRows
             persistTableHead
             defaultSortFieldId={1}
+            customStyles={{
+              table: {
+                style: {
+                  width: "100%",
+                  tableLayout: "auto",
+                },
+              },
+            }}
           />
         </div>
       )}

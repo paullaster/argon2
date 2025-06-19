@@ -15,8 +15,8 @@ interface ApprovalDataTableProps {
 }
 
 type ApprovalReducerAction =
-  | { type: 'MERGE_DOCS'; payload: ApprovalDocs[] }
-  | { type: 'CLEAR_DOCS' };
+  | { type: "MERGE_DOCS"; payload: ApprovalDocs[] }
+  | { type: "CLEAR_DOCS" };
 
 const BADGE_CLASSES = {
   Open: "badge bg-info-subtle text-info",
@@ -33,11 +33,14 @@ const ICON_CLASSES = {
 const initialState: ApprovalDocs[] = [];
 
 // ======== Reducer ========
-const approvalDocumentsReducer = (state: ApprovalDocs[], action: ApprovalReducerAction) => {
+const approvalDocumentsReducer = (
+  state: ApprovalDocs[],
+  action: ApprovalReducerAction
+) => {
   switch (action.type) {
-    case 'MERGE_DOCS':
+    case "MERGE_DOCS":
       return [...state, ...action.payload];
-    case 'CLEAR_DOCS':
+    case "CLEAR_DOCS":
       return [];
     default:
       return state;
@@ -52,7 +55,7 @@ const groupAndCountBy = <T extends Record<string, any>>(
   return array.reduce((acc, item) => {
     const groupKey = item[key] as string;
     if (!acc[groupKey]) {
-      acc[groupKey] = {count: 0, items: []};
+      acc[groupKey] = { count: 0, items: [] };
     }
     acc[groupKey].count += 1;
     acc[groupKey].items.push(item);
@@ -61,13 +64,18 @@ const groupAndCountBy = <T extends Record<string, any>>(
 };
 
 // ======== Main Component ========
-export default function ApprovalDataTable({employeeNo}: ApprovalDataTableProps) {
+export default function ApprovalDataTable({
+  employeeNo,
+}: ApprovalDataTableProps) {
   // State management
   const [data, setData] = useState<ApprovalEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [opening, setOpening] = useState(false);
   const [search] = useState("");
-  const [allApprovalDocuments, dispatch] = useReducer(approvalDocumentsReducer, initialState);
+  const [allApprovalDocuments, dispatch] = useReducer(
+    approvalDocumentsReducer,
+    initialState
+  );
   const [currentDocument, setCurrentDocument] = useState(0);
   const [showModal, setShowModal] = useState(false);
 
@@ -76,13 +84,13 @@ export default function ApprovalDataTable({employeeNo}: ApprovalDataTableProps) 
     if (!employeeNo) return;
     setLoading(true);
     try {
-      const res = await getResource('approvalEntries', {
+      const res = await getResource("approvalEntries", {
         params: {
           filters: {
             status: "Open",
-            approverID: employeeNo
-          }
-        }
+            approverID: employeeNo,
+          },
+        },
       });
 
       const advanceData = res.value;
@@ -100,12 +108,12 @@ export default function ApprovalDataTable({employeeNo}: ApprovalDataTableProps) 
   }, [employeeNo]);
 
   const fetchApprovalAttachments = async (approval: ApprovalEntry) => {
-    const approvalAttachment = await getResource('approvalAttachments', {
+    const approvalAttachment = await getResource("approvalAttachments", {
       params: {
         filters: {
           no: approval.documentNo,
-        }
-      }
+        },
+      },
     });
     return approvalAttachment.value;
   };
@@ -115,28 +123,28 @@ export default function ApprovalDataTable({employeeNo}: ApprovalDataTableProps) 
     setShowModal(true);
     setOpening(true);
     try {
-      const approvalDocument = await getResource('approvalEntriesReport', {
+      const approvalDocument = await getResource("approvalEntriesReport", {
         params: {
           filters: {
-            entryNo: approval.entryNo
-          }
-        }
+            entryNo: approval.entryNo,
+          },
+        },
       });
 
       if (approvalDocument.error) {
         throw new Error("Error fetching approval document");
       }
 
-      dispatch({type: 'MERGE_DOCS', payload: approvalDocument?.value});
+      dispatch({ type: "MERGE_DOCS", payload: approvalDocument?.value });
       let attachments = await fetchApprovalAttachments(approval);
 
       if (!Array.isArray(attachments)) attachments = [attachments];
-      const processedAttachments = attachments.map(item => ({
+      const processedAttachments = attachments.map((item) => ({
         ...item,
-        pdfAttachment: item.base64Attachment
+        pdfAttachment: item.base64Attachment,
       }));
 
-      dispatch({type: "MERGE_DOCS", payload: processedAttachments});
+      dispatch({ type: "MERGE_DOCS", payload: processedAttachments });
     } catch (error: any) {
       setShowModal(false);
       Swal.fire("Error", error.message, "error");
@@ -147,78 +155,71 @@ export default function ApprovalDataTable({employeeNo}: ApprovalDataTableProps) 
 
   const handleModalToggle = (value: boolean) => {
     if (!value) {
-      dispatch({type: 'CLEAR_DOCS'});
+      dispatch({ type: "CLEAR_DOCS" });
       setCurrentDocument(0);
     }
     setShowModal(value);
   };
 
   const documentNavigationHandler = (index: number) => {
-    setCurrentDocument(prev => prev + index);
+    setCurrentDocument((prev) => prev + index);
   };
 
-  // Memoized values
-  const columns = useMemo(() => [
+  const columns = [
     {
       name: "Document No",
+      selector: (row) => row.documentNo,
       sortable: true,
-      style: {minWidth: "140px"},
-      cell: (row: ApprovalEntry) => (
-        <span className="text-dark">{row.documentNo}</span>
-      ),
+      style: { minWidth: "150px" },
     },
     {
       name: "Submitted By",
-      selector: (row: ApprovalEntry) => row.sendByName,
+      selector: (row) => row.sendByName,
       sortable: true,
-      grow: 2,
-      cell: (row: ApprovalEntry) => <span>{row.sendByName.trim() || 'N/A'}</span>,
+      style: { minWidth: "180px" },
     },
     {
       name: "Status",
-      selector: (row: ApprovalEntry) => row.status,
+      selector: (row) => row.status,
       sortable: true,
-      grow: 1,
-      style: {minWidth: "160px"},
-      cell: (row: ApprovalEntry) => (
+      style: { minWidth: "160px" },
+      cell: (row) => (
         <span className={BADGE_CLASSES[row.status]}>
-          <i className={ICON_CLASSES[row.status]}/> {row.status}
+          <i className={ICON_CLASSES[row.status]} /> {row.status}
         </span>
       ),
     },
     {
       name: "Due Date",
-      selector: (row: ApprovalEntry) => row.dueDate,
+      selector: (row) => row.dueDate,
       sortable: true,
-      grow: 1.2,
-      cell: (row: ApprovalEntry) => <span>{formatDate(row.dueDate) || ""}</span>,
+      style: { minWidth: "160px" },
+      cell: (row) => <span>{formatDate(row.dueDate)}</span>,
     },
     {
       name: "Actions",
-      cell: (row: ApprovalEntry) => (
-        <div className="d-flex gap-2">
-          <button
-            className="text-success border-0 bg-transparent"
-            title="View"
-            onClick={() => handleShowDetails(row)}
-          >
-            <i className="las la-eye fs-18"/>
-          </button>
-        </div>
+      style: { minWidth: "100px" },
+      cell: (row) => (
+        <button
+          className="text-success border-0 bg-transparent"
+          title="View"
+          onClick={() => handleShowDetails(row)}
+        >
+          <i className="las la-eye fs-18" />
+        </button>
       ),
       ignoreRowClick: true,
-      style: {minWidth: "100px"},
     },
-  ], []);
+  ];
 
   const filteredData = useMemo(() => {
-    return data.filter(item =>
+    return data.filter((item) =>
       item.sendByName.toLowerCase().includes(search.toLowerCase())
     );
   }, [search, data]);
 
-  const groupedData = useMemo(() =>
-      groupAndCountBy(data, 'approveForType'),
+  const groupedData = useMemo(
+    () => groupAndCountBy(data, "approveForType"),
     [data]
   );
 

@@ -485,7 +485,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
             <FormActions
               isReadOnly={isNotOpen}
               formData={formData}
-              formAction={formAction}
               onClose={onClose}
               setFormAction={setFormAction}
               handleCancelApprovalRequest={handleCancelApprovalRequest}

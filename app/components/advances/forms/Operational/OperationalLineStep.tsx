@@ -33,7 +33,7 @@ export default function OperationalLineStep({
   currency,
   advanceTpe,
 }: OperationalLineStepProps) {
-  const { expenseCodes, currencies, PROJECT, DEPARTMENTS, OC, missionTypes, countries } = useMySetups();
+  const { expenseCodes, currencies, missionTypes, countries } = useMySetups();
   const { formData, isNew, } = useAdvance();
   const showMileageColumn = expenses.some((e) => e.category === "Transport");
   const isTravel = advanceTpe === "TRAVEL"

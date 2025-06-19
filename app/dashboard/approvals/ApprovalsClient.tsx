@@ -22,7 +22,7 @@ export default function ApprovalsClient() {
   const [approvalEntries, setApprovalEntries] = useState<ApprovalEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const { setBreadcrumb } = useBreadcrumb();
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('Open');
 
   const fetchApprovalEntries = useCallback(async () => {
     try {

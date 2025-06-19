@@ -46,6 +46,7 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClo
         shortcutDimension2Code: session?.user?.profile?.shortcutDimension2Code,
         shortcutDimension3Code: session?.user?.profile?.shortcutDimension3Code,
         shortcutDimension4Code: session?.user?.profile?.shortcutDimension4Code,
+        title: "Request for " + items.map(item => item.description).join(', '),
       };
 
       // const payload = {};

@@ -10,6 +10,7 @@ import { GetColumnByType } from "../advances/AdvanceTableColumns";
 import { useAdvance } from "../../context/AdvanceContext";
 import { useMySetups } from "../../context/SetupContext";
 import { decodeValue, suggestImprestType } from "../../utils/helpers";
+import { useSidebarContext } from "../../context/SidebarContext";
 
 interface Props {
   data: Advance[];
@@ -94,6 +95,8 @@ export default function ReusableSalaryAdvanceTabs({
     ? "Search advances..."
     : "Search salary advances...";
 
+  const { isCollapsed } = useSidebarContext();
+
   const getTypeIcon = useCallback(
     (type: string, ...args: any) => {
       if (isOtherAdvances) {
@@ -121,6 +124,7 @@ export default function ReusableSalaryAdvanceTabs({
         currencies,
         imprestTypes,
         getTypeIcon,
+        isCollapsed, // ✅ pass sidebar state to control columns
       }),
     [
       advanceSet,
@@ -129,6 +133,7 @@ export default function ReusableSalaryAdvanceTabs({
       getTypeIcon,
       imprestTypes,
       currencies,
+      isCollapsed, 
     ]
   );
 

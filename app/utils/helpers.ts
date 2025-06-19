@@ -145,3 +145,24 @@ export const capitalize = (str: any, options = {eachWord: false, strict: false})
 
     return result.charAt(0).toUpperCase() + result.slice(1);
 };
+
+export const formatISODuration = (duration: string) => {
+    const regex = /P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?/;
+    const match = duration.match(regex);
+
+    if (!match) return "0s";
+
+    const [, d, h, m, s] = match;
+
+    const parts: string[] = [];
+
+    if (d && d !== "0") parts.push(`${d}d`);
+    if (h && h !== "0") parts.push(`${h}h`);
+    if (m && m !== "0") parts.push(`${m}m`);
+    if (s && parseFloat(s) !== 0) {
+        const seconds = parseFloat(s).toFixed(3).replace(/\.?0+$/, ''); // trim trailing zeros
+        parts.push(`${seconds}s`);
+    }
+
+    return parts.length > 0 ? parts.join(" ") : "0s";
+}

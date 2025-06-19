@@ -6,7 +6,7 @@ import { getResource } from "../../lib/api/http";
 import ApprovalDetailsModal from "../../components/approvals/ApprovalDetailsModal";
 import ApprovalStatsCard from "../../components/approvals/StatsCard";
 import Swal from "sweetalert2";
-import { Approval, ApprovalDocs } from "../../types/approval";
+import { ApprovalEntry, ApprovalDocs } from "../../types/approvalEntry";
 
 interface ApprovalDataTableProps {
     employeeNo?: string;
@@ -38,7 +38,7 @@ const initialState: ApprovalDocs[] = [];
 export default function ApprovalDataTable({
     employeeNo,
 }: ApprovalDataTableProps) {
-    const [data, setData] = useState<Approval[]>([]);
+    const [data, setData] = useState<ApprovalEntry[]>([]);
     const [loading, setLoading] = useState(false);
     const [search] = useState("");
     const [allApprovalDocuments, dispatch] = useReducer(approvalDocumentsReducer, initialState);
@@ -78,7 +78,7 @@ export default function ApprovalDataTable({
     }
 
 
-    async function fetchApprovalAttactments(approval: Approval) {
+    async function fetchApprovalAttactments(approval: ApprovalEntry) {
         const approvalAttachment = await getResource('approvalAttachments', {
             params: {
                 filters: {
@@ -90,7 +90,7 @@ export default function ApprovalDataTable({
         return approvalAttachment.value;
     }
 
-    const fetchApprovalDetails = async (approval: Approval) => {
+    const fetchApprovalDetails = async (approval: ApprovalEntry) => {
         setShowModal(true)
         setLoading(true);
         const approvalDocument = await getResource('approvalEntry', {
@@ -141,7 +141,7 @@ export default function ApprovalDataTable({
             name: "Document No",
             sortable: true,
             style: { minWidth: "140px" },
-            cell: (row: Approval) => (
+            cell: (row: ApprovalEntry) => (
                 <span className="text-dark"
                 >
                     {row.documentNo}
@@ -150,20 +150,20 @@ export default function ApprovalDataTable({
         },
         {
             name: "Submitted By",
-            selector: (row: Approval) => row.sendByName,
+            selector: (row: ApprovalEntry) => row.sendByName,
             sortable: true,
             grow: 2,
-            cell: (row: Approval) => (
+            cell: (row: ApprovalEntry) => (
                 <span>{row.sendByName}</span>
             ),
         },
         {
             name: "Status",
-            selector: (row: Approval) => row.status,
+            selector: (row: ApprovalEntry) => row.status,
             sortable: true,
             grow: 1,
             style: { minWidth: "160px" },
-            cell: (row: Approval) => {
+            cell: (row: ApprovalEntry) => {
                 const badgeMap = {
                     Open: "badge bg-info-subtle text-info",
                     Released: "badge bg-success-subtle text-success",
@@ -183,10 +183,10 @@ export default function ApprovalDataTable({
         },
         {
             name: "dueDate",
-            selector: (row: Approval) => row.dueDate,
+            selector: (row: ApprovalEntry) => row.dueDate,
             sortable: true,
             grow: 1.2,
-            cell: (row: Approval) => (
+            cell: (row: ApprovalEntry) => (
                 <span>
                     {row.dueDate ?? ""}
                 </span>
@@ -194,7 +194,7 @@ export default function ApprovalDataTable({
         },
         {
             name: "Actions",
-            cell: (row: Approval) => (
+            cell: (row: ApprovalEntry) => (
                 <div className="d-flex gap-2">
                     <button
                         className="text-success border-0 bg-transparent"

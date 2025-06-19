@@ -96,9 +96,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
 
         <div className="" style={{maxHeight: '320px', overflowY: 'scroll'}}>
           {loading ? (
-            [...Array(5)].map((_, index) => (
-                <SkeletonLoader key={index}/>
-              ))
+            <SkeletonLoader count={5}/>
           ) : (
             filteredItems.map((item) => (
               <QuickItemRow
@@ -205,17 +203,19 @@ const QuickItemsFooter = React.memo(({totalQuantity, onClear, onShowModal}: {
 
 QuickItemsFooter.displayName = 'QuickItemsFooter';
 
-const SkeletonLoader = React.memo(() => (
-  <div className="d-flex justify-content-between border-bottom py-2">
-    <div>
-      <h5 className="mb-0 fw-semibold"><Skeleton width={120} height={14} /></h5>
-      <p className="mb-0 fw-light"><Skeleton width={50} height={10} /></p>
-    </div>
+const SkeletonLoader = React.memo(({count = 1}: {count: number;}) => (
+  [...Array(count)].map((_, index) => (
+    <div key={index} className="d-flex justify-content-between border-bottom py-2">
+      <div>
+        <h5 className="mb-0 fw-semibold"><Skeleton width={120} height={14} /></h5>
+        <p className="mb-0 fw-light"><Skeleton width={50} height={10} /></p>
+      </div>
 
-    <div className="d-flex align-items-center">
-      <Skeleton width={60} height={14} />
+      <div className="d-flex align-items-center">
+        <Skeleton width={60} height={14} />
+      </div>
     </div>
-  </div>
+  ))
 ));
 
 SkeletonLoader.displayName = 'SkeletonLoader';

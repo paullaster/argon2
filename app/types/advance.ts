@@ -62,6 +62,9 @@ export interface FormData {
   swiftCode: string;
   phoneNo: string;
   collectingAccountName: string;
+  shortcutDimension1Code: string;
+  shortcutDimension2Code: string;
+  shortcutDimension4Code: string;
   no?: string;
   [key: string]: any;
 }

@@ -47,6 +47,9 @@ const initialState = {
         imprestStatus: "",
         status: "",
         relatedDocNo: "",
+        shortcutDimension1Code: "",
+        shortcutDimension2Code: "",
+        shortcutDimension4Code: "",
     } satisfies FormData,
     expenses: [] as ExpenseItem[],
     advanceCounts: {

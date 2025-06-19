@@ -9,6 +9,7 @@ import "../styles/app.min.css";
 import { PageLoaderProvider } from "./context/PageLoaderContext";
 import PageLoader from "./components/loaders/PageLoader";
 import { ToastContainer } from "react-toastify";
+import "react-tooltip/dist/react-tooltip.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

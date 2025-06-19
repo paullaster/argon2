@@ -1,15 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useRef, ChangeEvent } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import SettlementExpenseForm from "./SettlementExpenseForm";
 import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
   Check,
-  CheckCheck,
   PlusCircle,
-  UploadCloud,
   XCircle,
 } from "lucide-react";
 import { useAdvance } from "../../../context/AdvanceContext";

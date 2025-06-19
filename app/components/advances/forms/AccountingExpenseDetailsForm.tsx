@@ -4,7 +4,6 @@ import React from "react";
 import { Save, Trash2 } from "lucide-react";
 import { useAdvance } from "../../../context/AdvanceContext";
 import { findObjectFromArray, safeTypechecker } from "../../../utils/helpers";
-import Swal from "sweetalert2";
 
 interface Props {
   saveAccountingLine?: (

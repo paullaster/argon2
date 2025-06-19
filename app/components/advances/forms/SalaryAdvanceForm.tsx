@@ -558,23 +558,8 @@ export default function SalaryAdvanceForm({
 
   return (
     <>
-      <style jsx>{`
-        .form-layout-grid {
-          display: grid;
-          grid-template-columns: 2fr 1fr;
-          gap: 1rem;
-          align-items: start;
-        }
-
-        @media (max-width: 768px) {
-          .form-layout-grid {
-            grid-template-columns: 1fr; /* Stack vertically on small screens */
-          }
-        }
-      `}</style>
-
-      <div className="form-layout-grid">
-        <div>
+      <div className="row">
+        <div className="col-12 col-lg-8 col-xl-8 col-xxl-8">
           <ToastContainer position="top-right" autoClose={5000} />
           <form className="p-2 pt-3" onSubmit={handleSubmit}>
             {cutoffPassed && (
@@ -672,7 +657,7 @@ export default function SalaryAdvanceForm({
             />
           </form>
         </div>
-        <div>
+        <div className="col-12 col-lg-4 col-xl-4 col-xxl-4">
           <VerticalProgressCard advance={advance ? advance : null} />
         </div>
       </div>

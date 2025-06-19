@@ -28,13 +28,10 @@ export default function CashDetails({
       : {};
 
   return (
-    <div className="grid-cash">
-      <div className="form-group">
-        <label htmlFor="collection-date" className="form-label">
-          Collection Date
-        </label>
+    <div className="row">
+      <div className="col-12 col-md-6 mb-3">
+        <label className="form-label">Collection Date</label>
         <input
-          id="collection-date"
           type="date"
           className="form-control"
           value={collectionDate}
@@ -44,11 +41,8 @@ export default function CashDetails({
           required
         />
       </div>
-
-      <div className="form-group">
-        <label htmlFor="cash-hours" className="form-label">
-          Collection Time
-        </label>
+      <div className="col-12 col-md-6 mb-3">
+        <label className="form-label">Collection Time</label>
         <select
           id="cash-hours"
           className="form-select"
@@ -62,20 +56,6 @@ export default function CashDetails({
           <option value="Afternoon">Afternoon (1:00 PM - 5:00 PM)</option>
         </select>
       </div>
-
-      <style jsx>{`
-        .grid-cash {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 1rem;
-          margin-bottom: 1rem;
-        }
-
-        .form-group {
-          display: flex;
-          flex-direction: column;
-        }
-      `}</style>
     </div>
   );
 }

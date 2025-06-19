@@ -64,8 +64,8 @@ export default function SalaryAdvanceFields({
   }, [currency, currencyChosen, paymentMethods]);
 
   return (
-    <div className="grid-form">
-      <div className="form-group">
+    <div className="row">
+      <div className="col-12 col-md-6 col-lg-4 mb-3">
         <label htmlFor="currency" className="form-label">
           Currency <span className="text-danger">*</span>
         </label>
@@ -87,7 +87,7 @@ export default function SalaryAdvanceFields({
         </select>
       </div>
 
-      <div className="form-group">
+      <div className="col-12 col-md-6 col-lg-4 mb-3">
         <label htmlFor="AdvanceAmount" className="form-label">
           Advance Amount <span className="text-danger">*</span>
         </label>
@@ -124,7 +124,7 @@ export default function SalaryAdvanceFields({
         )}
       </div>
 
-      <div className="form-group">
+      <div className="col-12 col-md-6 col-lg-4 mb-3">
         <label htmlFor="payment-method" className="form-label">
           Payment Method <span className="text-danger">*</span>
         </label>
@@ -145,20 +145,6 @@ export default function SalaryAdvanceFields({
           ))}
         </select>
       </div>
-
-      <style jsx>{`
-        .grid-form {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 1rem;
-        }
-
-        @media (min-width: 768px) {
-          .grid-form {
-            grid-template-columns: repeat(3, 1fr);
-          }
-        }
-      `}</style>
     </div>
   );
 }

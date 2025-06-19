@@ -33,8 +33,8 @@ export default function MpesaDetails({
 
   return (
     <div className="fade-in">
-      <div className="grid-mpesa">
-        <div className="form-group">
+      <div className="row">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="mpesa-phone" className="form-label">
             Mpesa Phone Number <span className="text-danger">*</span>
           </label>
@@ -61,7 +61,7 @@ export default function MpesaDetails({
           )}
         </div>
 
-        <div className="form-group">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="id-number" className="form-label">
             ID / Passport No. (Used to register the provided MPESA number){" "}
             <span className="text-danger">*</span>
@@ -85,20 +85,6 @@ export default function MpesaDetails({
           )}
         </div>
       </div>
-
-      <style jsx>{`
-        .grid-mpesa {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 1rem;
-          margin-bottom: 1rem;
-        }
-
-        .form-group {
-          display: flex;
-          flex-direction: column;
-        }
-      `}</style>
     </div>
   );
 }

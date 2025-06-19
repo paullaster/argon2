@@ -54,9 +54,8 @@ export default function BankDetails({
 
   return (
     <div className="fade-in">
-      <div className="grid-bank">
-        {/* Account No */}
-        <div className="form-group">
+      <div className="row">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="account-no" className="form-label">
             Account No. {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -79,8 +78,7 @@ export default function BankDetails({
           )}
         </div>
 
-        {/* Select Bank */}
-        <div className="form-group">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="bank" className="form-label">
             Select Bank {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -108,9 +106,10 @@ export default function BankDetails({
             </select>
           )}
         </div>
+      </div>
 
-        {/* Select Branch */}
-        <div className="form-group">
+      <div className="row">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="branch" className="form-label">
             Select Branch {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -139,8 +138,7 @@ export default function BankDetails({
           )}
         </div>
 
-        {/* Account Name */}
-        <div className="form-group">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="account-name" className="form-label">
             Account Name {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -162,10 +160,11 @@ export default function BankDetails({
             />
           )}
         </div>
+      </div>
 
-        {/* Swift Code */}
-        {(isRTGS || isEFT) && (
-          <div className="form-group full-span">
+      {(isRTGS || isEFT) && (
+        <div className="row">
+          <div className="col-12 mb-3">
             <label htmlFor="swift-code" className="form-label">
               Swift Code {isRTGS && <span className="text-danger">*</span>}
             </label>
@@ -187,32 +186,8 @@ export default function BankDetails({
               />
             )}
           </div>
-        )}
-      </div>
-
-      <style jsx>{`
-        .grid-bank {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 1rem;
-          margin-bottom: 1rem;
-        }
-
-        .form-group {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .full-span {
-          grid-column: span 2;
-        }
-
-        @media (max-width: 768px) {
-          .full-span {
-            grid-column: span 1;
-          }
-        }
-      `}</style>
+        </div>
+      )}
     </div>
   );
 }

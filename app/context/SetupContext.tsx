@@ -12,6 +12,10 @@ import type { ENDPOINTMAP } from "../utils/endpointMap";
 import { EndpointOptions } from "../types/global";
 import { BillingItem } from "@/app/types/requisition";
 
+// 🧠 In-memory cache with expiration
+const localSetupCache = new Map<string, { data: any; expiresAt: number }>();
+const CACHE_TTL_MS = 2 * 60 * 1000; // 5 minutes
+
 const state = {
   imprestTypes: [],
   DEPARTMENTS: [],
@@ -49,7 +53,6 @@ const state = {
 };
 
 type MySetupsState = typeof state;
-
 const initialState: MySetupsState = { ...state };
 
 type Action =
@@ -86,6 +89,7 @@ interface MySetupsContextValue extends MySetupsState {
     endpoints: Array<
       ENDPOINTMAP | Partial<Record<ENDPOINTMAP, EndpointOptions>>
     >,
+    ignoreCache?: boolean,
     resolveAll?: boolean
   ) => Promise<void>;
 }
@@ -100,6 +104,7 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
   const fetchSetups = useCallback(
     async (
       setupsArray: Array<ENDPOINTMAP | Record<ENDPOINTMAP, EndpointOptions>>,
+      ignoreCache: boolean = false,
       resolveAll: boolean = false
     ) => {
       if (!Array.isArray(setupsArray) || setupsArray.length === 0) {
@@ -110,14 +115,35 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
       }
 
       try {
+        const now = Date.now();
+
+        const missingEndpoints = ignoreCache
+          ? setupsArray
+          : setupsArray.filter((setup) => {
+              const key =
+                typeof setup === "string" ? setup : Object.keys(setup)[0];
+              const cached = localSetupCache.get(key);
+              return !cached || now > cached.expiresAt;
+            });
+
+        if (missingEndpoints.length === 0) {
+          return;
+        }
+
         const res = await fetch("/api/setups", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoints: setupsArray, resolveAll }),
+          body: JSON.stringify({ endpoints: missingEndpoints, resolveAll }),
         });
 
         const json = await res.json();
+
         dispatch({ type: "PATCH", payload: json });
+
+        const expiresAt = Date.now() + CACHE_TTL_MS;
+        for (const key of Object.keys(json)) {
+          localSetupCache.set(key, { data: json[key], expiresAt });
+        }
       } catch (err) {
         console.error(err);
         toast.error("Failed to fetch setups.");

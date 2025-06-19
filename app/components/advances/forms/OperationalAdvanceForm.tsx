@@ -88,10 +88,12 @@ export default function OperationalAdvanceForm({
     handleSettingPaymentMethodType(field, value);
     // handleSettingReletedTravelRequestControl(field, value);
     fetchBankBranchesIfBankIsSet(field, value);
-
   };
-  async function fetchBankBranchesIfBankIsSet(property: keyof FormData, value: string) {
-    if (property === 'bankCode' && value) {
+  async function fetchBankBranchesIfBankIsSet(
+    property: keyof FormData,
+    value: string
+  ) {
+    if (property === "bankCode" && value) {
       await getBankBranches(value);
     }
   }
@@ -203,13 +205,14 @@ export default function OperationalAdvanceForm({
     console.log(index, file);
   };
 
-  function handleSettingPaymentMethodType(property: keyof FormData, value: string) {
-    if (property !== 'paymentMethod' || !value || value.trim() === "") return null;
-    const type: string = findObjectFromArray(
-      paymentMethods,
-      "code",
-      value
-    )?.type as string;
+  function handleSettingPaymentMethodType(
+    property: keyof FormData,
+    value: string
+  ) {
+    if (property !== "paymentMethod" || !value || value.trim() === "")
+      return null;
+    const type: string = findObjectFromArray(paymentMethods, "code", value)
+      ?.type as string;
     getProfileValues(type);
   }
 
@@ -336,30 +339,30 @@ export default function OperationalAdvanceForm({
       };
 
       const operationCenterDimention = findObjectFromArray(
-          OC,
-          "code",
-          formData.operationCenter
+        OC,
+        "code",
+        formData.operationCenter
       );
       const costCenterDimension = findObjectFromArray(
-          DEPARTMENTS,
-          "code",
-          formData.costCenter
+        DEPARTMENTS,
+        "code",
+        formData.costCenter
       );
       const projectDimension = findObjectFromArray(
-          PROJECT,
-          "code",
-          formData.project
+        PROJECT,
+        "code",
+        formData.project
       );
       formData[constructDimension(operationCenterDimention)] =
-          formData.operationCenter;
+        formData.operationCenter;
       formData[constructDimension(costCenterDimension)] = formData.costCenter;
       formData[constructDimension(projectDimension)] = formData.project;
 
       for (const [key, value] of Object.entries(data?.user.profile)) {
         if (
-            key
-                .toLocaleLowerCase()
-                .includes("shortcutDimension".toLocaleLowerCase())
+          key
+            .toLocaleLowerCase()
+            .includes("shortcutDimension".toLocaleLowerCase())
         ) {
           const preservedUpdates = [
             constructDimension(operationCenterDimention),
@@ -595,7 +598,9 @@ export default function OperationalAdvanceForm({
         expense.description = glAccount.description as string;
         const linePayload = {
           ...expense,
-          Quantity: expense.Quantity ? parseInt(expense.Quantity.toString()) : 1,
+          Quantity: expense.Quantity
+            ? parseInt(expense.Quantity.toString())
+            : 1,
           documentType: "Imprest",
         };
         for (const [key, value] of Object.entries(data?.user.profile)) {
@@ -838,7 +843,7 @@ export default function OperationalAdvanceForm({
         {
           id: "klkfrtrsjro",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "View Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -850,7 +855,7 @@ export default function OperationalAdvanceForm({
         {
           id: "ewrtyujhht",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "Add Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -890,7 +895,7 @@ export default function OperationalAdvanceForm({
         {
           id: "hoiyhjtoigjfoieje",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "View Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -912,7 +917,7 @@ export default function OperationalAdvanceForm({
         {
           id: "qsfrgjorijioji",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "View Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -933,7 +938,7 @@ export default function OperationalAdvanceForm({
         {
           id: "iutieorvtrutnriewh",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "View Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -985,11 +990,11 @@ export default function OperationalAdvanceForm({
         break;
       }
     }
-  };
+  }
 
   const getBankBranches = async (bank: string) => {
     if (
-      safeTypechecker(bank) !== 'String' ||
+      safeTypechecker(bank) !== "String" ||
       bank === "undefined" ||
       bank === "null"
     )
@@ -1012,10 +1017,17 @@ export default function OperationalAdvanceForm({
       handleFormChange("phoneNo", "");
       handleFormChange("idPassportNumber", "");
     } else {
-      handleFormChange("phoneNo", isEditing ? formData.phoneNo : String(data.user?.profile?.phoneNo));
+      handleFormChange(
+        "phoneNo",
+        isEditing ? formData.phoneNo : String(data.user?.profile?.phoneNo)
+      );
       handleFormChange(
         "idPassportNumber",
-        String(isEditing ? formData.idPassportNumber : data.user?.profile?.identificationDocumentNo)
+        String(
+          isEditing
+            ? formData.idPassportNumber
+            : data.user?.profile?.identificationDocumentNo
+        )
       );
     }
   }
@@ -1029,11 +1041,26 @@ export default function OperationalAdvanceForm({
     } else {
       const bankDetails = employeeBanks[0];
       if (bankDetails && Object.keys(bankDetails).length) {
-        handleFormChange("accountNo", String(isEditing ? formData.bankCode : bankDetails.accountNo));
-        handleFormChange("collectingAccountName", String(isEditing ? formData.collectingAccountName : bankDetails.name));
-        handleFormChange("bankCode", String(isEditing ? formData.bankCode : bankDetails.bankCode));
-        handleFormChange("bankBranchCode", String(isEditing ? formData.bankBranchCode : bankDetails.bankBranch));
-        handleFormChange("swiftCode", String(isEditing ? formData.swiftCode : bankDetails.swiftCode));
+        handleFormChange(
+          "accountNo",
+          String(isEditing ? formData.bankCode : bankDetails.accountNo)
+        );
+        handleFormChange(
+          "collectingAccountName",
+          String(isEditing ? formData.collectingAccountName : bankDetails.name)
+        );
+        handleFormChange(
+          "bankCode",
+          String(isEditing ? formData.bankCode : bankDetails.bankCode)
+        );
+        handleFormChange(
+          "bankBranchCode",
+          String(isEditing ? formData.bankBranchCode : bankDetails.bankBranch)
+        );
+        handleFormChange(
+          "swiftCode",
+          String(isEditing ? formData.swiftCode : bankDetails.swiftCode)
+        );
       }
     }
   }

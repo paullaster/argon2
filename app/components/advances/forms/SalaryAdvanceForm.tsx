@@ -217,25 +217,48 @@ export default function SalaryAdvanceForm({
         setCurrency("KES");
         setPaymentMethod("MPESA");
       }
+
       setAccountNo(advanceAccountNo || "");
       setBank(advanceBankCode || "");
       setChequeName(advanceChequeName || "");
       setSwiftCode(advanceSwiftCode || "");
+
       if (advanceMobilePhoneNo) {
         const cleanPhone = advanceMobilePhoneNo.startsWith("+254")
           ? advanceMobilePhoneNo.slice(4)
           : advanceMobilePhoneNo;
         setPhone(cleanPhone);
       }
+
       if (advanceIdNo) {
         setIdNumber(advanceIdNo);
       }
-      const validBranch = (bankBranches as { branchNo: string }[]).find(
-        (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
-      ) as Record<string, any> | undefined;
+
+      const normalize = (val: any) =>
+        (val || "").toString().padStart(2, "0").trim();
+
+      const matchingBranches = bankBranches.filter(
+        (b: Record<string, any>) =>
+          normalize(b.mainBank) === normalize(advanceBankCode)
+      );
+
+      const validBranch = matchingBranches.find(
+        (b: Record<string, any>) =>
+          normalize(b.branchNo) === normalize(advanceEmployeeBranchCode)
+      );
+
+      console.log("🔍 Loaded matchingBranches:", matchingBranches);
+      console.log("🏦 advanceBankCode:", advanceBankCode);
+      console.log("🏢 advanceEmployeeBranchCode:", advanceEmployeeBranchCode);
+      console.log("✅ validBranch from filtered list:", validBranch);
 
       if (validBranch) {
         setBranch(validBranch.branchNo);
+      } else {
+        console.warn(
+          "⚠️ No matching branch found after filtering by mainBank:",
+          advanceBankCode
+        );
       }
     }
   }, [
@@ -313,9 +336,15 @@ export default function SalaryAdvanceForm({
       setCurrency("KES");
     }
   }, [paymentMethod]);
+
   useEffect(() => {
     if (filteredBranches.length && !advanceNo && !branch) {
-      setBranch((filteredBranches[0] as Record<string, any>).branchNo);
+      const defaultBranch = filteredBranches[0] as Record<string, any>;
+      console.log(
+        "🌱 Setting default branch (new advance):",
+        defaultBranch?.branchNo
+      );
+      setBranch(defaultBranch.branchNo);
     }
   }, [filteredBranches, branch, advanceNo]);
 

@@ -12,49 +12,45 @@ import type { ENDPOINTMAP } from "../utils/endpointMap";
 import { EndpointOptions } from "../types/global";
 import { BillingItem } from "@/app/types/requisition";
 
-// 🚀 Local in-memory cache for setups
-const localSetupCache = new Map<string, any>();
-
 const state = {
-  imprestTypes: [] as Array<Record<string, any>>,
-  DEPARTMENTS: [] as Array<Record<string, any>>,
-  OC: [] as Array<Record<string, any>>,
-  PROJECT: [] as Array<Record<string, any>>,
-  travelRequests: [] as Array<Record<string, any>>,
-  COUNTRY: [] as Array<Record<string, any>>,
-  currencies: [] as Array<Record<string, any>>,
-  globalCurrencies: [] as Array<Record<string, any>>,
-  dimensions: [] as Array<Record<string, any>>,
-  expenseCodes: [] as Array<Record<string, any>>,
-  projects: [] as Array<Record<string, any>>,
-  projectActivities: [] as Array<Record<string, any>>,
-  modesOfTransport: [] as Array<Record<string, any>>,
-  unitsOfMeasure: [] as Array<Record<string, any>>,
-  dimensionSpeedKeys: [] as Array<Record<string, any>>,
-  paymentMethods: [] as Array<Record<string, any>>,
-  banks: [] as Array<Record<string, any>>,
-  bankBranches: [] as Array<Record<string, any>>,
-  requisitionDimensions: [] as Array<Record<string, any>>,
+  imprestTypes: [],
+  DEPARTMENTS: [],
+  OC: [],
+  PROJECT: [],
+  travelRequests: [],
+  COUNTRY: [],
+  currencies: [],
+  globalCurrencies: [],
+  dimensions: [],
+  expenseCodes: [],
+  projects: [],
+  projectActivities: [],
+  modesOfTransport: [],
+  unitsOfMeasure: [],
+  dimensionSpeedKeys: [],
+  paymentMethods: [],
+  banks: [],
+  bankBranches: [],
+  requisitionDimensions: [],
   billingItems: [] as BillingItem[],
-  locations: [] as Array<Record<string, any>>,
-  employees: [] as Array<Record<string, any>>,
-  employeeBanks: [] as Array<Record<string, any>>,
-  payrollPeriods: [] as Array<Record<string, any>>,
-  purposeOfTravel: [] as Array<Record<string, any>>,
-  countries: [] as Array<Record<string, any>>,
-  cities: [] as Array<Record<string, any>>,
-  modeOfTransport: [] as Array<Record<string, any>>,
-  perDiemAllotments: [] as Array<Record<string, any>>,
-  genders: [] as Array<Record<string, any>>,
-  profileTitles: [] as Array<Record<string, any>>,
-  userProfiles: [] as Array<Record<string, any>>,
-  missionTypes: [] as Array<Record<string, any>>,
+  locations: [],
+  employees: [],
+  employeeBanks: [],
+  payrollPeriods: [],
+  purposeOfTravel: [],
+  countries: [],
+  cities: [],
+  modeOfTransport: [],
+  perDiemAllotments: [],
+  genders: [],
+  profileTitles: [],
+  userProfiles: [],
+  missionTypes: [],
 };
 
 type MySetupsState = typeof state;
-const initialState: MySetupsState = {
-  ...state,
-};
+
+const initialState: MySetupsState = { ...state };
 
 type Action =
   | { type: "PATCH"; payload: Partial<MySetupsState> }
@@ -62,16 +58,22 @@ type Action =
 
 function reducer(state: MySetupsState, action: Action): MySetupsState {
   switch (action.type) {
-    case "PATCH":
-      {
-        if (action.payload.dimensions) {
-          action.payload.PROJECT = action.payload.dimensions.filter((dimension: Record<string, any>) => dimension.dimensionCode === 'PROJECT');
-          action.payload.DEPARTMENTS = action.payload.dimensions.filter((dimension: Record<string, any>) => dimension.dimensionCode === 'DEPARTMENTS');
-          action.payload.OC = action.payload.dimensions.filter((dimension: Record<string, any>) => dimension.dimensionCode === 'OC');
-          action.payload.COUNTRY = action.payload.dimensions.filter((dimension: Record<string, any>) => dimension.dimensionCode === 'COUNTRY');
-        }
-        return { ...state, ...action.payload };
+    case "PATCH": {
+      const payload = { ...action.payload };
+      if (payload.dimensions) {
+        payload.PROJECT = payload.dimensions.filter(
+          (d) => d.dimensionCode === "PROJECT"
+        );
+        payload.DEPARTMENTS = payload.dimensions.filter(
+          (d) => d.dimensionCode === "DEPARTMENTS"
+        );
+        payload.OC = payload.dimensions.filter((d) => d.dimensionCode === "OC");
+        payload.COUNTRY = payload.dimensions.filter(
+          (d) => d.dimensionCode === "COUNTRY"
+        );
       }
+      return { ...state, ...payload };
+    }
     case "RESET":
       return initialState;
     default:
@@ -84,7 +86,6 @@ interface MySetupsContextValue extends MySetupsState {
     endpoints: Array<
       ENDPOINTMAP | Partial<Record<ENDPOINTMAP, EndpointOptions>>
     >,
-    ignoreCache?: boolean,
     resolveAll?: boolean
   ) => Promise<void>;
 }
@@ -99,7 +100,6 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
   const fetchSetups = useCallback(
     async (
       setupsArray: Array<ENDPOINTMAP | Record<ENDPOINTMAP, EndpointOptions>>,
-      ignoreCache: boolean = false,
       resolveAll: boolean = false
     ) => {
       if (!Array.isArray(setupsArray) || setupsArray.length === 0) {
@@ -110,35 +110,14 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
       }
 
       try {
-        let missingEndpoints: any[];
-        if (ignoreCache) {
-          missingEndpoints = setupsArray;
-        } else {
-          missingEndpoints = setupsArray.filter((setup) => {
-            const key =
-              typeof setup === "string" ? setup : Object.keys(setup)[0];
-            return !localSetupCache.has(key);
-          });
-          if (missingEndpoints.length === 0) {
-            return;
-          }
-        }
-
         const res = await fetch("/api/setups", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoints: missingEndpoints, resolveAll }),
+          body: JSON.stringify({ endpoints: setupsArray, resolveAll }),
         });
 
         const json = await res.json();
-
-        // Update React state
         dispatch({ type: "PATCH", payload: json });
-
-        // Save to local memory cache
-        for (const key of Object.keys(json)) {
-          localSetupCache.set(key, json[key]);
-        }
       } catch (err) {
         console.error(err);
         toast.error("Failed to fetch setups.");

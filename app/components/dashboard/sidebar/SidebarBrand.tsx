@@ -62,7 +62,7 @@ export default function SidebarBrand() {
               src="/assets/images/logo2.png"
               alt="logo-light"
               width={140}
-              height={70}
+              height={50}
               className="logo-lg"
             />
           ) : (
@@ -70,7 +70,7 @@ export default function SidebarBrand() {
               src="/assets/images/logo1.png"
               alt="logo-dark"
               width={140}
-              height={70}
+              height={50}
               className="logo-lg"
             />
           )}

@@ -18,6 +18,7 @@ import { Advance } from "../../../types/advance";
 import { useSearchParams } from "next/navigation";
 import { useAdvance } from "../../../context/AdvanceContext";
 import { useMySetups } from "../../../context/SetupContext";
+import { Tooltip } from "react-tooltip"; // ✅ CORRECT
 
 const ReusableSalaryAdvanceTabs = dynamic(
   () => import("../../../components/tables/ReusableSalaryAdvanceTabs"),
@@ -177,19 +178,30 @@ export default function AdvancesClient() {
       currentPlacement={placement}
       onPlacementChange={handleChangePlacement}
       actionButton={
-        <button
-          className="btn bg-danger text-white btn-md"
-          onClick={handleNewRequestClick}
-          disabled={cutoffPassed}
-          title={
-            cutoffPassed
-              ? "Advance cutoff date has passed"
-              : "Request new advance"
-          }
-        >
-          <i className="fa fa-plus me-1" />
-          New Advance Request
-        </button>
+        cutoffPassed ? (
+          <span
+            data-tooltip-id="newAdvanceTooltip"
+            data-tooltip-content="Advance cutoff date has passed. You can no longer request."
+            style={{ display: "inline-block" }}
+          >
+            <button
+              className="btn bg-danger text-white btn-md"
+              disabled
+              style={{ pointerEvents: "none" }}
+            >
+              <i className="fa fa-plus me-1" />
+              New Advance Request
+            </button>
+          </span>
+        ) : (
+          <button
+            className="btn bg-danger text-white btn-md"
+            onClick={handleNewRequestClick}
+          >
+            <i className="fa fa-plus me-1" />
+            New Advance Request
+          </button>
+        )
       }
     />
   );
@@ -285,6 +297,7 @@ export default function AdvancesClient() {
           setSelectedRowHandler={handleSetSelectedRow}
         />
       </CustomModal>
+      <Tooltip id="newAdvanceTooltip" place="top" />
     </div>
   );
 }

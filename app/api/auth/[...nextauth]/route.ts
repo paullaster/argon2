@@ -4,6 +4,7 @@ import AzureAD from "next-auth/providers/azure-ad";
 
 interface UserProfile {
   no: string;
+  referenceNo: string;
   type: string;
   firstName: string;
   middleName: string;
@@ -105,6 +106,7 @@ const handler = NextAuth({
 
           const response = rawResponse as { value: any[] };
           const userProfile = response.value[0];
+          userProfile.no = userProfile.referenceNo;
 
           token.profile = isValidProfile(userProfile) ? userProfile : null;
           token.needsProfileSetup = !token.profile;

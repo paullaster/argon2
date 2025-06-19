@@ -11,7 +11,7 @@ export const endpointMap = {
   dimensionSpeedKeys: "/api/KineticTechnology/Amber/v1.0/dimensionSpeedKeyApi",
   projects: "/api/kinetics/timeSheet/v1.0/projects",
   approvalEntries: "/api/Kinetics/voyager/v1.0/approvalEntries",
-  approvalEntry: "/api/kinetics/voyager/v1.0/approvalEntriesReport",
+  approvalEntriesReport: "/api/kinetics/voyager/v1.0/approvalEntriesReport",
   approvalAttachments: "/api/kinetics/voyager/v1.0/documentAttachments",
   paymentMethods: "/api/KineticTechnology/Payroll/v2.0/paymentMethod",
   banks: "/api/KineticTechnology/PayRoll/v2.0/banks",

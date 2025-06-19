@@ -16,7 +16,6 @@ export default function ApprovalsClient() {
             <ToastContainer position="top-right" autoClose={5000} />
 
             <ApprovalDataTableTable employeeNo={employee?.user?.profile?.no} />
-
         </div>
     );
 }

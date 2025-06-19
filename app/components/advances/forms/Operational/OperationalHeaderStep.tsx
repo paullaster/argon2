@@ -502,8 +502,7 @@ export default function OperationalHeaderStep({
                 className="form-control"
                 style={
                   !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                    : {}
+                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }                  : {}
                 }
                 placeholder="e.g. Fuel, petty cash..."
                 value={formData?.Purpose}

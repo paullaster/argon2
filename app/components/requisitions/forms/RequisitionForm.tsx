@@ -1,33 +1,15 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ArrowLeft,
-  MessageCircle,
-  CircleCheckIcon,
-  CircleX,
-  Plus,
-  Save,
-  Trash2,
-  UploadCloud,
-  User
-} from "lucide-react";
-import SimpleBar from "simplebar-react";
-import "simplebar-react/dist/simplebar.min.css";
-import { Requisition, RequisitionLine } from "../../../types/requisition";
 import { useSession } from "next-auth/react";
-import FormInput from "../../../components/inputs/FormInput";
-import FormSelect from "../../../components/inputs/FormSelect";
+import { usePageLoader } from "@/app/context/PageLoaderContext";
 import { useMySetups } from "../../../context/SetupContext";
 import {
   decodeValue,
-  employeeName,
   formatCurrency,
   pickKeys,
   removeNullAndUndefinedFromObject,
 } from "../../../utils/helpers";
-import Swal from "sweetalert2";
-import { toast } from "react-toastify";
 import {
   codeUnit,
   createResource,
@@ -35,64 +17,22 @@ import {
   getResource,
   patchResource,
 } from "@/app/lib/api/http";
-import { usePageLoader } from "@/app/context/PageLoaderContext";
-import FormSwitch from "../../../components/inputs/FormSwitch";
-import FormFileInput from "../../../components/inputs/FormFileInput";
+import Swal from "sweetalert2";
+import { toast } from "react-toastify";
 import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
-
-// Constants
-const INITIAL_REQUEST: Requisition = {
-  id: "",
-  no: "",
-  documentType: "User Requisition",
-  requestedBy: "",
-  requestedFor: "",
-  dueDate: "",
-  title: "",
-  description: "",
-  locationCode: "",
-  currencyCode: "",
-  urgent: false,
-  urgencyReasons: "",
-  globalDimension1Code: "",
-  globalDimension2Code: "",
-  globalDimension3Code: "",
-  globalDimension4Code: "",
-};
-
-const INITIAL_REQUEST_LINE = {
-  id: "",
-  lineNo: undefined,
-  documentType: "User Requisition",
-  documentNo: "",
-  billingItemCode: "",
-  quantity: 1,
-  unitCost: 0,
-  unitOfMeasure: "",
-  locationCode: "",
-  globalDimension1Code: "",
-  globalDimension2Code: "",
-  globalDimension3Code: "",
-  globalDimension4Code: "",
-};
-
-const REQUEST_FOR_OPTIONS = [
-  { code: "myself", description: "Myself" },
-  { code: "another", description: "Another employee" },
-];
-
-type Attachment = {
-  fileName: string;
-  base64?: string;
-  tableID?: number;
-  no?: string;
-  documentType?: string;
-  lineNo?: number;
-  id?: number;
-  [key: string]: any;
-};
-
-type FormAction = "save" | "submit";
+import {
+  Attachment,
+  FormAction,
+  INITIAL_REQUEST,
+  INITIAL_REQUEST_LINE,
+  Requisition,
+  RequisitionLine
+} from "@/app/types/requisition";
+import RequisitionHeaderSection from "@/app/components/requisitions/forms/components/RequisitionHeaderSection";
+import DimensionsSection from "@/app/components/requisitions/forms/components/DimensionsSection";
+import BillingItemsSection from "@/app/components/requisitions/forms/components/BillingItemsSection";
+import FormActions from "@/app/components/requisitions/forms/components/FormActions";
+import ApprovalSidebar from "@/app/components/requisitions/forms/components/ApprovalSidebar";
 
 interface RequisitionFormProps {
   requisitionNo?: string;
@@ -101,14 +41,14 @@ interface RequisitionFormProps {
 }
 
 const RequisitionForm: React.FC<RequisitionFormProps> = ({
-  requisitionNo,
-  onClose,
-  onSuccess,
-}) => {
+                                                           requisitionNo,
+                                                           onClose,
+                                                           onSuccess,
+                                                         }) => {
   // Hooks and Context
-  const { data: session } = useSession();
+  const {data: session} = useSession();
   const {
-    actions: { dispatcher },
+    actions: {dispatcher},
   } = usePageLoader();
   const {
     OC,
@@ -162,7 +102,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
   // Helper functions
   const handleFormChange = (field: keyof Requisition, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({...prev, [field]: value}));
   };
 
   const handleRequisitionLineChange = (
@@ -172,7 +112,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
   ) => {
     setRequisitionLines((prevLines) =>
       prevLines.map((line, i) =>
-        i === index ? { ...line, [field]: value } : line
+        i === index ? {...line, [field]: value} : line
       )
     );
   };
@@ -185,10 +125,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     setRequisitionLines([...requisitionLines, INITIAL_REQUEST_LINE]);
   };
 
-  const removeRequisitionLine = async (
-    index: number,
-    line: RequisitionLine
-  ) => {
+  const removeRequisitionLine = async (index: number, line: RequisitionLine) => {
     try {
       if (line.id) {
         const res = await deleteResource("requisitionLines", {
@@ -204,11 +141,11 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     }
   };
 
-  // Data fetching and operations
+  // Data operations
   const loadRequisition = useCallback(async (requisitionNo: string) => {
     const res = await getResource("requisitions", {
       params: {
-        filters: { no: requisitionNo },
+        filters: {no: requisitionNo},
         $expand:
           "requisitionLines,attachments($select=tableID,no,documentType,lineNo,id,fileName)",
       },
@@ -216,7 +153,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
     if (res.error) throw new Error(res.error.message);
 
-    const { requisitionLines, attachments, ...requisition } = res.value.at(0);
+    const {requisitionLines, attachments, ...requisition} = res.value.at(0);
 
     if (requisition.requestedFor !== employee.number) {
       setRequestFor("another");
@@ -236,14 +173,10 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     ...line,
     documentNo: line.documentNo || requisition.no,
     locationCode: line.locationCode || requisition.locationCode,
-    globalDimension1Code:
-      line.globalDimension1Code || requisition.globalDimension1Code,
-    globalDimension2Code:
-      line.globalDimension2Code || requisition.globalDimension2Code,
-    globalDimension3Code:
-      line.globalDimension3Code || requisition.globalDimension3Code,
-    globalDimension4Code:
-      line.globalDimension4Code || requisition.globalDimension4Code,
+    globalDimension1Code: line.globalDimension1Code || requisition.globalDimension1Code,
+    globalDimension2Code: line.globalDimension2Code || requisition.globalDimension2Code,
+    globalDimension3Code: line.globalDimension3Code || requisition.globalDimension3Code,
+    globalDimension4Code: line.globalDimension4Code || requisition.globalDimension4Code,
   });
 
   const saveRequisitionLines = async (
@@ -260,10 +193,10 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
         return payload.id
           ? await patchResource("requisitionLines", {
-              data: payload,
-              primaryKey: ["id"],
-            })
-          : await createResource("requisitionLines", { data: payload });
+            data: payload,
+            primaryKey: ["id"],
+          })
+          : await createResource("requisitionLines", {data: payload});
       })
     );
 
@@ -296,7 +229,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     try {
       dispatcher({
         type: "PATCH_LOADING_STATE",
-        payload: { loading: true, message: "Fetching attachment" },
+        payload: {loading: true, message: "Fetching attachment"},
       });
 
       let base64 = file.base64;
@@ -325,7 +258,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     } finally {
       dispatcher({
         type: "PATCH_LOADING_STATE",
-        payload: { loading: false, message: "" },
+        payload: {loading: false, message: ""},
       });
     }
   };
@@ -355,11 +288,11 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     try {
       dispatcher({
         type: "PATCH_LOADING_STATE",
-        payload: { loading: true, message: "Cancelling Approval Request" },
+        payload: {loading: true, message: "Cancelling Approval Request"},
       });
 
       const res = await codeUnit("cancelRequisitionApprovalRequest", {
-        data: { headerNo: formData.no },
+        data: {headerNo: formData.no},
       });
 
       if (res.error) throw new Error(res.error.message);
@@ -373,7 +306,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     } finally {
       dispatcher({
         type: "PATCH_LOADING_STATE",
-        payload: { loading: false, message: "" },
+        payload: {loading: false, message: ""},
       });
     }
   };
@@ -403,14 +336,14 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
       const reqResponse = payload.id
         ? await patchResource("requisitions", {
-            data: payload,
-            primaryKey: ["id"],
-          })
-        : await createResource("requisitions", { data: payload });
+          data: payload,
+          primaryKey: ["id"],
+        })
+        : await createResource("requisitions", {data: payload});
 
       if (reqResponse.error) throw new Error(reqResponse.error.message);
 
-      setFormData((prev) => ({ ...prev, ...reqResponse }));
+      setFormData((prev) => ({...prev, ...reqResponse}));
       await saveRequisitionLines(requisitionLines, reqResponse);
 
       const newFiles = attachments.filter((attachment) => !attachment.tableID);
@@ -418,7 +351,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
       if (formAction === "submit") {
         const res = await codeUnit("sendRequisitionForApproval", {
-          data: { headerNo: reqResponse.no },
+          data: {headerNo: reqResponse.no},
         });
         if (res.error) throw new Error(res.error.message);
         toast.success("Requisition has been sent for approval");
@@ -440,7 +373,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     } finally {
       dispatcher({
         type: "PATCH_LOADING_STATE",
-        payload: { loading: false, message: "" },
+        payload: {loading: false, message: ""},
       });
     }
   };
@@ -464,7 +397,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       try {
         dispatcher({
           type: "PATCH_LOADING_STATE",
-          payload: { loading: true, message: "Fetching requisition record" },
+          payload: {loading: true, message: "Fetching requisition record"},
         });
         await loadRequisition(requisitionNo);
       } catch (error: any) {
@@ -476,7 +409,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       } finally {
         dispatcher({
           type: "PATCH_LOADING_STATE",
-          payload: { loading: false, message: "" },
+          payload: {loading: false, message: ""},
         });
       }
     };
@@ -505,449 +438,62 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     initialize();
   }, [employee, fetchSetups, requisitionNo, dispatcher, loadRequisition]);
 
-  // Render
   return (
     <div className="container-fluid d-flex flex-column">
       <div className="row flex-grow-1">
         <div className="col-md-9">
           <form className="p-2 pt-3" onSubmit={handleSubmit}>
-            {/* Header Section */}
-            <div className="row flex-grow-1 mb-3">
-              <div className="col-md-4">
-                <FormInput
-                  label="Title"
-                  value={formData.title}
-                  onChange={(value) => handleFormChange("title", value)}
-                  placeholder="Enter title"
-                  required
-                  disabled={isReadOnly}
-                />
-              </div>
+            <RequisitionHeaderSection
+              formData={formData}
+              requestFor={requestFor}
+              attachments={attachments}
+              isReadOnly={isReadOnly}
+              isEdit={isEdit}
+              employees={employees}
+              locations={locations}
+              globalCurrencies={globalCurrencies}
+              handleFormChange={handleFormChange}
+              setRequestFor={setRequestFor}
+              setAttachments={setAttachments}
+              handleViewAttachment={handleViewAttachment}
+              handleDeleteAttachment={handleDeleteAttachment}
+            />
 
-              <div className="col-md-4">
-                <FormInput
-                  label="Description"
-                  value={formData.description}
-                  onChange={(value) => handleFormChange("description", value)}
-                  placeholder="Enter brief description"
-                  required
-                  disabled={isReadOnly}
-                />
-              </div>
+            <DimensionsSection
+              formData={formData}
+              isReadOnly={isReadOnly}
+              OC={OC}
+              DEPARTMENTS={DEPARTMENTS}
+              COUNTRY={COUNTRY}
+              PROJECT={PROJECT}
+              handleFormChange={handleFormChange}
+            />
 
-              <div className="col-md-4">
-                <FormSelect
-                  label="Who are you requesting for?"
-                  value={requestFor}
-                  onChange={setRequestFor}
-                  options={REQUEST_FOR_OPTIONS}
-                  required
-                  disabled={isReadOnly}
-                />
-              </div>
+            <BillingItemsSection
+              requisitionLines={requisitionLines}
+              formData={formData}
+              billingItems={billingItems}
+              unitsOfMeasure={unitsOfMeasure}
+              totalAmount={totalAmount}
+              isReadOnly={isReadOnly}
+              handleRequisitionLineChange={handleRequisitionLineChange}
+              getRequisitionLineAmount={getRequisitionLineAmount}
+              addRequisitionLine={addRequisitionLine}
+              removeRequisitionLine={removeRequisitionLine}
+            />
 
-              {requestFor === "another" && (
-                <div className="col-md-4">
-                  <FormSelect
-                    label="Request For"
-                    value={formData.requestedFor}
-                    onChange={(value) => handleFormChange("requestedFor", value)}
-                    options={employees.map((item) => ({
-                      code: item.number,
-                      description: employeeName(item),
-                    }))}
-                    required
-                    disabled={isReadOnly}
-                  />
-                </div>
-              )}
-
-              <div className="col-md-4">
-                <FormInput
-                  type="date"
-                  label="Due Date"
-                  value={formData.dueDate}
-                  onChange={(value) => handleFormChange("dueDate", value)}
-                  required
-                  disabled={isReadOnly}
-                />
-              </div>
-
-              <div className="col-md-4">
-                <FormSelect
-                  label="Currency"
-                  value={formData.currencyCode}
-                  placeholder="-- Select Currency --"
-                  onChange={(value) => handleFormChange("currencyCode", value)}
-                  options={globalCurrencies.map((item) => ({
-                    code: item.code,
-                    description: item.displayName,
-                  }))}
-                  required
-                  disabled={isReadOnly}
-                />
-              </div>
-
-              <div className="col-md-4">
-                <FormSelect
-                  label="Location"
-                  value={formData.locationCode}
-                  placeholder="-- Select Location --"
-                  onChange={(value) => handleFormChange("locationCode", value)}
-                  options={locations.map((item) => ({
-                    code: item.code,
-                    description: item.name,
-                  }))}
-                  required
-                  disabled={isReadOnly}
-                />
-              </div>
-
-              <div className="col-md-4">
-                <FormFileInput
-                  label={
-                    <>
-                      <UploadCloud size={14} className="me-1" /> Upload Attachment
-                    </>
-                  }
-                  value={attachments}
-                  multiple={true}
-                  preview={isEdit}
-                  onChange={setAttachments}
-                  onView={handleViewAttachment}
-                  onRemove={handleDeleteAttachment}
-                  required
-                  disabled={isReadOnly}
-                />
-              </div>
-
-              <div className="col-md-4">
-                <FormSwitch
-                  label="Is urgent?"
-                  id="urgent"
-                  value={formData.urgent}
-                  onChange={(value) => handleFormChange("urgent", value)}
-                />
-
-                {formData.urgent && (
-                  <FormInput
-                    value={formData.urgencyReasons}
-                    onChange={(value) => handleFormChange("urgencyReasons", value)}
-                    placeholder="Why is the request urgent?"
-                    required
-                    disabled={isReadOnly}
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* Dimensions Section */}
-            <div className="mb-3">
-              <label className="form-label">Specify Dimensions</label>
-              <div className="row flex-grow-1 mb-2">
-                <div className="col-md-6">
-                  <FormSelect
-                    label="Cost Center"
-                    value={formData.globalDimension1Code}
-                    placeholder="Select OC"
-                    onChange={(value) =>
-                      handleFormChange("globalDimension1Code", value)
-                    }
-                    options={OC.map((d) => ({ code: d.code, description: d.name }))}
-                    required
-                    disabled={isReadOnly}
-                  />
-                </div>
-                <div className="col-md-6">
-                  <FormSelect
-                    label="Department"
-                    value={formData.globalDimension2Code}
-                    placeholder="Select Department"
-                    onChange={(value) =>
-                      handleFormChange("globalDimension2Code", value)
-                    }
-                    options={DEPARTMENTS.map((d) => ({
-                      code: d.code,
-                      description: d.name,
-                    }))}
-                    required
-                    disabled={isReadOnly}
-                  />
-                </div>
-                <div className="col-md-6">
-                  <FormSelect
-                    label="Country"
-                    value={formData.globalDimension3Code}
-                    placeholder="Select Country"
-                    onChange={(value) =>
-                      handleFormChange("globalDimension3Code", value)
-                    }
-                    options={COUNTRY.map((d) => ({
-                      code: d.code,
-                      description: d.name,
-                    }))}
-                    disabled={isReadOnly}
-                  />
-                </div>
-                <div className="col-md-6">
-                  <FormSelect
-                    label="Project"
-                    value={formData.globalDimension4Code}
-                    placeholder="Select Project"
-                    onChange={(value) =>
-                      handleFormChange("globalDimension4Code", value)
-                    }
-                    options={PROJECT.map((d) => ({
-                      code: d.code,
-                      description: d.name,
-                    }))}
-                    disabled={isReadOnly}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <hr />
-
-            {/* Billing Items Section */}
-            <div className="mb-3">
-              <div
-                className="p-2 mb-3 bg-light d-flex justify-content-between align-items-center"
-                style={{ background: "#f43434" }}
-              >
-                <h5 className="mb-0 text-dark">Billing Items</h5>
-                {!isReadOnly && (
-                  <button
-                    type="button"
-                    className="btn btn-success d-flex align-items-center gap-1"
-                    onClick={addRequisitionLine}
-                  >
-                    <Plus size={16} />
-                    Add Billing Item
-                  </button>
-                )}
-              </div>
-
-              <div className="table-responsive">
-                <table className="table table-bordered mb-0 align-middle">
-                  <thead className="table-light">
-                  <tr>
-                    <th>Item</th>
-                    <th>Units</th>
-                    <th>Quantity</th>
-                    <th>Unit Cost</th>
-                    <th>Amount</th>
-                    <th>Actions</th>
-                  </tr>
-                  </thead>
-                  <tbody>
-                  {requisitionLines.map((line, idx) => (
-                    <tr key={idx}>
-                      <td>
-                        <FormSelect
-                          value={line.billingItemCode}
-                          onChange={(value) =>
-                            handleRequisitionLineChange(
-                              idx,
-                              "billingItemCode",
-                              value
-                            )
-                          }
-                          options={billingItems.map((item) => ({
-                            code: item.code,
-                            description: item.description,
-                          }))}
-                          required
-                          disabled={isReadOnly}
-                          styles="mb-0"
-                        />
-                      </td>
-                      <td>
-                        <FormSelect
-                          value={line.unitOfMeasure}
-                          onChange={(value) =>
-                            handleRequisitionLineChange(
-                              idx,
-                              "unitOfMeasure",
-                              value
-                            )
-                          }
-                          options={unitsOfMeasure.map((item) => ({
-                            code: item.code,
-                            description: item.displayName,
-                          }))}
-                          required
-                          disabled={isReadOnly}
-                          styles="mb-0"
-                        />
-                      </td>
-                      <td>
-                        <FormInput
-                          value={line.quantity}
-                          onChange={(value) =>
-                            handleRequisitionLineChange(
-                              idx,
-                              "quantity",
-                              Number(value)
-                            )
-                          }
-                          required
-                          disabled={isReadOnly}
-                          styles="mb-0"
-                        />
-                      </td>
-                      <td>
-                        <FormInput
-                          value={line.unitCost}
-                          onChange={(value) =>
-                            handleRequisitionLineChange(
-                              idx,
-                              "unitCost",
-                              Number(value)
-                            )
-                          }
-                          required
-                          disabled={isReadOnly}
-                          styles="mb-0"
-                        />
-                      </td>
-                      <td>
-                        {getRequisitionLineAmount(line.unitCost, line.quantity)}
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-outline-danger"
-                          onClick={() => removeRequisitionLine(idx, line)}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  </tbody>
-                  <tfoot className="bg-light">
-                  <tr>
-                    <td>Total Amount</td>
-                    <td colSpan={5} className="text-end">
-                      {formatCurrency(totalAmount, formData.currencyCode)}
-                    </td>
-                  </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </div>
-
-            {/* Footer Actions */}
-            <div className="d-flex justify-content-between mt-4">
-              <div className="d-flex gap-2">
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={onClose}
-                >
-                  <ArrowLeft size={16} className="me-1" />
-                  Go Back
-                </button>
-
-                {!isReadOnly && (
-                  <>
-                    <button
-                      type="submit"
-                      className="btn btn-danger d-flex align-items-center gap-1"
-                      onClick={() => setFormAction("save")}
-                    >
-                      <Save size={16} />
-                      Save
-                    </button>
-
-                    <button
-                      type="submit"
-                      className="btn btn-success d-flex align-items-center gap-1"
-                      onClick={() => setFormAction("submit")}
-                    >
-                      <CircleCheckIcon size={16} />
-                      Submit for Approval
-                    </button>
-                  </>
-                )}
-
-                {decodeValue(formData.status) === "Pending Approval" && (
-                  <button
-                    type="button"
-                    className="btn btn-danger d-flex align-items-center gap-1"
-                    onClick={handleCancelApprovalRequest}
-                  >
-                    <CircleX size={16} />
-                    Cancel Approval
-                  </button>
-                )}
-              </div>
-            </div>
+            <FormActions
+              isReadOnly={isReadOnly}
+              formData={formData}
+              formAction={formAction}
+              onClose={onClose}
+              setFormAction={setFormAction}
+              handleCancelApprovalRequest={handleCancelApprovalRequest}
+            />
           </form>
         </div>
-        <div className="col-md-3">
-          <div className="card h-100">
-            <div className="card-header bg-primary-subtle">
-              <h4 className="card-title fw-semibold mb-0 text-dark">
-                Requisition Approvers
-              </h4>
-            </div>
 
-            <div className="card-body bg-primary-subtle pt-0">
-              {/* Current Approver Section */}
-              <div className="p-3 border rounded bg-light mb-3">
-                <h6 className="text-primary mb-1">Current Approver</h6>
-                <div className="d-flex justify-content-between align-items-center">
-                  <span>John Doe</span>
-                  <span className="badge bg-warning text-dark">Open</span>
-                </div>
-              </div>
-
-              {/* Stepper */}
-              <SimpleBar
-                style={{ maxHeight: 360, paddingRight: "8px" }}
-                autoHide={false}
-                scrollbarMaxSize={28}
-                forceVisible="y"
-              >
-                <div className="vertical-stepper pe-2">
-                  <div className="step">
-                    <div className="step-line active"></div>
-                    <div className="step-content d-flex">
-                      <div
-                        className="step-icon-lg flex-shrink-0 mt-1 bg-warning text-white"
-                        title={`Status: Open`}
-                      >
-                        <User size={18} />
-                      </div>
-                      <div className="ms-4 flex-grow-1">
-                        <h6 className="mb-1 fw-semibold text-dark">John Doe</h6>
-                        <p className="mb-0 text-warning">
-                          Open
-                        </p>
-
-                        <div className="p-2 mt-2 rounded bg-danger-subtle border-start border-4 border-danger comment-highlight">
-                          <h6 className="text-danger d-flex align-items-center mb-2">
-                            <MessageCircle size={16} className="me-2" />
-                            Comment(s)
-                          </h6>
-                          <ul className="mb-0 ps-3 small text-dark fw-semibold">
-                            <li>No further action needed.</li>
-                          </ul>
-                        </div>
-
-                        <p className="text-muted fs-12 mb-0 mt-2">
-                          1d 10h 12m
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </SimpleBar>
-            </div>
-          </div>
-        </div>
+        <ApprovalSidebar/>
       </div>
     </div>
   );

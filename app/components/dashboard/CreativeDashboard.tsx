@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import OrganizerCard from "./cards/OrganizerCard";
 import NewsCard from "./cards/NewsCard";
 import CarbonCard from "./cards/CarbonCard";
 import LinksCard from "./cards/LinksCard";
 import PoliciesCard from "./cards/PoliciesCard";
-import { Heart } from "lucide-react";
 
 const CreativeDashboard = () => {
   return (

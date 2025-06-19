@@ -163,6 +163,10 @@ export default function RequestCards() {
       payload: { isNew: false, isEditing: false, setForView: false },
     }),
     dispatcher({
+      type: "SET_EXISTING_ADVANCE_LINES",
+      payload: []
+    }),
+    dispatcher({
       type: "OPEN_EXISTING_ADVANCE",
       payload: {
         imprestType: "",
@@ -182,6 +186,9 @@ export default function RequestCards() {
         no: "",
         imprestStatus: "",
         status: "",
+        operationCenter: "",
+        costCenter: "",
+        project: "",
       },
     }),
     (async () => {

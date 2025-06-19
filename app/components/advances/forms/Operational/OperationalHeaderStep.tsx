@@ -474,7 +474,7 @@ export default function OperationalHeaderStep({
                     onChange={(e) => {
                       const selectedDimention = findObjectFromArray(PROJECT, "code", e.target.value);
                       if (selectedDimention) {
-                        onFormChange("operationCenter", e.target.value);
+                        onFormChange("project", e.target.value);
                         onFormChange(
                             `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
                             e.target.value

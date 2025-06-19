@@ -470,8 +470,16 @@ export default function OperationalHeaderStep({
                           `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
                           ]
                     }
+
                     onChange={(e) => {
-                      onFormChange("project", e.target.value);
+                      const selectedDimention = findObjectFromArray(PROJECT, "code", e.target.value);
+                      if (selectedDimention) {
+                        onFormChange("operationCenter", e.target.value);
+                        onFormChange(
+                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                            e.target.value
+                        );
+                      }
                     }}
                     disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
                 >

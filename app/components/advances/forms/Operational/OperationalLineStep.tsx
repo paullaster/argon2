@@ -136,19 +136,23 @@ export default function OperationalLineStep({
                   </td>
                   <td>
                     <input
-                      type="number"
-                      className="form-control"
-                      value={isNaN(exp.unitCost) ? "" : exp.unitCost}
-                      onChange={(e) =>
-                        onExpenseChange(idx, "unitCost", Number(e.target.value))
-                      }
-                      placeholder="Enter Amount"
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                      style={
-                        !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                          : {}
-                      }
+                        type="number"
+                        className="form-control"
+                        value={isNaN(exp.unitCost) ? "" : exp.unitCost}
+                        onChange={(e) =>
+                            onExpenseChange(idx, "unitCost", Number(e.target.value))
+                        }
+                        placeholder="Enter Amount"
+                        disabled={
+                            !['Draft', undefined, null, ""].includes(formData?.imprestStatus) ||
+                            exp.expenseCode === "PERDIEM"  // Add this condition
+                        }
+                        style={
+                          !['Draft', undefined, null, ""].includes(formData?.imprestStatus) ||
+                          exp.expenseCode === "PERDIEM"  // Add this condition
+                              ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                              : {}
+                        }
                     />
                   </td>
                   {showMileageColumn && (

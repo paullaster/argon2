@@ -100,7 +100,6 @@ export default function QuickActionsCard() {
             <i className="fa-solid fa-exclamation text-danger" />
           </div>
         </div>
-
         <div className="row g-1">
           {quickActions.map((action, index) => (
             <div

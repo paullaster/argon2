@@ -108,6 +108,7 @@ export default function AdvancesClient() {
       icon: <FileClock size={28} />,
       bgColorClass: "bg-light-warning",
       textColorClass: "text-warning",
+      onClick: () => setActiveStatusTab("open"),
     },
     {
       title: "Approvals",
@@ -116,6 +117,7 @@ export default function AdvancesClient() {
       icon: <ClipboardList size={28} />,
       bgColorClass: "bg-light-success",
       textColorClass: "text-success",
+      onClick: () => setActiveStatusTab("pending"),
     },
     {
       title: "Approved",
@@ -124,6 +126,7 @@ export default function AdvancesClient() {
       icon: <BadgeCheck size={28} />,
       bgColorClass: "bg-light-info",
       textColorClass: "text-info",
+      onClick: () => setActiveStatusTab("released"),
     },
     {
       title: "Total",
@@ -132,6 +135,7 @@ export default function AdvancesClient() {
       icon: <Layers3 size={28} />,
       bgColorClass: "bg-light-warning",
       textColorClass: "text-secondary",
+      onClick: () => setActiveStatusTab("open"), 
     },
   ];
 

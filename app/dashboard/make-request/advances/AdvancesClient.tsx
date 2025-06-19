@@ -17,6 +17,7 @@ import {
 import { Advance } from "../../../types/advance";
 import { useSearchParams } from "next/navigation";
 import { useAdvance } from "../../../context/AdvanceContext";
+import { useMySetups } from "../../../context/SetupContext";
 
 const ReusableSalaryAdvanceTabs = dynamic(
   () => import("../../../components/tables/ReusableSalaryAdvanceTabs"),
@@ -33,6 +34,27 @@ export default function AdvancesClient() {
   const searchParams = useSearchParams();
   const defaultTab = searchParams.get("tab") || "open";
   const [activeStatusTab, setActiveStatusTab] = useState(defaultTab);
+  const { payrollPeriods, fetchSetups } = useMySetups();
+  const [cutoffPassed, setCutoffPassed] = useState(false);
+
+  useEffect(() => {
+    const fetchAndCheckCutoff = async () => {
+      await fetchSetups([{ payrollPeriods: { filters: { current: true } } }]);
+
+      const period = payrollPeriods?.[0];
+      const cutoff = period?.advanceCutOffDate;
+
+      if (cutoff && cutoff !== "0001-01-01") {
+        const now = new Date();
+        const cutoffDate = new Date(cutoff);
+        if (now > cutoffDate) {
+          setCutoffPassed(true);
+        }
+      }
+    };
+
+    fetchAndCheckCutoff();
+  }, [fetchSetups, payrollPeriods]);
 
   const fetchAdvances = useCallback(async () => {
     const employeeNo = session?.user?.profile?.no;
@@ -158,6 +180,12 @@ export default function AdvancesClient() {
         <button
           className="btn bg-danger text-white btn-md"
           onClick={handleNewRequestClick}
+          disabled={cutoffPassed}
+          title={
+            cutoffPassed
+              ? "Advance cutoff date has passed"
+              : "Request new advance"
+          }
         >
           <i className="fa fa-plus me-1" />
           New Advance Request

@@ -302,7 +302,7 @@ export default function OperationalHeaderStep({
                 onChange={(e) => onFormChange("imprestType", e.target.value)}
                 disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
               >
-                <option defaultValue={""}>--select imprest type--</option>
+                <option defaultValue={""}>--Select advance type--</option>
                 {imprestTypes.map((type: Record<string, any>) => {
                   return (
                     <option value={type.code} key={type.code}>

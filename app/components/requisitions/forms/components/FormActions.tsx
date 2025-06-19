@@ -6,7 +6,6 @@ import { decodeValue } from "@/app/utils/helpers";
 interface FormActionsProps {
   isReadOnly: boolean;
   formData: Requisition;
-  formAction: "save" | "submit";
   onClose: () => void;
   setFormAction: (action: "save" | "submit") => void;
   handleCancelApprovalRequest: () => void;
@@ -15,7 +14,6 @@ interface FormActionsProps {
 const FormActions: React.FC<FormActionsProps> = ({
                                                    isReadOnly,
                                                    formData,
-                                                   formAction,
                                                    onClose,
                                                    setFormAction,
                                                    handleCancelApprovalRequest,

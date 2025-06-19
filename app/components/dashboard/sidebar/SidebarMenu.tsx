@@ -94,6 +94,7 @@ export default function SidebarMenu() {
           href: "/dashboard/make-request/otherAdvances",
           label: "Other Advances",
         },
+        { href: "/dashboard/make-request/requisitions", label: "Requisition" },
         { label: "Procurement" },
         { label: "Budgeting" },
         { label: "Invoices" },

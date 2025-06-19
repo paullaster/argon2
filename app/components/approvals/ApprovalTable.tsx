@@ -7,6 +7,8 @@ import ApprovalDetailsModal from "../../components/approvals/ApprovalDetailsModa
 import Swal from "sweetalert2";
 import { ApprovalEntry, ApprovalDocs } from "../../types/approvalEntry";
 import { formatDate } from "@/app/utils/dateFormats";
+import { PlusCircle } from "lucide-react";
+import CustomModal from "@/app/components/modals/CustomModal";
 
 // ======== Constants and Types ========
 interface ApprovalDataTableProps {
@@ -112,17 +114,20 @@ export default function ApprovalDataTable({
     }
   };
 
-  const handleModalToggle = (value: boolean) => {
-    if (!value) {
-      dispatch({ type: "CLEAR_DOCS" });
-      setCurrentDocument(0);
-    }
-    setShowModal(value);
+  const handleCloseModal = () => {
+    dispatch({ type: "CLEAR_DOCS" });
+    setCurrentDocument(0);
+    setShowModal(false);
   };
 
   const documentNavigationHandler = (index: number) => {
     setCurrentDocument((prev) => prev + index);
   };
+
+  const handleActionCompleted = () => {
+    handleCloseModal();
+    onRefresh();
+  }
 
   const columns = [
     {
@@ -183,18 +188,24 @@ export default function ApprovalDataTable({
           loading={loading}
         />
 
-        <ApprovalDetailsModal
-          showModal={showModal}
-          setShowModal={handleModalToggle}
-          loading={opening}
-          currentDocument={currentDocument}
-          entry={selectedEntry}
-          documentNavigationHandler={documentNavigationHandler}
-          onActionCompleted={onRefresh}
-          allApprovalDocuments={allApprovalDocuments}
+        <CustomModal
+          show={showModal}
+          size={"xl"}
+          onClose={handleCloseModal}
+          title="Approval Details"
+          titleIcon={<PlusCircle size={18} className="text-white"/>}
         >
-          <></>
-        </ApprovalDetailsModal>
+          <ApprovalDetailsModal
+            loading={opening}
+            currentDocument={currentDocument}
+            entry={selectedEntry}
+            documentNavigationHandler={documentNavigationHandler}
+            onActionCompleted={handleActionCompleted}
+            allApprovalDocuments={allApprovalDocuments}
+          >
+            <></>
+          </ApprovalDetailsModal>
+        </CustomModal>
       </div>
     </>
   );

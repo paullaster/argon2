@@ -206,59 +206,38 @@ export default function SalaryAdvanceForm({
         didSetInitialAmount.current = true;
       }
 
-      if (advanceCurrencyCode) {
-        setCurrency(advanceCurrencyCode);
+      if (advanceCurrencyCode !== undefined) {
+        setCurrency(advanceCurrencyCode || "KES");
+      }
+
+      if (advancePaymentMethod) {
+        setPaymentMethod(advancePaymentMethod);
+      } else {
         setPaymentMethod(
           advanceCurrencyCode === "KES" || advanceCurrencyCode === ""
             ? "MPESA"
-            : advancePaymentMethod || "RTGS"
+            : "RTGS"
         );
-      } else {
-        setCurrency("KES");
-        setPaymentMethod("MPESA");
       }
 
       setAccountNo(advanceAccountNo || "");
       setBank(advanceBankCode || "");
       setChequeName(advanceChequeName || "");
       setSwiftCode(advanceSwiftCode || "");
-
       if (advanceMobilePhoneNo) {
         const cleanPhone = advanceMobilePhoneNo.startsWith("+254")
           ? advanceMobilePhoneNo.slice(4)
           : advanceMobilePhoneNo;
         setPhone(cleanPhone);
       }
-
       if (advanceIdNo) {
         setIdNumber(advanceIdNo);
       }
-
-      const normalize = (val: any) =>
-        (val || "").toString().padStart(2, "0").trim();
-
-      const matchingBranches = bankBranches.filter(
-        (b: Record<string, any>) =>
-          normalize(b.mainBank) === normalize(advanceBankCode)
-      );
-
-      const validBranch = matchingBranches.find(
-        (b: Record<string, any>) =>
-          normalize(b.branchNo) === normalize(advanceEmployeeBranchCode)
-      );
-
-      console.log("🔍 Loaded matchingBranches:", matchingBranches);
-      console.log("🏦 advanceBankCode:", advanceBankCode);
-      console.log("🏢 advanceEmployeeBranchCode:", advanceEmployeeBranchCode);
-      console.log("✅ validBranch from filtered list:", validBranch);
-
+      const validBranch = (bankBranches as { branchNo: string }[]).find(
+        (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
+      ) as Record<string, any> | undefined;
       if (validBranch) {
         setBranch(validBranch.branchNo);
-      } else {
-        console.warn(
-          "⚠️ No matching branch found after filtering by mainBank:",
-          advanceBankCode
-        );
       }
     }
   }, [
@@ -276,28 +255,40 @@ export default function SalaryAdvanceForm({
     advanceIdNo,
     advanceEmployeeBranchCode,
   ]);
-
   useEffect(() => {
-    if (currency && currency !== "KES") {
-      if (paymentMethod === "MPESA" || paymentMethod === "") {
+    if (!paymentMethod) {
+      if (currency && currency !== "KES") {
         setPaymentMethod("RTGS");
+      } else if (currency === "KES") {
+        setPaymentMethod("MPESA");
       }
-    } else if (currency === "KES" && paymentMethod === "") {
-      setPaymentMethod("MPESA");
     }
   }, [currency, paymentMethod]);
 
   useEffect(() => {
-    if (!advanceNo && employeeBanks?.length > 0) {
-      const eb = employeeBanks[0] as Record<string, any>;
-      if (eb.accountNo) setAccountNo(eb.accountNo);
-      if (eb.bankCode) setBank(eb.bankCode);
-      if (eb.bankBranch) setBranch(eb.bankBranch);
-      if (eb.currency) setCurrency(eb.currency);
-      if (eb.name) setChequeName(eb.name);
-      if (eb.swiftCode) setSwiftCode(eb.swiftCode);
+    if (advanceNo || !employeeBanks?.length || !currency) return;
+
+    const currencyMatch = currency === "KES" || currency === "" ? "" : currency;
+
+    const matchingBank = employeeBanks.find(
+      (b: Record<string, any>) => (b.currency || "") === currencyMatch
+    );
+
+    if (matchingBank) {
+      setAccountNo(matchingBank.accountNo || "");
+      setBank(matchingBank.bankCode || "");
+      setBranch(matchingBank.bankBranch || "");
+      setChequeName(matchingBank.name || "");
+      setSwiftCode(matchingBank.swiftCode || "");
+    } else {
+      // Clear fields if no matching bank
+      setAccountNo("");
+      setBank("");
+      setBranch("");
+      setChequeName("");
+      setSwiftCode("");
     }
-  }, [advanceNo, employeeBanks]);
+  }, [advanceNo, employeeBanks, currency]);
 
   useEffect(() => {
     if (!advanceAmount) {
@@ -336,15 +327,9 @@ export default function SalaryAdvanceForm({
       setCurrency("KES");
     }
   }, [paymentMethod]);
-
   useEffect(() => {
     if (filteredBranches.length && !advanceNo && !branch) {
-      const defaultBranch = filteredBranches[0] as Record<string, any>;
-      console.log(
-        "🌱 Setting default branch (new advance):",
-        defaultBranch?.branchNo
-      );
-      setBranch(defaultBranch.branchNo);
+      setBranch((filteredBranches[0] as Record<string, any>).branchNo);
     }
   }, [filteredBranches, branch, advanceNo]);
 

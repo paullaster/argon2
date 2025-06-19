@@ -61,7 +61,6 @@ export default function OtherAdvancesClient() {
   const DEFAULT_FORM_DATA = {
     imprestType: "",
     Purpose: "",
-    amountToPayHeader: null,
     currencyCode: "KES",
     paymentMethod: "",
     cashCollectionDate: "",

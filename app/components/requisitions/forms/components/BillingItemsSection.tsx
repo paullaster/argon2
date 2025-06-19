@@ -61,7 +61,9 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
           <th>Quantity</th>
           <th>Unit Cost</th>
           <th>Amount</th>
-          <th>Actions</th>
+          {!isReadOnly && (
+            <th>Actions</th>
+          )}
         </tr>
         </thead>
         <tbody>
@@ -138,15 +140,17 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
             <td>
               {getRequisitionLineAmount(line.unitCost, line.quantity)}
             </td>
-            <td>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-danger"
-                onClick={() => removeRequisitionLine(idx, line)}
-              >
-                <Trash2 size={16}/>
-              </button>
-            </td>
+            {!isReadOnly && (
+              <td>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-danger"
+                  onClick={() => removeRequisitionLine(idx, line)}
+                >
+                  <Trash2 size={16}/>
+                </button>
+              </td>
+            )}
           </tr>
         ))}
         </tbody>

@@ -8,6 +8,7 @@ import { ApprovalEntry } from "@/app/types/approvalEntry";
 import Skeleton from "react-loading-skeleton";
 import { formatISODuration } from "@/app/utils/helpers";
 import { formatDate } from "@/app/utils/dateFormats";
+import Image from "next/image";
 
 interface ApprovalSidebarProps {
   documentNo?: string;
@@ -77,9 +78,13 @@ const ApprovalSidebar: React.FC<ApprovalSidebarProps> = ({documentNo, documentDa
               {loading ? (
                 <ListSkeletonLoader count={2} />
               ) : (
-                approvalEntries.map((entry, key) => (
-                  <ApprovalEntryCard key={key} entry={entry}/>
-                ))
+                approvalEntries.length === 0 ? (
+                  <EmptyState />
+                ) : (
+                  approvalEntries.map((entry, key) => (
+                    <ApprovalEntryCard key={key} entry={entry}/>
+                  ))
+                )
               )}
             </div>
           </SimpleBar>
@@ -206,5 +211,21 @@ const ApproverSkeletonLoader = React.memo(() => (
 ));
 
 ApproverSkeletonLoader.displayName = 'ApproverSkeletonLoader';
+
+const EmptyState = React.memo(() => (
+  <div className="d-flex flex-column align-items-center justify-content-center">
+    <Image
+      src="/assets/images/no_data.svg"
+      alt="No items added"
+      width={200}
+      height={120}
+      className="img-fluid mb-4"
+    />
+    <h5 className="fw-semibold mb-1">No appovers at the moment.</h5>
+    <p>Approvers will appear here.</p>
+  </div>
+));
+
+EmptyState.displayName = 'EmptyState';
 
 export default ApprovalSidebar;

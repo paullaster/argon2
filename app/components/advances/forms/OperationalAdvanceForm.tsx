@@ -232,30 +232,6 @@ export default function OperationalAdvanceForm({
         Quantity: 0,
         missionType: "",
         missionCountry: "",
-        operationCenter:
-          data?.user?.profile?.[
-            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        costCenter:
-          data?.user?.profile?.[
-            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        project:
-          data?.user?.profile?.[
-            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]:
-          data?.user?.profile?.[
-            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]:
-          data?.user?.profile?.[
-            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]:
-          data?.user?.profile?.[
-            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-          ],
       },
     });
   };
@@ -334,15 +310,44 @@ export default function OperationalAdvanceForm({
         requestedBy: data.user?.profile?.no,
         requestedByFor: data.user?.profile?.no,
       };
+
+      const operationCenterDimention = findObjectFromArray(
+          OC,
+          "code",
+          formData.operationCenter
+      );
+      const costCenterDimension = findObjectFromArray(
+          DEPARTMENTS,
+          "code",
+          formData.costCenter
+      );
+      const projectDimension = findObjectFromArray(
+          PROJECT,
+          "code",
+          formData.project
+      );
+      formData[constructDimension(operationCenterDimention)] =
+          formData.operationCenter;
+      formData[constructDimension(costCenterDimension)] = formData.costCenter;
+      formData[constructDimension(projectDimension)] = formData.project;
+
       for (const [key, value] of Object.entries(data?.user.profile)) {
         if (
-          key
-            .toLocaleLowerCase()
-            .includes("shortcutDimension".toLocaleLowerCase())
+            key
+                .toLocaleLowerCase()
+                .includes("shortcutDimension".toLocaleLowerCase())
         ) {
-          presets[key] = value;
+          const preservedUpdates = [
+            constructDimension(operationCenterDimention),
+            constructDimension(costCenterDimension),
+            constructDimension(projectDimension),
+          ];
+          if (!preservedUpdates.includes(key)) {
+            formData[key] = value;
+          }
         }
       }
+
       let savedLines = [];
       if (!expenses.length && (isEditing || formData?.status === "Open")) {
         const res = await getResource("imprestLine", {
@@ -390,6 +395,9 @@ export default function OperationalAdvanceForm({
         "cashCollectionDate",
         "idPassportNumber",
         "amountToPayHeader",
+        "operationCenter",
+        "costCenter",
+        "project",
       ]);
       const isMissingRequiredProp = checkIfMissingRequiredProperty(
         knownSchema,

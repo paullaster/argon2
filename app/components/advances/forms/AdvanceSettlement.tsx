@@ -49,7 +49,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const descriptionRef = useRef(null);
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null);
-  const [attachedReceipt, setAttachedReceipt] = useState<{ attachment: string; attachmentName: string; } | null>(null);
+  const [attachedReceipt, setAttachedReceipt] = useState<{ attachment: string; attachmentName: string; }[] | null>(null);
   const { data: user } = useSession();
 
   const {
@@ -312,21 +312,35 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
   };
 
   const handleUploadingReceipt = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size / (1024 * 1024) > 10) {
-      Swal.fire("Error!", "File size is too large (max 10 MB)", "error");
-      return;
-    }
+    const files = e.target.files;
+    if (!files) return;
 
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => {
-      const rawBase64 = reader.result as string;
-      setAttachedReceipt({
-        attachment: rawBase64.split(",")[1],
-        attachmentName: file.name,
-      });
+    for (const file of files) {
+      if (file.size / (1024 * 1024) > 10) {
+        Swal.fire("Error!", "File size is too large (max 10 MB)", "error");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        const rawBase64 = reader.result as string;
+        setAttachedReceipt(prevState =>  {
+          if(prevState) {
+           return [...prevState, {
+              attachment: rawBase64.split(",")[1],
+              attachmentName: file.name,
+            }]
+          } else {
+            return [
+              {
+                attachment: rawBase64.split(",")[1],
+                attachmentName: file.name,
+              }
+            ]
+          }
+        });
+      }
     }
   };
   const handleDeleteDetailedExpesneLine = async (
@@ -535,28 +549,31 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
             message: "Sending for approval...",
           },
         });
-        if (attachedReceipt) {
-          const settlementAttachmentPayload = {
-            no: formData.no,
-            fileName: attachedReceipt.attachmentName,
-            attachment: attachedReceipt.attachment,
-          };
-          try {
-            const cleanedPayload = removeNullAndUndefinedFromObject(settlementAttachmentPayload);
-            const isInValid = checkIfMissingRequiredProperty(cleanedPayload, ['no', 'fileName', 'attachment']);
-            if (!isInValid || isInValid.missing) {
-              throw new Error('Invalid settlement attachment upload.');
+        if (attachedReceipt && safeTypechecker(attachedReceipt) === "Array") {
+          for (const attachment of attachedReceipt) {
+            const settlementAttachmentPayload = {
+              no: formData.no,
+              fileName: attachment.attachmentName,
+              attachment: attachment.attachment,
+            };
+            try {
+              const cleanedPayload = removeNullAndUndefinedFromObject(settlementAttachmentPayload);
+              const isInValid = checkIfMissingRequiredProperty(cleanedPayload, ['no', 'fileName', 'attachment']);
+              if (!isInValid || isInValid.missing) {
+                throw new Error('Invalid settlement attachment upload.');
+              }
+              const res = await createResource('cashManagementAttachment', {
+                data: cleanedPayload,
+              });
+              if (res.error) {
+                throw new Error(`${res.error.code}. ${res.error.message}`);
+              }
+            } catch (error) {
+              throw error;
             }
-            const res = await createResource('cashManagementAttachment', {
-              data: cleanedPayload,
-            });
-            if (res.error) {
-              throw new Error(`${res.error.code}. ${res.error.message}`);
-            }
-            setAttachedReceipt(null);
-          } catch (error) {
-            throw error;
           }
+
+          setAttachedReceipt(null);
         }
         const cashBackPayload = {
           documentType: formData.documentType,
@@ -1003,6 +1020,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                       )}
                       <input
                         type="file"
+                        multiple
                         accept="image/*,.pdf"
                         hidden
                         onChange={(e) => handleUploadingReceipt(e)}

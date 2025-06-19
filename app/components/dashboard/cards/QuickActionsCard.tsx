@@ -1,16 +1,43 @@
 "use client";
 
-import React, { startTransition } from "react";
+import React, { useEffect, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { usePageLoader } from "../../../context/PageLoaderContext";
-import { useSidebarContext } from "../../../context/SidebarContext"; // <-- Added
+import { useSidebarContext } from "../../../context/SidebarContext";
+import { useSession } from "next-auth/react";
+import { getResource } from "../../../lib/api/http";
 import "./Cards.css";
 
 export default function QuickActionsCard() {
   const router = useRouter();
   const { actions } = usePageLoader();
   const { dispatcher } = actions;
-  const { isCollapsed } = useSidebarContext(); // <-- Added
+  const { isCollapsed } = useSidebarContext();
+  const { data: session } = useSession();
+
+  const profile = session?.user?.profile;
+  const isExternalUser = ["visitor", "non resident"].includes(
+    profile?.type?.toLowerCase?.() || ""
+  );
+
+  const [approvalCount, setApprovalCount] = useState(0);
+
+  useEffect(() => {
+    const fetchApprovalCount = async () => {
+      if (!profile?.no || isExternalUser) return;
+      try {
+        const res = await getResource("approvalEntries", {
+          params: { filters: { status: "Open", approverID: profile.no } },
+        });
+        if (res.error) throw new Error(res.error.message);
+        setApprovalCount(res.value.length);
+      } catch (error: any) {
+        console.error("Failed to fetch approval count:", error);
+      }
+    };
+
+    fetchApprovalCount();
+  }, [profile?.no, isExternalUser]);
 
   const quickActions = [
     {
@@ -36,6 +63,13 @@ export default function QuickActionsCard() {
       icon: "iconoir-page",
       title: "Requisitions",
       bgColor: "bg-danger",
+    },
+    {
+      href: "/dashboard/approvals",
+      icon: "iconoir-clipboard-check",
+      title: "Approvals",
+      bgColor: "bg-dark",
+      badge: approvalCount,
     },
   ];
 
@@ -95,11 +129,19 @@ export default function QuickActionsCard() {
                   e.currentTarget.style.boxShadow = "0 2px 4px rgba(0,0,0,0.1)";
                 }}
               >
-                <div className="d-flex justify-content-center mb-2">
+                <div className="d-flex justify-content-center mb-2 position-relative">
                   <i
                     className={`${action.icon} fs-3`}
                     style={{ lineHeight: "1" }}
                   ></i>
+                  {action.badge > 0 && (
+                    <span
+                      className="badge bg-danger text-white position-absolute top-0 start-100 translate-middle badge-sm rounded-pill"
+                      style={{ fontSize: "0.6rem" }}
+                    >
+                      {action.badge}
+                    </span>
+                  )}
                 </div>
                 <div
                   className="fw-semibold"

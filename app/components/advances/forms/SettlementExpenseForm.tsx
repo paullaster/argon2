@@ -5,13 +5,16 @@ import {
   PlusCircle,
   FileChartColumnIncreasing,
   DollarSign,
+  Paperclip,
 } from "lucide-react";
 import { useAdvance } from "../../../context/AdvanceContext";
 import { useMySetups } from "../../../context/SetupContext";
 import { findObjectFromArray } from "../../../utils/helpers";
 import AccountingExpenseDetailsForm from "./AccountingExpenseDetailsForm";
+import SettlementAttachmentsUpload from "./components/SettlementAttachmentsUpload";
 
 interface Props {
+  formData: Record<string, any>;
   saveAccountingLine?: (
     index: number,
     exp: Record<string, any>
@@ -31,6 +34,7 @@ interface Props {
 }
 
 export default function SettlementExpenseForm({
+  formData,
   saveAccountingLine,
   deleteDetailedExpesneLine,
   selectedAdvanceLineForView,
@@ -108,7 +112,6 @@ export default function SettlementExpenseForm({
                                 </small>
                               </div>
                             </div>
-
                             <div className="d-flex align-items-center gap-3 flex-shrink-0">
                               <div className="text-center">
                                 <div className="small text-black-50">
@@ -118,7 +121,6 @@ export default function SettlementExpenseForm({
                                   {departmentName || "N/A"}
                                 </div>
                               </div>
-
                               <div className="text-center">
                                 <div className="small text-black-50">
                                   Project
@@ -127,14 +129,14 @@ export default function SettlementExpenseForm({
                                   {projectName || "N/A"}
                                 </div>
                               </div>
-
                               <div className="text-center">
-                                <div className="small text-black-50">Amount</div>
+                                <div className="small text-black-50">
+                                  Amount
+                                </div>
                                 <span className="badge bg-danger text-white small">
                                   KES {exp.amountToPay?.toLocaleString()}
                                 </span>
                               </div>
-
                               <div className="text-center">
                                 <div className="small text-black-50">
                                   Surrendered
@@ -168,7 +170,6 @@ export default function SettlementExpenseForm({
                               Add Entry
                             </button>
                           </div>
-
                           {isCurrentLine && (
                             <div className="mt-3">
                               <div className="card border-danger border-1 shadow-sm">
@@ -188,6 +189,40 @@ export default function SettlementExpenseForm({
                     </div>
                   );
                 })}
+
+                {/* ✅ Static Accordion for Attachments */}
+                <div className="accordion-item border-0">
+                  <h2 className="accordion-header" id="attachments-heading">
+                    <button
+                      className="accordion-button collapsed bg-light text-black fw-medium py-2 px-3 border-0 shadow-none"
+                      type="button"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#attachments-collapse"
+                      aria-expanded="false"
+                      aria-controls="attachments-collapse"
+                    >
+                      <div className="d-flex align-items-center">
+                        <Paperclip className="me-2 text-danger" size={16} />
+                        Attachments
+                      </div>
+                    </button>
+                  </h2>
+                  <div
+                    id="attachments-collapse"
+                    className="accordion-collapse collapse"
+                    aria-labelledby="attachments-heading"
+                    data-bs-parent="#settlementAccordion"
+                  >
+                    <div className="accordion-body p-3 bg-white">
+                      <p className="text-muted">
+                        <SettlementAttachmentsUpload
+                          settlementNo={formData.no}
+                          status={formData.imprestStatus}
+                        />
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useReducer } from "react";
+import { useState, useReducer } from "react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { getResource } from "../../lib/api/http";
 import ApprovalDetailsModal from "../../components/approvals/ApprovalDetailsModal";

@@ -28,10 +28,10 @@ interface OrderDateFilterProps {
 }
 
 const OrderDateFilter = ({
-  disabled,
-  value,
-  onChange,
-}: OrderDateFilterProps) => (
+                           disabled,
+                           value,
+                           onChange,
+                         }: OrderDateFilterProps) => (
   <div className="d-flex">
     <FormInput
       type="date"
@@ -51,7 +51,7 @@ interface StatusFilterProps {
   onChange: (category: string) => void;
 }
 
-const StatusFilter = ({ disabled, value, onChange }: StatusFilterProps) => (
+const StatusFilter = ({disabled, value, onChange}: StatusFilterProps) => (
   <div className="d-flex">
     <select
       className="form-select"
@@ -68,10 +68,10 @@ const StatusFilter = ({ disabled, value, onChange }: StatusFilterProps) => (
 );
 
 export default function RequisitionRequestsTable({
-  data,
-  loading,
-  onRefresh,
-}: RequisitionRequestsTableProps) {
+                                                   data,
+                                                   loading,
+                                                   onRefresh,
+                                                 }: RequisitionRequestsTableProps) {
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     status: "all",
@@ -96,7 +96,7 @@ export default function RequisitionRequestsTable({
       const matchesOrderDate =
         !filters.orderDate ||
         new Date(item.orderDate).toDateString() ===
-          new Date(filters.orderDate).toDateString();
+        new Date(filters.orderDate).toDateString();
 
       return matchesSearch && matchesStatus && matchesOrderDate;
     });
@@ -113,7 +113,7 @@ export default function RequisitionRequestsTable({
     name: keyof FilterState,
     value: string | null
   ) => {
-    setFilters((prev) => ({ ...prev, [name]: value }));
+    setFilters((prev) => ({...prev, [name]: value}));
   };
 
   const columns = [
@@ -133,12 +133,12 @@ export default function RequisitionRequestsTable({
       name: "Title",
       cell: (row: Record<string, any>) => (
         <div className="d-flex align-items-center">
-                    <span className="badge p-1" style={{ backgroundColor: '#f0fdf4'}}>
-                        <span className="fs-16 text-info"><Laptop className="fs-12 text-primary"/></span>
-                    </span>
+            <span className="badge p-1" style={{backgroundColor: '#f0fdf4'}}>
+                <span className="fs-16 text-info"><Laptop className="fs-12 text-primary"/></span>
+            </span>
           <span className="fw-normal">
-                        {row.description}
-                    </span>
+              {row.description}
+          </span>
         </div>
       )
     },
@@ -177,7 +177,7 @@ export default function RequisitionRequestsTable({
 
         return (
           <span className={badgeMap[status]}>
-            <i className={iconMap[status]} /> {status}
+            <i className={iconMap[status]}/> {status}
           </span>
         );
       },
@@ -191,7 +191,7 @@ export default function RequisitionRequestsTable({
             title="View"
             onClick={() => handleOpenModal(row.no, "View")}
           >
-            <i className="las la-eye fs-18" />
+            <i className="las la-eye fs-18"/>
           </button>
           {row.status === "Open" && (
             <button
@@ -199,13 +199,13 @@ export default function RequisitionRequestsTable({
               title="Edit"
               onClick={() => handleOpenModal(row.no, "Edit")}
             >
-              <i className="las la-pen fs-18" />
+              <i className="las la-pen fs-18"/>
             </button>
           )}
         </div>
       ),
       ignoreRowClick: true,
-      style: { minWidth: "120px" },
+      style: {minWidth: "120px"},
     },
   ];
 
@@ -242,9 +242,9 @@ export default function RequisitionRequestsTable({
         size="xl"
         titleIcon={
           clickAction === "Edit" ? (
-            <Pencil size={18} className="text-white" />
+            <Pencil size={18} className="text-white"/>
           ) : (
-            <EyeIcon size={18} className="text-white" />
+            <EyeIcon size={18} className="text-white"/>
           )
         }
       >

@@ -10,6 +10,7 @@ import React, {
 import { toast } from "react-toastify";
 import type { ENDPOINTMAP } from "../utils/endpointMap";
 import { EndpointOptions } from "../types/global";
+import { BillingItem } from "@/app/types/requisition";
 
 // 🚀 Local in-memory cache for setups
 const localSetupCache = new Map<string, any>();
@@ -34,7 +35,7 @@ const state = {
   banks: [] as Array<Record<string, any>>,
   bankBranches: [] as Array<Record<string, any>>,
   requisitionDimensions: [] as Array<Record<string, any>>,
-  billingItems: [] as Array<Record<string, any>>,
+  billingItems: [] as BillingItem[],
   locations: [] as Array<Record<string, any>>,
   employees: [] as Array<Record<string, any>>,
   employeeBanks: [] as Array<Record<string, any>>,

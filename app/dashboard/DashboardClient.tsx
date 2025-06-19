@@ -56,6 +56,7 @@ export default function DashboardClient() {
     if (savedSettings) {
       const parsed = JSON.parse(savedSettings);
       setSettings(parsed);
+      console.log('settings', settings)
       applySettings(parsed);
     }
   }, [setBreadcrumb]);

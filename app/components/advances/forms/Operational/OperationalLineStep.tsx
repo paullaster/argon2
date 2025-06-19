@@ -20,6 +20,7 @@ interface OperationalLineStepProps {
   onAddExpense: () => void;
   onCancel: () => void;
   currency: string;
+  advanceTpe: string;
 }
 
 export default function OperationalLineStep({
@@ -30,10 +31,12 @@ export default function OperationalLineStep({
   onAddExpense,
   onCancel,
   currency,
+  advanceTpe,
 }: OperationalLineStepProps) {
-  const { expenseCodes, currencies, PROJECT, DEPARTMENTS, OC } = useMySetups();
+  const { expenseCodes, currencies, PROJECT, DEPARTMENTS, OC, missionTypes, countries } = useMySetups();
   const { formData, isNew, } = useAdvance();
   const showMileageColumn = expenses.some((e) => e.category === "Transport");
+  const isTravel = advanceTpe === "TRAVEL"
 
   const selectedCurrency = findObjectFromArray(currencies, "code", currency)
     ?.description as string;
@@ -94,6 +97,12 @@ export default function OperationalLineStep({
                 <th>Operation Center</th>
                 <th>Cost Center</th>
                 <th>Project</th>
+                {isTravel && (
+                    <>
+                      <th>Mission Type</th>
+                      <th>Country</th>
+                      <th>Number of Days</th></>
+                )}
                 <th>Action</th>
               </tr>
             </thead>
@@ -231,6 +240,60 @@ export default function OperationalLineStep({
                       })}
                     </select>
                   </td>
+                  {isTravel && (
+                      <>
+                        <td>
+                          <select
+                              className="form-select"
+                              value={exp.missionType}
+                              onChange={(e) =>
+                                  onExpenseChange(idx, "missionType", e.target.value)
+                              }
+                              disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
+                          >
+                            <option defaultValue={""}>-- Select Mission Type --</option>
+                            {missionTypes.map((mission: Record<string, any>) => {
+                              return (
+                                  <option value={mission.code} key={mission.code}>
+                                    {mission.description}
+                                  </option>
+                              );
+                            })}
+                          </select>
+                        </td>
+                        <td>
+                          <select
+                              className="form-select"
+                              value={exp.missionCountry}
+                              onChange={(e) =>
+                                  onExpenseChange(idx, "missionCountry", e.target.value)
+                              }
+                              disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
+                          >
+                            <option defaultValue={""}>-- Select Country --</option>
+                            {countries.map((country: Record<string, any>) => {
+                              return (
+                                  <option value={country.code} key={country.code}>
+                                    {country.name}
+                                  </option>
+                              );
+                            })}
+                          </select>
+                        </td>
+                        <td>
+                          <input
+                              type="text"
+                              className="form-control"
+                              value={exp.Quantity}
+                              onChange={(e) =>
+                                  onExpenseChange(idx, "Quantity", Number(e.target.value))
+                              }
+                              placeholder="Days"
+                              disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                          />
+                        </td>
+                      </>
+                  )}
                   <td className="text-center d-flex gap-1 justify-content-center">
                     {['Draft', undefined, null, ""].includes(formData?.imprestStatus) && (
                       <button

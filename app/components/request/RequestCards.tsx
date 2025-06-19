@@ -44,6 +44,7 @@ export default function RequestCards() {
   const { dispatcher: dispatchLoader } = loaderActions;
   const { advanceTypes, actions } = useAdvance();
   const [isUltraWideScreen, setIsUltraWideScreen] = useState(false);
+  const [showAdvanceCounts, setShowAdvanceCounts] = useState(false);
 
   const {
     dispatcher,
@@ -206,7 +207,9 @@ export default function RequestCards() {
                 !target.closest("button") &&
                 !target.closest(".dropdown-menu")
               ) {
-                setActiveIndex(activeIndex === 0 ? null : 0);
+                const newIndex = activeIndex === 0 ? null : 0;
+                setActiveIndex(newIndex);
+                setShowAdvanceCounts(newIndex === 0);
               }
             }}
             style={{ cursor: "pointer" }}
@@ -231,8 +234,10 @@ export default function RequestCards() {
                     <h5 className="text-primary">
                       {isLoading ? (
                         <Skeleton width={30} />
-                      ) : (
+                      ) : showAdvanceCounts ? (
                         metrics?.pending ?? "--"
+                      ) : (
+                        <Eye size={18} />
                       )}
                     </h5>
                   </div>
@@ -240,11 +245,13 @@ export default function RequestCards() {
                 <div className="col-6">
                   <div className="p-2 bg-light-success rounded">
                     <h6 className="mb-0 small">Approved</h6>
-                    <h5 className="text-success">
+                    <h5 className="text-primary">
                       {isLoading ? (
                         <Skeleton width={30} />
+                      ) : showAdvanceCounts ? (
+                        metrics?.pending ?? "--"
                       ) : (
-                        metrics?.released ?? "--"
+                        <Eye size={18} />
                       )}
                     </h5>
                   </div>

@@ -5,6 +5,7 @@ import { FormData } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
+import {useSession} from "next-auth/react";
 
 interface OperationalHeaderStepProps {
   formData: FormData;
@@ -24,7 +25,12 @@ export default function OperationalHeaderStep({
     bankBranches,
     paymentMethods,
     currencies,
+    PROJECT,
+    DEPARTMENTS,
+    OC,
   } = useMySetups();
+
+  const { data: session } = useSession();
 
   const { isNew, showAssociatedTravelRequestControl } = useAdvance();
 
@@ -212,7 +218,7 @@ export default function OperationalHeaderStep({
           </div>
         );
       }
-      case "Cashyarn watch": {
+      case "Cash": {
         return (
           <div className="fade-in">
             <div className="row">
@@ -390,6 +396,88 @@ export default function OperationalHeaderStep({
                 </select>
               </div>
             }
+
+            <div className="row">
+              <div className="col-md-4 mb-3">
+                <label htmlFor="operationCenter" className="form-label">
+                  Operation Center
+                </label>
+                <select
+                    className="form-select"
+                    value={formData.shortcutDimension1Code ||
+                        session?.user?.profile?.[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`] || ""}
+                    onChange={(e) => {
+                      const selectedDimention = findObjectFromArray(OC, "code", e.target.value);
+                      if (selectedDimention) {
+                        onFormChange("shortcutDimension1Code", e.target.value);
+                        onFormChange(
+                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                            e.target.value
+                        );
+                      }
+                    }}
+                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                >
+                  <option value="">-- Select Operation Center --</option>
+                  {OC.map((oc: Record<string, any>) => (
+                      <option value={oc.code} key={oc.code}>
+                        {`${oc.code}-${oc.name}`}
+                      </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-md-4 mb-3">
+                <label htmlFor="costCenter" className="form-label">
+                  Cost Center
+                </label>
+                <select
+                    className="form-select"
+                    value={formData.shortcutDimension2Code ||
+                        session?.user?.profile?.[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`] || ""}
+                    onChange={(e) => {
+                      const selectedDimention = findObjectFromArray(DEPARTMENTS, "code", e.target.value);
+                      if (selectedDimention) {
+                        onFormChange("shortcutDimension2Code", e.target.value);
+                        onFormChange(
+                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                            e.target.value
+                        );
+                      }
+                    }}
+                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                >
+                  <option value="">-- Select Cost Center --</option>
+                  {DEPARTMENTS.map((department: Record<string, any>) => (
+                      <option value={department.code} key={department.code}>
+                        {`${department.code}-${department.name}`}
+                      </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-md-4 mb-3">
+                <label htmlFor="project" className="form-label">
+                  Project
+                </label>
+                <select
+                    className="form-select"
+                    value={formData.shortcutDimension4Code ||
+                        session?.user?.profile?.shortcutDimension4Code || ""}
+                    onChange={(e) => {
+                      onFormChange("shortcutDimension4Code", e.target.value);
+                    }}
+                    disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
+                >
+                  <option value="">-- Select Project --</option>
+                  {PROJECT.map((project: Record<string, any>) => (
+                      <option value={project.code} key={project.code}>
+                        {`${project.code}-${project.name}`}
+                      </option>
+                  ))}
+                </select>
+              </div>
+            </div>
             <div className={showAssociatedTravelRequestControl ? 'col-md-6 mb-3' : 'col-md-12 mb-3'}>
               <label htmlFor="purpose" className="form-label">
                 Purpose

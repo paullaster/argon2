@@ -157,7 +157,7 @@ export default function OperationalHeaderStep({
                   <option defaultValue={""}> --Select bank --</option>
                   {banks.map((bank: Record<string, any>) => {
                     return (
-                      <option key={bank.no} value={bank.no}>
+                      <option key={`bank-${bank.no}`} value={bank.no}>
                         {bank.name}
                       </option>
                     );

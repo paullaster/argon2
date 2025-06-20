@@ -107,7 +107,7 @@ export default function SalaryAdvanceForm({
   const employeeNo = session?.user?.profile?.no;
   const advanceStatus = advance?.status || "Open";
   const [collectionDate, setCollectionDate] = useState("");
-  const [cashHours, setCashHours] = useState("");
+  const [cashHour, setCashHour] = useState("");
   const effectiveViewMode = isViewMode || cutoffPassed;
 
   const {
@@ -117,6 +117,7 @@ export default function SalaryAdvanceForm({
     bankBranches,
     payrollPeriods,
     employeeBanks,
+    cashHours: cashHourOptions,
     fetchSetups,
   } = useMySetups();
 
@@ -146,6 +147,7 @@ export default function SalaryAdvanceForm({
           "currencies",
           { paymentMethods: { filters: { isAdvance: true } } },
           { payrollPeriods: { filters: { current: true } } },
+          "cashHours",
         ]);
         fetchSetups([
           "banks",
@@ -413,7 +415,7 @@ export default function SalaryAdvanceForm({
           payload.identificationDocumentNo = idNumber;
         } else if (paymentMethod === "CASH") {
           payload.collectionDate = collectionDate;
-          payload.cashHours = cashHours;
+          payload.cashHours = cashHour;
         } else {
           payload.accountNo = accountNo;
           payload.bankCode = bank;
@@ -561,7 +563,7 @@ export default function SalaryAdvanceForm({
       payrollPeriods,
       swiftCode,
       collectionDate,
-      cashHours,
+      cashHour,
       advanceApplicationDate,
       setSelectedRowHandler,
       advanceStatus,
@@ -645,8 +647,9 @@ export default function SalaryAdvanceForm({
                   <CashDetails
                     collectionDate={collectionDate}
                     setCollectionDate={setCollectionDate}
-                    cashHours={cashHours}
-                    setCashHours={setCashHours}
+                    cashHour={cashHour}
+                    setCashHour={setCashHour}
+                    cashHourOptions={cashHourOptions} // ✅ just like how you use `banks`
                     isViewMode={effectiveViewMode}
                   />
                 ) : null}

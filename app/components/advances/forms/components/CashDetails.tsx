@@ -5,8 +5,9 @@ import React from "react";
 interface Props {
   collectionDate: string;
   setCollectionDate: (v: string) => void;
-  cashHours: string;
-  setCashHours: (v: string) => void;
+  cashHour: string;
+  setCashHour: (v: string) => void;
+  cashHourOptions: { name: string }[];
   isViewMode: boolean;
   status?: string;
 }
@@ -14,18 +15,17 @@ interface Props {
 export default function CashDetails({
   collectionDate,
   setCollectionDate,
-  cashHours,
-  setCashHours,
+  cashHour,
+  setCashHour,
   isViewMode,
+  cashHourOptions,
   status = "",
 }: Props) {
-  const isDisabled =
-    isViewMode || status === "Pending Approval" || status === "Released";
+  const isDisabled = isViewMode || status !== "Open";
 
-  const readOnlyStyle =
-    !["Open", ""].includes(status) || isDisabled
-      ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
-      : {};
+  const readOnlyStyle = isDisabled
+    ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
+    : {};
 
   return (
     <div className="row">
@@ -46,14 +46,18 @@ export default function CashDetails({
         <select
           id="cash-hours"
           className="form-select"
-          value={cashHours}
-          onChange={(e) => setCashHours(e.target.value)}
+          value={cashHour}
+          onChange={(e) => setCashHour(e.target.value)}
           disabled={isDisabled}
           style={readOnlyStyle}
           required
         >
-          <option value="Morning">Morning (8:00 AM - 12:00 PM)</option>
-          <option value="Afternoon">Afternoon (1:00 PM - 5:00 PM)</option>
+          <option value="">-- Select Collection Time --</option>
+          {cashHourOptions.map((option, i) => (
+            <option key={i} value={option.name}>
+              {option.name}
+            </option>
+          ))}
         </select>
       </div>
     </div>

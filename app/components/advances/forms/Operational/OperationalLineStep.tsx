@@ -136,7 +136,7 @@ export default function OperationalLineStep({
                   </td>
                   <td>
                     <input
-                        type="number"
+                        type="text"
                         className="form-control"
                         value={isNaN(exp.unitCost) ? "" : exp.unitCost}
                         onChange={(e) =>

@@ -84,6 +84,7 @@ export const endpointMap = {
   nonResidentOnboarding: "/api/kinetics/adminTravel/v1.0/nonResidentOnboarding",
   getForm25: "/ODataV4/TravelManager_getForm25",
   getForm28: "/ODataV4/TravelManager_getForm28",
+  
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

@@ -16,13 +16,16 @@ export default function FteTable() {
             name: "Position",
         },
         {
-            name: "Commencement Month",
+            name: "Start Month",
         },
         {
             name: "Status",
         },
         {
             name: "Grading / Level",
+        },
+        {
+            name: "FTE",
         },
         {
             name: "Actions",

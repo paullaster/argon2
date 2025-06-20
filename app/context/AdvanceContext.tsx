@@ -278,7 +278,6 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
 
     const handleFetchingSetup = useCallback(async () => {
         await fetchSetups([
-            'imprestTypes',
             'currencies',
             'globalCurrencies',
             'missionTypes',
@@ -288,6 +287,13 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
                 paymentMethods: {
                     filters: {
                         isImprest: true,
+                    }
+                }
+            },
+            {
+                imprestTypes: {
+                    filters: {
+                        documentType: "Imprest"
                     }
                 }
             }

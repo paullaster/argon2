@@ -1,6 +1,6 @@
 import { Advance, AdvanceTypeKey } from "../../types/advance";
 import { formatDateToLcateDateString } from "../../utils/dateFormats";
-import { findObjectFromArray } from "../../utils/helpers";
+import { findObjectFromArray, formatCurrency } from "../../utils/helpers";
 
 interface ColumnOptions {
   currentTab?: string;
@@ -88,9 +88,7 @@ export const GetColumnByType = (
     {
       name: "Amount",
       selector: (row: Advance) =>
-        `${
-          row.currencyCode || "KES"
-        } ${row.applicationAmount.toLocaleString()}`,
+        `${formatCurrency(row.applicationAmount, row.currencyCode)}`,
       sortable: true,
     },
     {

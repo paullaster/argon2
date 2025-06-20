@@ -23,7 +23,7 @@ export default function OperationalHeaderStep({
     banks,
     bankBranches,
     paymentMethods,
-    currencies,
+    globalCurrencies,
     PROJECT,
     DEPARTMENTS,
     OC,
@@ -157,7 +157,7 @@ export default function OperationalHeaderStep({
                   <option defaultValue={""}> --Select bank --</option>
                   {banks.map((bank: Record<string, any>) => {
                     return (
-                      <option key={bank.no} value={bank.no}>
+                      <option key={`bank-${bank.no}`} value={bank.no}>
                         {bank.name}
                       </option>
                     );
@@ -279,7 +279,7 @@ export default function OperationalHeaderStep({
           <div className="badge text-dark fs-6">
             Total Advance:{" "}
             {(findObjectFromArray(
-              currencies,
+              globalCurrencies,
               "code",
               formData?.currencyCode
             )?.description as string) || "KES"}
@@ -356,10 +356,10 @@ export default function OperationalHeaderStep({
                 disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus) || findObjectFromArray(paymentMethods, 'code', formData.paymentMethod)?.type === 'Mpesa'}
               >
                 <option defaultValue="KES"> Kenya Shillings </option>
-                {currencies.map((currency: Record<string, any>) => {
+                {globalCurrencies.map((currency: Record<string, any>) => {
                   return (
                     <option value={currency.code} key={currency.code}>
-                      {currency.description}
+                      {currency.displayName}
                     </option>
                   );
                 })}
@@ -474,7 +474,7 @@ export default function OperationalHeaderStep({
                     onChange={(e) => {
                       const selectedDimention = findObjectFromArray(PROJECT, "code", e.target.value);
                       if (selectedDimention) {
-                        onFormChange("operationCenter", e.target.value);
+                        onFormChange("project", e.target.value);
                         onFormChange(
                             `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
                             e.target.value

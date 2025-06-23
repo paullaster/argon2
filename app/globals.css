@@ -8,11 +8,13 @@
   border-bottom-color: currentColor;
   border-left-color: currentColor;
 }
-.modal-xl {
+/* Your custom super-large modal size */
+.modal-xxl {
   max-width: 95vw !important;
   width: 95vw;
 }
-.modal-xl .modal-body {
+
+.modal-xxl .modal-body {
   max-height: 90vh;
   overflow-y: auto;
 }

@@ -18,7 +18,7 @@ import { Advance } from "../../../types/advance";
 import { useSearchParams } from "next/navigation";
 import { useAdvance } from "../../../context/AdvanceContext";
 import { useMySetups } from "../../../context/SetupContext";
-import { Tooltip } from "react-tooltip"; // ✅ CORRECT
+import { Tooltip } from "react-tooltip";
 
 const ReusableSalaryAdvanceTabs = dynamic(
   () => import("../../../components/tables/ReusableSalaryAdvanceTabs"),
@@ -135,7 +135,7 @@ export default function AdvancesClient() {
       icon: <Layers3 size={28} />,
       bgColorClass: "bg-light-warning",
       textColorClass: "text-secondary",
-      onClick: () => setActiveStatusTab("open"), 
+      onClick: () => setActiveStatusTab("open"),
     },
   ];
 

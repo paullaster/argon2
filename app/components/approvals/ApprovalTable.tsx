@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useReducer } from "react";
+import { useState, useReducer, useMemo } from "react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { getResource } from "../../lib/api/http";
 import ApprovalDetailsModal from "../../components/approvals/ApprovalDetailsModal";
 import Swal from "sweetalert2";
 import { ApprovalEntry, ApprovalDocs } from "../../types/approvalEntry";
 import { formatDate } from "@/app/utils/dateFormats";
+import { Tabs, Tab } from "react-bootstrap";
 
-// ======== Constants and Types ========
 interface ApprovalDataTableProps {
   data: ApprovalEntry[];
   loading: boolean;
@@ -33,7 +33,6 @@ const ICON_CLASSES = {
 
 const initialState: ApprovalDocs[] = [];
 
-// ======== Reducer ========
 const approvalDocumentsReducer = (
   state: ApprovalDocs[],
   action: ApprovalReducerAction
@@ -48,13 +47,11 @@ const approvalDocumentsReducer = (
   }
 };
 
-// ======== Main Component ========
 export default function ApprovalDataTable({
   data,
   loading,
   onRefresh,
 }: ApprovalDataTableProps) {
-  // State management
   const [opening, setOpening] = useState(false);
   const [allApprovalDocuments, dispatch] = useReducer(
     approvalDocumentsReducer,
@@ -63,6 +60,9 @@ export default function ApprovalDataTable({
   const [currentDocument, setCurrentDocument] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<ApprovalEntry>();
+  const [activeTab, setActiveTab] = useState<"Open" | "Approved" | "Rejected">(
+    "Open"
+  );
 
   const fetchApprovalAttachments = async (approval: ApprovalEntry) => {
     const approvalAttachment = await getResource("approvalAttachments", {
@@ -74,8 +74,6 @@ export default function ApprovalDataTable({
     });
     return approvalAttachment.value;
   };
-
-  // Event handlers
   const handleShowDetails = async (approval: ApprovalEntry) => {
     setShowModal(true);
     setOpening(true);
@@ -111,6 +109,14 @@ export default function ApprovalDataTable({
       setOpening(false);
     }
   };
+
+  const entriesByStatus = useMemo(() => {
+    return {
+      Open: data.filter((entry) => entry.status === "Open"),
+      Approved: data.filter((entry) => entry.status === "Approved"),
+      Rejected: data.filter((entry) => entry.status === "Rejected"),
+    };
+  }, [data]);
 
   const handleModalToggle = (value: boolean) => {
     if (!value) {
@@ -170,18 +176,30 @@ export default function ApprovalDataTable({
       ignoreRowClick: true,
     },
   ];
-
-  // Render
   return (
     <>
       <div className="card h-100 p-2">
-        <SkeletonDataTable
-          title="Approval Requests"
-          columns={columns}
-          data={loading ? [] : data}
-          searchPlaceholder="Search by Document No"
-          loading={loading}
-        />
+        <Tabs
+          activeKey={activeTab}
+          onSelect={(k) => setActiveTab(k as "Open" | "Approved" | "Rejected")}
+        >
+          {["Open", "Approved", "Rejected"].map((status) => (
+            <Tab
+              key={status}
+              eventKey={status}
+              title={`${status} (${entriesByStatus[status].length})`}
+            >
+              <div className="pt-3">
+                <SkeletonDataTable
+                  columns={columns}
+                  data={loading ? [] : entriesByStatus[status]}
+                  searchPlaceholder="Search...."
+                  loading={loading}
+                />
+              </div>
+            </Tab>
+          ))}
+        </Tabs>
 
         <ApprovalDetailsModal
           showModal={showModal}

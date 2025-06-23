@@ -18,7 +18,7 @@ const iniatialLoaderState = {
   loading: false,
   message: "Please wait a minute...",
   actions: {
-    dispatcher: (): void => {},
+    dispatcher: (option: ActionType): void => {},
   },
 };
 

@@ -12,9 +12,8 @@ import type { ENDPOINTMAP } from "../utils/endpointMap";
 import { EndpointOptions } from "../types/global";
 import { BillingItem } from "@/app/types/requisition";
 
-// 🧠 In-memory cache with expiration
 const localSetupCache = new Map<string, { data: any; expiresAt: number }>();
-const CACHE_TTL_MS = 2 * 60 * 1000; // 5 minutes
+const CACHE_TTL_MS = 2 * 60 * 1000;
 
 const state = {
   imprestTypes: [],
@@ -50,6 +49,7 @@ const state = {
   profileTitles: [],
   userProfiles: [],
   missionTypes: [],
+  cashHours: [],
 };
 
 type MySetupsState = typeof state;

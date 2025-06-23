@@ -555,7 +555,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           documentNo: formData.no,
           cashBackAmount: totalBalanceAmount,
           paymentMethod: paymentMethod,
-          description: `${descriptionRef.current.value}`,
+          description:  `${descriptionRef?.current?.value}`,
           isCashBack: true,
         };
 
@@ -582,8 +582,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
 
         if (claimOverspent === "Yes") {
           cashBackPayload["receivingEmployeeNo"] = selectedRecipient;
-          cashBackPayload["receivingAccountDetails"] =
-            descriptionRef.current.value;
+          cashBackPayload["receivingAccountDetails"] = descriptionRef?.current?.value;
           cashBackPayload["cashBackAmount"] = overspent
             ? -Math.abs(totalBalanceAmount)
             : totalBalanceAmount;

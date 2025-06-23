@@ -986,7 +986,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 <div className="row g-4 mt-3 d-flex align-items-center">
                   {showAdvannceSettlementForm && underspent && (
                     <>
-                      <div className="col-md-4">
+                      <div className="col-md-6">
                         <label className="form-label fw-medium">
                           Return Advance Balance?
                         </label>
@@ -1002,7 +1002,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                         </select>
                       </div>
                       {returnAdvanceBalance === "Yes" && (
-                        <div className="col-md-4">
+                        <div className="col-md-6">
                           <label className="form-label fw-medium">
                             Deliverer to Return Balance
                           </label>

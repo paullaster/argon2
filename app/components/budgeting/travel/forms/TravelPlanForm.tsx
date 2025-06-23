@@ -1,112 +1,51 @@
 "use client";
 
-import FormInput from "@/app/components/inputs/FormInput";
+import SimpleBar from "simplebar-react";
+import {ArrowLeft, CircleCheckIcon, MessageCircle, User} from "lucide-react";
 import React from "react";
 import FormSelect from "@/app/components/inputs/FormSelect";
-import {ArrowLeft, CircleCheckIcon, MessageCircle, User} from "lucide-react";
-import SimpleBar from "simplebar-react";
+import FormInput from "@/app/components/inputs/FormInput";
 
-export default function RequestFteForm() {
-    const ENGAGEMENT_TYPE_OPTIONS = [
-        { code: "contract", description: "Contract" },
-        { code: "open_ended", description: "Open Ended" },
+export default function TravelPlanForm() {
+    const TRIP_TYPE_OPTIONS = [
+        { code: "regional", description: "Regional" },
+        { code: "international", description: "International" },
     ];
 
-    const GRADING_LEVEL_OPTIONS = [
-        { code: "consultant", description: "Consultant" },
-        { code: "temporary_hire", description: "Temp Hire" },
-        { code: "intern", description: "Intern" },
-        { code: "full_time", description: "Full Time" },
-    ];
-
-    const MONTH_OPTIONS = [
-        { code: "january", description: "January" },
-        { code: "february", description: "February" },
-        { code: "march", description: "March" },
-        { code: "april", description: "April" },
-        { code: "may", description: "May" },
-        { code: "june", description: "June" },
-        { code: "july", description: "July" },
-        { code: "august", description: "August" },
-        { code: "september", description: "September" },
-        { code: "october", description: "October" },
-        { code: "november", description: "November" },
-        { code: "december", description: "December" },
-    ];
-
-    const handleSubmit = () => {
-
-    }
-
-    // Render
     return (
         <div className="container-fluid d-flex flex-column">
             <div className="row flex-grow-1">
                 <div className="col-md-9">
-                    <form className="p-2 pt-3" onSubmit={handleSubmit}>
-                        {/* Header Section */}
+                    <form>
                         <div className="row flex-grow-1">
                             <div className="col-12 mb-3">
-                                <FormInput
-                                    label="Name Of Position"
-                                    value=""
-                                    onChange={() => {}}
-                                    placeholder="Enter name of position"
-                                    required
-                                />
-                            </div>
-
-                            <div className="col-12 mb-3">
                                 <FormSelect
-                                    label="Engagement Type"
+                                    label="Trip Type"
                                     value=""
                                     onChange={() => {}}
-                                    options={ENGAGEMENT_TYPE_OPTIONS}
+                                    options={TRIP_TYPE_OPTIONS}
                                     required
-                                />
-                            </div>
-
-                            <div className="col-12 mb-3">
-                                <FormSelect
-                                    label="Grading Level"
-                                    value=""
-                                    onChange={() => {}}
-                                    options={GRADING_LEVEL_OPTIONS}
-                                    required
-                                />
-                            </div>
-
-                            <div className="col-12 mb-3">
-                                <FormSelect
-                                    label="Month For FTE To Begin"
-                                    value=""
-                                    onChange={() => {}}
-                                    options={MONTH_OPTIONS}
-                                    required
-                                    helperText="Remember, it takes 3 months to advertise and fill this position."
                                 />
                             </div>
 
                             <div className="col-12 mb-3">
                                 <FormInput
-                                    label="Calculated FTE"
-                                    value="0.5"
+                                    label="Number of days"
+                                    value=""
                                     onChange={() => {}}
-                                    placeholder="Calculated FTE"
+                                    placeholder="Enter number of days"
                                     required
-                                    disabled={true}
-                                    helperText="This field is auto calculated based on the number of months the FTE is required for."
                                 />
                             </div>
 
                             <div className="col-12">
-                                <div className="form-group">
-                                    <label className="form-label" >
-                                        Justification / Notes
-                                    </label>
-                                    <textarea className="form-control" rows={4} placeholder="Write something short..." />
-                                </div>
+                            <div className="form-group">
+                                <label className="form-label" >
+                                    Reason For Travel
+                                </label>
+                                <textarea className="form-control" rows={4} placeholder="Write something short..." />
                             </div>
+                        </div>
                         </div>
 
                         <div className="d-flex justify-content-between mt-4">
@@ -124,11 +63,12 @@ export default function RequestFteForm() {
                         </div>
                     </form>
                 </div>
+
                 <div className="col-md-3">
                     <div className="card h-100">
                         <div className="card-header bg-primary-subtle">
                             <h4 className="card-title fw-semibold mb-0 text-dark">
-                                FTE Approvers
+                                Travel Plan Approvers
                             </h4>
                         </div>
 
@@ -195,5 +135,5 @@ export default function RequestFteForm() {
                 </div>
             </div>
         </div>
-    );
+    )
 }

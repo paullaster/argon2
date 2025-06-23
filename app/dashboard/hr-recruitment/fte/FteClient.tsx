@@ -4,8 +4,8 @@ import {useBreadcrumb} from "@/app/context/BreadcrumbContext";
 import {useEffect, useState} from "react";
 import CustomModal from "../../../components/modals/CustomModal";
 import {ClipboardList, Delete, Layers3, PlusCircle, User} from "lucide-react";
-import RequestFteForm from "@/app/components/budgets/fte/forms/RequestFteForm";
-import FteTable from "@/app/components/budgets/fte/FteTable";
+import RequestFteForm from "@/app/components/recruitment/fte/forms/RequestFteForm";
+import FteTable from "@/app/components/recruitment/fte/FteTable";
 import {Tab, Tabs} from "react-bootstrap";
 import SummaryCards from "@/app/components/cards/SummaryCards";
 

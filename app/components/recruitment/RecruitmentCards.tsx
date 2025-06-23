@@ -3,7 +3,7 @@
 import {Eye, PlusCircle, User} from "lucide-react";
 import {startTransition, useState} from "react";
 import {useSidebarContext} from "@/app/context/SidebarContext";
-import RequestFteForm from "@/app/components/budgets/fte/forms/RequestFteForm";
+import RequestFteForm from "@/app/components/recruitment/fte/forms/RequestFteForm";
 import {usePageLoader} from "@/app/context/PageLoaderContext";
 import { useRouter } from "next/navigation";
 import CustomModal from "../modals/CustomModal";

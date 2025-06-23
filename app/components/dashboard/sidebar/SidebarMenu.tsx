@@ -98,7 +98,10 @@ export default function SidebarMenu() {
           label: "Other Advances",
         },
         { label: "Procurement" },
-        { label: "Budgeting" },
+        {
+          label: "Budgeting" ,
+          href: "/dashboard/finance-procurement/budgeting",
+        },
         { label: "Invoices" },
       ],
     },

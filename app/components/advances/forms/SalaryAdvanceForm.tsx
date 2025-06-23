@@ -107,7 +107,8 @@ export default function SalaryAdvanceForm({
   const employeeNo = session?.user?.profile?.no;
   const advanceStatus = advance?.status || "Open";
   const [collectionDate, setCollectionDate] = useState("");
-  const [cashHours, setCashHours] = useState("");
+  const [cashHour, setCashHour] = useState("");
+  const effectiveViewMode = isViewMode || cutoffPassed;
 
   const {
     currencies,
@@ -116,6 +117,7 @@ export default function SalaryAdvanceForm({
     bankBranches,
     payrollPeriods,
     employeeBanks,
+    cashHours: cashHourOptions,
     fetchSetups,
   } = useMySetups();
 
@@ -145,6 +147,7 @@ export default function SalaryAdvanceForm({
           "currencies",
           { paymentMethods: { filters: { isAdvance: true } } },
           { payrollPeriods: { filters: { current: true } } },
+          "cashHours",
         ]);
         fetchSetups([
           "banks",
@@ -189,7 +192,7 @@ export default function SalaryAdvanceForm({
             advance?.status !== "Released"
           ) {
             setCutoffPassed(true);
-            toast.error("The advance application deadline has passed.");
+            toast.error("Salary advance deadline has passed.");
           }
         }
       } else {
@@ -205,17 +208,20 @@ export default function SalaryAdvanceForm({
         didSetInitialAmount.current = true;
       }
 
-      if (advanceCurrencyCode) {
-        setCurrency(advanceCurrencyCode);
+      if (advanceCurrencyCode !== undefined) {
+        setCurrency(advanceCurrencyCode || "KES");
+      }
+
+      if (advancePaymentMethod) {
+        setPaymentMethod(advancePaymentMethod);
+      } else {
         setPaymentMethod(
           advanceCurrencyCode === "KES" || advanceCurrencyCode === ""
             ? "MPESA"
-            : advancePaymentMethod || "RTGS"
+            : "RTGS"
         );
-      } else {
-        setCurrency("KES");
-        setPaymentMethod("MPESA");
       }
+
       setAccountNo(advanceAccountNo || "");
       setBank(advanceBankCode || "");
       setChequeName(advanceChequeName || "");
@@ -226,15 +232,12 @@ export default function SalaryAdvanceForm({
           : advanceMobilePhoneNo;
         setPhone(cleanPhone);
       }
-
       if (advanceIdNo) {
         setIdNumber(advanceIdNo);
       }
-
       const validBranch = (bankBranches as { branchNo: string }[]).find(
         (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
       ) as Record<string, any> | undefined;
-
       if (validBranch) {
         setBranch(validBranch.branchNo);
       }
@@ -254,28 +257,40 @@ export default function SalaryAdvanceForm({
     advanceIdNo,
     advanceEmployeeBranchCode,
   ]);
-
   useEffect(() => {
-    if (currency && currency !== "KES") {
-      if (paymentMethod === "MPESA" || paymentMethod === "") {
+    if (!paymentMethod) {
+      if (currency && currency !== "KES") {
         setPaymentMethod("RTGS");
+      } else if (currency === "KES") {
+        setPaymentMethod("MPESA");
       }
-    } else if (currency === "KES" && paymentMethod === "") {
-      setPaymentMethod("MPESA");
     }
   }, [currency, paymentMethod]);
 
   useEffect(() => {
-    if (!advanceNo && employeeBanks?.length > 0) {
-      const eb = employeeBanks[0] as Record<string, any>;
-      if (eb.accountNo) setAccountNo(eb.accountNo);
-      if (eb.bankCode) setBank(eb.bankCode);
-      if (eb.bankBranch) setBranch(eb.bankBranch);
-      if (eb.currency) setCurrency(eb.currency);
-      if (eb.name) setChequeName(eb.name);
-      if (eb.swiftCode) setSwiftCode(eb.swiftCode);
+    if (advanceNo || !employeeBanks?.length || !currency) return;
+
+    const currencyMatch = currency === "KES" || currency === "" ? "" : currency;
+
+    const matchingBank = employeeBanks.find(
+      (b: Record<string, any>) => (b.currency || "") === currencyMatch
+    );
+
+    if (matchingBank) {
+      setAccountNo(matchingBank.accountNo || "");
+      setBank(matchingBank.bankCode || "");
+      setBranch(matchingBank.bankBranch || "");
+      setChequeName(matchingBank.name || "");
+      setSwiftCode(matchingBank.swiftCode || "");
+    } else {
+      // Clear fields if no matching bank
+      setAccountNo("");
+      setBank("");
+      setBranch("");
+      setChequeName("");
+      setSwiftCode("");
     }
-  }, [advanceNo, employeeBanks]);
+  }, [advanceNo, employeeBanks, currency]);
 
   useEffect(() => {
     if (!advanceAmount) {
@@ -400,7 +415,7 @@ export default function SalaryAdvanceForm({
           payload.identificationDocumentNo = idNumber;
         } else if (paymentMethod === "CASH") {
           payload.collectionDate = collectionDate;
-          payload.cashHours = cashHours;
+          payload.cashHours = cashHour;
         } else {
           payload.accountNo = accountNo;
           payload.bankCode = bank;
@@ -426,7 +441,6 @@ export default function SalaryAdvanceForm({
         if (isEdit) {
           payload.no = advanceNo;
         }
-
         const res = await fetch(endpoint, {
           method,
           headers: { "Content-Type": "application/json" },
@@ -549,17 +563,16 @@ export default function SalaryAdvanceForm({
       payrollPeriods,
       swiftCode,
       collectionDate,
-      cashHours,
+      cashHour,
       advanceApplicationDate,
       setSelectedRowHandler,
       advanceStatus,
     ]
   );
-
   return (
     <>
       <div className="row">
-        <div className="col-md-8">
+        <div className="col-12 col-lg-8 col-xl-8 col-xxl-8">
           <ToastContainer position="top-right" autoClose={5000} />
           <form className="p-2 pt-3" onSubmit={handleSubmit}>
             {cutoffPassed && (
@@ -596,7 +609,7 @@ export default function SalaryAdvanceForm({
                   paymentMethods={paymentMethods}
                   advanceLimit={advanceLimit}
                   isLimitLoading={isLimitLoading}
-                  isViewMode={isViewMode}
+                  isViewMode={effectiveViewMode}
                   status={advance?.status || ""}
                 />
 
@@ -606,7 +619,7 @@ export default function SalaryAdvanceForm({
                     setPhone={setPhone}
                     idNumber={idNumber}
                     setIdNumber={setIdNumber}
-                    isViewMode={isViewMode}
+                    isViewMode={effectiveViewMode}
                     required={currency === "KES" && paymentMethod === "MPESA"}
                     status={advance?.status || ""}
                   />
@@ -627,16 +640,17 @@ export default function SalaryAdvanceForm({
                     paymentMethod={paymentMethod}
                     banks={banks}
                     filteredBranches={filteredBranches}
-                    isViewMode={isViewMode}
+                    isViewMode={effectiveViewMode}
                     status={advance?.status || ""}
                   />
                 ) : paymentMethod === "CASH" ? (
                   <CashDetails
                     collectionDate={collectionDate}
                     setCollectionDate={setCollectionDate}
-                    cashHours={cashHours}
-                    setCashHours={setCashHours}
-                    isViewMode={isViewMode}
+                    cashHour={cashHour}
+                    setCashHour={setCashHour}
+                    cashHourOptions={cashHourOptions} // ✅ just like how you use `banks`
+                    isViewMode={effectiveViewMode}
                   />
                 ) : null}
               </>
@@ -644,7 +658,7 @@ export default function SalaryAdvanceForm({
             <ActionButtons
               isSubmitting={isSubmitting}
               isLoading={isLoading}
-              isViewMode={isViewMode}
+              isViewMode={effectiveViewMode}
               cutoffPassed={cutoffPassed}
               limitExceeded={
                 typeof advanceLimit === "number" &&
@@ -657,7 +671,7 @@ export default function SalaryAdvanceForm({
             />
           </form>
         </div>
-        <div className="col-md-4">
+        <div className="col-12 col-lg-4 col-xl-4 col-xxl-4">
           <VerticalProgressCard advance={advance ? advance : null} />
         </div>
       </div>

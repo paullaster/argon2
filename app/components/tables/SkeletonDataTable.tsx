@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import DataTable from "react-data-table-component";
 import { Search, Download } from "lucide-react";
@@ -28,42 +28,19 @@ export default function SkeletonDataTable({
   searchPlaceholder = "Search...",
   loading = false,
 }: SkeletonDataTableProps) {
-  const [search, setSearch] = useState("");
   const { data: session } = useSession();
+  const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredData = data?.filter((item) => {
-    const values = Object.values(item).join(" ").toLowerCase();
-    return values.includes(search.toLowerCase());
-  });
+  const filteredData = useMemo(() => {
+    if (!searchTerm) return data;
 
-  interface SearchInputProps {
-    value: string;
-    onChange: (value: string) => void;
-    placeholder: string;
-    disabled: boolean;
-  }
-
-  const SearchInput = ({
-    value,
-    onChange,
-    placeholder,
-    disabled,
-  }: SearchInputProps) => (
-    <div className="position-relative">
-      <Search
-        className="position-absolute top-50 start-0 translate-middle-y ms-2 text-muted"
-        size={16}
-      />
-      <input
-        type="text"
-        className="form-control ps-4"
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled}
-      />
-    </div>
-  );
+    const lowercasedSearch = searchTerm.toLowerCase();
+    return data.filter(item =>
+      Object.values(item).some(
+        val => String(val).toLowerCase().includes(lowercasedSearch)
+      )
+    );
+  }, [data, searchTerm]);
 
   const handleExportCSV = () => {
     if (!title || !session?.user?.profile?.number) return;
@@ -75,27 +52,6 @@ export default function SkeletonDataTable({
     }-${Date.now()}.csv`;
     saveAs(blob, fileName);
   };
-
-  const renderSearchAndFilters = () => (
-    <div className="d-flex align-items-center">
-      <div className="d-flex gap-2 align-items-center flex-grow-1">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder={searchPlaceholder}
-          disabled={loading}
-        />
-        {filters}
-        {actions}
-      </div>
-    </div>
-  );
-
-  const renderExportButton = () => (
-    <Button variant="secondary" onClick={handleExportCSV} disabled={loading}>
-      <Download size={16} className="me-1" /> Export CSV
-    </Button>
-  );
 
   const renderLoadingSkeleton = () => (
     <div className="table-responsive">
@@ -120,8 +76,30 @@ export default function SkeletonDataTable({
       {title && <h5 className="fw-bold mb-3">{title}</h5>}
 
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-        {renderSearchAndFilters()}
-        {renderExportButton()}
+        <div className="d-flex align-items-center">
+          <div className="d-flex gap-2 align-items-center flex-grow-1">
+            <div className="position-relative">
+              <Search
+                className="position-absolute top-50 start-0 translate-middle-y ms-2 text-muted"
+                size={16}
+              />
+              <input
+                type="text"
+                className="form-control ps-4"
+                placeholder={searchPlaceholder}
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+            {filters}
+            {actions}
+          </div>
+        </div>
+
+        <Button variant="secondary" onClick={handleExportCSV} disabled={loading}>
+          <Download size={16} className="me-1" /> Export CSV
+        </Button>
       </div>
 
       {loading ? (

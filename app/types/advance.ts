@@ -41,6 +41,9 @@ export interface ExpenseItem {
   operationCenter?: string;
   costCenter: string;
   project: string;
+  Quantity: number;
+  missionType: string;
+  missionCountry: string;
   [key: string]: any;
 }
 
@@ -59,6 +62,9 @@ export interface FormData {
   swiftCode: string;
   phoneNo: string;
   collectingAccountName: string;
+  operationCenter?: string;
+  costCenter: string;
+  project: string;
   no?: string;
   [key: string]: any;
 }

@@ -17,6 +17,8 @@ import {
 import { Advance } from "../../../types/advance";
 import { useSearchParams } from "next/navigation";
 import { useAdvance } from "../../../context/AdvanceContext";
+import { useMySetups } from "../../../context/SetupContext";
+import { Tooltip } from "react-tooltip"; // ✅ CORRECT
 
 const ReusableSalaryAdvanceTabs = dynamic(
   () => import("../../../components/tables/ReusableSalaryAdvanceTabs"),
@@ -33,6 +35,27 @@ export default function AdvancesClient() {
   const searchParams = useSearchParams();
   const defaultTab = searchParams.get("tab") || "open";
   const [activeStatusTab, setActiveStatusTab] = useState(defaultTab);
+  const { payrollPeriods, fetchSetups } = useMySetups();
+  const [cutoffPassed, setCutoffPassed] = useState(false);
+
+  useEffect(() => {
+    const fetchAndCheckCutoff = async () => {
+      await fetchSetups([{ payrollPeriods: { filters: { current: true } } }]);
+
+      const period = payrollPeriods?.[0];
+      const cutoff = period?.advanceCutOffDate;
+
+      if (cutoff && cutoff !== "0001-01-01") {
+        const now = new Date();
+        const cutoffDate = new Date(cutoff);
+        if (now > cutoffDate) {
+          setCutoffPassed(true);
+        }
+      }
+    };
+
+    fetchAndCheckCutoff();
+  }, [fetchSetups, payrollPeriods]);
 
   const fetchAdvances = useCallback(async () => {
     const employeeNo = session?.user?.profile?.no;
@@ -85,6 +108,7 @@ export default function AdvancesClient() {
       icon: <FileClock size={28} />,
       bgColorClass: "bg-light-warning",
       textColorClass: "text-warning",
+      onClick: () => setActiveStatusTab("open"),
     },
     {
       title: "Approvals",
@@ -93,6 +117,7 @@ export default function AdvancesClient() {
       icon: <ClipboardList size={28} />,
       bgColorClass: "bg-light-success",
       textColorClass: "text-success",
+      onClick: () => setActiveStatusTab("pending"),
     },
     {
       title: "Approved",
@@ -101,6 +126,7 @@ export default function AdvancesClient() {
       icon: <BadgeCheck size={28} />,
       bgColorClass: "bg-light-info",
       textColorClass: "text-info",
+      onClick: () => setActiveStatusTab("released"),
     },
     {
       title: "Total",
@@ -109,6 +135,7 @@ export default function AdvancesClient() {
       icon: <Layers3 size={28} />,
       bgColorClass: "bg-light-warning",
       textColorClass: "text-secondary",
+      onClick: () => setActiveStatusTab("open"), 
     },
   ];
 
@@ -155,13 +182,30 @@ export default function AdvancesClient() {
       currentPlacement={placement}
       onPlacementChange={handleChangePlacement}
       actionButton={
-        <button
-          className="btn bg-danger text-white btn-md"
-          onClick={handleNewRequestClick}
-        >
-          <i className="fa fa-plus me-1" />
-          New Advance Request
-        </button>
+        cutoffPassed ? (
+          <span
+            data-tooltip-id="newAdvanceTooltip"
+            data-tooltip-content="Advance cutoff date has passed. You can no longer request."
+            style={{ display: "inline-block" }}
+          >
+            <button
+              className="btn bg-danger text-white btn-md"
+              disabled
+              style={{ pointerEvents: "none" }}
+            >
+              <i className="fa fa-plus me-1" />
+              New Advance Request
+            </button>
+          </span>
+        ) : (
+          <button
+            className="btn bg-danger text-white btn-md"
+            onClick={handleNewRequestClick}
+          >
+            <i className="fa fa-plus me-1" />
+            New Advance Request
+          </button>
+        )
       }
     />
   );
@@ -257,6 +301,7 @@ export default function AdvancesClient() {
           setSelectedRowHandler={handleSetSelectedRow}
         />
       </CustomModal>
+      <Tooltip id="newAdvanceTooltip" place="top" />
     </div>
   );
 }

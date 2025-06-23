@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Select from "react-select";
 
 interface BankDetailsProps {
   accountNo: string;
@@ -52,10 +53,20 @@ export default function BankDetails({
       ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
       : {};
 
+  const bankOptions = banks.map((b) => ({
+    value: b.no,
+    label: `${b.no} — ${b.name}`,
+  }));
+
+  const branchOptions = filteredBranches.map((b) => ({
+    value: b.branchNo,
+    label: `${b.branchNo} — ${b.name}`,
+  }));
+
   return (
     <div className="fade-in">
       <div className="row">
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="account-no" className="form-label">
             Account No. {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -78,7 +89,7 @@ export default function BankDetails({
           )}
         </div>
 
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="bank" className="form-label">
             Select Bank {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -88,28 +99,22 @@ export default function BankDetails({
               style={{ height: "38px", borderRadius: "0.375rem" }}
             />
           ) : (
-            <select
+            <Select
               id="bank"
-              className="form-select"
-              value={bank}
-              onChange={(e) => setBank(e.target.value)}
-              required={isRequired}
-              disabled={isDisabled}
-              style={readOnlyStyle}
-            >
-              <option value="">Select Bank</option>
-              {banks.map((b) => (
-                <option key={b.no} value={b.no}>
-                  {b.no} — {b.name}
-                </option>
-              ))}
-            </select>
+              options={bankOptions}
+              value={bankOptions.find((b) => b.value === bank)}
+              onChange={(option) => setBank(option?.value || "")}
+              isDisabled={isDisabled}
+              isClearable
+              placeholder="Select Bank"
+              styles={{ control: (base) => ({ ...base, ...readOnlyStyle }) }}
+            />
           )}
         </div>
       </div>
 
       <div className="row">
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="branch" className="form-label">
             Select Branch {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -119,26 +124,20 @@ export default function BankDetails({
               style={{ height: "38px", borderRadius: "0.375rem" }}
             />
           ) : (
-            <select
+            <Select
               id="branch"
-              className="form-select"
-              value={branch}
-              onChange={(e) => setBranch(e.target.value)}
-              required={isRequired}
-              disabled={!bank || isDisabled}
-              style={readOnlyStyle}
-            >
-              <option value="">Select Branch</option>
-              {filteredBranches.map((bb) => (
-                <option key={bb.branchNo} value={bb.branchNo}>
-                  {bb.branchNo} — {bb.name}
-                </option>
-              ))}
-            </select>
+              options={branchOptions}
+              value={branchOptions.find((b) => b.value === branch)}
+              onChange={(option) => setBranch(option?.value || "")}
+              isDisabled={!bank || isDisabled}
+              isClearable
+              placeholder="Select Branch"
+              styles={{ control: (base) => ({ ...base, ...readOnlyStyle }) }}
+            />
           )}
         </div>
 
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="account-name" className="form-label">
             Account Name {isRequired && <span className="text-danger">*</span>}
           </label>

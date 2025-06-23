@@ -1,6 +1,6 @@
 "use client";
 
-import React, {useState, useEffect, useRef} from "react";
+import React, { useState, useEffect, useRef } from "react";
 import SettlementExpenseForm from "./SettlementExpenseForm";
 import {
   AlertTriangle,
@@ -31,7 +31,8 @@ import { RequestResponse } from "../../../types/options";
 import { usePageLoader } from "../../../context/PageLoaderContext";
 import AccountingExpenseDetailsForm from "./AccountingExpenseDetailsForm";
 import VerticalProgressCard from "./VerticalProgressCard";
-import {useSession} from "next-auth/react";
+import { useSession } from "next-auth/react";
+import Select from "react-select";
 
 interface Props {
   closeSettlementDialog?: () => void;
@@ -46,8 +47,10 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const descriptionRef = useRef(null);
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null);
-
-  const { data: user} = useSession();
+  const [attachedReceipt, setAttachedReceipt] = useState<
+    { attachment: string; attachmentName: string }[] | null
+  >(null);
+  const { data: user } = useSession();
 
   const {
     actions,
@@ -60,7 +63,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
     selectedAdvanceLineForView,
   } = useAdvance();
   const { dispatcher } = actions;
-  const { currencies, fetchSetups, userProfiles, paymentMethods} = useMySetups();
+  const { currencies, fetchSetups, userProfiles, paymentMethods } =
+    useMySetups();
   const { actions: loaderActions } = usePageLoader();
   const { dispatcher: loaderDispatcher } = loaderActions;
 
@@ -76,6 +80,18 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
   const overspent = 0 > totalBalanceAmount;
   const fullyAccounted = totalBalanceAmount === 0;
   const underspent = 0 < totalBalanceAmount;
+
+  const customSelectStyles = {
+    control: (base: any, state: any) => ({
+      ...base,
+      borderColor: state.isFocused ? "#198754" : base.borderColor,
+      minHeight: 38,
+    }),
+    menu: (base: any) => ({
+      ...base,
+      zIndex: 9999,
+    }),
+  };
 
   const validateDetailedLinePayload = (line: Record<string, any>) => {
     const strippedPayLoad = removeNullAndUndefinedFromObject(line);
@@ -94,7 +110,6 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
             "DetailedLineMgtDocNo",
             "DetailedLineMgtLineNo",
             "amount",
-            "attachment",
             "description",
           ]
     );
@@ -436,10 +451,10 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
         safeTypechecker(exp.entryNo) === "Undefined" ||
         safeTypechecker(exp.entryNo) === "Null"
       ) {
-        if (!exp.amount || !exp.attachment) {
+        if (!exp.amount) {
           Swal.fire(
             "Invalid request!",
-            "You must account this line first by adding amount and uploading the receipt",
+            "You must account this line first by adding amount",
             "warning"
           );
           loaderDispatcher({
@@ -503,62 +518,91 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
             message: "Sending for approval...",
           },
         });
+        if (attachedReceipt && safeTypechecker(attachedReceipt) === "Array") {
+          for (const attachment of attachedReceipt) {
+            const settlementAttachmentPayload = {
+              no: formData.no,
+              fileName: attachment.attachmentName,
+              attachment: attachment.attachment,
+            };
+            try {
+              const cleanedPayload = removeNullAndUndefinedFromObject(
+                settlementAttachmentPayload
+              );
+              const isInValid = checkIfMissingRequiredProperty(cleanedPayload, [
+                "no",
+                "fileName",
+                "attachment",
+              ]);
+              if (!isInValid || isInValid.missing) {
+                throw new Error("Invalid settlement attachment upload.");
+              }
+              const res = await createResource("cashManagementAttachment", {
+                data: cleanedPayload,
+              });
+              if (res.error) {
+                throw new Error(`${res.error.code}. ${res.error.message}`);
+              }
+            } catch (error) {
+              throw error;
+            }
+          }
 
+          setAttachedReceipt(null);
+        }
         const cashBackPayload = {
           documentType: formData.documentType,
           documentNo: formData.no,
           cashBackAmount: totalBalanceAmount,
           paymentMethod: paymentMethod,
-          description:  `${descriptionRef.current.value}`,
+          description: `${descriptionRef.current.value}`,
           isCashBack: true,
-        }
+        };
 
-        if(returnAdvanceBalance === 'Yes') {
-          cashBackPayload['delivererEmployeeNo'] = selectedDeliverer;
+        if (returnAdvanceBalance === "Yes") {
+          cashBackPayload["delivererEmployeeNo"] = selectedDeliverer;
 
-          console.log('cashBackPayload', cashBackPayload)
+          console.log("cashBackPayload", cashBackPayload);
 
           const cashBackLine = async (cashBackPayload) => {
             try {
-              const res = await createResource('imprestLine', {
-                data: cashBackPayload
-              })
+              const res = await createResource("imprestLine", {
+                data: cashBackPayload,
+              });
 
-              if(res.error) {
-                throw new Error(`${res.error.code}. ${res.error.message}`)
+              if (res.error) {
+                throw new Error(`${res.error.code}. ${res.error.message}`);
               }
             } catch (e) {
               throw e;
             }
-          }
-          await cashBackLine(cashBackPayload)
+          };
+          await cashBackLine(cashBackPayload);
         }
 
-        if(claimOverspent === 'Yes') {
-            cashBackPayload['receivingEmployeeNo'] = selectedRecipient;
-            cashBackPayload['receivingAccountDetails'] = descriptionRef.current.value;
-            cashBackPayload['cashBackAmount'] = overspent ? -Math.abs(totalBalanceAmount) : totalBalanceAmount;
-
-          console.log('cashBackPayload', cashBackPayload)
+        if (claimOverspent === "Yes") {
+          cashBackPayload["receivingEmployeeNo"] = selectedRecipient;
+          cashBackPayload["receivingAccountDetails"] =
+            descriptionRef.current.value;
+          cashBackPayload["cashBackAmount"] = overspent
+            ? -Math.abs(totalBalanceAmount)
+            : totalBalanceAmount;
 
           const cashBackLine = async (cashBackPayload) => {
             try {
-              const res = await createResource('imprestLine', {
-                data: cashBackPayload
-              })
+              const res = await createResource("imprestLine", {
+                data: cashBackPayload,
+              });
 
-              if(res.error) {
-                throw new Error(`${res.error.code}. ${res.error.message}`)
+              if (res.error) {
+                throw new Error(`${res.error.code}. ${res.error.message}`);
               }
             } catch (e) {
               throw e;
             }
-          }
-          await cashBackLine(cashBackPayload)
+          };
+          await cashBackLine(cashBackPayload);
         }
-
-
-
 
         const res = await codeUnit("AdvnaceLiquidation", {
           data: {
@@ -640,7 +684,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
 
   useEffect(() => {
     fetchSetups(["userProfiles", "paymentMethods"]);
-    setSelectedDeliverer(user?.user?.profile?.no)
+    setSelectedDeliverer(user?.user?.profile?.no);
   });
 
   useEffect(() => {
@@ -768,7 +812,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                         ? "bg-danger"
                         : fullyAccounted
                         ? "bg-success"
-                        : "bg-warning"
+                        : "bg-dark"
                     }`}
                     role="alert"
                   >
@@ -879,6 +923,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 )}
                 {showAdvannceSettlementForm && (
                   <SettlementExpenseForm
+                    formData={formData}
                     selectedLineIndex={activeLineIndex}
                     setActiveLineIndex={setActiveLineIndex}
                     selectedAdvanceLineForView={selectedAdvanceLineForView}
@@ -896,7 +941,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                     deleteDetailedExpesneLine={handleDeleteDetailedExpesneLine}
                   />
                 )}
-                {showAdvannceSettlementForm && overspent && (
+                {/* {showAdvannceSettlementForm && overspent && (
                   <div className="row g-3 mt-3">
                     <div className="col-md-6">
                       <label className="form-label fw-medium">
@@ -913,31 +958,122 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                     </div>
 
                     {claimOverspent === "Yes" && (
-                        <>
-                          <div className="col-md-6">
-                            <label className="form-label fw-medium">
-                              Give the money to:
-                            </label>
-                            <select
-                                className="form-select"
-                                value={selectedRecipient}
-                                onChange={(e) => setSelectedRecipient(e.target.value)}
-                            >
-                              <option defaultValue={user?.user?.profile?.no}>
-                                {`${user?.user?.profile?.firstName} ${user?.user?.profile?.secondName} ${user?.user?.profile?.lastName}`}
-                              </option>
-                              {userProfiles?.map((profile: Record<string, any>) => (
-                                  <option key={profile?.no} value={profile?.no}>
-                                    {`${profile?.firstName} ${profile?.secondName} ${profile?.lastName}`}
-                                  </option>
-                              ))}
-                            </select>
-                          </div>
-                        </>
+                      <div className="col-md-6">
+                        <label className="form-label fw-medium">
+                          Give the money to:
+                        </label>
+                        <Select
+                          value={
+                            userProfiles.find(
+                              (u) => u.no === selectedRecipient
+                            ) || null
+                          }
+                          onChange={(selectedOption) =>
+                            setSelectedRecipient(selectedOption?.no)
+                          }
+                          getOptionLabel={(option) =>
+                            `${option.firstName} ${option.secondName} ${option.lastName}`
+                          }
+                          getOptionValue={(option) => option.no}
+                          options={userProfiles}
+                          styles={customSelectStyles}
+                          isSearchable
+                          placeholder="Search and select recipient"
+                        />
+                      </div>
                     )}
                   </div>
-                )}
-                {showAdvannceSettlementForm && underspent && (
+                )} */}
+                <div className="row g-4 mt-3 d-flex align-items-center">
+                  {showAdvannceSettlementForm && underspent && (
+                    <>
+                      <div className="col-md-4">
+                        <label className="form-label fw-medium">
+                          Return Advance Balance?
+                        </label>
+                        <select
+                          className="form-select"
+                          value={returnAdvanceBalance}
+                          onChange={(e) =>
+                            setReturnAdvanceBalance(e.target.value)
+                          }
+                        >
+                          <option value="No">No</option>
+                          <option value="Yes">Yes</option>
+                        </select>
+                      </div>
+                      {returnAdvanceBalance === "Yes" && (
+                        <div className="col-md-4">
+                          <label className="form-label fw-medium">
+                            Deliverer to Return Balance
+                          </label>
+                          <Select
+                            value={
+                              userProfiles.find(
+                                (u) => u.no === selectedDeliverer
+                              ) || null
+                            }
+                            onChange={(selectedOption) =>
+                              setSelectedDeliverer(selectedOption?.no)
+                            }
+                            getOptionLabel={(option) =>
+                              `${option.firstName} ${option.secondName} ${option.lastName}`
+                            }
+                            getOptionValue={(option) => option.no}
+                            options={userProfiles}
+                            styles={customSelectStyles}
+                            isSearchable
+                            placeholder="Search and select deliverer"
+                          />
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {showAdvannceSettlementForm && overspent && (
+                    <>
+                      <div className="col-md-6">
+                        <label className="form-label fw-medium">
+                          Claim Overspent Amount?
+                        </label>
+                        <select
+                          className="form-select"
+                          value={claimOverspent}
+                          onChange={(e) => setClaimOverspent(e.target.value)}
+                        >
+                          <option value="Yes">Yes</option>
+                          <option value="No">No, Convert to Donation</option>
+                        </select>
+                      </div>
+
+                      {claimOverspent === "Yes" && (
+                        <div className="col-md-6">
+                          <label className="form-label fw-medium">
+                            Give the money to:
+                          </label>
+                          <Select
+                            value={
+                              userProfiles.find(
+                                (u) => u.no === selectedRecipient
+                              ) || null
+                            }
+                            onChange={(selectedOption) =>
+                              setSelectedRecipient(selectedOption?.no)
+                            }
+                            getOptionLabel={(option) =>
+                              `${option.firstName} ${option.secondName} ${option.lastName}`
+                            }
+                            getOptionValue={(option) => option.no}
+                            options={userProfiles}
+                            styles={customSelectStyles}
+                            isSearchable
+                            placeholder="Search and select recipient"
+                          />
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+                {/* {showAdvannceSettlementForm && underspent && (
                   <div className="row g-3 mt-3">
                     <div className="col-md-6">
                       <label className="form-label fw-medium">
@@ -960,53 +1096,62 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                         <label className="form-label fw-medium">
                           Deliverer to Return Balance
                         </label>
-                        <select
-                          className="form-select"
-                          value={selectedDeliverer}
-                          onChange={(e) => setSelectedDeliverer(e.target.value)}
-                        >
-                          <option defaultValue={user?.user?.profile?.no}>
-                            {`${user?.user?.profile?.firstName} ${user?.user?.profile?.secondName} ${user?.user?.profile?.lastName}`}
-                          </option>
-                          {userProfiles?.map((profile: Record<string, any>) => (
-                            <option key={profile?.no} value={profile?.no}>
-                              {`${profile?.firstName} ${profile?.secondName} ${profile?.lastName}`}
-                            </option>
-                          ))}
-                        </select>
+                        <Select
+                          value={
+                            userProfiles.find(
+                              (u) => u.no === selectedDeliverer
+                            ) || null
+                          }
+                          onChange={(selectedOption) =>
+                            setSelectedDeliverer(selectedOption?.no)
+                          }
+                          getOptionLabel={(option) =>
+                            `${option.firstName} ${option.secondName} ${option.lastName}`
+                          }
+                          getOptionValue={(option) => option.no}
+                          options={userProfiles}
+                          styles={customSelectStyles}
+                          isSearchable
+                          placeholder="Search and select deliverer"
+                        />
                       </div>
                     )}
                   </div>
+                )} */}
+                {(returnAdvanceBalance === "Yes" ||
+                  claimOverspent === "Yes") && (
+                  <div className="row g-3 mt-2">
+                    <div className="col-md-6">
+                      <label className="form-label fw-medium">
+                        Payment method:
+                      </label>
+                      <select
+                        className="form-select"
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                      >
+                        <option defaultValue="">
+                          --select payment method--
+                        </option>
+                        {paymentMethods?.map((item: Record<string, any>) => (
+                          <option key={item?.code} value={item?.code}>
+                            {item.description}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label fw-medium">
+                        Payment Description
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        ref={descriptionRef}
+                        placeholder="Enter description"
+                      />
+                    </div>
+                  </div>
                 )}
-                {
-                    (returnAdvanceBalance === "Yes" || claimOverspent === "Yes") && (
-                        <div className="row g-3 mt-2">
-                          <div className="col-md-6">
-                            <label className="form-label fw-medium">Payment method:</label>
-                            <select
-                                className="form-select"
-                                onChange={(e) => setPaymentMethod(e.target.value)}
-                            >
-                              <option defaultValue="">--select payment method--</option>
-                              {paymentMethods?.map((item: Record<string, any>) => (
-                                  <option key={item?.code} value={item?.code}>
-                                    {item.description}
-                                  </option>
-                              ))}
-                            </select>
-                          </div>
-                          <div className="col-md-6">
-                            <label className="form-label fw-medium">Payment Description</label>
-                            <input
-                                type="text"
-                                className="form-control"
-                                ref={descriptionRef}
-                                placeholder="Enter description"
-                            />
-                          </div>
-                        </div>
-                    )
-                }
               </>
               <div className="d-flex justify-content-between mt-4">
                 {showAdvannceSettlementForm && (

@@ -20,6 +20,7 @@ interface OperationalLineStepProps {
   onAddExpense: () => void;
   onCancel: () => void;
   currency: string;
+  advanceTpe: string;
 }
 
 export default function OperationalLineStep({
@@ -30,10 +31,12 @@ export default function OperationalLineStep({
   onAddExpense,
   onCancel,
   currency,
+  advanceTpe,
 }: OperationalLineStepProps) {
-  const { expenseCodes, currencies, PROJECT, DEPARTMENTS, OC } = useMySetups();
+  const { expenseCodes, currencies, missionTypes, countries } = useMySetups();
   const { formData, isNew, } = useAdvance();
   const showMileageColumn = expenses.some((e) => e.category === "Transport");
+  const isTravel = advanceTpe === "TRAVEL"
 
   const selectedCurrency = findObjectFromArray(currencies, "code", currency)
     ?.description as string;
@@ -91,9 +94,15 @@ export default function OperationalLineStep({
                 <th>Category</th>
                 <th>Amount ({selectedCurrency})</th>
                 {showMileageColumn && <th>Mileage</th>}
-                <th>Operation Center</th>
-                <th>Cost Center</th>
-                <th>Project</th>
+                {/*<th>Operation Center</th>*/}
+                {/*<th>Cost Center</th>*/}
+                {/*<th>Project</th>*/}
+                {isTravel && (
+                    <>
+                      <th>Mission Type</th>
+                      <th>Country</th>
+                      <th>Number of Days</th></>
+                )}
                 <th>Action</th>
               </tr>
             </thead>
@@ -127,19 +136,23 @@ export default function OperationalLineStep({
                   </td>
                   <td>
                     <input
-                      type="number"
-                      className="form-control"
-                      value={isNaN(exp.unitCost) ? "" : exp.unitCost}
-                      onChange={(e) =>
-                        onExpenseChange(idx, "unitCost", Number(e.target.value))
-                      }
-                      placeholder="Enter Amount"
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                      style={
-                        !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                          : {}
-                      }
+                        type="text"
+                        className="form-control"
+                        value={isNaN(exp.unitCost) ? "" : exp.unitCost}
+                        onChange={(e) =>
+                            onExpenseChange(idx, "unitCost", Number(e.target.value))
+                        }
+                        placeholder="Enter Amount"
+                        disabled={
+                            !['Draft', undefined, null, ""].includes(formData?.imprestStatus) ||
+                            exp.expenseCode === "PERDIEM"  // Add this condition
+                        }
+                        style={
+                          !['Draft', undefined, null, ""].includes(formData?.imprestStatus) ||
+                          exp.expenseCode === "PERDIEM"  // Add this condition
+                              ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                              : {}
+                        }
                     />
                   </td>
                   {showMileageColumn && (
@@ -152,85 +165,157 @@ export default function OperationalLineStep({
                           onExpenseChange(idx, "mileage", e.target.value)
                         }
                         placeholder="Mileage"
-                        disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                        disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus) }
                       />
                     </td>
                   )}
-                  <td>
-                    <select
-                      className="form-select"
-                      value={
-                        exp[
-                        `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-                        ]
-                      }
-                      onChange={(e) =>
-                        onExpenseChange(idx, "operationCenter", e.target.value)
-                      }
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                    >
-                      <option defaultValue={""}>
-                        -- Select Operation Center --
-                      </option>
-                      {OC.map((oc: Record<string, any>) => {
-                        return (
-                          <option value={oc.code} key={oc.code}>
-                            {" "}
-                            {`${oc.code}-${oc.name}`}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      className="form-select"
-                      value={
-                        exp[
-                        `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-                        ]
-                      }
-                      onChange={(e) =>
-                        onExpenseChange(idx, "costCenter", e.target.value)
-                      }
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                    >
-                      <option defaultValue={""}>
-                        -- Select Cost Center --
-                      </option>
-                      {DEPARTMENTS.map((department: Record<string, any>) => {
-                        return (
-                          <option value={department.code} key={department.code}>
-                            {" "}
-                            {`${department.code}-${department.name}`}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      className="form-select"
-                      value={
-                        exp[
-                        `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-                        ]
-                      }
-                      onChange={(e) =>
-                        onExpenseChange(idx, "project", e.target.value)
-                      }
-                      disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
-                    >
-                      <option defaultValue={""}>-- Select Project --</option>
-                      {PROJECT.map((project: Record<string, any>) => {
-                        return (
-                          <option value={project.code} key={project.code}>
-                            {`${project.code}-${project.name}`}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
+                  {/*<td>*/}
+                  {/*  <select*/}
+                  {/*    className="form-select"*/}
+                  {/*    value={*/}
+                  {/*      exp[*/}
+                  {/*      `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`*/}
+                  {/*      ]*/}
+                  {/*    }*/}
+                  {/*    onChange={(e) =>*/}
+                  {/*      onExpenseChange(idx, "operationCenter", e.target.value)*/}
+                  {/*    }*/}
+                  {/*    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}*/}
+                  {/*  >*/}
+                  {/*    <option defaultValue={""}>*/}
+                  {/*      -- Select Operation Center --*/}
+                  {/*    </option>*/}
+                  {/*    {OC.map((oc: Record<string, any>) => {*/}
+                  {/*      return (*/}
+                  {/*        <option value={oc.code} key={oc.code}>*/}
+                  {/*          {" "}*/}
+                  {/*          {`${oc.code}-${oc.name}`}*/}
+                  {/*        </option>*/}
+                  {/*      );*/}
+                  {/*    })}*/}
+                  {/*  </select>*/}
+                  {/*</td>*/}
+                  {/*<td>*/}
+                  {/*  <select*/}
+                  {/*    className="form-select"*/}
+                  {/*    value={*/}
+                  {/*      exp[*/}
+                  {/*      `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`*/}
+                  {/*      ]*/}
+                  {/*    }*/}
+                  {/*    onChange={(e) =>*/}
+                  {/*      onExpenseChange(idx, "costCenter", e.target.value)*/}
+                  {/*    }*/}
+                  {/*    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}*/}
+                  {/*  >*/}
+                  {/*    <option defaultValue={""}>*/}
+                  {/*      -- Select Cost Center --*/}
+                  {/*    </option>*/}
+                  {/*    {DEPARTMENTS.map((department: Record<string, any>) => {*/}
+                  {/*      return (*/}
+                  {/*        <option value={department.code} key={department.code}>*/}
+                  {/*          {" "}*/}
+                  {/*          {`${department.code}-${department.name}`}*/}
+                  {/*        </option>*/}
+                  {/*      );*/}
+                  {/*    })}*/}
+                  {/*  </select>*/}
+                  {/*</td>*/}
+                  {/*<td>*/}
+                  {/*  <select*/}
+                  {/*    className="form-select"*/}
+                  {/*    value={*/}
+                  {/*      exp[*/}
+                  {/*      `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`*/}
+                  {/*      ]*/}
+                  {/*    }*/}
+                  {/*    onChange={(e) =>*/}
+                  {/*      onExpenseChange(idx, "project", e.target.value)*/}
+                  {/*    }*/}
+                  {/*    disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}*/}
+                  {/*  >*/}
+                  {/*    <option defaultValue={""}>-- Select Project --</option>*/}
+                  {/*    {PROJECT.map((project: Record<string, any>) => {*/}
+                  {/*      return (*/}
+                  {/*        <option value={project.code} key={project.code}>*/}
+                  {/*          {`${project.code}-${project.name}`}*/}
+                  {/*        </option>*/}
+                  {/*      );*/}
+                  {/*    })}*/}
+                  {/*  </select>*/}
+                  {/*</td>*/}
+                  {isTravel && (
+                      <>
+                        <td>
+                          <select
+                              className="form-select"
+                              value={exp.missionType}
+                              onChange={(e) =>
+                                  onExpenseChange(idx, "missionType", e.target.value)
+                              }
+                              disabled={
+                                  !['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status) ||
+                                  exp.expenseCode != "PERDIEM"
+                              }
+                              style={
+                                !['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status) ||
+                                exp.expenseCode != "PERDIEM"
+                                    ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                    : {}
+                              }
+                          >
+                            <option defaultValue={""}>-- Select Mission Type --</option>
+                            {missionTypes.map((mission: Record<string, any>) => {
+                              return (
+                                  <option value={mission.code} key={mission.code}>
+                                    {mission.description}
+                                  </option>
+                              );
+                            })}
+                          </select>
+                        </td>
+                        <td>
+                          <select
+                              className="form-select"
+                              value={exp.missionCountry}
+                              onChange={(e) =>
+                                  onExpenseChange(idx, "missionCountry", e.target.value)
+                              }
+                              disabled={
+                                  !['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status) ||
+                                  exp.expenseCode != "PERDIEM"
+                              }
+                              style={
+                                !['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status) ||
+                                exp.expenseCode != "PERDIEM"
+                                    ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                    : {}
+                              }
+                          >
+                            <option defaultValue={""}>-- Select Country --</option>
+                            {countries.map((country: Record<string, any>) => {
+                              return (
+                                  <option value={country.code} key={country.code}>
+                                    {country.name}
+                                  </option>
+                              );
+                            })}
+                          </select>
+                        </td>
+                        <td>
+                          <input
+                              type="text"
+                              className="form-control"
+                              value={exp.Quantity}
+                              onChange={(e) =>
+                                  onExpenseChange(idx, "Quantity", Number(e.target.value))
+                              }
+                              placeholder="Days"
+                              disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                          />
+                        </td>
+                      </>
+                  )}
                   <td className="text-center d-flex gap-1 justify-content-center">
                     {['Draft', undefined, null, ""].includes(formData?.imprestStatus) && (
                       <button

@@ -4,6 +4,10 @@ import React, { useMemo } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { BillingItem } from "@/app/types/requisition";
 import { formatCurrency, formatNumber } from "@/app/utils/helpers";
+import { usePageLoader } from "@/app/context/PageLoaderContext";
+import { createResource } from "@/app/lib/api/http";
+import Swal from "sweetalert2";
+import { useSession } from "next-auth/react";
 
 interface PreApprovedItemsFormProps {
   items: BillingItem[],
@@ -11,6 +15,10 @@ interface PreApprovedItemsFormProps {
 }
 
 const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClose}) => {
+  const { loading, actions } = usePageLoader();
+  const { dispatcher } = actions;
+  const {data: session} = useSession();
+
   const totalQuantity = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
     [items]
@@ -21,9 +29,49 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClo
     [items]
   );
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      dispatcher({
+        type: "PATCH_LOADING_STATE",
+        payload: { loading: true, message: "Saving request" },
+      });
+
+      const requisitionPayload = {
+        documentType: "User Requisition",
+        requestedBy: session?.user?.profile?.no,
+        requestedFor: session?.user?.profile?.no,
+        shortcutDimension1Code: session?.user?.profile?.shortcutDimension1Code,
+        shortcutDimension2Code: session?.user?.profile?.shortcutDimension2Code,
+        shortcutDimension3Code: session?.user?.profile?.shortcutDimension3Code,
+        shortcutDimension4Code: session?.user?.profile?.shortcutDimension4Code,
+        title: "Request for " + items.map(item => item.description).join(', '),
+        // Add more relevant fields here
+      };
+
+      const res = await createResource("requisitions", { data: requisitionPayload });
+
+      // Then post the items as requisition lines
+
+      if (res.error) {
+        throw new Error(res.error.message);
+      }
+
+      onClose();
+    } catch (error: any) {
+      Swal.fire("Error saving request", error.message, "error");
+    } finally {
+      dispatcher({
+        type: "PATCH_LOADING_STATE",
+        payload: { loading: false, message: "" },
+      });
+    }
+  };
+
   return (
     <div className="container-fluid d-flex flex-column">
-      <div className="row flex-grow-1">
+      <form onSubmit={handleSubmit} className="row flex-grow-1">
         <div className="col-md-9">
           <ItemsTable items={items}/>
         </div>
@@ -48,12 +96,9 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClo
               </button>
 
               <button
-                type="button"
+                type="submit"
                 className="btn btn-success d-flex align-items-center gap-1"
-                onClick={() => {
-                  console.log("✅ Submitting data:");
-                }}
-                disabled={items.length === 0}
+                disabled={items.length === 0 || loading}
               >
                 <Check size={16}/>
                 Submit
@@ -61,7 +106,7 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClo
             </div>
           </div>
         </div>
-      </div>
+      </form>
     </div>
   );
 };

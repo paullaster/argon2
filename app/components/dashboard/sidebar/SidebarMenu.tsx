@@ -65,6 +65,11 @@ export default function SidebarMenu() {
       icon: "shopping-bag",
       subItems: [
         { href: "/dashboard/make-request", label: "My Requests" },
+        { href: "/dashboard/make-request/advances", label: "Salary Advances" },
+        {
+          href: "/dashboard/make-request/otherAdvances",
+          label: "Other Advances",
+        },
         { label: "Track My Requests & View Payment Status" },
         { label: "Employee Profile" },
         { label: "Appraisals" },
@@ -92,11 +97,7 @@ export default function SidebarMenu() {
       label: "Finance & Procurement",
       icon: "wallet",
       subItems: [
-        { href: "/dashboard/make-request/advances", label: "Salary Advances" },
-        {
-          href: "/dashboard/make-request/otherAdvances",
-          label: "Other Advances",
-        },
+        { href: "/dashboard/make-request/requisitions", label: "Requisition" },
         { label: "Procurement" },
         {
           label: "Budgeting" ,

@@ -18,6 +18,7 @@ import { useAdvance } from "../../context/AdvanceContext";
 import { AdvanceType } from "../../types/advance";
 import { useSidebarContext } from "../../context/SidebarContext";
 import "../../dashboard/DashboardClient.css";
+import {useMySetups} from "@/app/context/SetupContext";
 
 type AdvanceTypeKey = "Salary" | "Other" | null;
 type RequestType = "Advance" | "Expense" | "Requisition" | null;
@@ -44,6 +45,52 @@ export default function RequestCards() {
   const { dispatcher: dispatchLoader } = loaderActions;
   const { advanceTypes, actions } = useAdvance();
   const [isUltraWideScreen, setIsUltraWideScreen] = useState(false);
+  const [showAdvanceCounts, setShowAdvanceCounts] = useState(false);
+  const {OC, DEPARTMENTS, PROJECT} = useMySetups()
+
+  const DEFAULT_FORM_DATA = {
+    imprestType: "",
+    Purpose: "",
+    amountToPayHeader: null,
+    currencyCode: "KES",
+    paymentMethod: "",
+    cashCollectionDate: "",
+    cashHours: "",
+    idPassportNumber: "",
+    accountNo: "",
+    bankNo: "",
+    branch: "",
+    swiftCode: "",
+    phoneNo: "",
+    accountName: "",
+    no: "",
+    imprestStatus: "",
+    status: "",
+    operationCenter:
+        session?.user?.profile?.[
+            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    costCenter:
+        session?.user?.profile?.[
+            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    project:
+        session?.user?.profile?.[
+            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]:
+        session?.user?.profile?.[
+            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]:
+        session?.user?.profile?.[
+            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+            ],
+    [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]:
+        session?.user?.profile?.[
+            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+            ],
+  };
 
   const {
     dispatcher,
@@ -95,6 +142,8 @@ export default function RequestCards() {
       }
       case "Other": {
         await handleFetchingSetup();
+        dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: DEFAULT_FORM_DATA });
+
         dispatcher({
           type: "ADVANCE_CREATION_STATUSES",
           payload: { isNew: true, isEditing: false, setForView: false },
@@ -112,6 +161,10 @@ export default function RequestCards() {
     dispatcher({
       type: "ADVANCE_CREATION_STATUSES",
       payload: { isNew: false, isEditing: false, setForView: false },
+    }),
+    dispatcher({
+      type: "SET_EXISTING_ADVANCE_LINES",
+      payload: []
     }),
     dispatcher({
       type: "OPEN_EXISTING_ADVANCE",
@@ -133,6 +186,9 @@ export default function RequestCards() {
         no: "",
         imprestStatus: "",
         status: "",
+        operationCenter: "",
+        costCenter: "",
+        project: "",
       },
     }),
     (async () => {
@@ -206,7 +262,9 @@ export default function RequestCards() {
                 !target.closest("button") &&
                 !target.closest(".dropdown-menu")
               ) {
-                setActiveIndex(activeIndex === 0 ? null : 0);
+                const newIndex = activeIndex === 0 ? null : 0;
+                setActiveIndex(newIndex);
+                setShowAdvanceCounts(newIndex === 0);
               }
             }}
             style={{ cursor: "pointer" }}
@@ -231,8 +289,10 @@ export default function RequestCards() {
                     <h5 className="text-primary">
                       {isLoading ? (
                         <Skeleton width={30} />
-                      ) : (
+                      ) : showAdvanceCounts ? (
                         metrics?.pending ?? "--"
+                      ) : (
+                        <Eye size={18} />
                       )}
                     </h5>
                   </div>
@@ -240,11 +300,13 @@ export default function RequestCards() {
                 <div className="col-6">
                   <div className="p-2 bg-light-success rounded">
                     <h6 className="mb-0 small">Approved</h6>
-                    <h5 className="text-success">
+                    <h5 className="text-primary">
                       {isLoading ? (
                         <Skeleton width={30} />
+                      ) : showAdvanceCounts ? (
+                        metrics?.pending ?? "--"
                       ) : (
-                        metrics?.released ?? "--"
+                        <Eye size={18} />
                       )}
                     </h5>
                   </div>

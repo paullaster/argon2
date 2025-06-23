@@ -23,7 +23,10 @@ export default function OperationalHeaderStep({
     banks,
     bankBranches,
     paymentMethods,
-    currencies,
+    globalCurrencies,
+    PROJECT,
+    DEPARTMENTS,
+    OC,
   } = useMySetups();
 
   const { isNew, showAssociatedTravelRequestControl } = useAdvance();
@@ -154,7 +157,7 @@ export default function OperationalHeaderStep({
                   <option defaultValue={""}> --Select bank --</option>
                   {banks.map((bank: Record<string, any>) => {
                     return (
-                      <option key={bank.no} value={bank.no}>
+                      <option key={`bank-${bank.no}`} value={bank.no}>
                         {bank.name}
                       </option>
                     );
@@ -212,7 +215,7 @@ export default function OperationalHeaderStep({
           </div>
         );
       }
-      case "Cashyarn watch": {
+      case "Cash": {
         return (
           <div className="fade-in">
             <div className="row">
@@ -276,7 +279,7 @@ export default function OperationalHeaderStep({
           <div className="badge text-dark fs-6">
             Total Advance:{" "}
             {(findObjectFromArray(
-              currencies,
+              globalCurrencies,
               "code",
               formData?.currencyCode
             )?.description as string) || "KES"}
@@ -353,10 +356,10 @@ export default function OperationalHeaderStep({
                 disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus) || findObjectFromArray(paymentMethods, 'code', formData.paymentMethod)?.type === 'Mpesa'}
               >
                 <option defaultValue="KES"> Kenya Shillings </option>
-                {currencies.map((currency: Record<string, any>) => {
+                {globalCurrencies.map((currency: Record<string, any>) => {
                   return (
                     <option value={currency.code} key={currency.code}>
-                      {currency.description}
+                      {currency.displayName}
                     </option>
                   );
                 })}
@@ -390,6 +393,105 @@ export default function OperationalHeaderStep({
                 </select>
               </div>
             }
+
+            <div className="row">
+              <div className="col-md-4 mb-3">
+                <label htmlFor="operationCenter" className="form-label">
+                  Operation Center
+                </label>
+                <select
+                    className="form-select"
+                    value={
+                      formData[
+                          `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+                          ]
+                    }
+                    onChange={(e) => {
+                      const selectedDimention = findObjectFromArray(OC, "code", e.target.value);
+                      if (selectedDimention) {
+                        onFormChange("operationCenter", e.target.value);
+                        onFormChange(
+                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                            e.target.value
+                        );
+                      }
+                    }}
+                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                >
+                  <option value="">-- Select Operation Center --</option>
+                  {OC.map((oc: Record<string, any>) => (
+                      <option value={oc.code} key={oc.code}>
+                        {`${oc.code}-${oc.name}`}
+                      </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-md-4 mb-3">
+                <label htmlFor="costCenter" className="form-label">
+                  Cost Center
+                </label>
+                <select
+                    className="form-select"
+                    value={
+                      formData[
+                          `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+                          ]
+                    }
+                    onChange={(e) => {
+                      const selectedDimention = findObjectFromArray(DEPARTMENTS, "code", e.target.value);
+                      if (selectedDimention) {
+                        onFormChange("costCenter", e.target.value);
+                        onFormChange(
+                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                            e.target.value
+                        );
+                      }
+                    }}
+                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                >
+                  <option value="">-- Select Cost Center --</option>
+                  {DEPARTMENTS.map((department: Record<string, any>) => (
+                      <option value={department.code} key={department.code}>
+                        {`${department.code}-${department.name}`}
+                      </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-md-4 mb-3">
+                <label htmlFor="project" className="form-label">
+                  Project
+                </label>
+                <select
+                    className="form-select"
+                    value={
+                      formData[
+                          `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+                          ]
+                    }
+
+                    onChange={(e) => {
+                      const selectedDimention = findObjectFromArray(PROJECT, "code", e.target.value);
+                      if (selectedDimention) {
+                        onFormChange("project", e.target.value);
+                        onFormChange(
+                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                            e.target.value
+                        );
+                      }
+                    }}
+                    disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
+                >
+                  <option value="">-- Select Project --</option>
+                  {PROJECT.map((project: Record<string, any>) => (
+                      <option value={project.code} key={project.code}>
+                        {`${project.code}-${project.name}`}
+                      </option>
+                  ))}
+                </select>
+              </div>
+            </div>
             <div className={showAssociatedTravelRequestControl ? 'col-md-6 mb-3' : 'col-md-12 mb-3'}>
               <label htmlFor="purpose" className="form-label">
                 Purpose
@@ -400,8 +502,7 @@ export default function OperationalHeaderStep({
                 className="form-control"
                 style={
                   !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                    : {}
+                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }                  : {}
                 }
                 placeholder="e.g. Fuel, petty cash..."
                 value={formData?.Purpose}

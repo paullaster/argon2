@@ -24,7 +24,7 @@ import { useSession } from "next-auth/react";
 import {
   batchRequest,
   codeUnit,
-  createResource,
+  createResource, deleteResource,
   getResource,
   patchResource,
   putResource,
@@ -88,10 +88,12 @@ export default function OperationalAdvanceForm({
     handleSettingPaymentMethodType(field, value);
     // handleSettingReletedTravelRequestControl(field, value);
     fetchBankBranchesIfBankIsSet(field, value);
-
   };
-  async function fetchBankBranchesIfBankIsSet(property: keyof FormData, value: string) {
-    if (property === 'bankCode' && value) {
+  async function fetchBankBranchesIfBankIsSet(
+    property: keyof FormData,
+    value: string
+  ) {
+    if (property === "bankCode" && value) {
       await getBankBranches(value);
     }
   }
@@ -203,23 +205,48 @@ export default function OperationalAdvanceForm({
     console.log(index, file);
   };
 
-  function handleSettingPaymentMethodType(property: keyof FormData, value: string) {
-    if (property !== 'paymentMethod' || !value || value.trim() === "") return null;
-    const type: string = findObjectFromArray(
-      paymentMethods,
-      "code",
-      value
-    )?.type as string;
+  function handleSettingPaymentMethodType(
+    property: keyof FormData,
+    value: string
+  ) {
+    if (property !== "paymentMethod" || !value || value.trim() === "")
+      return null;
+    const type: string = findObjectFromArray(paymentMethods, "code", value)
+      ?.type as string;
     getProfileValues(type);
   }
 
-  const removeExpenseLine = (index: number) => {
-    dispatcher({
-      type: "REMOVE_EXPENSE_LINE",
-      payload: {
-        index,
-      },
-    });
+  const removeExpenseLine = async (index: number) => {
+    const line = expenses[index];
+    if (line && line.lineNo >= 0) {
+      try {
+        const deletedLine = await deleteResource('imprestLine', {
+          data: {
+            lineNo: line.lineNo,
+            documentType: line.documentType,
+            documentNo: line.documentNo,
+          },
+          primaryKey: ["lineNo", "documentType", "documentNo"]
+        })
+
+        if(deletedLine.error) {
+          throw new Error(deletedLine.error.message)
+        }
+
+        Swal.fire("Success", "Expense line deleted", "success")
+        await postResourceAction(line.documentNo)
+      } catch (e: any) {
+        Swal.fire("Error", e.message, "error")
+      }
+
+    } else {
+      dispatcher({
+        type: "REMOVE_EXPENSE_LINE",
+        payload: {
+          index,
+        },
+      });
+    }
   };
 
   const addExpenseLine = () => {
@@ -229,30 +256,9 @@ export default function OperationalAdvanceForm({
         expenseCode: "",
         unitCost: NaN,
         description: "",
-        operationCenter:
-          data?.user?.profile?.[
-            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        costCenter:
-          data?.user?.profile?.[
-            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        project:
-          data?.user?.profile?.[
-            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]:
-          data?.user?.profile?.[
-            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]:
-          data?.user?.profile?.[
-            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-          ],
-        [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]:
-          data?.user?.profile?.[
-            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-          ],
+        Quantity: 1,
+        missionType: "",
+        missionCountry: "",
       },
     });
   };
@@ -307,7 +313,7 @@ export default function OperationalAdvanceForm({
       type: "ADVANCE_CREATION_STATUSES",
       payload: {
         isNew: false,
-        isEditing: response?.status === "Open",
+        isEditing: response.value?.at(0).status === "Open",
         setForView: true,
       },
     });
@@ -331,15 +337,44 @@ export default function OperationalAdvanceForm({
         requestedBy: data.user?.profile?.no,
         requestedByFor: data.user?.profile?.no,
       };
+
+      const operationCenterDimention = findObjectFromArray(
+        OC,
+        "code",
+        formData.operationCenter
+      );
+      const costCenterDimension = findObjectFromArray(
+        DEPARTMENTS,
+        "code",
+        formData.costCenter
+      );
+      const projectDimension = findObjectFromArray(
+        PROJECT,
+        "code",
+        formData.project
+      );
+      formData[constructDimension(operationCenterDimention)] =
+        formData.operationCenter;
+      formData[constructDimension(costCenterDimension)] = formData.costCenter;
+      formData[constructDimension(projectDimension)] = formData.project;
+
       for (const [key, value] of Object.entries(data?.user.profile)) {
         if (
           key
             .toLocaleLowerCase()
             .includes("shortcutDimension".toLocaleLowerCase())
         ) {
-          presets[key] = value;
+          const preservedUpdates = [
+            constructDimension(operationCenterDimention),
+            constructDimension(costCenterDimension),
+            constructDimension(projectDimension),
+          ];
+          if (!preservedUpdates.includes(key)) {
+            formData[key] = value;
+          }
         }
       }
+
       let savedLines = [];
       if (!expenses.length && (isEditing || formData?.status === "Open")) {
         const res = await getResource("imprestLine", {
@@ -384,9 +419,10 @@ export default function OperationalAdvanceForm({
         ...presets,
       });
       const knownSchema = removeObjectProps(strippedPayLoad, [
-        "cashCollectionDate",
-        "idPassportNumber",
         "amountToPayHeader",
+        "operationCenter",
+        "costCenter",
+        "project",
       ]);
       const isMissingRequiredProp = checkIfMissingRequiredProperty(
         knownSchema,
@@ -437,6 +473,7 @@ export default function OperationalAdvanceForm({
       if (knownSchema.currencyCode === "KES") {
         knownSchema.currencyCode = " ";
       }
+      console.log('knownSchema', knownSchema)
       if (isEditing || formData?.status === "Open") {
         const {
           currencyCode,
@@ -446,6 +483,10 @@ export default function OperationalAdvanceForm({
           Purpose,
           phoneNo,
           paymentMethod,
+          shortcutDimension1Code,
+          shortcutDimension2Code,
+          shortcutDimension4Code,
+          cashCollectionDate
         } = knownSchema;
         res = await putResource("imprest", {
           primaryKey: ["no", "documentType"],
@@ -457,6 +498,10 @@ export default function OperationalAdvanceForm({
             Purpose,
             phoneNo,
             paymentMethod,
+            shortcutDimension1Code,
+            shortcutDimension2Code,
+            shortcutDimension4Code,
+            cashCollectionDate
           },
         });
       } else {
@@ -553,7 +598,9 @@ export default function OperationalAdvanceForm({
         expense.description = glAccount.description as string;
         const linePayload = {
           ...expense,
-          Quantity: 1,
+          Quantity: expense.Quantity
+            ? parseInt(expense.Quantity.toString())
+            : 1,
           documentType: "Imprest",
         };
         for (const [key, value] of Object.entries(data?.user.profile)) {
@@ -596,10 +643,11 @@ export default function OperationalAdvanceForm({
           (isEditing || formData?.status === "Open") &&
           validSchema?.lineNo >= 0
         ) {
+          const {documentNo, documentType,lineNo, expenseCode, missionType, missionCountry, Quantity } = validSchema;
           patchBatchRequestOptions.push(
             patchResource("imprestLine", {
               primaryKey: ["documentNo", "documentType", "lineNo"],
-              data: validSchema,
+              data: {documentNo, documentType,lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && {missionType, missionCountry}), Quantity },
             })
           );
         } else {
@@ -795,7 +843,7 @@ export default function OperationalAdvanceForm({
         {
           id: "klkfrtrsjro",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "View Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -807,7 +855,7 @@ export default function OperationalAdvanceForm({
         {
           id: "ewrtyujhht",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "Add Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -847,7 +895,7 @@ export default function OperationalAdvanceForm({
         {
           id: "hoiyhjtoigjfoieje",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "View Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -869,7 +917,7 @@ export default function OperationalAdvanceForm({
         {
           id: "qsfrgjorijioji",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "View Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -890,7 +938,7 @@ export default function OperationalAdvanceForm({
         {
           id: "iutieorvtrutnriewh",
           action: async () => await handleNext(),
-          label: "View Expense Lines",
+          label: "View Expense(s)",
           icon: <ArrowDown size={16} />,
           classes:
             "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
@@ -942,11 +990,11 @@ export default function OperationalAdvanceForm({
         break;
       }
     }
-  };
+  }
 
   const getBankBranches = async (bank: string) => {
     if (
-      safeTypechecker(bank) !== 'String' ||
+      safeTypechecker(bank) !== "String" ||
       bank === "undefined" ||
       bank === "null"
     )
@@ -969,10 +1017,17 @@ export default function OperationalAdvanceForm({
       handleFormChange("phoneNo", "");
       handleFormChange("idPassportNumber", "");
     } else {
-      handleFormChange("phoneNo", isEditing ? formData.phoneNo : String(data.user?.profile?.phoneNo));
+      handleFormChange(
+        "phoneNo",
+        isEditing ? formData.phoneNo : String(data.user?.profile?.phoneNo)
+      );
       handleFormChange(
         "idPassportNumber",
-        String(isEditing ? formData.idPassportNumber : data.user?.profile?.identificationDocumentNo)
+        String(
+          isEditing
+            ? formData.idPassportNumber
+            : data.user?.profile?.identificationDocumentNo
+        )
       );
     }
   }
@@ -986,11 +1041,26 @@ export default function OperationalAdvanceForm({
     } else {
       const bankDetails = employeeBanks[0];
       if (bankDetails && Object.keys(bankDetails).length) {
-        handleFormChange("accountNo", String(isEditing ? formData.bankCode : bankDetails.accountNo));
-        handleFormChange("collectingAccountName", String(isEditing ? formData.collectingAccountName : bankDetails.name));
-        handleFormChange("bankCode", String(isEditing ? formData.bankCode : bankDetails.bankCode));
-        handleFormChange("bankBranchCode", String(isEditing ? formData.bankBranchCode : bankDetails.bankBranch));
-        handleFormChange("swiftCode", String(isEditing ? formData.swiftCode : bankDetails.swiftCode));
+        handleFormChange(
+          "accountNo",
+          String(isEditing ? formData.bankCode : bankDetails.accountNo)
+        );
+        handleFormChange(
+          "collectingAccountName",
+          String(isEditing ? formData.collectingAccountName : bankDetails.name)
+        );
+        handleFormChange(
+          "bankCode",
+          String(isEditing ? formData.bankCode : bankDetails.bankCode)
+        );
+        handleFormChange(
+          "bankBranchCode",
+          String(isEditing ? formData.bankBranchCode : bankDetails.bankBranch)
+        );
+        handleFormChange(
+          "swiftCode",
+          String(isEditing ? formData.swiftCode : bankDetails.swiftCode)
+        );
       }
     }
   }
@@ -1005,7 +1075,7 @@ export default function OperationalAdvanceForm({
   return (
     <div className="container-fluid d-flex flex-column">
       <div className="row flex-grow-1 gx-1">
-        <div className="col-md-8">
+        <div className="col-md-9">
           {currentStep === 1 ? (
             <OperationalHeaderStep
               formData={formData}
@@ -1022,10 +1092,11 @@ export default function OperationalAdvanceForm({
               onCancel={handlePrev}
               currency={formData?.currencyCode}
               buttonsArray={getConditionButtons}
+              advanceTpe={formData.imprestType}
             />
           )}
         </div>
-        <div className="col-md-4">
+        <div className="col-md-3">
           <VerticalProgressCard
             advance={
               isValidStatus(formData.status)

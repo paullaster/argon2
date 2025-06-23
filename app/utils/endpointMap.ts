@@ -10,8 +10,8 @@ export const endpointMap = {
   unitsOfMeasure: "/api/v2.0/unitsOfMeasure",
   dimensionSpeedKeys: "/api/KineticTechnology/Amber/v1.0/dimensionSpeedKeyApi",
   projects: "/api/kinetics/timeSheet/v1.0/projects",
-  approvalEntries: "/api/Kinetics/VOYAGER/v1.0/approvalEntries",
-  approvalEntry: "/api/kinetics/voyager/v1.0/approvalEntriesReport",
+  approvalEntries: "/api/Kinetics/voyager/v1.0/approvalEntries",
+  approvalEntriesReport: "/api/kinetics/voyager/v1.0/approvalEntriesReport",
   approvalAttachments: "/api/kinetics/voyager/v1.0/documentAttachments",
   paymentMethods: "/api/KineticTechnology/Payroll/v2.0/paymentMethod",
   banks: "/api/KineticTechnology/PayRoll/v2.0/banks",
@@ -77,13 +77,16 @@ export const endpointMap = {
   requisitionLines: "/api/kinetics/requisition/v1.0/requisitionLines",
   requisitionAttachments: "/api/kinetics/requisition/v1.0/attachments",
   sendRequisitionForApproval: "/ODataV4/Requisition_SendApprovalRequest",
-  cancelRequisitionApprovalRequest: "/ODataV4/Requisition_CancelApprovalRequest",
+  cancelRequisitionApprovalRequest:
+    "/ODataV4/Requisition_CancelApprovalRequest",
   profileAttachments: "/api/kinetics/enigma/v1.0/documentAttachments",
   profileCertifications: "/api/kinetics/enigma/v1.0/profileCertifications",
-  documentAttachmentTypeCodes: "/api/kinetics/adminTravel/v1.0/documentAttachmentTypeCodes",
+  documentAttachmentTypeCodes:
+    "/api/kinetics/adminTravel/v1.0/documentAttachmentTypeCodes",
   nonResidentOnboarding: "/api/kinetics/adminTravel/v1.0/nonResidentOnboarding",
   getForm25: "/ODataV4/TravelManager_getForm25",
   getForm28: "/ODataV4/TravelManager_getForm28",
+  cashHours: "/api/Kinetics/employeeMgmt/v1.0/cashHours",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

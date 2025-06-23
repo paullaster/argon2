@@ -47,6 +47,9 @@ const initialState = {
         imprestStatus: "",
         status: "",
         relatedDocNo: "",
+        operationCenter: "",
+        costCenter: "",
+        project: "",
     } satisfies FormData,
     expenses: [] as ExpenseItem[],
     advanceCounts: {
@@ -275,22 +278,26 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
 
     const handleFetchingSetup = useCallback(async () => {
         await fetchSetups([
-            'imprestTypes',
             'currencies',
             'globalCurrencies',
+            'missionTypes',
+            'countries',
+            'dimensions',
             {
                 paymentMethods: {
                     filters: {
                         isImprest: true,
                     }
                 }
+            },
+            {
+                imprestTypes: {
+                    filters: {
+                        documentType: "Imprest"
+                    }
+                }
             }
-        ]).catch((err) => {
-            Swal.fire({
-                title: "Error Fetching setups!",
-                text: "Please try again later. " + err.message,
-            });
-        });
+        ], true);
     }, [fetchSetups]);
     const fetchLineSetup = useCallback(async () => {
         Promise.all([

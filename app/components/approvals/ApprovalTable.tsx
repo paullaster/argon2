@@ -1,292 +1,201 @@
 "use client";
 
-import { useEffect, useState, useMemo, useCallback, useReducer } from "react";
+import { useState, useReducer } from "react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { getResource } from "../../lib/api/http";
 import ApprovalDetailsModal from "../../components/approvals/ApprovalDetailsModal";
-import ApprovalStatsCard from "../../components/approvals/StatsCard";
 import Swal from "sweetalert2";
-import { Approval, ApprovalDocs } from "../../types/approval";
+import { ApprovalEntry, ApprovalDocs } from "../../types/approvalEntry";
+import { formatDate } from "@/app/utils/dateFormats";
 
+// ======== Constants and Types ========
 interface ApprovalDataTableProps {
-    employeeNo?: string;
+  data: ApprovalEntry[];
+  loading: boolean;
+  onRefresh?: () => void;
 }
 
-interface ApprovalReducerAction {
-    type: string
-    payload: Array<Record<string, any>>
-}
+type ApprovalReducerAction =
+  | { type: "MERGE_DOCS"; payload: ApprovalDocs[] }
+  | { type: "CLEAR_DOCS" };
 
-export const approvalDocumentsReducer = (state: ApprovalDocs[], action: ApprovalReducerAction) => {
-    if (!action.payload && action.type !== 'CLEAR_DOCS') return;
-    switch (action.type) {
-        case 'MERGE_DOCS': {
-            return [
-                ...state,
-                ...action.payload,
-            ];
-        }
-        case 'CLEAR_DOCS':
-            return [];
-        default:
-            return state;
-    }
-}
+const BADGE_CLASSES = {
+  Open: "badge bg-info-subtle text-info",
+  Approved: "badge bg-success-subtle text-success",
+  Rejected: "badge bg-danger-subtle text-danger",
+};
+
+const ICON_CLASSES = {
+  Open: "fas fa-folder-open me-1",
+  Approved: "fas fa-check-circle me-1",
+  Rejected: "fas fa-times-circle me-1",
+};
 
 const initialState: ApprovalDocs[] = [];
 
+// ======== Reducer ========
+const approvalDocumentsReducer = (
+  state: ApprovalDocs[],
+  action: ApprovalReducerAction
+) => {
+  switch (action.type) {
+    case "MERGE_DOCS":
+      return [...state, ...action.payload];
+    case "CLEAR_DOCS":
+      return [];
+    default:
+      return state;
+  }
+};
+
+// ======== Main Component ========
 export default function ApprovalDataTable({
-    employeeNo,
+  data,
+  loading,
+  onRefresh,
 }: ApprovalDataTableProps) {
-    const [data, setData] = useState<Approval[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [search] = useState("");
-    const [allApprovalDocuments, dispatch] = useReducer(approvalDocumentsReducer, initialState);
-    const [currentDocument, setCurrentDocument] = useState(0)
+  // State management
+  const [opening, setOpening] = useState(false);
+  const [allApprovalDocuments, dispatch] = useReducer(
+    approvalDocumentsReducer,
+    initialState
+  );
+  const [currentDocument, setCurrentDocument] = useState(0);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedEntry, setSelectedEntry] = useState<ApprovalEntry>();
 
-    const [showModal, setShowModal] = useState(false);
+  const fetchApprovalAttachments = async (approval: ApprovalEntry) => {
+    const approvalAttachment = await getResource("approvalAttachments", {
+      params: {
+        filters: {
+          no: approval.documentNo,
+        },
+      },
+    });
+    return approvalAttachment.value;
+  };
 
-    const fetchApprovals = useCallback(async () => {
-        if (!employeeNo) return;
-        setLoading(true);
-        try {
-            const res = await getResource('approvalEntries', {
-                params: {
-                    filters: {
-                        status: "Open",
-                        approverID: employeeNo
-                    }
-                }
-            })
+  // Event handlers
+  const handleShowDetails = async (approval: ApprovalEntry) => {
+    setShowModal(true);
+    setOpening(true);
+    setSelectedEntry(approval);
 
-            const advanceData = res.value;
-            const sorted = [...advanceData].sort(
-                (a, b) =>
-                    new Date(b.dateTimeSentForApproval).getTime() -
-                    new Date(a.dateTimeSentForApproval).getTime()
-            );
-            setData(sorted);
-        } catch (err) {
-            console.error("❌ Failed to fetch advances:", err);
-        } finally {
-            setLoading(false);
-        }
-    }, [employeeNo]);
+    try {
+      const approvalDocument = await getResource("approvalEntriesReport", {
+        params: {
+          filters: {
+            entryNo: approval.entryNo,
+          },
+        },
+      });
 
-    const documentNavigationHandler = (index: number) => {
-        setCurrentDocument((prev) => prev + index)
+      if (approvalDocument.error) {
+        throw new Error("Error fetching approval document");
+      }
+
+      dispatch({ type: "MERGE_DOCS", payload: approvalDocument?.value });
+      let attachments = await fetchApprovalAttachments(approval);
+
+      if (!Array.isArray(attachments)) attachments = [attachments];
+      const processedAttachments = attachments.map((item) => ({
+        ...item,
+        pdfAttachment: item.base64Attachment,
+      }));
+
+      dispatch({ type: "MERGE_DOCS", payload: processedAttachments });
+    } catch (error: any) {
+      Swal.fire("Error", error.message, "error");
+      setShowModal(false);
+    } finally {
+      setOpening(false);
     }
+  };
 
-
-    async function fetchApprovalAttactments(approval: Approval) {
-        const approvalAttachment = await getResource('approvalAttachments', {
-            params: {
-                filters: {
-                    no: approval.documentNo,
-                }
-            }
-        })
-
-        return approvalAttachment.value;
+  const handleModalToggle = (value: boolean) => {
+    if (!value) {
+      dispatch({ type: "CLEAR_DOCS" });
+      setCurrentDocument(0);
     }
+    setShowModal(value);
+  };
 
-    const fetchApprovalDetails = async (approval: Approval) => {
-        setShowModal(true)
-        setLoading(true);
-        const approvalDocument = await getResource('approvalEntry', {
-            params: {
-                filters: {
-                    entryNo: approval.entryNo
-                }
-            }
-        })
+  const documentNavigationHandler = (index: number) => {
+    setCurrentDocument((prev) => prev + index);
+  };
 
-        setLoading(false);
-        if (approvalDocument.error) {
-            setShowModal(false);
-            Swal.fire("Error", "Error fetching approval document", "error");
-            return
-        }
+  const columns = [
+    {
+      name: "Document No",
+      selector: (row: ApprovalEntry) => row.documentNo,
+      sortable: true,
+      style: { minWidth: "150px" },
+    },
+    {
+      name: "Submitted By",
+      selector: (row) => row.sendByName,
+      sortable: true,
+      style: { minWidth: "180px" },
+    },
+    {
+      name: "Status",
+      selector: (row) => row.status,
+      sortable: true,
+      style: { minWidth: "160px" },
+      cell: (row: ApprovalEntry) => (
+        <span className={BADGE_CLASSES[row.status]}>
+          <i className={ICON_CLASSES[row.status]} /> {row.status}
+        </span>
+      ),
+    },
+    {
+      name: "Due Date",
+      selector: (row) => row.dueDate,
+      sortable: true,
+      style: { minWidth: "160px" },
+      cell: (row: ApprovalEntry) => <span>{formatDate(row.dueDate)}</span>,
+    },
+    {
+      name: "Actions",
+      style: { minWidth: "100px" },
+      cell: (row: ApprovalEntry) => (
+        <button
+          className="text-success border-0 bg-transparent"
+          title="View"
+          onClick={() => handleShowDetails(row)}
+        >
+          <i className="las la-eye fs-18" />
+        </button>
+      ),
+      ignoreRowClick: true,
+    },
+  ];
 
-        dispatch({ type: 'MERGE_DOCS', payload: approvalDocument?.value });
-        let res = await fetchApprovalAttactments(approval);
+  // Render
+  return (
+    <>
+      <div className="card h-100 p-2">
+        <SkeletonDataTable
+          title="Approval Requests"
+          columns={columns}
+          data={loading ? [] : data}
+          searchPlaceholder="Search by Document No"
+          loading={loading}
+        />
 
-        if (!Array.isArray(res)) res = [res];
-        res = res.map(function (item: Record<string, any>) {
-            item.pdfAttachment = item.base64Attachment;
-            return item;
-        })
-        dispatch({ type: "MERGE_DOCS", payload: res })
-    }
-
-    const groupAndCountBy = <T extends Record<string, any>>(
-        array: T[],
-        key: keyof T
-    ): Record<string, { count: number; items: T[] }> => {
-        return array.reduce((acc, item) => {
-            const groupKey = item[key] as string;
-            if (!acc[groupKey]) {
-                acc[groupKey] = { count: 0, items: [] };
-            }
-            acc[groupKey].count += 1;
-            acc[groupKey].items.push(item);
-            return acc;
-        }, {} as Record<string, { count: number; items: T[] }>);
-    };
-
-    const grouped = groupAndCountBy(data, 'approveForType');
-
-    const columns = [
-        {
-            name: "Document No",
-            sortable: true,
-            style: { minWidth: "140px" },
-            cell: (row: Approval) => (
-                <span className="text-dark"
-                >
-                    {row.documentNo}
-                </span>
-            ),
-        },
-        {
-            name: "Submitted By",
-            selector: (row: Approval) => row.sendByName,
-            sortable: true,
-            grow: 2,
-            cell: (row: Approval) => (
-                <span>{row.sendByName}</span>
-            ),
-        },
-        {
-            name: "Status",
-            selector: (row: Approval) => row.status,
-            sortable: true,
-            grow: 1,
-            style: { minWidth: "160px" },
-            cell: (row: Approval) => {
-                const badgeMap = {
-                    Open: "badge bg-info-subtle text-info",
-                    Released: "badge bg-success-subtle text-success",
-                    "Pending Approval": "badge bg-warning-subtle text-warning",
-                };
-                const iconMap = {
-                    Open: "fas fa-folder-open me-1",
-                    Released: "fas fa-check-circle me-1",
-                    "Pending Approval": "fas fa-clock me-1",
-                };
-                return (
-                    <span className={badgeMap[row.status]}>
-                        <i className={iconMap[row.status]} /> {row.status}
-                    </span>
-                );
-            },
-        },
-        {
-            name: "dueDate",
-            selector: (row: Approval) => row.dueDate,
-            sortable: true,
-            grow: 1.2,
-            cell: (row: Approval) => (
-                <span>
-                    {row.dueDate ?? ""}
-                </span>
-            ),
-        },
-        {
-            name: "Actions",
-            cell: (row: Approval) => (
-                <div className="d-flex gap-2">
-                    <button
-                        className="text-success border-0 bg-transparent"
-                        title="View"
-                        onClick={() => fetchApprovalDetails(row)}
-                    >
-                        <i className="las la-eye fs-18" />
-                    </button>
-                </div>
-            ),
-            ignoreRowClick: true,
-            style: { minWidth: "100px" },
-        },
-    ];
-
-
-    useEffect(() => {
-        fetchApprovals();
-    }, [fetchApprovals]);
-
-    const filteredData = useMemo(() => {
-        return data.filter((item) => {
-            const matchesSearch =
-                item.sendByName.toLowerCase().includes(search.toLowerCase());
-            // const itemDate = new Date(item.dueDate);
-            return (
-                matchesSearch
-            );
-        });
-    }, [search, data]);
-
-    const handleModalToggle = (value: boolean) => {
-        if (!value) {
-            dispatch({ type: 'CLEAR_DOCS', payload: [] }); // Clear docs on modal close
-            setCurrentDocument(0); // Reset navigation index
-        }
-        setShowModal(value);
-    };
-
-    useEffect(() => {
-
-    }, [currentDocument]);
-
-    return (
-        <>
-            <div className="card quick-actions-card w-100">
-                <div className="card-body">
-                    {/* Header */}
-                    <div className="row align-items-center mb-3">
-                        <div className="col">
-                            <h5 className="card-title mb-0 d-flex align-items-center">
-                                <i className="iconoir-coins text-primary me-2"></i>
-                                Approvals Summary
-                            </h5>
-                        </div>
-                    </div>
-
-                    {/* Cards */}
-                    <div className="row gx-1">
-                        <div className="col-lg-12">
-                            <div className="row g-1">
-                                {Object.entries(grouped).map(([groupKey, groupData]) => (
-                                    <ApprovalStatsCard key={groupKey} header={groupKey} headerCount={groupData?.count} />
-                                ))}
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
-            <div className="card h-100 p-2">
-                <ApprovalDetailsModal showModal={showModal}
-                    setShowModal={handleModalToggle}
-                    loading={loading}
-                    currentDocument={currentDocument}
-                    documentNavigationHandler={documentNavigationHandler}
-                    onActionCompleted={fetchApprovals}
-                    allApprovalDocuments={allApprovalDocuments}>
-                    <div></div>
-                </ApprovalDetailsModal>
-                <SkeletonDataTable
-                    title="Approval Requests"
-                    columns={columns}
-                    data={loading ? [] : filteredData}
-                    searchPlaceholder="Search by Document Number"
-                    loading={loading}
-                />
-
-
-            </div>
-        </>
-    );
+        <ApprovalDetailsModal
+          showModal={showModal}
+          setShowModal={handleModalToggle}
+          loading={opening}
+          currentDocument={currentDocument}
+          entry={selectedEntry}
+          documentNavigationHandler={documentNavigationHandler}
+          onActionCompleted={onRefresh}
+          allApprovalDocuments={allApprovalDocuments}
+        >
+          <></>
+        </ApprovalDetailsModal>
+      </div>
+    </>
+  );
 }

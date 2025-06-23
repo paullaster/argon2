@@ -24,9 +24,9 @@ export default function AdvanceStatsCard({ employee }: Props) {
   const router = useRouter();
 
   useEffect(() => {
-    const fetchAdvances = async () => {
-      if (!employee?.number) return;
+    if (!employee?.number) return; // Skip until employee number is present
 
+    const fetchAdvances = async () => {
       try {
         const res = await fetch(
           `/api/bc/advances/salary/requests?employeeNo=${employee.number}`
@@ -42,7 +42,7 @@ export default function AdvanceStatsCard({ employee }: Props) {
     };
 
     fetchAdvances();
-  }, [employee]);
+  }, [employee?.number]);
 
   const statusCount = (status: string) =>
     advances.filter((a) => a.status === status).length;
@@ -73,8 +73,9 @@ export default function AdvanceStatsCard({ employee }: Props) {
 
     return (
       <div
-        className={`card shadow-none border mb-3 card-hover position-relative overflow-hidden ${isDisabled ? "opacity-50" : ""
-          }`}
+        className={`card shadow-none border mb-3 card-hover position-relative overflow-hidden ${
+          isDisabled ? "opacity-50" : ""
+        }`}
         onClick={() => !isDisabled && handleCardClick(statusKey)}
         style={{
           cursor: isDisabled ? "not-allowed" : "pointer",

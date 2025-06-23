@@ -2,6 +2,7 @@ import SkeletonDataTable from "../tables/SkeletonDataTable";
 import {Advance} from "../../types/advance";
 import {Eye} from "lucide-react";
 import {useRouter} from "next/navigation";
+import { formatCurrency } from "@/app/utils/helpers";
 
 interface TravelAdvanceGLTableProps {
     advances: Record<string, any>[];
@@ -24,8 +25,7 @@ const TravelAdvanceGLTable: React.FC<TravelAdvanceGLTableProps> = ({ advances, l
         {
             name: "Amount",
             selector: (row: Advance) =>
-                `${row.currencyCode || "KES"
-                } ${row.amount.toLocaleString()}`,
+                `${formatCurrency(row.amount, row.currencyCode)}`,
             sortable: true, },
         { name: "Actions",
             cell: (row: Advance) => (

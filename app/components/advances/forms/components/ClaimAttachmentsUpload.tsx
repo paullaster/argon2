@@ -39,7 +39,6 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
   uploadedFiles,
   setUploadedFiles,
 }) => {
-  const [dragOver, setDragOver] = useState(false);
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [showFullList, setShowFullList] = useState(false);
   const isEditable = canEdit && (!status || status.toLowerCase() === "open");
@@ -319,8 +318,6 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
           )}
         </div>
       )}
-
-      {/* Enhanced Drop Zone (only when dragging) */}
       {isDragActive && isEditable && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
@@ -329,7 +326,6 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
             zIndex: 9999,
             backdropFilter: "blur(2px)",
           }}
-          onDragLeave={() => setDragOver(false)}
         >
           <div className="text-center bg-white p-4 rounded shadow">
             <UploadCloud size={48} className="text-primary mb-2" />

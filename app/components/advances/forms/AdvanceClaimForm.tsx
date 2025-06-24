@@ -12,16 +12,12 @@ import ClaimLinesForm from "./Claim/ClaimLinesForm";
 import "./Claim/AdvanceClaimForm.css";
 import ApprovalProgressCard from "./ApprovalProgressCard";
 import {
-  FileText,
-  List,
   Check,
   ArrowRight,
   ArrowLeft,
-  Edit,
   Send,
   X,
   AlertTriangle,
-  CheckCircle,
   Loader,
 } from "lucide-react";
 import { useMySetups } from "@/app/context/SetupContext";
@@ -160,10 +156,6 @@ export default function AdvanceClaimForm({
     ""
   ).toLowerCase();
   const isEditable = !currentStatus || currentStatus === "open";
-
-  const hasUploadedFiles = uploadedFiles.length > 0;
-  const canEditAttachments = currentStatus === "open" || !currentStatus;
-  const shouldShowAttachments = canEditAttachments || hasUploadedFiles;
 
   const isEditingExistingClaim =
     existingClaim && existingClaim.status?.toLowerCase() === "open";
@@ -503,13 +495,6 @@ export default function AdvanceClaimForm({
     } finally {
       setLinesLoading(false);
     }
-  };
-
-  const handleStepClick = (step: number) => {
-    if (step === 2 && !claimHeader?.no && !existingClaim?.no) {
-      return;
-    }
-    setCurrentStep(step);
   };
 
   return (

@@ -18,6 +18,7 @@ const iniatialLoaderState = {
   loading: false,
   message: "Please wait a minute...",
   actions: {
+    /* eslint-disable @typescript-eslint/no-unused-vars */
     dispatcher: (option: ActionType): void => {},
   },
 };

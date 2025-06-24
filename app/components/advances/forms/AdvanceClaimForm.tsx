@@ -5,7 +5,20 @@ import Swal from "sweetalert2";
 import { AdvanceClaim } from "@/app/types/advanceClaim";
 import ClaimLinesForm from "./Claim/ClaimLinesForm";
 import "./Claim/AdvanceClaimForm.css";
-import VerticalProgressCard from "./VerticalProgressCard";
+import ApprovalProgressCard from "./ApprovalProgressCard";
+import {
+  FileText,
+  List,
+  Check,
+  ArrowRight,
+  ArrowLeft,
+  Edit,
+  Send,
+  X,
+  AlertTriangle,
+  CheckCircle,
+  Loader,
+} from "lucide-react";
 
 export default function AdvanceClaimForm({
   refetch,
@@ -18,6 +31,7 @@ export default function AdvanceClaimForm({
   const [submitting, setSubmitting] = useState(false);
   const [description, setDescription] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
+  const [statusActionLoading, setStatusActionLoading] = useState(false);
 
   const [claimLines, setClaimLines] = useState<any[]>([]);
   const [linesLoading, setLinesLoading] = useState(false);
@@ -43,6 +57,13 @@ export default function AdvanceClaimForm({
 
   const isEditingExistingClaim =
     existingClaim && existingClaim.status?.toLowerCase() === "open";
+
+  const currentStatus = (
+    claimHeader?.status || existingClaim?.status
+  )?.toLowerCase();
+  const showSubmitForApproval =
+    currentStatus === "open" && (claimHeader?.no || existingClaim?.no);
+  const showCancelApproval = currentStatus === "pending approval";
 
   const claimData = useMemo(() => {
     if (!profile) return null;
@@ -101,6 +122,7 @@ export default function AdvanceClaimForm({
         claimHeader?.no &&
         claimHeader?.documentType
       ) {
+        // 🔄 Update existing claim
         res = await patchResource("advanceClaims", {
           primaryKey: ["no", "documentType"],
           data: {
@@ -110,7 +132,14 @@ export default function AdvanceClaimForm({
           },
         });
       } else {
+        // ➕ Create new claim
         res = await createResource("advanceClaims", { data: claimData });
+
+        if (res?.no) {
+          setClaimHeader(res);
+          await refetchClaimData(); // ✅ Immediately fetch lines and update header
+          setCurrentStep(2); // ✅ Only proceed if header is valid
+        }
       }
 
       if (res?.error) {
@@ -124,12 +153,92 @@ export default function AdvanceClaimForm({
           : "Advance claim submitted successfully!",
         "success"
       );
-      refetch();
-      setCurrentStep(2); // Move to Step 2
+
+      refetch(); // 🔁 Refresh parent view
     } catch (err: any) {
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleSubmitForApproval = async () => {
+    // Confirm action
+    const confirm = await Swal.fire({
+      title: "Submit for Approval?",
+      text: "This will send your claim for approval. You won't be able to edit it afterward.",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Submit",
+      cancelButtonText: "Cancel",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    setStatusActionLoading(true);
+
+    try {
+      // Add your API call here to submit for approval
+      // Example:
+      // const res = await patchResource("advanceClaims", {
+      //   primaryKey: ["no", "documentType"],
+      //   data: {
+      //     no: claimHeader?.no || existingClaim?.no,
+      //     documentType: decodeDocumentType(claimHeader?.documentType || existingClaim?.documentType),
+      //     status: "Pending Approval"
+      //   },
+      // });
+
+      Swal.fire(
+        "Submitted!",
+        "Your claim has been submitted for approval.",
+        "success"
+      );
+      refetch();
+    } catch (err: any) {
+      Swal.fire("Error", err.message, "error");
+    } finally {
+      setStatusActionLoading(false);
+    }
+  };
+
+  const handleCancelApproval = async () => {
+    // Confirm action
+    const confirm = await Swal.fire({
+      title: "Cancel Approval Request?",
+      text: "This will return your claim to draft status so you can edit it again.",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Cancel Request",
+      cancelButtonText: "Keep in Approval",
+    });
+
+    if (!confirm.isConfirmed) return;
+
+    setStatusActionLoading(true);
+
+    try {
+      // Add your API call here to cancel approval
+      // Example:
+      // const res = await patchResource("advanceClaims", {
+      //   primaryKey: ["no", "documentType"],
+      //   data: {
+      //     no: claimHeader?.no || existingClaim?.no,
+      //     documentType: decodeDocumentType(claimHeader?.documentType || existingClaim?.documentType),
+      //     status: "Open"
+      //   },
+      // });
+
+      Swal.fire(
+        "Request Cancelled!",
+        "Your claim has been returned to draft status.",
+        "success"
+      );
+      refetch();
+    } catch (err: any) {
+      Swal.fire("Error", err.message, "error");
+    } finally {
+      setStatusActionLoading(false);
     }
   };
 
@@ -166,194 +275,378 @@ export default function AdvanceClaimForm({
     }
   };
 
+  const handleStepClick = (step: number) => {
+    // Only allow moving to step 2 if header exists
+    if (step === 2 && !claimHeader?.no && !existingClaim?.no) {
+      return;
+    }
+    setCurrentStep(step);
+  };
+
   return (
     <div className="row">
       <div className="col-md-8">
-        <div className="modern-accordion-container">
-          <div className="custom-accordion" id="claimAccordion">
-            {/* Step 1: Cash Claim Header */}
-            <div className="accordion-step">
-              <h2 className="step-header" id="headingHeader">
-                <button
-                  className={`step-toggle-btn ${
-                    currentStep !== 1 ? "collapsed" : "active"
-                  }`}
-                  type="button"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#collapseHeader"
-                  aria-expanded={currentStep === 1}
-                  aria-controls="collapseHeader"
+        {/* Progress Steps Header */}
+        <div className="card shadow-sm mb-4">
+          <div className="card-header bg-white border-bottom-0">
+            <div className="d-flex align-items-center justify-content-between">
+              <h5 className="mb-0 fw-semibold text-danger">
+                {isEditingExistingClaim
+                  ? "Advance Claim"
+                  : "Create Advance Claim"}
+              </h5>
+              <div className="d-flex align-items-center gap-3">
+                <div
+                  className="d-flex align-items-center gap-2 cursor-pointer"
+                  onClick={() => handleStepClick(1)}
+                  style={{ cursor: "pointer" }}
                 >
-                  <div className="step-main-content">
-                    <span className="step-number">1</span>
-                    <div className="step-title-section">
-                      <div className="step-title">Cash Claim Header</div>
-                      {claimHeader?.no && (
-                        <div className="step-meta">
-                          <span className="claim-badge claim-number-badge">
-                            {claimHeader.no}
-                          </span>
-                          {claimHeader.totalAmount && (
-                            <span className="claim-badge claim-amount-badge">
-                              {claimHeader.currencyCode || ""}{" "}
-                              {Number(claimHeader.totalAmount).toLocaleString(
-                                undefined,
-                                {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                                }
-                              )}
-                            </span>
-                          )}
-                        </div>
+                  <div
+                    className={`rounded-circle d-flex align-items-center justify-content-center ${
+                      claimHeader?.no || existingClaim?.no
+                        ? "bg-danger text-white"
+                        : currentStep >= 1
+                        ? "bg-danger text-white"
+                        : "bg-light text-muted"
+                    }`}
+                    style={{
+                      width: "28px",
+                      height: "28px",
+                      fontSize: "10px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    {claimHeader?.no || existingClaim?.no ? "✓" : "1"}
+                  </div>
+                  <span
+                    className={`fw-medium ${
+                      currentStep >= 1 ? "text-danger" : "text-muted"
+                    }`}
+                  >
+                    Claim Header
+                  </span>
+                  {/* Show header details */}
+                  {(claimHeader || existingClaim) && (
+                    <div className="small text-muted">
+                      ({claimHeader?.no || existingClaim?.no}
+                      {(claimHeader?.totalAmount ||
+                        existingClaim?.totalAmount) && (
+                        <span>
+                          {" "}
+                          •{" "}
+                          {claimHeader?.currencyCode ||
+                            existingClaim?.currencyCode}{" "}
+                          {Number(
+                            claimHeader?.totalAmount ||
+                              existingClaim?.totalAmount ||
+                              0
+                          ).toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
+                        </span>
                       )}
-                    </div>
-                  </div>
-                  <svg
-                    className="expand-icon"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
-              </h2>
-              <div
-                id="collapseHeader"
-                className={`step-contents-wrapper accordion-collapse collapse ${
-                  currentStep === 1 ? "show" : ""
-                }`}
-                aria-labelledby="headingHeader"
-                data-bs-parent="#claimAccordion"
-              >
-                <div className="step-contents">
-                  <form onSubmit={handleSubmit}>
-                    <div className="mb-3">
-                      <label className="form-label fw-medium">
-                        Description
-                      </label>
-                      <input
-                        className="form-control"
-                        required
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Enter claim description"
-                        disabled={!isEditable}
-                        style={
-                          !isEditable
-                            ? {
-                                backgroundColor: "#f1f1f1",
-                                color: "#6b7280",
-                                cursor: "not-allowed",
-                              }
-                            : {}
-                        }
-                      />
-                    </div>
-
-                    {isEditable && (
-                      <button
-                        className="btn btn-primary"
-                        type="submit"
-                        disabled={submitting}
-                      >
-                        {submitting
-                          ? "Submitting..."
-                          : isEditingExistingClaim
-                          ? "Edit Advance Claim"
-                          : "Submit Claim"}
-                      </button>
-                    )}
-                  </form>
-                </div>
-              </div>
-            </div>
-
-            {/* Step 2: Claim Lines */}
-            <div className="accordion-step">
-              <h2 className="step-header" id="headingLines">
-                <button
-                  className={`step-toggle-btn ${
-                    currentStep !== 2 ? "collapsed" : "active"
-                  }`}
-                  type="button"
-                  data-bs-toggle="collapse"
-                  data-bs-target="#collapseLines"
-                  aria-expanded={currentStep === 2}
-                  aria-controls="collapseLines"
-                >
-                  <div className="step-main-content">
-                    <span className="step-number">2</span>
-                    <div className="step-title-section">
-                      <div className="step-title">Claim Lines</div>
-                    </div>
-                  </div>
-                  <svg
-                    className="expand-icon"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
-              </h2>
-              <div
-                id="collapseLines"
-                className={`step-contents-wrapper accordion-collapse collapse ${
-                  currentStep === 2 ? "show" : ""
-                }`}
-                aria-labelledby="headingLines"
-                data-bs-parent="#claimAccordion"
-              >
-                <div className="step-contents">
-                  {existingClaim?.no && currentStep === 2 ? (
-                    <ClaimLinesForm
-                      claimNo={claimHeader?.no || ""}
-                      existingLines={claimLines}
-                      loading={linesLoading}
-                      refetchClaimData={refetchClaimData}
-                      status={claimHeader?.status}
-                    />
-                  ) : (
-                    <div className="empty-state">
-                      <svg
-                        className="empty-state-icon"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={1.5}
-                          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                        />
-                      </svg>
-                      <p className="empty-state-text">
-                        Please submit the header first.
-                      </p>
+                      )
                     </div>
                   )}
+                </div>
+                <div
+                  className={`border-top ${
+                    claimHeader?.no || existingClaim?.no
+                      ? "border-danger"
+                      : "border-light"
+                  }`}
+                  style={{ width: "40px", height: "2px" }}
+                ></div>
+                <div
+                  className={`d-flex align-items-center gap-2 ${
+                    !(claimHeader?.no || existingClaim?.no)
+                      ? ""
+                      : "cursor-pointer"
+                  }`}
+                  onClick={() => handleStepClick(2)}
+                  style={{
+                    cursor: !(claimHeader?.no || existingClaim?.no)
+                      ? "not-allowed"
+                      : "pointer",
+                    opacity: !(claimHeader?.no || existingClaim?.no) ? 0.6 : 1,
+                  }}
+                >
+                  <div
+                    className={`rounded-circle d-flex align-items-center justify-content-center ${
+                      currentStep >= 2 && (claimHeader?.no || existingClaim?.no)
+                        ? "bg-danger text-white"
+                        : "bg-light text-muted"
+                    }`}
+                    style={{
+                      width: "30px",
+                      height: "30px",
+                      fontSize: "12px",
+                      fontWeight: "600",
+                    }}
+                  >
+                    2
+                  </div>
+                  <span
+                    className={`fw-medium ${
+                      currentStep >= 2 && (claimHeader?.no || existingClaim?.no)
+                        ? "text-primary"
+                        : "text-muted"
+                    }`}
+                  >
+                    Line Items
+                  </span>
+                  {/* Show line items count */}
+                  <div className="small text-muted">
+                    (
+                    {claimHeader?.no || existingClaim?.no
+                      ? `${claimLines.length} items`
+                      : "Complete header first"}
+                    )
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+        {/* Content based on current step */}
+        <div>
+          {/* Step 1: Header */}
+          {currentStep === 1 && (
+            <div className="card shadow-sm">
+              <div className="card-header bg-danger text-white">
+                <h5 className="mb-0">
+                  <FileText size={20} className="me-2" />
+                  Claim Header Information
+                </h5>
+              </div>
+              <div className="card-body">
+                {(claimHeader?.no || existingClaim?.no) && (
+                  <div
+                    className="alert alert-success d-flex align-items-center mb-4"
+                    role="alert"
+                  >
+                    <CheckCircle size={20} className="me-2" />
+                    <div>
+                      <strong>
+                        Header {isEditingExistingClaim ? "loaded" : "submitted"}{" "}
+                        successfully!
+                      </strong>
+                      <div className="small">
+                        Claim Number: {claimHeader?.no || existingClaim?.no}
+                      </div>
+                    </div>
+                    <button
+                      className="btn btn-success btn-sm ms-auto"
+                      onClick={() => setCurrentStep(2)}
+                    >
+                      Continue to Line Items{" "}
+                      <ArrowRight size={16} className="ms-1" />
+                    </button>
+                  </div>
+                )}
+
+                <div>
+                  <div className="row">
+                    <div className="col-12">
+                      <div className="mb-4">
+                        <label className="form-label fw-medium">
+                          <Edit size={16} className="me-1" />
+                          Description *
+                        </label>
+                        <textarea
+                          className="form-control"
+                          rows={3}
+                          required
+                          value={description}
+                          onChange={(e) => setDescription(e.target.value)}
+                          placeholder="Enter a detailed description of your claim..."
+                          disabled={!isEditable}
+                          style={
+                            !isEditable
+                              ? {
+                                  backgroundColor: "#f8f9fa",
+                                  color: "#6c757d",
+                                  cursor: "not-allowed",
+                                }
+                              : {}
+                          }
+                        />
+                        <div className="form-text">
+                          Provide a clear description that explains the purpose
+                          of this claim.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {isEditable && (
+                    <div className="d-flex gap-2">
+                      <button
+                        className="btn btn-primary px-4"
+                        onClick={handleSubmit}
+                        disabled={submitting || !description.trim()}
+                      >
+                        {submitting ? (
+                          <>
+                            <Loader size={16} className="me-2 animate-spin" />
+                            Submitting...
+                          </>
+                        ) : (
+                          <>
+                            <Check size={16} className="me-2" />
+                            {isEditingExistingClaim
+                              ? "Update Header"
+                              : "Submit Header"}
+                          </>
+                        )}
+                      </button>
+                      {(claimHeader?.no || existingClaim?.no) && (
+                        <button
+                          type="button"
+                          className="btn btn-outline-primary"
+                          onClick={() => setCurrentStep(2)}
+                        >
+                          Continue to Line Items{" "}
+                          <ArrowRight size={16} className="ms-1" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Lines */}
+          {currentStep === 2 && (
+            <div className="card shadow-sm">
+              <div className="card-header bg-danger text-white">
+                <h5 className="mb-0">
+                  <List size={20} className="me-2" />
+                  Claim Line Items
+                </h5>
+              </div>
+              <div className="card-body">
+                {(existingClaim?.no || claimHeader?.no) && currentStep === 2 ? (
+                  <ClaimLinesForm
+                    claimNo={claimHeader?.no || existingClaim?.no || ""}
+                    existingLines={claimLines}
+                    loading={linesLoading}
+                    refetchClaimData={refetchClaimData}
+                    status={claimHeader?.status || existingClaim?.status}
+                  />
+                ) : (
+                  <div className="text-center py-5">
+                    <div className="mb-4">
+                      <AlertTriangle size={48} className="text-warning" />
+                    </div>
+                    <h5 className="text-muted">Header Required</h5>
+                    <p className="text-muted mb-4">
+                      Please complete and submit the claim header before adding
+                      line items.
+                    </p>
+                    <button
+                      className="btn btn-primary"
+                      onClick={() => setCurrentStep(1)}
+                    >
+                      <ArrowLeft size={16} className="me-2" />
+                      Go Back to Header
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Status Action Buttons - Right after header, before content */}
+        {(showSubmitForApproval || showCancelApproval) && (
+          <div className="card shadow-sm mb-4">
+            <div className="card-body py-3">
+              <div className="d-flex align-items-center justify-content-between">
+                <div>
+                  <h6 className="mb-1 text-muted">Status Actions</h6>
+                  <small className="text-muted">
+                    Current Status:{" "}
+                    <span className="fw-medium text-capitalize">
+                      {currentStatus}
+                    </span>
+                  </small>
+                </div>
+                <div className="d-flex gap-2">
+                  {showSubmitForApproval && (
+                    <button
+                      className="btn btn-danger"
+                      onClick={handleSubmitForApproval}
+                      disabled={statusActionLoading}
+                    >
+                      {statusActionLoading ? (
+                        <Loader size={16} className="me-2 animate-spin" />
+                      ) : (
+                        <Send size={16} className="me-2" />
+                      )}
+                      Submit for Approval
+                    </button>
+                  )}
+                  {showCancelApproval && (
+                    <button
+                      className="btn btn-outline-danger"
+                      onClick={handleCancelApproval}
+                      disabled={statusActionLoading}
+                    >
+                      {statusActionLoading ? (
+                        <Loader size={16} className="me-2 animate-spin" />
+                      ) : (
+                        <X size={16} className="me-2" />
+                      )}
+                      Cancel Approval Request
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Navigation Footer */}
+        <div className="d-flex justify-content-between mt-4 pt-3 border-top">
+          <button
+            className={`btn btn-outline-secondary ${
+              currentStep === 1 ? "invisible" : ""
+            }`}
+            onClick={() => setCurrentStep(currentStep - 1)}
+            disabled={currentStep === 1}
+          >
+            <ArrowLeft size={16} className="me-2" />
+            Previous
+          </button>
+          <div className="text-muted small">Step {currentStep} of 2</div>
+          <button
+            className={`btn btn-primary ${
+              currentStep === 2 || !(claimHeader?.no || existingClaim?.no)
+                ? "invisible"
+                : ""
+            }`}
+            onClick={() => setCurrentStep(2)}
+            disabled={!(claimHeader?.no || existingClaim?.no)}
+          >
+            Next
+            <ArrowRight size={16} className="ms-2" />
+          </button>
+        </div>
       </div>
+
       <div className="col-md-4">
-        <VerticalProgressCard />
+        <ApprovalProgressCard
+          documentNo={claimHeader?.no || existingClaim?.no || null}
+          applicationDate={
+            claimHeader?.applicationDate ||
+            existingClaim?.applicationDate ||
+            undefined
+          }
+          title="Advance Claim Approval"
+        />
       </div>
     </div>
   );

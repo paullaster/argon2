@@ -1,6 +1,6 @@
 "use client";
 
-import { JSX, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import Select from "react-select";
 import { useMySetups } from "@/app/context/SetupContext";
@@ -9,8 +9,8 @@ import {
   patchResource,
   deleteResource,
 } from "@/app/lib/api/http";
-import SkeletonDataTable from "@/app/components/tables/SkeletonDataTable";
-import { Pencil, Trash } from "lucide-react";
+import { Pencil, Trash, Plus, X, Check } from "lucide-react";
+
 interface ClaimLinesFormProps {
   claimNo: string;
   existingLines: any[];
@@ -18,14 +18,6 @@ interface ClaimLinesFormProps {
   refetchClaimData: () => void;
   status?: string;
 }
-
-type Column = {
-  name: string;
-  selector?: (row: any) => any;
-  cell?: (row: any) => JSX.Element | string;
-  sortable?: boolean;
-  style?: React.CSSProperties;
-};
 
 export default function ClaimLinesForm({
   claimNo,
@@ -37,11 +29,10 @@ export default function ClaimLinesForm({
   const [expenseCode, setExpenseCode] = useState<string | null>(null);
   const [amount, setAmount] = useState<number | string>("");
   const [lineDescription, setLineDescription] = useState("");
-  const [attachment, setAttachment] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [isFileLoading, setIsFileLoading] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [editingLineId, setEditingLineId] = useState<string | null>(null);
   const isEditable = !status || status.toLowerCase() === "open";
-  const [editingLine, setEditingLine] = useState<any | null>(null);
 
   const { expenseCodes, fetchSetups } = useMySetups();
 
@@ -53,48 +44,26 @@ export default function ClaimLinesForm({
     fetchSetups(["expenseCodes"]);
   }, [fetchSetups]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsFileLoading(true);
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64 = reader.result?.toString().split(",")[1];
-      setAttachment(base64 || null);
-      setIsFileLoading(false);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent, editingLine?: any) => {
+    e?.preventDefault();
 
     if (!expenseCode || !amount) {
       return Swal.fire("Missing Info", "Fill all required fields", "warning");
-    }
-
-    if (isFileLoading) {
-      return Swal.fire("Please wait", "File is still uploading...", "info");
     }
 
     setSubmitting(true);
 
     try {
       let res;
-      let documentType = editingLine?.documentType;
-
       const basePayload = {
         documentNo: claimNo,
         expenseCode,
         amount: Number(amount),
         description: lineDescription || "",
-        base64Attachment: attachment || "",
       };
 
       if (editingLine?.lineNo) {
-        // 🛠 PATCH existing line
+        // Update existing line
         res = await patchResource("advanceClaimsLines", {
           primaryKey: ["documentNo", "documentType", "lineNo"],
           data: {
@@ -104,12 +73,8 @@ export default function ClaimLinesForm({
           },
         });
       } else {
-        // ➕ POST new line
+        // Create new line
         res = await createResource("advanceClaimsLines", { data: basePayload });
-
-        if (res?.documentType) {
-          documentType = res.documentType; // capture documentType from response
-        }
       }
 
       if (res?.error) throw new Error(res.error.message || "Unknown error");
@@ -123,11 +88,7 @@ export default function ClaimLinesForm({
       );
 
       // Reset form
-      setExpenseCode(null);
-      setAmount("");
-      setLineDescription("");
-      setAttachment(null);
-      setEditingLine(null);
+      resetForm();
       refetchClaimData();
     } catch (err: any) {
       Swal.fire("Error", err.message, "error");
@@ -136,19 +97,20 @@ export default function ClaimLinesForm({
     }
   };
 
-  const expenseOptions = expenseCodes.map((code) => ({
-    value: code.code,
-    label: code.description,
-  }));
+  const resetForm = () => {
+    setExpenseCode(null);
+    setAmount("");
+    setLineDescription("");
+    setShowAddForm(false);
+    setEditingLineId(null);
+  };
 
-  useEffect(() => {
-    if (editingLine) {
-      setExpenseCode(editingLine.expenseCode || null);
-      setAmount(editingLine.amount || "");
-      setLineDescription(editingLine.description || "");
-      setAttachment(editingLine.base64Attachment || null);
-    }
-  }, [editingLine]);
+  const startEdit = (line: any) => {
+    setExpenseCode(line.expenseCode || null);
+    setAmount(line.amount || "");
+    setLineDescription(line.description || "");
+    setEditingLineId(line.lineNo);
+  };
 
   const handleDelete = async (row: any) => {
     const confirm = await Swal.fire({
@@ -180,135 +142,273 @@ export default function ClaimLinesForm({
     }
   };
 
-  const columns = useMemo((): Column[] => {
-    const baseColumns: Column[] = [
-      {
-        name: "Expense Code",
-        selector: (row: any) => row.expenseCode || "-",
-        sortable: true,
-      },
-      {
-        name: "Amount",
-        selector: (row: any) =>
-          Number(row.amount).toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          }),
-        sortable: true,
-        style: { textAlign: "right" },
-      },
-      {
-        name: "Description",
-        selector: (row: any) => row.description || "-",
-        sortable: false,
-      },
-      {
-        name: "Attachment",
-        cell: (row: any) =>
-          row.base64Attachment ? (
-            <span className="text-success d-block text-center">✓</span>
-          ) : (
-            <span className="text-muted d-block text-center">—</span>
-          ),
-        sortable: false,
-      },
-    ];
-    if (isEditable) {
-      baseColumns.push({
-        name: "Actions",
-        cell: (row: any) => (
-          <div className="d-flex gap-2">
-            <button
-              className="btn btn-sm btn-light text-primary"
-              onClick={() => setEditingLine(row)}
-              title="Edit"
-            >
-              <Pencil size={16} />
-            </button>
-            <button
-              className="btn btn-sm btn-light text-danger"
-              onClick={() => handleDelete(row)}
-              title="Delete"
-            >
-              <Trash size={16} />
-            </button>
-          </div>
-        ),
-        sortable: false,
-        style: { minWidth: "100px" },
-      });
-    }
+  const expenseOptions = expenseCodes.map((code) => ({
+    value: code.code,
+    label: code.description,
+  }));
 
-    return baseColumns;
-  }, [isEditable]);
+  const getExpenseCodeLabel = (code: string) => {
+    const found = expenseCodes.find((exp) => exp.code === code);
+    return found ? found.description : code;
+  };
+
+  const totalAmount = existingLines.reduce(
+    (sum, line) => sum + (Number(line.amount) || 0),
+    0
+  );
+
+  if (loading) {
+    return (
+      <div className="text-center py-4">
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+        <p className="mt-2 text-muted">Loading claim lines...</p>
+      </div>
+    );
+  }
 
   return (
     <div>
+      {/* Summary Card */}
+      <div className="card bg-light mb-3">
+        <div className="card-body py-2">
+          <div className="row align-items-center">
+            <div className="col-sm-6">
+              <small className="text-muted">Total Lines:</small>
+              <span className="fw-bold ms-2">{existingLines.length}</span>
+            </div>
+            <div className="col-sm-6 text-sm-end">
+              <small className="text-muted">Total Amount:</small>
+              <span className="fw-bold ms-2 text-success">
+                {totalAmount.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Add New Line Button/Form */}
       {isEditable && (
-        <form onSubmit={handleSubmit}>
-          <div className="row mb-3">
-            <div className="col-md-6 mb-2 mb-md-0">
-              <label className="form-label">Expense Code</label>
-              <Select
-                options={expenseOptions}
-                value={expenseOptions.find((opt) => opt.value === expenseCode)}
-                onChange={(selected) => setExpenseCode(selected?.value || null)}
-                isClearable
-                placeholder="Search or select expense code"
-              />
+        <div className="mb-3">
+          {!showAddForm ? (
+            <button
+              className="btn btn-outline-danger btn-sm w-100"
+              onClick={() => setShowAddForm(true)}
+            >
+              <Plus size={16} className="me-1" />
+              Add New Line Item
+            </button>
+          ) : (
+            <div className="card border-danger">
+              <div className="card-header bg-danger text-white py-2">
+                <div className="d-flex justify-content-between align-items-center">
+                  <small className="fw-medium">Add New Line Item</small>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-light text-white d-flex align-items-center"
+                    onClick={resetForm}
+                    title="Close"
+                  >
+                    <X size={16} className="me-1 text-white" />
+                    Close
+                  </button>
+                </div>
+              </div>
+              <div className="card-body py-3">
+                <form onSubmit={handleSubmit}>
+                  <div className="row g-2 mb-2">
+                    <div className="col-md-6">
+                      <Select
+                        options={expenseOptions}
+                        value={expenseOptions.find(
+                          (opt) => opt.value === expenseCode
+                        )}
+                        onChange={(selected) =>
+                          setExpenseCode(selected?.value || null)
+                        }
+                        isClearable
+                        placeholder="Select expense code"
+                        className="text-sm"
+                      />
+                    </div>
+                    <div className="col-md-6">
+                      <input
+                        type="number"
+                        className="form-control "
+                        required
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        placeholder="Amount"
+                      />
+                    </div>
+                  </div>
+                  <div className="mb-2">
+                    <input
+                      type="text"
+                      className="form-control "
+                      value={lineDescription}
+                      onChange={(e) => setLineDescription(e.target.value)}
+                      placeholder="Description (optional)"
+                    />
+                  </div>
+                  <button
+                    className="btn btn-success btn-sm d-flex align-items-center"
+                    type="submit"
+                    disabled={submitting || !expenseCode || !amount}
+                  >
+                    <Check size={16} className="me-1" />
+                    {submitting ? "Adding..." : "Add Line"}
+                  </button>
+                </form>
+              </div>
             </div>
-            <div className="col-md-6">
-              <label className="form-label">Amount</label>
-              <input
-                type="number"
-                className="form-control"
-                required
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="Enter amount"
-              />
-            </div>
-          </div>
-
-          <div className="mb-3">
-            <label className="form-label">Description</label>
-            <input
-              type="text"
-              className="form-control"
-              value={lineDescription}
-              onChange={(e) => setLineDescription(e.target.value)}
-              placeholder="Optional line description"
-            />
-          </div>
-
-          <div className="mb-3">
-            <label className="form-label">Attachment (optional)</label>
-            <input
-              type="file"
-              accept="image/*,.pdf"
-              className="form-control"
-              onChange={handleFileChange}
-            />
-          </div>
-
-          <button
-            className="btn btn-success"
-            type="submit"
-            disabled={submitting || isFileLoading}
-          >
-            {submitting ? "Saving..." : "Add Claim Line"}
-          </button>
-        </form>
+          )}
+        </div>
       )}
 
-      <div className="mt-4">
-        <SkeletonDataTable
-          title="Claim Lines"
-          columns={columns}
-          data={existingLines}
-          loading={loading}
-          searchPlaceholder="Search claim lines..."
-        />
+      {/* Existing Lines - Compact Cards */}
+      <div className="mt-3">
+        {existingLines.length === 0 ? (
+          <div className="text-center py-4 text-muted">
+            <Plus size={32} className="mb-2 opacity-50" />
+            <p className="mb-0">No line items added yet</p>
+            <small>Click "Add New Line Item" to get started</small>
+          </div>
+        ) : (
+          <div className="row g-2">
+            {existingLines.map((line, index) => (
+              <div key={line.lineNo || index} className="col-12">
+                {editingLineId === line.lineNo ? (
+                  // Editing Mode
+                  <div className="card border-warning">
+                    <div className="card-header bg-warning text-dark py-2">
+                      <div className="d-flex justify-content-between align-items-center">
+                        <small className="fw-medium">Edit Line Item</small>
+                        <button
+                          className="btn btn-sm btn-outline-dark"
+                          onClick={resetForm}
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="card-body py-3">
+                      <form onSubmit={(e) => handleSubmit(e, line)}>
+                        <div className="row g-2 mb-2">
+                          <div className="col-md-6">
+                            <Select
+                              options={expenseOptions}
+                              value={expenseOptions.find(
+                                (opt) => opt.value === expenseCode
+                              )}
+                              onChange={(selected) =>
+                                setExpenseCode(selected?.value || null)
+                              }
+                              isClearable
+                              placeholder="Select expense code"
+                            />
+                          </div>
+                          <div className="col-md-6">
+                            <input
+                              type="number"
+                              className="form-control "
+                              required
+                              value={amount}
+                              onChange={(e) => setAmount(e.target.value)}
+                              placeholder="Amount"
+                            />
+                          </div>
+                        </div>
+                        <div className="mb-2">
+                          <input
+                            type="text"
+                            className="form-control "
+                            value={lineDescription}
+                            onChange={(e) => setLineDescription(e.target.value)}
+                            placeholder="Description (optional)"
+                          />
+                        </div>
+                        <div className="d-flex gap-2">
+                          <button
+                            className="btn btn-warning btn-sm d-flex align-items-center"
+                            type="submit"
+                          >
+                            <Check size={16} className="me-1" />
+                            {submitting ? "Updating..." : "Update"}
+                          </button>
+
+                          <button
+                            className="btn btn-outline-secondary btn-sm d-flex align-items-center"
+                            type="button"
+                            onClick={resetForm}
+                          >
+                            <X size={16} className="me-1" />
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                ) : (
+                  // Display Mode
+                  <div className="card">
+                    <div className="card-body py-2">
+                      <div className="row align-items-center">
+                        <div className="col-md-4">
+                          <div className="fw-medium text-primary">
+                            {getExpenseCodeLabel(line.expenseCode)}
+                          </div>
+                          <small className="text-muted">
+                            {line.expenseCode}
+                          </small>
+                        </div>
+                        <div className="col-md-3">
+                          <div className="fw-bold text-end">
+                            {Number(line.amount).toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </div>
+                        </div>
+                        <div className="col-md-3">
+                          <div className="text-muted small">
+                            {line.description || "-"}
+                          </div>
+                        </div>
+                        {isEditable && (
+                          <div className="col-md-2 text-end">
+                            <div className="d-flex gap-2 justify-content-end">
+                              <button
+                                className="btn btn-sm btn-light text-primary border-0 rounded-circle d-flex align-items-center justify-content-center"
+                                onClick={() => startEdit(line)}
+                                title="Edit line"
+                                style={{ width: "32px", height: "32px" }}
+                              >
+                                <Pencil size={14} />
+                              </button>
+                              <button
+                                className="btn btn-sm btn-light text-danger border-0 rounded-circle d-flex align-items-center justify-content-center"
+                                onClick={() => handleDelete(line)}
+                                title="Delete line"
+                                style={{ width: "32px", height: "32px" }}
+                              >
+                                <Trash size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -206,17 +206,26 @@ export default function RequestCards() {
     setIsLoading(true);
     try {
       const res = await fetch(
-        `/api/bc/advances/salary/requests?employeeNo=${session?.user?.profile?.no}`
+        `/api/bc/advances/salary/requests?employeeNo=${session.user.profile.no}`
       );
       const json = await res.json();
+
+      console.log("📦 Raw Response JSON:", json);
+
       const data = json?.data?.value || [];
+
+      console.log("📊 Extracted Advances Data:", data);
+
       const pending = data.filter(
         (a: any) => a.status === "Pending Approval"
       ).length;
       const released = data.filter((a: any) => a.status === "Released").length;
+
+      console.log("🔢 Counts — Pending:", pending, "Released:", released);
+
       setMetrics({ pending, released });
     } catch (err) {
-      console.error("\u274C Failed to fetch advances:", err);
+      console.error("❌ Failed to fetch advances:", err);
     } finally {
       setIsLoading(false);
     }
@@ -295,7 +304,17 @@ export default function RequestCards() {
                       ) : showAdvanceCounts ? (
                         metrics?.pending ?? "--"
                       ) : (
-                        <Eye size={18} />
+                        <button
+                          type="button"
+                          className="btn btn-link p-0 border-0"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowAdvanceCounts(true);
+                            fetchAdvances();
+                          }}
+                        >
+                          <Eye size={18} />
+                        </button>
                       )}
                     </h5>
                   </div>
@@ -307,9 +326,19 @@ export default function RequestCards() {
                       {isLoading ? (
                         <Skeleton width={30} />
                       ) : showAdvanceCounts ? (
-                        metrics?.pending ?? "--"
+                        metrics?.released ?? "--"
                       ) : (
-                        <Eye size={18} />
+                        <button
+                          type="button"
+                          className="btn btn-link p-0 border-0"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowAdvanceCounts(true);
+                            fetchAdvances();
+                          }}
+                        >
+                          <Eye size={18} />
+                        </button>
                       )}
                     </h5>
                   </div>

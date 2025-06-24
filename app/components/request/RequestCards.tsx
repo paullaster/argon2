@@ -136,7 +136,6 @@ export default function RequestCards() {
       "datatype"
     ) as AdvanceTypeKey;
     dataType = dataType.split(':')[0] as AdvanceTypeKey;
-    const q = dataType.split(':')[1]
     switch (dataType) {
       case "Salary": {
         setAdvanceType(dataType);

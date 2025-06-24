@@ -245,7 +245,7 @@ const AdvanceContext = createContext<AdvanceState | undefined>(undefined);
 
 
 export const AdvanceContextProvider = ({ children }: { children: ReactNode }) => {
-    const { fetchSetups, OC, DEPARTMENTS, PROJECT } = useMySetups();
+    const { fetchSetups, OC, DEPARTMENTS, PROJECT, cashHours } = useMySetups();
     const [advance, dispatcher] = useReducer(AdvanceReducer, initialState);
     const { data: session } = useSession();
     const { actions } = usePageLoader();
@@ -300,6 +300,7 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             'countries',
             'dimensions',
             'currencies',
+            'cashHours',
             {
                 paymentMethods: {
                     filters: {

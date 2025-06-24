@@ -1,6 +1,6 @@
 "use client";
 
-import React, {useEffect, useState} from "react";
+import React, { useState} from "react";
 import "./SalaryAdvanceForm.css";
 import VerticalProgressCard from "./VerticalProgressCard";
 import OperationalHeaderStep from "./Operational/OperationalHeaderStep";
@@ -16,7 +16,7 @@ import {
   findObjectFromArray,
   removeNullAndUndefinedFromObject,
   removeObjectProps,
-  safeTypechecker, suggestImprestType,
+  safeTypechecker,
   // suggestImprestType,
 } from "../../../utils/helpers";
 import { useMySetups } from "../../../context/SetupContext";
@@ -39,14 +39,11 @@ import {
 import { useAdvance } from "../../../context/AdvanceContext";
 import { ArrowDown, Check, RefreshCw, Undo2, XCircle } from "lucide-react";
 import { usePageLoader } from "../../../context/PageLoaderContext";
-import {useSearchParams} from "next/navigation";
 
 interface ValidateLine {
   expenseRequestOption?: Array<Record<string, any>>;
   patchBatchRequestOptions?: Array<Record<string, any>>;
 }
-
-const assumedImprestTypes = ["OPERATION", "TRAVEL"];
 
 export default function OperationalAdvanceForm({
   closeModalHandler,

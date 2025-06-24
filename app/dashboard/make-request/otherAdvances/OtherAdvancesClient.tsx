@@ -19,15 +19,13 @@ import { useAdvance } from "../../../context/AdvanceContext";
 import AdvanceSettlement from "../../../components/advances/forms/AdvanceSettlement";
 import { usePageLoader } from "../../../context/PageLoaderContext";
 import { useSearchParams } from "next/navigation";
-import {findObjectFromArray, suggestImprestType} from "../../../utils/helpers";
+import {findObjectFromArray} from "../../../utils/helpers";
 import {useSession} from "next-auth/react";
 
 const ReusableSalaryAdvanceTabs = dynamic(
   () => import("../../../components/tables/ReusableSalaryAdvanceTabs"),
   { ssr: false }
 );
-
-const assumedImprestTypes = ["OPERATION", "TRAVEL"];
 
 type Placement = "right" | "top" | "bottom" | "left";
 

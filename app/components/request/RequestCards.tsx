@@ -19,6 +19,7 @@ import { AdvanceType } from "../../types/advance";
 import { useSidebarContext } from "../../context/SidebarContext";
 import "../../dashboard/DashboardClient.css";
 import { useMySetups } from "@/app/context/SetupContext";
+import { FormData } from "../../types/advance";
 
 type AdvanceTypeKey = "Salary" | "Other" | null;
 type RequestType = "Advance" | "Expense" | "Requisition" | null;
@@ -68,27 +69,27 @@ export default function RequestCards() {
     status: "",
     operationCenter:
       session?.user?.profile?.[
-        `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+      `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
       ],
     costCenter:
       session?.user?.profile?.[
-        `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+      `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
       ],
     project:
       session?.user?.profile?.[
-        `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+      `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
       ],
     [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]:
       session?.user?.profile?.[
-        `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+      `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
       ],
     [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]:
       session?.user?.profile?.[
-        `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+      `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
       ],
     [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]:
       session?.user?.profile?.[
-        `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+      `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
       ],
   };
 
@@ -96,6 +97,7 @@ export default function RequestCards() {
     dispatcher,
     handleFetchingSetup,
     fetchAdvances: otherAdvances,
+    triggerImprestModal,
   } = actions;
   const { isCollapsed } = useSidebarContext();
 
@@ -141,16 +143,8 @@ export default function RequestCards() {
         break;
       }
       case "Other": {
-        await handleFetchingSetup();
-        dispatcher({
-          type: "OPEN_EXISTING_ADVANCE",
-          payload: DEFAULT_FORM_DATA,
-        });
-
-        dispatcher({
-          type: "ADVANCE_CREATION_STATUSES",
-          payload: { isNew: true, isEditing: false, setForView: false },
-        });
+        // await handleFetchingSetup();
+        await triggerImprestModal(DEFAULT_FORM_DATA as unknown as FormData);
         setAdvanceType(dataType);
         setShowNewDropdown(false);
         handleOpenModal("Advance");
@@ -251,22 +245,24 @@ export default function RequestCards() {
     return () => window.removeEventListener("resize", checkWidth);
   }, []);
 
+  useEffect(() => {
+    const sync = async () => await handleFetchingSetup();
+    sync();
+  }, []);
   return (
     <>
       <div
-        className={`row g-3 ${
-          isUltraWideScreen
-            ? "row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4"
-            : isCollapsed
+        className={`row g-3 ${isUltraWideScreen
+          ? "row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4"
+          : isCollapsed
             ? "row-cols-1 row-cols-md-2 row-cols-lg-4"
             : "row-cols-1 row-cols-md-2 row-cols-lg-3"
-        }`}
+          }`}
       >
         <div className="col">
           <div
-            className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
-              activeIndex === 0 ? "active" : ""
-            }`}
+            className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${activeIndex === 0 ? "active" : ""
+              }`}
             onClick={(e) => {
               const target = e.target as HTMLElement;
               if (
@@ -429,9 +425,8 @@ export default function RequestCards() {
         </div>
         <div className="col">
           <div
-            className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
-              activeIndex === 1 ? "active" : ""
-            }`}
+            className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${activeIndex === 1 ? "active" : ""
+              }`}
             onClick={(e) => {
               const target = e.target as HTMLElement;
               if (
@@ -530,8 +525,8 @@ export default function RequestCards() {
           requestType === "Expense"
             ? "Record Expense"
             : requestType === "Requisition"
-            ? "New Requisition"
-            : `Request ${captions[advanceType]} Advance`
+              ? "New Requisition"
+              : `Request ${captions[advanceType]} Advance`
         }
         size="xxl"
         titleIcon={<PlusCircle size={18} className="text-white" />}

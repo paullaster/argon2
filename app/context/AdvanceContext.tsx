@@ -19,12 +19,21 @@ const initialState = {
             key: 'Salary',
             route: 'advances',
             disabled: false,
+            query: 'salary',
         },
         {
-            title: 'Other Advance',
+            title: 'Operational Advance',
             key: 'Other',
             route: 'otherAdvances',
             disabled: false,
+            query: "",
+        },
+        {
+            title: 'Travel Advance',
+            key: 'Other',
+            route: 'otherAdvances',
+            disabled: false,
+            query: "",
         },
     ] satisfies AdvanceType[],
     formData: {

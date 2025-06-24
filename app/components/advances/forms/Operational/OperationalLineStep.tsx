@@ -127,7 +127,7 @@ export default function OperationalLineStep({
                               onExpenseChange(idx, "unitCost", Number(e.target.value));
                             }
                           }}
-                          placeholder="Enter Amount (max 200)"
+                          placeholder="Enter Amount"
                           disabled={!isEditable || exp.expenseCode === "PERDIEM"}
                           style={
                             !isEditable || exp.expenseCode === "PERDIEM"

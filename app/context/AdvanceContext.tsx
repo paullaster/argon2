@@ -287,11 +287,10 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             },
         });
         await fetchSetups([
-            'currencies',
-            'globalCurrencies',
             'missionTypes',
             'countries',
             'dimensions',
+            'currencies',
             {
                 paymentMethods: {
                     filters: {
@@ -310,7 +309,6 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
                 employeeBanks: {
                     filters: {
                         employee: session.user?.profile?.no,
-                        default: true,
                     },
                 },
             },

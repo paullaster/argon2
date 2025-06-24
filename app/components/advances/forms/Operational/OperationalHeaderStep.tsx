@@ -23,7 +23,7 @@ export default function OperationalHeaderStep({
     banks,
     bankBranches,
     paymentMethods,
-    globalCurrencies,
+    currencies,
     PROJECT,
     DEPARTMENTS,
     OC,
@@ -279,7 +279,7 @@ export default function OperationalHeaderStep({
           <div className="badge text-dark fs-6">
             Total Advance:{" "}
             {(findObjectFromArray(
-              globalCurrencies,
+              currencies,
               "code",
               formData?.currencyCode
             )?.description as string) || "KES"}
@@ -357,10 +357,10 @@ export default function OperationalHeaderStep({
                 disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus) || findObjectFromArray(paymentMethods, 'code', formData.paymentMethod)?.type === 'Mpesa'}
               >
                 <option defaultValue="KES"> Kenya Shillings </option>
-                {globalCurrencies.map((currency: Record<string, any>) => {
+                {currencies.filter((c: Record<string, any>) => c.isGlobalCurrency).map((currency: Record<string, any>) => {
                   return (
                     <option value={currency.code} key={currency.code}>
-                      {currency.displayName}
+                      {currency.description}
                     </option>
                   );
                 })}

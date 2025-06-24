@@ -1045,7 +1045,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                       {claimOverspent === "Yes" && (
                         <div className="col-md-6">
                           <label className="form-label fw-medium">
-                            Give the money to:
+                            Recipient
                           </label>
                           <Select
                             value={
@@ -1120,7 +1120,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                     <div className="row g-3 mt-2">
                       <div className="col-md-6">
                         <label className="form-label fw-medium">
-                          Payment method:
+                          Payment method
                         </label>
                         <select
                           className="form-select"

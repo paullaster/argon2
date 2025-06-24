@@ -303,6 +303,7 @@ export default function OperationalHeaderStep({
                 disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
               >
                 <option defaultValue={formData?.imprestType}>{findObjectFromArray(imprestTypes, "code", formData?.imprestType)?.description as string || ""}</option>
+
                 {imprestTypes.map((type: Record<string, any>) => {
                   return (
                     <option value={type.code} key={type.code}>

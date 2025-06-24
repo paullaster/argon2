@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import { createResource, getResource, patchResource } from "@/app/lib/api/http";
+import {
+  createResource,
+  getResource,
+  patchResource,
+  codeUnit,
+} from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { AdvanceClaim } from "@/app/types/advanceClaim";
 import ClaimLinesForm from "./Claim/ClaimLinesForm";
@@ -19,6 +24,10 @@ import {
   CheckCircle,
   Loader,
 } from "lucide-react";
+import { useMySetups } from "@/app/context/SetupContext";
+import MpesaDetails from "./components/MpesaDetails";
+import BankDetails from "./components/BankDetails";
+import CashDetails from "./components/CashDetails";
 
 export default function AdvanceClaimForm({
   refetch,
@@ -28,18 +37,63 @@ export default function AdvanceClaimForm({
   existingClaim?: AdvanceClaim | null;
 }) {
   const { data: session } = useSession();
+  const profile = session?.user?.profile;
   const [submitting, setSubmitting] = useState(false);
   const [description, setDescription] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
   const [statusActionLoading, setStatusActionLoading] = useState(false);
-
   const [claimLines, setClaimLines] = useState<any[]>([]);
   const [linesLoading, setLinesLoading] = useState(false);
   const [claimHeader, setClaimHeader] = useState<AdvanceClaim | null>(
     existingClaim || null
   );
 
-  const profile = session?.user?.profile;
+  const [currencyCode, setCurrencyCode] = useState("KES");
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const {
+    paymentMethods,
+    currencies,
+    banks,
+    bankBranches,
+    cashHours: cashHourOptions,
+    fetchSetups,
+    employeeBanks,
+  } = useMySetups();
+
+  const [accountNo, setAccountNo] = useState("");
+  const [bank, setBank] = useState("");
+  const [branch, setBranch] = useState("");
+  const [chequeName, setChequeName] = useState("");
+  const [swiftCode, setSwiftCode] = useState("");
+  const [collectionDate, setCollectionDate] = useState("");
+  const [cashHour, setCashHour] = useState("");
+  const selectedMethod = paymentMethods.find((pm) => pm.code === paymentMethod);
+  const [filteredEmployeeBanks, setFilteredEmployeeBanks] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchSetups([
+      "currencies",
+      { paymentMethods: { filters: { isAdvance: true } } },
+      "banks",
+      "bankBranches",
+      "cashHours",
+      {
+        employeeBanks: {
+          filters: {
+            employee: profile?.no,
+            currency: currencyCode === "KES" ? "" : currencyCode,
+          },
+        },
+      },
+    ]);
+  }, [fetchSetups, profile?.no, currencyCode]);
+
+  const [phone, setPhone] = useState(
+    profile?.phoneNo?.replace("+254", "") || ""
+  );
+  const [idNumber, setIdNumber] = useState(
+    profile?.identificationDocumentNo || ""
+  );
 
   function decodeDocumentType(value: string): string {
     return value.replace(/_x0020_/g, " ");
@@ -51,6 +105,60 @@ export default function AdvanceClaimForm({
       setCurrentStep(2);
     }
   }, [existingClaim]);
+  useEffect(() => {
+    const isKES = currencyCode === "KES";
+    const allowCash =
+      currencyCode === "KES" || currencyCode === "EUR" || currencyCode === "";
+
+    const validMethods = paymentMethods.filter((pm) => {
+      if (pm.type === "Mpesa" && !isKES) return false;
+      if (pm.type === "Cash" && !allowCash) return false;
+      return true;
+    });
+
+    const isCurrentMethodValid = validMethods.some(
+      (pm) => pm.code === paymentMethod
+    );
+
+    if (!isCurrentMethodValid) {
+      setPaymentMethod(validMethods[0]?.code || "");
+    }
+  }, [currencyCode, paymentMethods]);
+
+  useEffect(() => {
+    // If the currency is not KES, prevent MPESA
+    const selected = paymentMethods.find((pm) => pm.code === paymentMethod);
+    const isKES = currencyCode === "KES";
+
+    if (!isKES && selected?.type === "Mpesa") {
+      const fallback = paymentMethods.find((pm) => pm.type !== "Mpesa");
+      if (fallback) {
+        console.log(
+          "⚠️ Resetting payment method from MPESA to:",
+          fallback.code
+        );
+        setPaymentMethod(fallback.code);
+      }
+    }
+  }, [currencyCode, paymentMethod, paymentMethods]);
+
+  useEffect(() => {
+    if (!existingClaim) {
+      setCurrencyCode("KES");
+
+      const defaultPayment = paymentMethods.find(
+        (pm: any) => pm.type === "Mpesa"
+      );
+      if (defaultPayment) {
+        setPaymentMethod(defaultPayment.code);
+      }
+    } else {
+      if (existingClaim.currencyCode)
+        setCurrencyCode(existingClaim.currencyCode);
+      if (existingClaim.paymentMethod)
+        setPaymentMethod(existingClaim.paymentMethod);
+    }
+  }, [existingClaim, paymentMethods]);
 
   const isEditable =
     !existingClaim || existingClaim.status?.toLowerCase() === "open";
@@ -76,8 +184,36 @@ export default function AdvanceClaimForm({
       shortcutDimension3Code: profile.shortcutDimension3Code ?? "",
       shortcutDimension4Code: profile.shortcutDimension4Code ?? "",
       description,
+      currencyCode,
+      paymentMethod,
     };
-  }, [profile, description]);
+  }, [profile, description, currencyCode, paymentMethod]);
+
+  useEffect(() => {
+    const isBankPayment = selectedMethod?.type?.toLowerCase().includes("bank");
+
+    if (!isBankPayment) return;
+
+    const currencyFilter = currencyCode === "KES" ? "" : currencyCode;
+
+    const matchingBank = filteredEmployeeBanks.find(
+      (b: any) => (b.currency || "") === currencyFilter
+    );
+
+    if (matchingBank) {
+      setAccountNo(matchingBank.accountNo ?? "");
+      setBank(matchingBank.bankCode ?? "");
+      setBranch(matchingBank.bankBranch ?? "");
+      setChequeName(matchingBank.name ?? "");
+      setSwiftCode(matchingBank.swiftCode ?? "");
+    } else {
+      setAccountNo("");
+      setBank("");
+      setBranch("");
+      setChequeName("");
+      setSwiftCode("");
+    }
+  }, [filteredEmployeeBanks, currencyCode, selectedMethod]);
 
   useEffect(() => {
     const fetchLines = async () => {
@@ -108,13 +244,85 @@ export default function AdvanceClaimForm({
     }
   }, [existingClaim?.no, currentStep]);
 
+  const filteredBranches = useMemo(
+    () => bankBranches.filter((b: Record<string, any>) => b.mainBank === bank),
+    [bankBranches, bank]
+  );
+
+  useEffect(() => {
+    const isKES = currencyCode === "KES";
+    const allowCash =
+      currencyCode === "KES" || currencyCode === "EUR" || currencyCode === "";
+
+    const validMethods = paymentMethods.filter((pm) => {
+      if (pm.type === "Mpesa" && !isKES) return false;
+      if (pm.type === "Cash" && !allowCash) return false;
+      return true;
+    });
+
+    const stillValid = validMethods.some((pm) => pm.code === paymentMethod);
+
+    console.log("🔄 Currency changed:", currencyCode);
+    console.log(
+      "🔍 Valid methods:",
+      validMethods.map((m) => m.code)
+    );
+    console.log("✅ Still valid:", stillValid);
+
+    if (!stillValid) {
+      setPaymentMethod(validMethods[0]?.code || "");
+      console.log("⚠️ Reset payment method to:", validMethods[0]?.code || "");
+    }
+  }, [currencyCode, paymentMethods]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!claimData) return;
+    if (!profile) return;
 
     setSubmitting(true);
 
     try {
+      const baseData = {
+        employeeNo: profile.no ?? "",
+        employeeName: profile.fullName ?? "",
+        shortcutDimension1Code: profile.shortcutDimension1Code ?? "",
+        shortcutDimension2Code: profile.shortcutDimension2Code ?? "",
+        shortcutDimension3Code: profile.shortcutDimension3Code ?? "",
+        shortcutDimension4Code: profile.shortcutDimension4Code ?? "",
+        description,
+        currencyCode,
+        paymentMethod,
+      };
+
+      const selectedType = selectedMethod?.type;
+
+      if (selectedType === "Mpesa") {
+        Object.assign(baseData, {
+          mobilePhoneNo: `+254${phone}`,
+          idPassportNumber: idNumber,
+        });
+      }
+
+      if (selectedType?.includes("Bank")) {
+        Object.assign(baseData, {
+          accountNo,
+          bankCode: bank,
+          bankBranchCode: branch,
+          bankName: banks.find((b: any) => b.no === bank)?.name || "",
+          bankBranchName:
+            bankBranches.find((b: any) => b.branchNo === branch)?.name || "",
+          collectingAccountName: chequeName,
+          swiftCode,
+        });
+      }
+
+      if (selectedType === "Cash") {
+        Object.assign(baseData, {
+          collectionDate,
+          cashHours: cashHour,
+        });
+      }
+
       let res;
 
       if (
@@ -122,23 +330,21 @@ export default function AdvanceClaimForm({
         claimHeader?.no &&
         claimHeader?.documentType
       ) {
-        // 🔄 Update existing claim
         res = await patchResource("advanceClaims", {
           primaryKey: ["no", "documentType"],
           data: {
             no: claimHeader.no,
             documentType: decodeDocumentType(claimHeader.documentType),
-            description,
+            ...baseData,
           },
         });
       } else {
-        // ➕ Create new claim
-        res = await createResource("advanceClaims", { data: claimData });
+        res = await createResource("advanceClaims", { data: baseData });
 
         if (res?.no) {
           setClaimHeader(res);
-          await refetchClaimData(); // ✅ Immediately fetch lines and update header
-          setCurrentStep(2); // ✅ Only proceed if header is valid
+          await refetchClaimData();
+          setCurrentStep(2);
         }
       }
 
@@ -154,7 +360,7 @@ export default function AdvanceClaimForm({
         "success"
       );
 
-      refetch(); // 🔁 Refresh parent view
+      refetch();
     } catch (err: any) {
       Swal.fire("Error", err.message, "error");
     } finally {
@@ -162,8 +368,27 @@ export default function AdvanceClaimForm({
     }
   };
 
+  const fetchEmployeeBanks = async () => {
+    if (!profile?.no) return;
+
+    const currency = currencyCode === "KES" ? "" : currencyCode;
+
+    const res = await getResource("employeeBanks", {
+      params: {
+        $filter: `employee eq '${profile.no}' and currency eq '${currency}'`,
+      },
+    });
+
+    if (!res.error) {
+      setFilteredEmployeeBanks(res.value || []);
+    }
+  };
+
+  useEffect(() => {
+    fetchEmployeeBanks();
+  }, [currencyCode, profile?.no]);
+
   const handleSubmitForApproval = async () => {
-    // Confirm action
     const confirm = await Swal.fire({
       title: "Submit for Approval?",
       text: "This will send your claim for approval. You won't be able to edit it afterward.",
@@ -175,26 +400,30 @@ export default function AdvanceClaimForm({
 
     if (!confirm.isConfirmed) return;
 
+    const claimNo = claimHeader?.no || existingClaim?.no;
+    if (!claimNo) return;
+
     setStatusActionLoading(true);
 
     try {
-      // Add your API call here to submit for approval
-      // Example:
-      // const res = await patchResource("advanceClaims", {
-      //   primaryKey: ["no", "documentType"],
-      //   data: {
-      //     no: claimHeader?.no || existingClaim?.no,
-      //     documentType: decodeDocumentType(claimHeader?.documentType || existingClaim?.documentType),
-      //     status: "Pending Approval"
-      //   },
-      // });
+      const res = await codeUnit("cashClaimApprovals", {
+        data: {
+          headerNo: claimNo,
+        },
+      });
+
+      if (res.error || res.success === false) {
+        throw new Error(
+          res?.error?.message || "Failed to submit for approval."
+        );
+      }
 
       Swal.fire(
         "Submitted!",
         "Your claim has been submitted for approval.",
         "success"
       );
-      refetch();
+      await refetchClaimData();
     } catch (err: any) {
       Swal.fire("Error", err.message, "error");
     } finally {
@@ -203,7 +432,6 @@ export default function AdvanceClaimForm({
   };
 
   const handleCancelApproval = async () => {
-    // Confirm action
     const confirm = await Swal.fire({
       title: "Cancel Approval Request?",
       text: "This will return your claim to draft status so you can edit it again.",
@@ -215,26 +443,28 @@ export default function AdvanceClaimForm({
 
     if (!confirm.isConfirmed) return;
 
+    const claimNo = claimHeader?.no || existingClaim?.no;
+    if (!claimNo) return;
+
     setStatusActionLoading(true);
 
     try {
-      // Add your API call here to cancel approval
-      // Example:
-      // const res = await patchResource("advanceClaims", {
-      //   primaryKey: ["no", "documentType"],
-      //   data: {
-      //     no: claimHeader?.no || existingClaim?.no,
-      //     documentType: decodeDocumentType(claimHeader?.documentType || existingClaim?.documentType),
-      //     status: "Open"
-      //   },
-      // });
+      const res = await codeUnit("cancelCashClaimApprovals", {
+        data: {
+          headerNo: claimNo,
+        },
+      });
+
+      if (res.error || res.success === false) {
+        throw new Error(res?.error?.message || "Failed to cancel approval.");
+      }
 
       Swal.fire(
-        "Request Cancelled!",
+        "Cancelled!",
         "Your claim has been returned to draft status.",
         "success"
       );
-      refetch();
+      await refetchClaimData();
     } catch (err: any) {
       Swal.fire("Error", err.message, "error");
     } finally {
@@ -247,8 +477,6 @@ export default function AdvanceClaimForm({
 
     try {
       setLinesLoading(true);
-
-      // 🔁 Refetch updated header
       const claimRes = await getResource("advanceClaims", {
         params: {
           $filter: `no eq '${claimHeader.no}'`,
@@ -256,11 +484,9 @@ export default function AdvanceClaimForm({
       });
 
       if (claimRes?.value?.[0]) {
-        setClaimHeader(claimRes.value[0]); // ✅ Update local header
-        refetch(); // ✅ Refresh parent table summary
+        setClaimHeader(claimRes.value[0]);
+        refetch();
       }
-
-      // 🔁 Refetch claim lines
       const linesRes = await getResource("advanceClaimsLines", {
         params: {
           $filter: `documentNo eq '${claimHeader.no}'`,
@@ -276,7 +502,6 @@ export default function AdvanceClaimForm({
   };
 
   const handleStepClick = (step: number) => {
-    // Only allow moving to step 2 if header exists
     if (step === 2 && !claimHeader?.no && !existingClaim?.no) {
       return;
     }
@@ -448,6 +673,106 @@ export default function AdvanceClaimForm({
 
                 <div>
                   <div className="row">
+                    <div className="row mb-4">
+                      <div className="col-md-6">
+                        <label className="form-label fw-medium">
+                          Currency Code *
+                        </label>
+                        <select
+                          className="form-select"
+                          value={currencyCode}
+                          onChange={(e) => setCurrencyCode(e.target.value)}
+                          disabled={!isEditable}
+                          required
+                        >
+                          <option value="">-- Select Currency --</option>
+                          <option value="KES">Kenyan Shilling</option>
+                          {currencies
+                            .filter(
+                              (c: any) =>
+                                !c.isGlobalCurrency && c.code !== "KES"
+                            )
+                            .map((c: any) => (
+                              <option key={c.code} value={c.code}>
+                                {c.description}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                      <div className="col-md-6">
+                        <label className="form-label fw-medium">
+                          Payment Method *
+                        </label>
+                        <select
+                          className="form-select"
+                          value={paymentMethod}
+                          onChange={(e) => setPaymentMethod(e.target.value)}
+                          disabled={!isEditable}
+                          required
+                        >
+                          <option value="">-- Select Payment Method --</option>
+                          {paymentMethods
+                            .filter((pm: any) => {
+                              const isKES = currencyCode === "KES";
+                              const allowCash =
+                                currencyCode === "KES" ||
+                                currencyCode === "EUR" ||
+                                currencyCode === "";
+                              if (pm.type === "Mpesa" && !isKES) return false;
+                              if (pm.type === "Cash" && !allowCash)
+                                return false;
+                              return true;
+                            })
+                            .map((pm: any) => (
+                              <option key={pm.code} value={pm.code}>
+                                {pm.description}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {selectedMethod?.type === "Mpesa" && (
+                      <MpesaDetails
+                        phone={phone}
+                        setPhone={setPhone}
+                        idNumber={idNumber}
+                        setIdNumber={setIdNumber}
+                        isViewMode={!isEditable}
+                      />
+                    )}
+
+                    {selectedMethod?.type?.includes("Bank") && (
+                      <BankDetails
+                        accountNo={accountNo}
+                        setAccountNo={setAccountNo}
+                        bank={bank}
+                        setBank={setBank}
+                        branch={branch}
+                        setBranch={setBranch}
+                        chequeName={chequeName}
+                        setChequeName={setChequeName}
+                        swiftCode={swiftCode}
+                        setSwiftCode={setSwiftCode}
+                        paymentMethod={paymentMethod}
+                        banks={banks}
+                        filteredBranches={filteredBranches}
+                        isViewMode={!isEditable}
+                      />
+                    )}
+
+                    {selectedMethod?.type === "Cash" && (
+                      <CashDetails
+                        collectionDate={collectionDate}
+                        setCollectionDate={setCollectionDate}
+                        cashHour={cashHour}
+                        setCashHour={setCashHour}
+                        cashHourOptions={cashHourOptions}
+                        isViewMode={!isEditable}
+                        status={claimHeader?.status || existingClaim?.status}
+                      />
+                    )}
+
                     <div className="col-12">
                       <div className="mb-4">
                         <label className="form-label fw-medium">

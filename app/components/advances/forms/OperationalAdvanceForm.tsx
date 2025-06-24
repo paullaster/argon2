@@ -39,6 +39,7 @@ import {
 import { useAdvance } from "../../../context/AdvanceContext";
 import { ArrowDown, Check, RefreshCw, Undo2, XCircle } from "lucide-react";
 import { usePageLoader } from "../../../context/PageLoaderContext";
+import { useRouter } from 'next/navigation'
 
 interface ValidateLine {
   expenseRequestOption?: Array<Record<string, any>>;
@@ -67,6 +68,7 @@ export default function OperationalAdvanceForm({
   const { actions: loaderActions } = usePageLoader();
   const { dispatcher: loaderDispatcher } = loaderActions;
   const { data } = useSession();
+  const route = useRouter();
 
   function isValidStatus(status: any): status is SalaryAdvanceData["status"] {
     return [
@@ -88,6 +90,9 @@ export default function OperationalAdvanceForm({
     handleSettingPaymentMethodType(field, value);
     // handleSettingReletedTravelRequestControl(field, value);
     fetchBankBranchesIfBankIsSet(field, value);
+    if (field === 'currencyCode') {
+      updateEmployeeBank(false, value);
+    }
   };
   async function fetchBankBranchesIfBankIsSet(
     property: keyof FormData,
@@ -469,10 +474,9 @@ export default function OperationalAdvanceForm({
         },
       });
       let res: RequestResponse = {};
-      if (knownSchema.currencyCode === "KES") {
+      if (knownSchema.currencyCode === "KES" || knownSchema.currencyCode === "Kenya Shillings") {
         knownSchema.currencyCode = " ";
       }
-      console.log('knownSchema', knownSchema)
       if (isEditing || formData?.status === "Open") {
         const {
           currencyCode,
@@ -793,7 +797,9 @@ export default function OperationalAdvanceForm({
           "success"
         ).then(async (result) => {
           if (result.isConfirmed) {
-            await postResourceAction(no);
+            // await postResourceAction(no);
+            closeModalHandler();
+            route.push('/dashboard/make-request/otherAdvances');
           }
         });
       }
@@ -1019,7 +1025,7 @@ export default function OperationalAdvanceForm({
       );
     }
   }
-  function updateEmployeeBank(clear: boolean = false) {
+  function updateEmployeeBank(clear: boolean = false, currency = '') {
     if (clear) {
       handleFormChange("accountNo", "");
       handleFormChange("collectingAccountName", "");
@@ -1027,7 +1033,10 @@ export default function OperationalAdvanceForm({
       handleFormChange("bankBranchCode", "");
       handleFormChange("swiftCode", "");
     } else {
-      const bankDetails = employeeBanks[0];
+      if (currency === 'KES') {
+        currency = "";
+      }
+      const bankDetails = employeeBanks.find((b: Record<string, any>) => b.currency.includes(currency));
       if (bankDetails && Object.keys(bankDetails).length) {
         handleFormChange(
           "accountNo",

@@ -173,12 +173,7 @@ export default function OperationalHeaderStep({
                 <label htmlFor="bank" className="form-label">
                   Select Bank
                 </label>
-                <Select
-                  isDisabled={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
-                  }
+                <select
                   id="bank"
                   value={formData?.bankCode}
                   onChange={(e) => onFormChange("bankCode", e.target.value)}

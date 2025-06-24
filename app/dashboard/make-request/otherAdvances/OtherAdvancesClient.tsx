@@ -384,7 +384,7 @@ export default function OtherAdvancesClient() {
           show={showModal}
           onClose={handleCloseModal}
           title="Request Advance"
-          size="xl"
+          size="xxl"
           titleIcon={<Wallet size={18} className="text-white" />}
         >
           <div className="row">

@@ -127,7 +127,7 @@ export default function OperationalLineStep({
                               const commonProps = {
                                   className: "form-control",
                                   value: isNaN(exp.unitCost) ? "" : exp.unitCost,
-                                  placeholder: maxAmount ? `Enter Amount (max ${maxAmount})` : "Enter Amount",
+                                  placeholder: maxAmount ? `(max ${maxAmount} ${selectedCurrency})` : "Enter Amount",
                                   disabled: isDisabled,
                                   style: disabledStyle,
                                   onChange: (e: React.ChangeEvent<HTMLInputElement>) => {

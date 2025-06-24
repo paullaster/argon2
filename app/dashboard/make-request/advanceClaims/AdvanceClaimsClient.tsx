@@ -138,7 +138,7 @@ export default function AdvanceClaimsClient() {
                 onClick={handleNewClaimClick}
               >
                 <i className="fa fa-plus me-1" />
-                New Advance Claim
+                Create Expense
               </button>
             }
           />
@@ -154,7 +154,7 @@ export default function AdvanceClaimsClient() {
       <CustomModal
         show={showModal}
         onClose={handleCloseModal}
-        title="New Advance Claim"
+        title="Create Expense"
         size="xl"
         titleIcon={<Wallet size={18} className="text-white" />}
       >

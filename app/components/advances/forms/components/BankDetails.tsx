@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Select from "react-select";
 
 interface BankDetailsProps {
@@ -20,6 +20,7 @@ interface BankDetailsProps {
   isLoading?: boolean;
   isViewMode?: boolean;
   status?: string;
+  onManualBankChange?: () => void;
 }
 
 export default function BankDetails({
@@ -39,7 +40,12 @@ export default function BankDetails({
   isLoading = false,
   isViewMode = false,
   status = "",
+  onManualBankChange,
 }: BankDetailsProps) {
+  useEffect(() => {
+    console.log("📍 [BankDetails] branch prop updated:", branch);
+  }, [branch]);
+
   const isRTGS = paymentMethod === "RTGS";
   const isEFT = paymentMethod === "EFT";
   const isCHEQUE = paymentMethod === "CHEQUE";
@@ -114,7 +120,10 @@ export default function BankDetails({
               value={
                 bankOptions.find((b) => b.value === bank) || defaultBankOption
               }
-              onChange={(option) => setBank(option?.value || "")}
+              onChange={(option) => {
+                setBank(option?.value || "");
+                onManualBankChange?.();
+              }}
               isDisabled={isDisabled}
               isClearable
               placeholder="Select Bank"
@@ -138,14 +147,11 @@ export default function BankDetails({
             <Select
               id="branch"
               options={branchOptions}
-              value={
-                branchOptions.find((b) => b.value === branch) ||
-                defaultBranchOption
-              }
+              value={branchOptions.find((b) => b.value === branch) || null}
               onChange={(option) => setBranch(option?.value || "")}
               isDisabled={!bank || isDisabled}
               isClearable
-              placeholder="Select Branch"
+              placeholder="-- Select Branch --"
               styles={{ control: (base) => ({ ...base, ...readOnlyStyle }) }}
             />
           )}

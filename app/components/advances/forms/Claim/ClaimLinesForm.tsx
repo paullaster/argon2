@@ -171,11 +171,11 @@ export default function ClaimLinesForm({
   return (
     <div>
       {/* Summary Card */}
-      <div className="card bg-light mb-3">
+      <div className="card bg-light">
         <div className="card-body py-2">
           <div className="row align-items-center">
             <div className="col-sm-6">
-              <small className="text-muted">Total Lines:</small>
+              <small className="text-muted">Total Expenses:</small>
               <span className="fw-bold ms-2">{existingLines.length}</span>
             </div>
             <div className="col-sm-6 text-sm-end">
@@ -200,13 +200,13 @@ export default function ClaimLinesForm({
               onClick={() => setShowAddForm(true)}
             >
               <Plus size={16} className="me-1" />
-              Add New Line Item
+              Add New Expense
             </button>
           ) : (
             <div className="card border-danger">
               <div className="card-header bg-danger text-white py-2">
                 <div className="d-flex justify-content-between align-items-center">
-                  <small className="fw-medium">Add New Line Item</small>
+                  <small className="fw-medium">Add New Expense</small>
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-light text-white d-flex align-items-center"
@@ -261,7 +261,7 @@ export default function ClaimLinesForm({
                     disabled={submitting || !expenseCode || !amount}
                   >
                     <Check size={16} className="me-1" />
-                    {submitting ? "Adding..." : "Add Line"}
+                    {submitting ? "Adding..." : "Save Expense"}
                   </button>
                 </form>
               </div>
@@ -275,8 +275,8 @@ export default function ClaimLinesForm({
         {existingLines.length === 0 ? (
           <div className="text-center py-4 text-muted">
             <Plus size={32} className="mb-2 opacity-50" />
-            <p className="mb-0">No line items added yet</p>
-            <small>Click "Add New Line Item" to get started</small>
+            <p className="mb-0">No expense items added yet</p>
+            <small>Click "Add New Expense" to get started</small>
           </div>
         ) : (
           <div className="row g-2">
@@ -287,7 +287,7 @@ export default function ClaimLinesForm({
                   <div className="card border-warning">
                     <div className="card-header bg-warning text-dark py-2">
                       <div className="d-flex justify-content-between align-items-center">
-                        <small className="fw-medium">Edit Line Item</small>
+                        <small className="fw-medium">Edit expense Item</small>
                         <button
                           className="btn btn-sm btn-outline-dark"
                           onClick={resetForm}

@@ -109,6 +109,12 @@ export default function SalaryAdvanceForm({
   const [collectionDate, setCollectionDate] = useState("");
   const [cashHour, setCashHour] = useState("");
   const effectiveViewMode = isViewMode || cutoffPassed;
+  const [isBankPrefilled, setIsBankPrefilled] = useState(false);
+  const [isEmployeeBanksLoading, setIsEmployeeBanksLoading] = useState(false);
+
+  useEffect(() => {
+    console.log("🧭 Branch changed:", branch);
+  }, [branch]);
 
   const {
     currencies,
@@ -296,7 +302,33 @@ export default function SalaryAdvanceForm({
   }, [currency, advanceNo]);
 
   useEffect(() => {
-    if (!employeeBanks?.length || !currency) return;
+    setIsBankPrefilled(false);
+  }, [currency, paymentMethod]);
+
+  useEffect(() => {
+    if (isEmployeeBanksLoading) {
+      console.log("⏳ Waiting for employee banks to load...");
+      return;
+    }
+
+    if (!employeeBanks?.length) {
+      console.log("❌ No employee banks available for prefill.");
+      return;
+    }
+
+    if (isBankPrefilled) {
+      console.log("⚠️ Bank fields already prefilled; skipping.");
+      return;
+    }
+
+    // Prefill only if payment method is of type BANK
+    const isBankType = selectedPaymentMethod?.type
+      ?.toLowerCase()
+      .includes("bank");
+    if (!isBankType) {
+      console.log("ℹ️ Skipping prefill because selected method is not bank.");
+      return;
+    }
 
     const currencyMatch = currency === "KES" || currency === "" ? "" : currency;
 
@@ -305,26 +337,39 @@ export default function SalaryAdvanceForm({
     );
 
     if (matchingBank) {
-      console.log("✅ Prefilling bank fields with employee bank match");
+      console.log(
+        "✅ Prefilling bank fields with employee bank match:",
+        matchingBank
+      );
       setAccountNo(matchingBank.accountNo || "");
       setBank(matchingBank.bankCode || "");
       setBranch(matchingBank.bankBranch || "");
       setChequeName(matchingBank.name || "");
       setSwiftCode(matchingBank.swiftCode || "");
+      setIsBankPrefilled(true);
     } else {
+      console.log("❌ No matching bank for selected currency:", currencyMatch);
       setAccountNo("");
       setBank("");
       setBranch("");
       setChequeName("");
       setSwiftCode("");
     }
-  }, [employeeBanks, currency]);
+  }, [
+    employeeBanks,
+    currency,
+    paymentMethod,
+    selectedPaymentMethod,
+    isBankPrefilled,
+    isEmployeeBanksLoading,
+  ]);
 
   useEffect(() => {
     if (!employeeNo || !currency) return;
 
     const fetchFilteredEmployeeBanks = async () => {
       try {
+        setIsEmployeeBanksLoading(true);
         await fetchSetups([
           {
             employeeBanks: {
@@ -337,11 +382,19 @@ export default function SalaryAdvanceForm({
         ]);
       } catch (err) {
         console.error("❌ Failed to refetch employee banks:", err);
+      } finally {
+        setIsEmployeeBanksLoading(false);
       }
     };
 
     fetchFilteredEmployeeBanks();
   }, [currency, employeeNo, fetchSetups]);
+
+  useEffect(() => {
+    if (!isEmployeeBanksLoading && currency) {
+      console.log(`📦 Employee banks for ${currency}:`, employeeBanks);
+    }
+  }, [employeeBanks, isEmployeeBanksLoading, currency]);
 
   useEffect(() => {
     if (!advanceAmount) {
@@ -380,11 +433,6 @@ export default function SalaryAdvanceForm({
       setCurrency("KES");
     }
   }, [paymentMethod]);
-  useEffect(() => {
-    if (filteredBranches.length && !advanceNo && !branch) {
-      setBranch((filteredBranches[0] as Record<string, any>).branchNo);
-    }
-  }, [filteredBranches, branch, advanceNo]);
 
   useEffect(() => {
     if (advanceMobilePhoneNo) {
@@ -620,6 +668,13 @@ export default function SalaryAdvanceForm({
       advanceStatus,
     ]
   );
+
+  const handleManualBankChange = () => {
+    setIsBankPrefilled(true);
+    setBranch("");
+    setAccountNo("");
+  };
+
   return (
     <>
       <div className="row">
@@ -691,6 +746,7 @@ export default function SalaryAdvanceForm({
                     filteredBranches={filteredBranches}
                     isViewMode={effectiveViewMode}
                     status={advance?.status || ""}
+                    onManualBankChange={handleManualBankChange}
                   />
                 ) : selectedPaymentMethod?.type === "Cash" ? (
                   <CashDetails

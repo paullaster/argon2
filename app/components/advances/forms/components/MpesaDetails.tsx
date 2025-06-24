@@ -34,7 +34,7 @@ export default function MpesaDetails({
   return (
     <div className="fade-in">
       <div className="row">
-        <div className="col-12 col-md-6 mb-3">
+        <div className="col-12 col-md-4 mb-3">
           <label htmlFor="mpesa-phone" className="form-label">
             Mpesa Phone Number <span className="text-danger">*</span>
           </label>
@@ -61,7 +61,7 @@ export default function MpesaDetails({
           )}
         </div>
 
-        <div className="col-12 col-md-6 mb-3">
+        <div className="col-12 col-md-8 mb-3">
           <label htmlFor="id-number" className="form-label">
             ID / Passport No. (Used to register the provided MPESA number){" "}
             <span className="text-danger">*</span>

@@ -10,9 +10,11 @@ import { AdvanceCount, AdvanceType, ExpenseItem, FormData, Advance } from "../ty
 import { useMySetups } from "./SetupContext";
 import { useSession } from "next-auth/react";
 import { usePageLoader } from "./PageLoaderContext";
+import { useSearchParams } from "next/navigation";
 
 const initialState = {
     advanceData: [] satisfies Advance[],
+    filteredAdvance: [] satisfies Advance[],
     advanceTypes: [
         {
             title: 'Salary Advance',
@@ -26,14 +28,14 @@ const initialState = {
             key: 'Other',
             route: 'otherAdvances',
             disabled: false,
-            query: "",
+            query: "OPERATIONAL ADVANCE",
         },
         {
             title: 'Travel Advance',
             key: 'Other',
             route: 'otherAdvances',
             disabled: false,
-            query: "",
+            query: "TRAVEL",
         },
     ] satisfies AdvanceType[],
     formData: {
@@ -100,6 +102,12 @@ export type AdvanceState = typeof initialState;
 
 function AdvanceReducer(state: AdvanceState, action: ReducerFunctionActionType) {
     switch (action.type) {
+        case 'SET_ADVANCE_FILTERS': {
+            return {
+                ...state,
+                filteredAdvance: action.payload,
+            }
+        }
         case 'UPDATE_ADVANCE_TYPES': {
             return {
                 ...state,
@@ -220,16 +228,7 @@ function AdvanceReducer(state: AdvanceState, action: ReducerFunctionActionType) 
         case 'PATCH_ADVANCE_TYPES_DISABLE_STATUS': {
             return {
                 ...state,
-                advanceTypes: state.advanceTypes.map((type) => {
-                    if (type.key === action.payload.key) {
-                        type = {
-                            ...type,
-                            ...action.payload,
-                        };
-                        return type;
-                    }
-                    return type;
-                }),
+                advanceTypes: action.payload
             }
         }
         case 'SET_ADVANCEDATA': {
@@ -249,6 +248,7 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
     const [advance, dispatcher] = useReducer(AdvanceReducer, initialState);
     const { data: session } = useSession();
     const { actions } = usePageLoader();
+    const searchParam = useSearchParams();
     const { dispatcher: dispatchLoader } = actions;
 
     const fetchAdvanceTypes = useCallback(
@@ -351,30 +351,48 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
         ])
     }, [advance.formData, fetchSetups]);
     const fetchImprestsPendingSettlement = useCallback(async () => {
-        const ocludedStatuses = ['Draft', 'Pending', 'Approved', 'Issued', 'Accounted'];
-        let query: string;
-        ocludedStatuses.forEach((ocludedStatus) => {
-            if (query) {
-                query = `${query} or imprestStatus eq '${ocludedStatus}'`;
-            } else {
-                query = `imprestStatus eq '${ocludedStatus}'`;
-            }
-        });
-        const imprest = await getResource(`imprest`, {
-            params: {
-                returnRecords: false,
-                '$count': true,
-                '$filter': `no eq '${session?.user?.profile?.no}' and ${query}`,
-            }
-        });
-        dispatcher({
-            type: 'PATCH_ADVANCE_TYPES_DISABLE_STATUS',
-            payload: {
-                key: 'Other',
-                disabled: (imprest as unknown as number) > 2,
-            },
-        })
-    }, [session?.user?.profile?.no, dispatcher]);
+        const imprestTypes = await getResource(`imprestTypes`, {});
+        if (imprestTypes.value) {
+            const operational = imprestTypes.value.find((type) => {
+                return type.code.toLowerCase().includes('opration');
+            });
+            const travel = imprestTypes.value.find((type) => {
+                return type.code.toLowerCase().includes('travel');
+            });
+            const advanceTypes = [
+                {
+                    title: 'Salary Advance',
+                    key: 'Salary',
+                    route: 'advances',
+                    disabled: false,
+                    query: 'salary',
+                },
+                {
+                    title: 'Operational Advance',
+                    key: 'Other',
+                    route: 'otherAdvances',
+                    disabled: false,
+                    query: operational.code,
+                },
+                {
+                    title: 'Travel Advance',
+                    key: 'Other',
+                    route: 'otherAdvances',
+                    disabled: false,
+                    query: travel.code,
+                },
+            ];
+            dispatcher({
+                type: 'PATCH_ADVANCE_TYPES_DISABLE_STATUS',
+                payload: advanceTypes
+            });
+            // for (const assumed of ['opration', 'travel']) {
+            //     imprestTypes.value.find((type) => {
+            //         return type.code.toLowerCase().includes(assumed.toLowerCase());
+            //     })
+            // }
+        }
+    }, []);
     const fetchAdvances = useCallback(async () => {
         const employeeNo = session?.user?.profile?.no;
         if (!employeeNo) return;
@@ -387,10 +405,12 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
         });
 
         try {
+            const q = searchParam.get('query');
             const res = await getResource('imprest', {
                 params: {
                     filters: {
                         employeeNo,
+                        imprestType: q,
                     },
                     '$orderby': 'no desc',
                 }
@@ -401,6 +421,10 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             dispatcher({
                 type: 'SET_ADVANCEDATA',
                 payload: res.value.reverse(),
+            });
+            dispatcher({
+                type: 'SET_ADVANCE_FILTERS',
+                payload: Object.groupBy(res.value.reverse(), ({ imprestType }) => imprestType),
             });
         } catch (err: any) {
             Swal.fire('Error!', err.message, 'error');

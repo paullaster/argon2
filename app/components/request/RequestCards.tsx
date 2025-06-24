@@ -132,9 +132,11 @@ export default function RequestCards() {
   };
   const handleSetAdvanceType = async (event: React.MouseEvent) => {
     event.stopPropagation();
-    const dataType = event.currentTarget.getAttribute(
+    let dataType = event.currentTarget.getAttribute(
       "datatype"
     ) as AdvanceTypeKey;
+    dataType = dataType.split(':')[0] as AdvanceTypeKey;
+    const q = dataType.split(':')[1]
     switch (dataType) {
       case "Salary": {
         setAdvanceType(dataType);
@@ -373,7 +375,7 @@ export default function RequestCards() {
                             setShowViewDropdown(false);
                             handleNavigate(
                               e,
-                              `/dashboard/make-request/${type.route}`
+                              `/dashboard/make-request/${type.route}?query=${type.query}`
                             );
                           }}
                         >
@@ -409,7 +411,7 @@ export default function RequestCards() {
                         <button
                           className="dropdown-item"
                           key={advance.key}
-                          datatype={advance.key}
+                          datatype={`${advance.key}:${advance.query}`}
                           onClick={handleSetAdvanceType}
                           disabled={advance.disabled}
                         >

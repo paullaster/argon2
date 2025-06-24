@@ -1,6 +1,5 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
 import { Trash2, Plus, ArrowUp } from "lucide-react";
 import { ExpenseItem } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";

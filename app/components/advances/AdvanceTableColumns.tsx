@@ -223,7 +223,7 @@ export const GetColumnByType = (
       sortable: true,
     },
     {
-      name: "Issued",
+      name: "Settled",
       selector: (row: Advance) =>
         issuedStatus.includes(row.imprestStatus) ? "Yes" : "No",
       sortable: true,

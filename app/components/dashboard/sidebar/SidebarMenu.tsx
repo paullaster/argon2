@@ -155,7 +155,7 @@ export default function SidebarMenu() {
       setOpenSection(null);
       console.log("Active menu section: none");
     }
-  }, [currentPath]);
+  }, [currentPath, menuSections]);
 
   if (status === "loading") return null;
 

@@ -8,6 +8,8 @@ import Swal from "sweetalert2";
 import { ApprovalEntry, ApprovalDocs } from "../../types/approvalEntry";
 import { formatDate } from "@/app/utils/dateFormats";
 import { Tabs, Tab } from "react-bootstrap";
+import { PlusCircle } from "lucide-react";
+import CustomModal from "@/app/components/modals/CustomModal";
 
 interface ApprovalDataTableProps {
   data: ApprovalEntry[];
@@ -74,6 +76,7 @@ export default function ApprovalDataTable({
     });
     return approvalAttachment.value;
   };
+
   const handleShowDetails = async (approval: ApprovalEntry) => {
     setShowModal(true);
     setOpening(true);
@@ -93,9 +96,10 @@ export default function ApprovalDataTable({
       }
 
       dispatch({ type: "MERGE_DOCS", payload: approvalDocument?.value });
-      let attachments = await fetchApprovalAttachments(approval);
 
+      let attachments = await fetchApprovalAttachments(approval);
       if (!Array.isArray(attachments)) attachments = [attachments];
+
       const processedAttachments = attachments.map((item) => ({
         ...item,
         pdfAttachment: item.base64Attachment,
@@ -110,6 +114,21 @@ export default function ApprovalDataTable({
     }
   };
 
+  const handleCloseModal = () => {
+    dispatch({ type: "CLEAR_DOCS" });
+    setCurrentDocument(0);
+    setShowModal(false);
+  };
+
+  const handleActionCompleted = () => {
+    handleCloseModal();
+    onRefresh?.();
+  };
+
+  const documentNavigationHandler = (index: number) => {
+    setCurrentDocument((prev) => prev + index);
+  };
+
   const entriesByStatus = useMemo(() => {
     return {
       Open: data.filter((entry) => entry.status === "Open"),
@@ -117,18 +136,6 @@ export default function ApprovalDataTable({
       Rejected: data.filter((entry) => entry.status === "Rejected"),
     };
   }, [data]);
-
-  const handleModalToggle = (value: boolean) => {
-    if (!value) {
-      dispatch({ type: "CLEAR_DOCS" });
-      setCurrentDocument(0);
-    }
-    setShowModal(value);
-  };
-
-  const documentNavigationHandler = (index: number) => {
-    setCurrentDocument((prev) => prev + index);
-  };
 
   const columns = [
     {
@@ -176,6 +183,7 @@ export default function ApprovalDataTable({
       ignoreRowClick: true,
     },
   ];
+
   return (
     <>
       <div className="card h-100 p-2">
@@ -193,7 +201,7 @@ export default function ApprovalDataTable({
                 <SkeletonDataTable
                   columns={columns}
                   data={loading ? [] : entriesByStatus[status]}
-                  searchPlaceholder="Search...."
+                  searchPlaceholder="Search..."
                   loading={loading}
                 />
               </div>
@@ -201,18 +209,22 @@ export default function ApprovalDataTable({
           ))}
         </Tabs>
 
-        <ApprovalDetailsModal
-          showModal={showModal}
-          setShowModal={handleModalToggle}
-          loading={opening}
-          currentDocument={currentDocument}
-          entry={selectedEntry}
-          documentNavigationHandler={documentNavigationHandler}
-          onActionCompleted={onRefresh}
-          allApprovalDocuments={allApprovalDocuments}
+        <CustomModal
+          show={showModal}
+          size="xl"
+          onClose={handleCloseModal}
+          title="Approval Details"
+          titleIcon={<PlusCircle size={18} className="text-white" />}
         >
-          <></>
-        </ApprovalDetailsModal>
+          <ApprovalDetailsModal
+            loading={opening}
+            currentDocument={currentDocument}
+            entry={selectedEntry}
+            documentNavigationHandler={documentNavigationHandler}
+            onActionCompleted={handleActionCompleted}
+            allApprovalDocuments={allApprovalDocuments}
+          />
+        </CustomModal>
       </div>
     </>
   );

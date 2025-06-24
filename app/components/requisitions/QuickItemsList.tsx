@@ -1,6 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { formatCurrency, formatNumber, pluralize } from "@/app/utils/helpers";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { BillingItem } from "@/app/types/requisition";
 import Skeleton from "react-loading-skeleton";
 
@@ -23,18 +23,15 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
     onShowModal
   }
 ) => {
-  const [filteredItems, setFilteredItems] = useState<BillingItem[]>(items);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Memoize filtered items
-  useEffect(() => {
-    setFilteredItems(
-      searchTerm
-        ? items.filter(item =>
-          item.description.toLowerCase().includes(searchTerm) ||
-          item.code.toLowerCase().includes(searchTerm)
-        )
-        : items
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return items;
+
+    const lowerSearchTerm = searchTerm.toLowerCase();
+
+    return items.filter(
+      item => item.description.toLowerCase().includes(lowerSearchTerm)
     );
   }, [items, searchTerm]);
 

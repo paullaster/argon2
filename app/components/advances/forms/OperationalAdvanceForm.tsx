@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState} from "react";
 import "./SalaryAdvanceForm.css";
 import VerticalProgressCard from "./VerticalProgressCard";
 import OperationalHeaderStep from "./Operational/OperationalHeaderStep";
@@ -1071,6 +1071,45 @@ export default function OperationalAdvanceForm({
       handleFormChange("cashHours", "");
     }
   }
+
+  // const searchParams = useSearchParams();
+  // const selectedAdvanceType = searchParams?.get("type");
+  //
+  // // useEffect(() => {
+  //   let imprestType = "";
+  //   for (const type of assumedImprestTypes) {
+  //     imprestType = suggestImprestType(type, selectedAdvanceType)
+  //     if (imprestType) break;
+  //   }
+  //
+  //   console.log('imprestType', imprestType)
+  //
+  //   dispatcher({
+  //     type: "CHANGE_ADVANCE_FORMDATA_FIELD",
+  //     payload: {
+  //       imprestType: "OPERATION",
+  //       Purpose: "",
+  //       amountToPayHeader: null,
+  //       currencyCode: "KES",
+  //       paymentMethod: "",
+  //       cashCollectionDate: "",
+  //       cashHours: "",
+  //       idPassportNumber: "",
+  //       accountNo: "",
+  //       bankNo: "",
+  //       branch: "",
+  //       swiftCode: "",
+  //       phoneNo: "",
+  //       accountName: "",
+  //       no: "",
+  //       imprestStatus: "",
+  //       status: "",
+  //       operationCenter: "",
+  //       costCenter: "",
+  //       project: "",
+  //     },
+  //   })
+  // }, [dispatcher, selectedAdvanceType]);
 
   return (
     <div className="container-fluid d-flex flex-column">

@@ -525,23 +525,24 @@ export default function OperationalAdvanceForm({
         },
       });
       await handleSubmittingAdvanceLine(lineValidation, res as FormData);
-      Swal.fire(
-        "Success",
-        `${res.imprestType} advance was ${isEditing ? "updated" : "created"
-        } successfully!`,
-        "success"
-      ).then(async (result) => {
-        if (result.isConfirmed) {
-          loaderDispatcher({
-            type: "PATCH_LOADING_STATE",
-            payload: {
-              message: "Just a second...",
-            },
-          });
-          await handleSendForApproval(res?.no);
-          // await postResourceAction(res?.no);
-        }
-      });
+      await handleSendForApproval(res?.no);
+      // Swal.fire(
+      //   "Success",
+      //   `${res.imprestType} advance was ${isEditing ? "updated" : "created"
+      //   } successfully!`,
+      //   "success"
+      // ).then(async (result) => {
+      //   if (result.isConfirmed) {
+      //     loaderDispatcher({
+      //       type: "PATCH_LOADING_STATE",
+      //       payload: {
+      //         message: "Just a second...",
+      //       },
+      //     });
+      //     await handleSendForApproval(res?.no);
+      //     // await postResourceAction(res?.no);
+      //   }
+      // });
     } catch (error: any) {
       loaderDispatcher({
         type: "PATCH_LOADING_STATE",
@@ -1011,6 +1012,10 @@ export default function OperationalAdvanceForm({
             ? formData.idPassportNumber
             : data.user?.profile?.identificationDocumentNo
         )
+      );
+      handleFormChange(
+        "currencyCode",
+        "KES"
       );
     }
   }

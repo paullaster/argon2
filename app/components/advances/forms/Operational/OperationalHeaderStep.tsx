@@ -125,17 +125,17 @@ export default function OperationalHeaderStep({
                   Account Name
                 </label>
                 <input
-                    type="text"
-                    className="form-control"
-                    style={
-                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                          : {}
-                    }
-                    id="account-no"
-                    value={formData?.collectingAccountName	}
-                    onChange={(e) => onFormChange("collectingAccountName", e.target.value)}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  type="text"
+                  className="form-control"
+                  style={
+                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                      : {}
+                  }
+                  id="account-no"
+                  value={formData?.collectingAccountName}
+                  onChange={(e) => onFormChange("collectingAccountName", e.target.value)}
+                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 />
               </div>
               <div className="col-md-4 mb-3">
@@ -150,7 +150,7 @@ export default function OperationalHeaderStep({
                       : {}
                   }
                   id="bank"
-                  value={formData?.bankCode	}
+                  value={formData?.bankCode}
                   onChange={(e) => onFormChange("bankCode", e.target.value)}
                   disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 >
@@ -171,23 +171,23 @@ export default function OperationalHeaderStep({
                   Select Branch
                 </label>
                 <select
-                    className="form-select"
-                    style={
-                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                          : {}
-                    }
-                    id="branch"
-                    value={formData?.bankBranchCode}
-                    onChange={(e) => onFormChange("bankBranchCode", e.target.value)}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  className="form-select"
+                  style={
+                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                      : {}
+                  }
+                  id="branch"
+                  value={formData?.bankBranchCode}
+                  onChange={(e) => onFormChange("bankBranchCode", e.target.value)}
+                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 >
                   <option> --Select branch-- </option>
                   {bankBranches.map((branch: Record<string, any>) => {
                     return (
-                        <option key={branch.branchNo} value={branch.branchNo}>
-                          {branch.name}
-                        </option>
+                      <option key={branch.branchNo} value={branch.branchNo}>
+                        {branch.name}
+                      </option>
                     );
                   })}
                 </select>
@@ -198,17 +198,17 @@ export default function OperationalHeaderStep({
                   Swift Code
                 </label>
                 <input
-                    type="text"
-                    className="form-control"
-                    style={
-                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                          : {}
-                    }
-                    id="swift-code"
-                    value={formData?.swiftCode}
-                    onChange={(e) => onFormChange("swiftCode", e.target.value)}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  type="text"
+                  className="form-control"
+                  style={
+                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                      : {}
+                  }
+                  id="swift-code"
+                  value={formData?.swiftCode}
+                  onChange={(e) => onFormChange("swiftCode", e.target.value)}
+                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 />
               </div>
             </div>
@@ -302,7 +302,7 @@ export default function OperationalHeaderStep({
                 onChange={(e) => onFormChange("imprestType", e.target.value)}
                 disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
               >
-                <option defaultValue={formData?.imprestType}>{findObjectFromArray(imprestTypes, "code", formData?.imprestType)?.description as string || ""}</option>
+                <option defaultValue={formData?.imprestType ?? ""}>{findObjectFromArray(imprestTypes, "code", formData?.imprestType)?.description as string ?? "--Select Advance Type--"}</option>
 
                 {imprestTypes.map((type: Record<string, any>) => {
                   return (
@@ -401,29 +401,29 @@ export default function OperationalHeaderStep({
                   Operation Center
                 </label>
                 <select
-                    className="form-select"
-                    value={
-                      formData[
-                          `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-                          ]
+                  className="form-select"
+                  value={
+                    formData[
+                    `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+                    ]
+                  }
+                  onChange={(e) => {
+                    const selectedDimention = findObjectFromArray(OC, "code", e.target.value);
+                    if (selectedDimention) {
+                      onFormChange("operationCenter", e.target.value);
+                      onFormChange(
+                        `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                        e.target.value
+                      );
                     }
-                    onChange={(e) => {
-                      const selectedDimention = findObjectFromArray(OC, "code", e.target.value);
-                      if (selectedDimention) {
-                        onFormChange("operationCenter", e.target.value);
-                        onFormChange(
-                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                            e.target.value
-                        );
-                      }
-                    }}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  }}
+                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 >
                   <option value="">-- Select Operation Center --</option>
                   {OC.map((oc: Record<string, any>) => (
-                      <option value={oc.code} key={oc.code}>
-                        {`${oc.code}-${oc.name}`}
-                      </option>
+                    <option value={oc.code} key={oc.code}>
+                      {`${oc.code}-${oc.name}`}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -433,29 +433,29 @@ export default function OperationalHeaderStep({
                   Cost Center
                 </label>
                 <select
-                    className="form-select"
-                    value={
-                      formData[
-                          `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-                          ]
+                  className="form-select"
+                  value={
+                    formData[
+                    `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+                    ]
+                  }
+                  onChange={(e) => {
+                    const selectedDimention = findObjectFromArray(DEPARTMENTS, "code", e.target.value);
+                    if (selectedDimention) {
+                      onFormChange("costCenter", e.target.value);
+                      onFormChange(
+                        `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                        e.target.value
+                      );
                     }
-                    onChange={(e) => {
-                      const selectedDimention = findObjectFromArray(DEPARTMENTS, "code", e.target.value);
-                      if (selectedDimention) {
-                        onFormChange("costCenter", e.target.value);
-                        onFormChange(
-                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                            e.target.value
-                        );
-                      }
-                    }}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  }}
+                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 >
                   <option value="">-- Select Cost Center --</option>
                   {DEPARTMENTS.map((department: Record<string, any>) => (
-                      <option value={department.code} key={department.code}>
-                        {`${department.code}-${department.name}`}
-                      </option>
+                    <option value={department.code} key={department.code}>
+                      {`${department.code}-${department.name}`}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -465,30 +465,30 @@ export default function OperationalHeaderStep({
                   Project
                 </label>
                 <select
-                    className="form-select"
-                    value={
-                      formData[
-                          `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-                          ]
-                    }
+                  className="form-select"
+                  value={
+                    formData[
+                    `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+                    ]
+                  }
 
-                    onChange={(e) => {
-                      const selectedDimention = findObjectFromArray(PROJECT, "code", e.target.value);
-                      if (selectedDimention) {
-                        onFormChange("project", e.target.value);
-                        onFormChange(
-                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                            e.target.value
-                        );
-                      }
-                    }}
-                    disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
+                  onChange={(e) => {
+                    const selectedDimention = findObjectFromArray(PROJECT, "code", e.target.value);
+                    if (selectedDimention) {
+                      onFormChange("project", e.target.value);
+                      onFormChange(
+                        `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                        e.target.value
+                      );
+                    }
+                  }}
+                  disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
                 >
                   <option value="">-- Select Project --</option>
                   {PROJECT.map((project: Record<string, any>) => (
-                      <option value={project.code} key={project.code}>
-                        {`${project.code}-${project.name}`}
-                      </option>
+                    <option value={project.code} key={project.code}>
+                      {`${project.code}-${project.name}`}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -503,7 +503,7 @@ export default function OperationalHeaderStep({
                 className="form-control"
                 style={
                   !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }                  : {}
+                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } : {}
                 }
                 placeholder="e.g. Fuel, petty cash..."
                 value={formData?.Purpose}

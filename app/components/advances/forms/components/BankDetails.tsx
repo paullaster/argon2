@@ -53,15 +53,24 @@ export default function BankDetails({
       ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
       : {};
 
-  const bankOptions = banks.map((b) => ({
-    value: b.no,
-    label: `${b.no} — ${b.name}`,
-  }));
+  const defaultBankOption = { value: "", label: "-- Select Bank --" };
+  const defaultBranchOption = { value: "", label: "-- Select Branch --" };
 
-  const branchOptions = filteredBranches.map((b) => ({
-    value: b.branchNo,
-    label: `${b.branchNo} — ${b.name}`,
-  }));
+  const bankOptions = [
+    defaultBankOption,
+    ...banks.map((b) => ({
+      value: b.no,
+      label: `${b.no} — ${b.name}`,
+    })),
+  ];
+
+  const branchOptions = [
+    defaultBranchOption,
+    ...filteredBranches.map((b) => ({
+      value: b.branchNo,
+      label: `${b.branchNo} — ${b.name}`,
+    })),
+  ];
 
   return (
     <div className="fade-in">
@@ -102,7 +111,9 @@ export default function BankDetails({
             <Select
               id="bank"
               options={bankOptions}
-              value={bankOptions.find((b) => b.value === bank)}
+              value={
+                bankOptions.find((b) => b.value === bank) || defaultBankOption
+              }
               onChange={(option) => setBank(option?.value || "")}
               isDisabled={isDisabled}
               isClearable
@@ -127,7 +138,10 @@ export default function BankDetails({
             <Select
               id="branch"
               options={branchOptions}
-              value={branchOptions.find((b) => b.value === branch)}
+              value={
+                branchOptions.find((b) => b.value === branch) ||
+                defaultBranchOption
+              }
               onChange={(option) => setBranch(option?.value || "")}
               isDisabled={!bank || isDisabled}
               isClearable

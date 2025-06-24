@@ -13,18 +13,16 @@ interface ApprovalDetailsModalProps {
   entry: ApprovalEntry;
   documentNavigationHandler: (value: number) => void;
   onActionCompleted: () => void;
-  children: ReactNode;
 }
 
 const ApprovalDetailsModal = ({
-                                allApprovalDocuments,
-                                loading,
-                                currentDocument,
-                                entry,
-                                documentNavigationHandler,
-                                onActionCompleted,
-                                children
-                              }: ApprovalDetailsModalProps) => {
+  allApprovalDocuments,
+  loading,
+  currentDocument,
+  entry,
+  documentNavigationHandler,
+  onActionCompleted,
+}: ApprovalDetailsModalProps) => {
   const approvalDocument = allApprovalDocuments?.[0];
   const hasDocuments = allApprovalDocuments.length > 0;
   const isFirstDocument = currentDocument === 0;
@@ -32,16 +30,17 @@ const ApprovalDetailsModal = ({
 
   const { actions } = usePageLoader();
   const { dispatcher } = actions;
-  const [rejectionReason, setRejectionReason] = useState('');
+  const [rejectionReason, setRejectionReason] = useState("");
   const [showRejectDropdown, setShowRejectDropdown] = useState(false);
 
   const handleApiError = useCallback((error: any) => {
-    const rawMsg = error?.rawResponse?.error?.message ||
+    const rawMsg =
+      error?.rawResponse?.error?.message ||
       error?.error?.message ||
       error?.error?.details?.[0]?.message ||
       "An unexpected error occurred";
 
-    Swal.fire('Error', rawMsg, 'error');
+    Swal.fire("Error", rawMsg, "error");
     return rawMsg;
   }, []);
 
@@ -52,48 +51,10 @@ const ApprovalDetailsModal = ({
         payload: { loading: true, message: "Delegating Approval Request" },
       });
 
-      const res = await codeUnit('delegateApproval', {
+      const res = await codeUnit("delegateApproval", {
         data: {
           docNo: entry.documentNo,
           employeeNo: entry.approverID,
-        }
-      });
-
-      if (res.error || res.success === false) {
-        throw res;
-      }
-
-      toast.success(`Approval Document #${entry.documentNo} delegated successfully!`);
-      onActionCompleted();
-    } catch (error: any) {
-      handleApiError(error);
-    } finally {
-      dispatcher({
-        type: "PATCH_LOADING_STATE",
-        payload: { loading: false, message: "" },
-      });
-    }
-  }, [entry.documentNo, entry.approverID, dispatcher, handleApiError, onActionCompleted]);
-
-  const handleRejectApproval = useCallback(async (e: FormEvent) => {
-    e.preventDefault();
-
-    if (!rejectionReason.trim()) {
-      Swal.fire('Validation Error', 'Please provide a reason for rejection', 'error');
-      return;
-    }
-
-    try {
-      dispatcher({
-        type: "PATCH_LOADING_STATE",
-        payload: { loading: true, message: "Rejecting Approval Request" },
-      });
-
-      const res = await codeUnit("rejectApprovalDocument", {
-        data: {
-          docNo: approvalDocument?.documentNo,
-          employeeNo: approvalDocument?.approverID,
-          rejectReason: rejectionReason,
         },
       });
 
@@ -101,9 +62,9 @@ const ApprovalDetailsModal = ({
         throw res;
       }
 
-      toast.success('Approval request rejected successfully!');
-      setRejectionReason('');
-      setShowRejectDropdown(false);
+      toast.success(
+        `Approval Document #${entry.documentNo} delegated successfully!`
+      );
       onActionCompleted();
     } catch (error: any) {
       handleApiError(error);
@@ -113,7 +74,67 @@ const ApprovalDetailsModal = ({
         payload: { loading: false, message: "" },
       });
     }
-  }, [approvalDocument?.approverID, approvalDocument?.documentNo, rejectionReason, dispatcher, handleApiError, onActionCompleted]);
+  }, [
+    entry.documentNo,
+    entry.approverID,
+    dispatcher,
+    handleApiError,
+    onActionCompleted,
+  ]);
+
+  const handleRejectApproval = useCallback(
+    async (e: FormEvent) => {
+      e.preventDefault();
+
+      if (!rejectionReason.trim()) {
+        Swal.fire(
+          "Validation Error",
+          "Please provide a reason for rejection",
+          "error"
+        );
+        return;
+      }
+
+      try {
+        dispatcher({
+          type: "PATCH_LOADING_STATE",
+          payload: { loading: true, message: "Rejecting Approval Request" },
+        });
+
+        const res = await codeUnit("rejectApprovalDocument", {
+          data: {
+            docNo: approvalDocument?.documentNo,
+            employeeNo: approvalDocument?.approverID,
+            rejectReason: rejectionReason,
+          },
+        });
+
+        if (res.error || res.success === false) {
+          throw res;
+        }
+
+        toast.success("Approval request rejected successfully!");
+        setRejectionReason("");
+        setShowRejectDropdown(false);
+        onActionCompleted();
+      } catch (error: any) {
+        handleApiError(error);
+      } finally {
+        dispatcher({
+          type: "PATCH_LOADING_STATE",
+          payload: { loading: false, message: "" },
+        });
+      }
+    },
+    [
+      approvalDocument?.approverID,
+      approvalDocument?.documentNo,
+      rejectionReason,
+      dispatcher,
+      handleApiError,
+      onActionCompleted,
+    ]
+  );
 
   const approveRequest = useCallback(async () => {
     try {
@@ -122,18 +143,20 @@ const ApprovalDetailsModal = ({
         payload: { loading: true, message: "Approving Approval Request" },
       });
 
-      const res = await codeUnit('approveDocument', {
+      const res = await codeUnit("approveDocument", {
         data: {
           docNo: approvalDocument?.documentNo,
           employeeNo: approvalDocument?.approverID,
-        }
+        },
       });
 
       if (res.error || res.success === false) {
         throw res;
       }
 
-      toast.success(`Approval Document #${approvalDocument?.documentNo} approved successfully!`);
+      toast.success(
+        `Approval Document #${approvalDocument?.documentNo} approved successfully!`
+      );
       onActionCompleted();
     } catch (error: any) {
       handleApiError(error);
@@ -143,10 +166,16 @@ const ApprovalDetailsModal = ({
         payload: { loading: false, message: "" },
       });
     }
-  }, [approvalDocument?.approverID, approvalDocument?.documentNo, dispatcher, handleApiError, onActionCompleted]);
+  }, [
+    approvalDocument?.approverID,
+    approvalDocument?.documentNo,
+    dispatcher,
+    handleApiError,
+    onActionCompleted,
+  ]);
 
   const toggleRejectDropdown = useCallback(() => {
-    setShowRejectDropdown(prev => !prev);
+    setShowRejectDropdown((prev) => !prev);
   }, []);
 
   const renderActionButtons = () => (
@@ -179,7 +208,9 @@ const ApprovalDetailsModal = ({
         </button>
         <form onSubmit={handleRejectApproval} className="dropdown-menu p-2">
           <div className="mb-3">
-            <label htmlFor="rejectionReason" className="form-label">Reason for rejection</label>
+            <label htmlFor="rejectionReason" className="form-label">
+              Reason for rejection
+            </label>
             <textarea
               className="form-control"
               id="rejectionReason"
@@ -196,13 +227,15 @@ const ApprovalDetailsModal = ({
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => {
-                setRejectionReason('');
+                setRejectionReason("");
                 setShowRejectDropdown(false);
               }}
             >
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary btn-sm">Submit</button>
+            <button type="submit" className="btn btn-primary btn-sm">
+              Submit
+            </button>
           </div>
         </form>
       </div>
@@ -232,7 +265,7 @@ const ApprovalDetailsModal = ({
     if (loading) {
       return (
         <div className="d-flex align-items-center justify-content-center">
-          <SectionLoader size={24}/>
+          <SectionLoader size={24} />
         </div>
       );
     }
@@ -248,20 +281,18 @@ const ApprovalDetailsModal = ({
         src={`data:application/pdf;base64,${currentDoc.pdfAttachment}`}
         width="100%"
         height="600px"
-        title={`Document ${currentDocument + 1} of ${allApprovalDocuments.length}`}
+        title={`Document ${currentDocument + 1} of ${
+          allApprovalDocuments.length
+        }`}
       />
     );
   };
 
   return (
     <>
-      {entry?.status === 'Open' && renderActionButtons()}
+      {entry?.status === "Open" && renderActionButtons()}
 
-      <div className="document-viewer-container">
-        {renderDocumentViewer()}
-      </div>
-
-      {children}
+      <div className="document-viewer-container">{renderDocumentViewer()}</div>
 
       {renderNavigationButtons()}
     </>

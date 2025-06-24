@@ -124,7 +124,7 @@ export default function ReusableSalaryAdvanceTabs({
         currencies,
         imprestTypes,
         getTypeIcon,
-        isCollapsed, // ✅ pass sidebar state to control columns
+        isCollapsed,
       }),
     [
       advanceSet,
@@ -133,7 +133,7 @@ export default function ReusableSalaryAdvanceTabs({
       getTypeIcon,
       imprestTypes,
       currencies,
-      isCollapsed, 
+      isCollapsed,
     ]
   );
 

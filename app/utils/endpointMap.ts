@@ -87,6 +87,8 @@ export const endpointMap = {
   getForm25: "/ODataV4/TravelManager_getForm25",
   getForm28: "/ODataV4/TravelManager_getForm28",
   cashHours: "/api/Kinetics/employeeMgmt/v1.0/cashHours",
+  advanceClaims: "/api/KineticTechnology/CashMgt/v2.0/pettyCashAPI",
+  advanceClaimsLines: "/api/KineticTechnology/CashMgt/v2.0/pettyCashLinesAPI",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

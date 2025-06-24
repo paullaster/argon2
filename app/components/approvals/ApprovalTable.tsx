@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, useReducer } from "react";
+import { useState, useReducer, useMemo } from "react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { getResource } from "../../lib/api/http";
 import ApprovalDetailsModal from "../../components/approvals/ApprovalDetailsModal";
 import Swal from "sweetalert2";
 import { ApprovalEntry, ApprovalDocs } from "../../types/approvalEntry";
 import { formatDate } from "@/app/utils/dateFormats";
+import { Tabs, Tab } from "react-bootstrap";
 import { PlusCircle } from "lucide-react";
 import CustomModal from "@/app/components/modals/CustomModal";
 
-// ======== Constants and Types ========
 interface ApprovalDataTableProps {
   data: ApprovalEntry[];
   loading: boolean;
@@ -35,7 +35,6 @@ const ICON_CLASSES = {
 
 const initialState: ApprovalDocs[] = [];
 
-// ======== Reducer ========
 const approvalDocumentsReducer = (
   state: ApprovalDocs[],
   action: ApprovalReducerAction
@@ -50,13 +49,11 @@ const approvalDocumentsReducer = (
   }
 };
 
-// ======== Main Component ========
 export default function ApprovalDataTable({
   data,
   loading,
   onRefresh,
 }: ApprovalDataTableProps) {
-  // State management
   const [opening, setOpening] = useState(false);
   const [allApprovalDocuments, dispatch] = useReducer(
     approvalDocumentsReducer,
@@ -65,6 +62,9 @@ export default function ApprovalDataTable({
   const [currentDocument, setCurrentDocument] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<ApprovalEntry>();
+  const [activeTab, setActiveTab] = useState<"Open" | "Approved" | "Rejected">(
+    "Open"
+  );
 
   const fetchApprovalAttachments = async (approval: ApprovalEntry) => {
     const approvalAttachment = await getResource("approvalAttachments", {
@@ -77,7 +77,6 @@ export default function ApprovalDataTable({
     return approvalAttachment.value;
   };
 
-  // Event handlers
   const handleShowDetails = async (approval: ApprovalEntry) => {
     setShowModal(true);
     setOpening(true);
@@ -97,9 +96,10 @@ export default function ApprovalDataTable({
       }
 
       dispatch({ type: "MERGE_DOCS", payload: approvalDocument?.value });
-      let attachments = await fetchApprovalAttachments(approval);
 
+      let attachments = await fetchApprovalAttachments(approval);
       if (!Array.isArray(attachments)) attachments = [attachments];
+
       const processedAttachments = attachments.map((item) => ({
         ...item,
         pdfAttachment: item.base64Attachment,
@@ -120,14 +120,22 @@ export default function ApprovalDataTable({
     setShowModal(false);
   };
 
+  const handleActionCompleted = () => {
+    handleCloseModal();
+    onRefresh?.();
+  };
+
   const documentNavigationHandler = (index: number) => {
     setCurrentDocument((prev) => prev + index);
   };
 
-  const handleActionCompleted = () => {
-    handleCloseModal();
-    onRefresh();
-  }
+  const entriesByStatus = useMemo(() => {
+    return {
+      Open: data.filter((entry) => entry.status === "Open"),
+      Approved: data.filter((entry) => entry.status === "Approved"),
+      Rejected: data.filter((entry) => entry.status === "Rejected"),
+    };
+  }, [data]);
 
   const columns = [
     {
@@ -176,24 +184,37 @@ export default function ApprovalDataTable({
     },
   ];
 
-  // Render
   return (
     <>
       <div className="card h-100 p-2">
-        <SkeletonDataTable
-          title="Approval Requests"
-          columns={columns}
-          data={loading ? [] : data}
-          searchPlaceholder="Search by Document No"
-          loading={loading}
-        />
+        <Tabs
+          activeKey={activeTab}
+          onSelect={(k) => setActiveTab(k as "Open" | "Approved" | "Rejected")}
+        >
+          {["Open", "Approved", "Rejected"].map((status) => (
+            <Tab
+              key={status}
+              eventKey={status}
+              title={`${status} (${entriesByStatus[status].length})`}
+            >
+              <div className="pt-3">
+                <SkeletonDataTable
+                  columns={columns}
+                  data={loading ? [] : entriesByStatus[status]}
+                  searchPlaceholder="Search..."
+                  loading={loading}
+                />
+              </div>
+            </Tab>
+          ))}
+        </Tabs>
 
         <CustomModal
           show={showModal}
-          size={"xl"}
+          size="xl"
           onClose={handleCloseModal}
           title="Approval Details"
-          titleIcon={<PlusCircle size={18} className="text-white"/>}
+          titleIcon={<PlusCircle size={18} className="text-white" />}
         >
           <ApprovalDetailsModal
             loading={opening}
@@ -202,9 +223,7 @@ export default function ApprovalDataTable({
             documentNavigationHandler={documentNavigationHandler}
             onActionCompleted={handleActionCompleted}
             allApprovalDocuments={allApprovalDocuments}
-          >
-            <></>
-          </ApprovalDetailsModal>
+          />
         </CustomModal>
       </div>
     </>

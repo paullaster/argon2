@@ -115,27 +115,48 @@ export default function OperationalLineStep({
                             )}
                         </select>
                     </td>
-                    <td>
-                      <input
-                          className="form-control"
-                          value={isNaN(exp.unitCost) ? "" : exp.unitCost}
-                          onChange={(e) => {
-                            const value = Number(e.target.value);
-                            if (!isNaN(value) && value <= expenseCodes.find(item => item.code === exp.expenseCode).maximumAmount) {
-                              onExpenseChange(idx, "unitCost", value);
-                            } else if (e.target.value === "") {
-                              onExpenseChange(idx, "unitCost", Number(e.target.value));
-                            }
-                          }}
-                          placeholder="Enter Amount"
-                          disabled={!isEditable || exp.expenseCode === "PERDIEM"}
-                          style={
-                            !isEditable || exp.expenseCode === "PERDIEM"
-                                ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
-                                : {}
-                          }
-                      />
-                    </td>
+                      <td>
+                          {(() => {
+                              const expenseItem = expenseCodes.find(item => item.code === exp.expenseCode);
+                              const maxAmount = expenseItem?.maximumAmount;
+                              const isDisabled = !isEditable || exp.expenseCode === "PERDIEM";
+                              const disabledStyle = isDisabled
+                                  ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                  : {};
+
+                              const commonProps = {
+                                  className: "form-control",
+                                  value: isNaN(exp.unitCost) ? "" : exp.unitCost,
+                                  placeholder: maxAmount ? `Enter Amount (max ${maxAmount})` : "Enter Amount",
+                                  disabled: isDisabled,
+                                  style: disabledStyle,
+                                  onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                                      const value = Number(e.target.value);
+                                      if (e.target.value === "") {
+                                          onExpenseChange(idx, "unitCost", Number(e.target.value));
+                                      }
+                                      else if (!isNaN(value)) {
+                                          if (maxAmount && value > maxAmount) {
+                                              // Option 1: Cap at maximum amount
+                                              onExpenseChange(idx, "unitCost", maxAmount);
+
+                                              // Option 2: Or reject values above maximum
+                                              // return; // Don't update if exceeds max
+                                          } else {
+                                              onExpenseChange(idx, "unitCost", value);
+                                          }
+                                      }
+                                  }
+                              };
+
+                              return (
+                                  <input
+                                      {...commonProps}
+                                      // Add any SecurityMoney-specific props here if needed
+                                  />
+                              );
+                          })()}
+                      </td>
                     {showMileageColumn && (
                         <td>
                           <input

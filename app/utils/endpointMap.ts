@@ -89,6 +89,9 @@ export const endpointMap = {
   cashHours: "/api/Kinetics/employeeMgmt/v1.0/cashHours",
   advanceClaims: "/api/KineticTechnology/CashMgt/v2.0/pettyCashAPI",
   advanceClaimsLines: "/api/KineticTechnology/CashMgt/v2.0/pettyCashLinesAPI",
+  cashClaimApprovals: "/ODataV4/CashManagement_SendPettyCashApprovalRequest",
+  cancelCashClaimApprovals:
+    "/ODataV4/CashManagement_CancelPettyCashApprovalRequest",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

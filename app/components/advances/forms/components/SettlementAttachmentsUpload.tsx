@@ -22,7 +22,7 @@ import "../Travel/upload.css";
 
 interface Props {
   settlementNo: string;
-  status: string; // "Issued", "Accounted".
+  status: string;
 }
 
 interface UploadedFile {

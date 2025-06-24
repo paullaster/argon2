@@ -43,7 +43,7 @@ export default function ApprovalProgressCard({
       setIsLoadingApprovals(true);
       try {
         const res = await fetch(
-          `/api/bc/fetchApproval?documentNo=${documentNo}`
+          `/api/bc/advances/salary/approvals?documentNo=${documentNo}`
         );
         const json = await res.json();
         const sorted = (json?.data?.value || []).sort(

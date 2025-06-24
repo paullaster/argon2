@@ -528,7 +528,7 @@ export default function RequestCards() {
               ? "New Requisition"
               : `Request ${captions[advanceType]} Advance`
         }
-        size="xl"
+        size="xxl"
         titleIcon={<PlusCircle size={18} className="text-white" />}
       >
         <div className="row">

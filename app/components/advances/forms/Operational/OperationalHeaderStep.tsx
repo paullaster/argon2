@@ -5,7 +5,6 @@ import { FormData } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
-import Select from "react-select";
 
 interface OperationalHeaderStepProps {
   formData: FormData;

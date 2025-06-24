@@ -969,7 +969,7 @@ export default function OperationalAdvanceForm({
         await Promise.allSettled([
           await fetchSetups(["banks"]),
         ]);
-        updateEmployeeBank();
+        updateEmployeeBank(false, formData.currencyCode);
         updateMobileMoneyFields(true);
         updateCashFields(true);
         break;
@@ -1025,7 +1025,7 @@ export default function OperationalAdvanceForm({
       );
     }
   }
-  function updateEmployeeBank(clear: boolean = false, currency = '') {
+  function updateEmployeeBank(clear: boolean = false, currency = 'KES') {
     if (clear) {
       handleFormChange("accountNo", "");
       handleFormChange("collectingAccountName", "");
@@ -1033,10 +1033,16 @@ export default function OperationalAdvanceForm({
       handleFormChange("bankBranchCode", "");
       handleFormChange("swiftCode", "");
     } else {
+      let bankDetails;
       if (currency === 'KES') {
-        currency = "";
+        bankDetails = employeeBanks.find((b: Record<string, any>) => {
+          return !b.currency;
+        });
+      } else {
+        bankDetails = employeeBanks.find((b: Record<string, any>) => {
+          return b.currency.includes(currency);
+        });
       }
-      const bankDetails = employeeBanks.find((b: Record<string, any>) => b.currency.includes(currency));
       if (bankDetails && Object.keys(bankDetails).length) {
         handleFormChange(
           "accountNo",

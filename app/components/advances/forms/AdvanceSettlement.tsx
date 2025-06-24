@@ -46,6 +46,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
   const [selectedDeliverer, setSelectedDeliverer] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const descriptionRef = useRef(null);
+  const paymentRef = useRef(null);
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null);
   const [attachedReceipt, setAttachedReceipt] = useState<
     { attachment: string; attachmentName: string }[] | null
@@ -557,6 +558,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           paymentMethod: paymentMethod,
           description:  `${descriptionRef?.current?.value}`,
           isCashBack: true,
+          paymentReference: paymentRef?.current?.value,
         };
 
         if (returnAdvanceBalance === "Yes") {
@@ -1138,6 +1140,21 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                         ))}
                       </select>
                     </div>
+                    {
+                    (returnAdvanceBalance === "Yes" && (
+                      <div className="col-md-6">
+                      <label className="form-label fw-medium">
+                        Payment Reference
+                      </label>
+                      <input
+                          type="text"
+                          className="form-control"
+                          ref={paymentRef}
+                          placeholder="Enter description"
+                      />
+                    </div>
+                    ))}
+
                     <div className="col-md-6">
                       <label className="form-label fw-medium">
                         Payment Description

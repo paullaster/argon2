@@ -246,7 +246,10 @@ export default function OtherAdvancesClient() {
   const handleNewRequestClick = async () => {
     await handleFetchingSetup();
 
-    DEFAULT_FORM_DATA['imprestType'] = selectedAdvanceType
+    if(selectedAdvanceType) {
+      DEFAULT_FORM_DATA['imprestType'] = selectedAdvanceType
+    }
+
     console.log('imprestType', selectedAdvanceType)
     dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: DEFAULT_FORM_DATA });
     await fetchLineSetup();
@@ -273,7 +276,9 @@ export default function OtherAdvancesClient() {
   // const searchParams = useSearchParams();
   // const selectedAdvanceType = searchParams?.get("type");
   useEffect(() => {
-    handleNewRequestClick()
+    if (selectedAdvanceType) {
+      handleNewRequestClick()
+    }
   }, [selectedAdvanceType]);
 
   useEffect(() => {

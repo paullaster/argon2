@@ -100,26 +100,25 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
       strippedPayLoad,
       Number(line.entryNo) >= 0
         ? [
-            "DetailedLineMgtDocType",
-            "DetailedLineMgtDocNo",
-            "DetailedLineMgtLineNo",
-            "amount",
-            "description",
-          ]
+          "DetailedLineMgtDocType",
+          "DetailedLineMgtDocNo",
+          "DetailedLineMgtLineNo",
+          "amount",
+          "description",
+        ]
         : [
-            "DetailedLineMgtDocType",
-            "DetailedLineMgtDocNo",
-            "DetailedLineMgtLineNo",
-            "amount",
-            "description",
-          ]
+          "DetailedLineMgtDocType",
+          "DetailedLineMgtDocNo",
+          "DetailedLineMgtLineNo",
+          "amount",
+          "description",
+        ]
     );
     if (!isMissingRequiredProp)
       throw new Error("Validation Error!. Not a valid payload");
     if (isMissingRequiredProp.missing) {
       throw new Error(
-        `Validation Error!. Missing [${isMissingRequiredProp.prop.join(",")}] ${
-          isMissingRequiredProp.prop.length > 1 ? "Properties" : "Property"
+        `Validation Error!. Missing [${isMissingRequiredProp.prop.join(",")}] ${isMissingRequiredProp.prop.length > 1 ? "Properties" : "Property"
         }`
       );
     }
@@ -556,7 +555,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           documentNo: formData.no,
           cashBackAmount: totalBalanceAmount,
           paymentMethod: paymentMethod,
-          description:  `${descriptionRef?.current?.value}`,
+          description: `${descriptionRef?.current?.value}`,
           isCashBack: true,
           paymentReference: paymentRef?.current?.value,
         };
@@ -808,13 +807,12 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 </div>
                 {showAdvannceSettlementForm && (
                   <div
-                    className={`toast d-flex align-items-center w-100 text-white border-0 show ${
-                      overspent
-                        ? "bg-danger"
-                        : fullyAccounted
+                    className={`toast d-flex align-items-center w-100 text-white border-0 show ${overspent
+                      ? "bg-danger"
+                      : fullyAccounted
                         ? "bg-success"
                         : "bg-dark"
-                    }`}
+                      }`}
                     role="alert"
                   >
                     <div className="toast-body d-flex align-items-center gap-2">
@@ -863,20 +861,19 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 )}
                 {showAdvanceAccountedLineDetailsModal && (
                   <div
-                    className={`toast d-flex align-items-center w-100 text-white border-0 show ${
-                      selectedAdvanceLineForView?.accountedAmount >
+                    className={`toast d-flex align-items-center w-100 text-white border-0 show ${selectedAdvanceLineForView?.accountedAmount >
                       selectedAdvanceLineForView?.amountToPay
-                        ? "bg-danger"
-                        : selectedAdvanceLineForView?.accountedAmount ===
-                          selectedAdvanceLineForView?.amountToPay
+                      ? "bg-danger"
+                      : selectedAdvanceLineForView?.accountedAmount ===
+                        selectedAdvanceLineForView?.amountToPay
                         ? "bg-success"
                         : "bg-warning"
-                    }`}
+                      }`}
                     role="alert"
                   >
                     <div className="toast-body d-flex align-items-center gap-2">
                       {selectedAdvanceLineForView?.accountedAmount >
-                      selectedAdvanceLineForView?.amountToPay ? (
+                        selectedAdvanceLineForView?.amountToPay ? (
                         <>
                           <AlertTriangle size={20} />
                           <div>
@@ -1121,53 +1118,53 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 )} */}
                 {(returnAdvanceBalance === "Yes" ||
                   claimOverspent === "Yes") && (
-                  <div className="row g-3 mt-2">
-                    <div className="col-md-6">
-                      <label className="form-label fw-medium">
-                        Payment method:
-                      </label>
-                      <select
-                        className="form-select"
-                        onChange={(e) => setPaymentMethod(e.target.value)}
-                      >
-                        <option defaultValue="">
-                          --select payment method--
-                        </option>
-                        {paymentMethods?.map((item: Record<string, any>) => (
-                          <option key={item?.code} value={item?.code}>
-                            {item.description}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    {
-                    (returnAdvanceBalance === "Yes" && (
+                    <div className="row g-3 mt-2">
                       <div className="col-md-6">
-                      <label className="form-label fw-medium">
-                        Payment Reference
-                      </label>
-                      <input
+                        <label className="form-label fw-medium">
+                          Payment method:
+                        </label>
+                        <select
+                          className="form-select"
+                          onChange={(e) => setPaymentMethod(e.target.value)}
+                        >
+                          <option defaultValue="">
+                            --select payment method--
+                          </option>
+                          {paymentMethods?.map((item: Record<string, any>) => (
+                            <option key={item?.code} value={item?.code}>
+                              {item.description}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      {
+                        (returnAdvanceBalance === "Yes" && (
+                          <div className="col-md-6">
+                            <label className="form-label fw-medium">
+                              Payment Reference
+                            </label>
+                            <input
+                              type="text"
+                              className="form-control"
+                              ref={paymentRef}
+                              placeholder="Enter description"
+                            />
+                          </div>
+                        ))}
+
+                      <div className="col-md-6">
+                        <label className="form-label fw-medium">
+                          Payment Description
+                        </label>
+                        <input
                           type="text"
                           className="form-control"
-                          ref={paymentRef}
+                          ref={descriptionRef}
                           placeholder="Enter description"
-                      />
+                        />
+                      </div>
                     </div>
-                    ))}
-
-                    <div className="col-md-6">
-                      <label className="form-label fw-medium">
-                        Payment Description
-                      </label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        ref={descriptionRef}
-                        placeholder="Enter description"
-                      />
-                    </div>
-                  </div>
-                )}
+                  )}
               </>
               <div className="d-flex justify-content-between mt-4">
                 {showAdvannceSettlementForm && (

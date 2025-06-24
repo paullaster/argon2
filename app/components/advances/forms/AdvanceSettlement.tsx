@@ -563,8 +563,6 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
         if (returnAdvanceBalance === "Yes") {
           cashBackPayload["delivererEmployeeNo"] = selectedDeliverer;
 
-          console.log("cashBackPayload", cashBackPayload);
-
           const cashBackLine = async (cashBackPayload) => {
             try {
               const res = await createResource("imprestLine", {
@@ -619,7 +617,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           });
           return Swal.fire(res.error.code, res.error.message, "error");
         }
-        await postRequest();
+        // await postRequest();
+        closeSettlementDialog();
         loaderDispatcher({
           type: "PATCH_LOADING_STATE",
           payload: {

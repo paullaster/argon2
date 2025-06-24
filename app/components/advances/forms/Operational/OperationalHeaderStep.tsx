@@ -5,6 +5,7 @@ import { FormData } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
+import { useSession } from "next-auth/react";
 
 interface OperationalHeaderStepProps {
   formData: FormData;
@@ -28,6 +29,7 @@ export default function OperationalHeaderStep({
     DEPARTMENTS,
     OC,
   } = useMySetups();
+  const { data: user } = useSession();
 
   const { isNew, showAssociatedTravelRequestControl } = useAdvance();
 
@@ -35,10 +37,10 @@ export default function OperationalHeaderStep({
     isNew
       ? "isNew"
       : formData?.imprestStatus === "Issued"
-      ? "Issued"
-      : formData?.status === "Open" || formData?.status === "Pending Approval"
-      ? formData?.status
-      : "default"
+        ? "Issued"
+        : formData?.status === "Open" || formData?.status === "Pending Approval"
+          ? formData?.status
+          : "default"
   );
 
   const renderViewByTypes = (method: string) => {
@@ -64,10 +66,10 @@ export default function OperationalHeaderStep({
                         formData?.imprestStatus
                       )
                         ? {
-                            backgroundColor: "#f1f1f1",
-                            color: "#6b7280",
-                            cursor: "not-allowed",
-                          } // Light gray bg, dim text, not-allowed cursor
+                          backgroundColor: "#f1f1f1",
+                          color: "#6b7280",
+                          cursor: "not-allowed",
+                        } // Light gray bg, dim text, not-allowed cursor
                         : {}
                     }
                     id="mpesa-phone"
@@ -94,10 +96,10 @@ export default function OperationalHeaderStep({
                       formData?.imprestStatus
                     )
                       ? {
-                          backgroundColor: "#f1f1f1",
-                          color: "#6b7280",
-                          cursor: "not-allowed",
-                        } // Light gray bg, dim text, not-allowed cursor
+                        backgroundColor: "#f1f1f1",
+                        color: "#6b7280",
+                        cursor: "not-allowed",
+                      } // Light gray bg, dim text, not-allowed cursor
                       : {}
                   }
                   id="id-passport"
@@ -134,10 +136,10 @@ export default function OperationalHeaderStep({
                       formData?.imprestStatus
                     )
                       ? {
-                          backgroundColor: "#f1f1f1",
-                          color: "#6b7280",
-                          cursor: "not-allowed",
-                        } 
+                        backgroundColor: "#f1f1f1",
+                        color: "#6b7280",
+                        cursor: "not-allowed",
+                      } // Light gray bg, dim text, not-allowed cursor
                       : {}
                   }
                   id="account-no"
@@ -256,10 +258,10 @@ export default function OperationalHeaderStep({
                       formData?.imprestStatus
                     )
                       ? {
-                          backgroundColor: "#f1f1f1",
-                          color: "#6b7280",
-                          cursor: "not-allowed",
-                        } // Light gray bg, dim text, not-allowed cursor
+                        backgroundColor: "#f1f1f1",
+                        color: "#6b7280",
+                        cursor: "not-allowed",
+                      } // Light gray bg, dim text, not-allowed cursor
                       : {}
                   }
                   value={formData?.cashCollectionDate}
@@ -287,10 +289,10 @@ export default function OperationalHeaderStep({
                       formData?.imprestStatus
                     )
                       ? {
-                          backgroundColor: "#f1f1f1",
-                          color: "#6b7280",
-                          cursor: "not-allowed",
-                        } // Light gray bg, dim text, not-allowed cursor
+                        backgroundColor: "#f1f1f1",
+                        color: "#6b7280",
+                        cursor: "not-allowed",
+                      } // Light gray bg, dim text, not-allowed cursor
                       : {}
                   }
                   value={formData?.cashHours}
@@ -372,10 +374,10 @@ export default function OperationalHeaderStep({
                     formData?.imprestStatus
                   )
                     ? {
-                        backgroundColor: "#f1f1f1",
-                        color: "#6b7280",
-                        cursor: "not-allowed",
-                      } // Light gray bg, dim text, not-allowed cursor
+                      backgroundColor: "#f1f1f1",
+                      color: "#6b7280",
+                      cursor: "not-allowed",
+                    } // Light gray bg, dim text, not-allowed cursor
                     : {}
                 }
                 value={formData?.paymentMethod}
@@ -408,8 +410,8 @@ export default function OperationalHeaderStep({
                     ? formData?.currencyCode
                     : formData?.currencyCode === " " ||
                       formData?.currencyCode === ""
-                    ? "KES"
-                    : "KES"
+                      ? "KES"
+                      : "KES"
                 }
                 onChange={(e) => onFormChange("currencyCode", e.target.value)}
                 disabled={
@@ -491,7 +493,9 @@ export default function OperationalHeaderStep({
                   }}
                   disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 >
-                  <option value="">-- Select Operation Center --</option>
+                  <option defaultValue={user.user.profile[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`] || ""}>
+                    {user.user.profile[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`] || "--Select Operation Center --"}
+                  </option>
                   {OC.map((oc: Record<string, any>) => (
                     <option value={oc.code} key={oc.code}>
                       {`${oc.code}-${oc.name}`}
@@ -523,7 +527,9 @@ export default function OperationalHeaderStep({
                   }}
                   disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
                 >
-                  <option value="">-- Select Cost Center --</option>
+                  <option value={user.user.profile[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`] || ""}>
+                    {user.user.profile[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`] || "-- Select Cost Center --"}
+                  </option>
                   {DEPARTMENTS.map((department: Record<string, any>) => (
                     <option value={department.code} key={department.code}>
                       {`${department.code}-${department.name}`}
@@ -556,7 +562,9 @@ export default function OperationalHeaderStep({
                   }}
                   disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
                 >
-                  <option value="">-- Select Project --</option>
+                  <option value={user.user.profile[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`] || ""}>
+                    {user.user.profile[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`] || "-- Select Project --"}
+                  </option>
                   {PROJECT.map((project: Record<string, any>) => (
                     <option value={project.code} key={project.code}>
                       {`${project.code}-${project.name}`}

@@ -1034,7 +1034,7 @@ export default function OperationalAdvanceForm({
       handleFormChange("swiftCode", "");
     } else {
       let bankDetails;
-      if (currency === 'KES') {
+      if (currency === 'KES' || currency === "Kenya Shillings") {
         bankDetails = employeeBanks.find((b: Record<string, any>) => {
           return !b.currency;
         });
@@ -1064,6 +1064,12 @@ export default function OperationalAdvanceForm({
           "swiftCode",
           String(isEditing ? formData.swiftCode : bankDetails.swiftCode)
         );
+      } else {
+        handleFormChange("accountNo", "");
+        handleFormChange("collectingAccountName", "");
+        handleFormChange("bankCode", "");
+        handleFormChange("bankBranchCode", "");
+        handleFormChange("swiftCode", "");
       }
     }
   }

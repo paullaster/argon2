@@ -213,12 +213,14 @@ export default function OperationalLineStep({
                           </td>
                           <td>
                             <input
-                                type="number"
                                 className="form-control"
                                 value={exp.Quantity}
                                 onChange={(e) => onExpenseChange(idx, "Quantity", Number(e.target.value))}
                                 placeholder="Days"
-                                disabled={!isEditable}
+                                disabled={
+                                    !isEditable ||
+                                    (expenseCodes?.find(item => item.code === exp?.expenseCode)?.isSecurityMoney ?? false)
+                                }
                             />
                           </td>
                         </>

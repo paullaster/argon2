@@ -19,7 +19,7 @@ const iniatialLoaderState = {
   message: "Please wait a minute...",
   actions: {
     /* eslint-disable @typescript-eslint/no-unused-vars */
-    dispatcher: (option: ActionType): void => {},
+    dispatcher: (option: ActionType): void => { },
   },
 };
 
@@ -38,23 +38,14 @@ const loadingStateReducer = (
   }
 };
 
-// type PageLoaderContextType = {
-//   loading: boolean;
-//   showLoader: () => void;
-//   hideLoader: () => void;
-// };
-
 const PageLoaderContext = createContext<LoaderState | undefined>(undefined);
 
 export function PageLoaderProvider({ children }: { children: ReactNode }) {
-  // const [loading, setLoading] = useState(false);
   const [loaderState, dispatcher] = useReducer(
     loadingStateReducer,
     iniatialLoaderState
   );
 
-  // const showLoader = () => setLoading(true);
-  // const hideLoader = () => setTimeout(() => setLoading(false), 500); // Smooth UX
 
   const dispatcherCaller = useCallback((option: ActionType) => {
     dispatcher(option);

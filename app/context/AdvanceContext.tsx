@@ -83,6 +83,8 @@ const initialState = {
         fetchAdvances: (): Promise<void> => { return Promise.resolve() },
         /* eslint-disable @typescript-eslint/no-unused-vars */
         fetchAdvanceLines: (no: string, isSettled = false): Promise<void> => { return Promise.resolve() },
+        /* eslint-disable @typescript-eslint/no-unused-vars */
+        triggerImprestModal: (DEFAULT_FORMDATE: FormData): Promise<void> => { return Promise.resolve() },
     }
 }
 export type AdvanceState = typeof initialState;
@@ -234,8 +236,8 @@ const AdvanceContext = createContext<AdvanceState | undefined>(undefined);
 
 
 export const AdvanceContextProvider = ({ children }: { children: ReactNode }) => {
+    const { fetchSetups, OC, DEPARTMENTS, PROJECT } = useMySetups();
     const [advance, dispatcher] = useReducer(AdvanceReducer, initialState);
-    const { fetchSetups } = useMySetups();
     const { data: session } = useSession();
     const { actions } = usePageLoader();
     const { dispatcher: dispatchLoader } = actions;
@@ -277,12 +279,18 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
     }, []);
 
     const handleFetchingSetup = useCallback(async () => {
+        dispatchLoader({
+            type: 'PATCH_LOADING_STATE',
+            payload: {
+                loading: true,
+                message: "",
+            },
+        });
         await fetchSetups([
-            'currencies',
-            'globalCurrencies',
             'missionTypes',
             'countries',
             'dimensions',
+            'currencies',
             {
                 paymentMethods: {
                     filters: {
@@ -296,8 +304,22 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
                         documentType: "Imprest"
                     }
                 }
-            }
+            },
+            {
+                employeeBanks: {
+                    filters: {
+                        employee: session.user?.profile?.no,
+                    },
+                },
+            },
         ], true);
+        dispatchLoader({
+            type: 'PATCH_LOADING_STATE',
+            payload: {
+                loading: false,
+                message: "",
+            },
+        });
     }, [fetchSetups]);
     const fetchLineSetup = useCallback(async () => {
         Promise.all([
@@ -408,6 +430,55 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             fetchLines(),
         ]);
     }, [dispatcher, fetchLineSetup]);
+    const triggerImprestModal = useCallback(async (DEFAULT_FORM_DATA: FormData) => {
+        dispatchLoader({
+            type: 'PATCH_LOADING_STATE',
+            payload: {
+                loading: true,
+                message: "",
+            },
+        });
+        await fetchLineSetup();
+        const updatedFormData = {
+            ...DEFAULT_FORM_DATA,
+            operationCenter:
+                session?.user?.profile?.[
+                `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+                ],
+            costCenter:
+                session?.user?.profile?.[
+                `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+                ],
+            project:
+                session?.user?.profile?.[
+                `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+                ],
+            [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]:
+                session?.user?.profile?.[
+                `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+                ],
+            [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]:
+                session?.user?.profile?.[
+                `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+                ],
+            [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]:
+                session?.user?.profile?.[
+                `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+                ],
+        };
+        dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: updatedFormData });
+        dispatcher({
+            type: "ADVANCE_CREATION_STATUSES",
+            payload: { isNew: true, isEditing: false, setForView: false },
+        });
+        dispatchLoader({
+            type: 'PATCH_LOADING_STATE',
+            payload: {
+                loading: false,
+                message: "",
+            },
+        });
+    }, [handleFetchingSetup, fetchLineSetup, fetchLineSetup]);
     const contextValue = useMemo(() => ({
 
         ...advance,
@@ -420,8 +491,9 @@ export const AdvanceContextProvider = ({ children }: { children: ReactNode }) =>
             fetchImprestsPendingSettlement,
             fetchAdvances,
             fetchAdvanceLines,
+            triggerImprestModal,
         }
-    }), [advance, fetchAdvanceTypes, dispatcherCaller, handleFetchingSetup, fetchLineSetup, fetchImprestsPendingSettlement, fetchAdvances, fetchAdvanceLines]);
+    }), [advance, fetchAdvanceTypes, dispatcherCaller, handleFetchingSetup, fetchLineSetup, fetchImprestsPendingSettlement, fetchAdvances, fetchAdvanceLines, triggerImprestModal]);
 
     return (
         <AdvanceContext.Provider value={contextValue} >

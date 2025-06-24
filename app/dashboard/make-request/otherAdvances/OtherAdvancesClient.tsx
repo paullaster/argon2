@@ -19,8 +19,8 @@ import { useAdvance } from "../../../context/AdvanceContext";
 import AdvanceSettlement from "../../../components/advances/forms/AdvanceSettlement";
 import { usePageLoader } from "../../../context/PageLoaderContext";
 import { useSearchParams } from "next/navigation";
-import {findObjectFromArray} from "../../../utils/helpers";
-import {useSession} from "next-auth/react";
+import { findObjectFromArray } from "../../../utils/helpers";
+import { useSession } from "next-auth/react";
 
 const ReusableSalaryAdvanceTabs = dynamic(
   () => import("../../../components/tables/ReusableSalaryAdvanceTabs"),
@@ -34,7 +34,7 @@ export default function OtherAdvancesClient() {
   const [showModal, setShowModal] = useState(false);
   const [activeStatusTab, setActiveStatusTab] = useState<string>("open");
 
-  const {data:session} = useSession();
+  const { data: session } = useSession();
 
   // Context hooks
   const { setBreadcrumb } = useBreadcrumb();
@@ -55,6 +55,7 @@ export default function OtherAdvancesClient() {
     fetchImprestsPendingSettlement,
     fetchAdvances,
     fetchAdvanceLines,
+    triggerImprestModal,
   } = actions;
 
 
@@ -76,29 +77,29 @@ export default function OtherAdvancesClient() {
     imprestStatus: "",
     status: "",
     operationCenter:
-        session?.user?.profile?.[
-            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-            ],
+      session?.user?.profile?.[
+      `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+      ],
     costCenter:
-        session?.user?.profile?.[
-            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-            ],
+      session?.user?.profile?.[
+      `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+      ],
     project:
-        session?.user?.profile?.[
-            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-            ],
+      session?.user?.profile?.[
+      `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+      ],
     [`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]:
-        session?.user?.profile?.[
-            `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-            ],
+      session?.user?.profile?.[
+      `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
+      ],
     [`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]:
-        session?.user?.profile?.[
-            `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-            ],
+      session?.user?.profile?.[
+      `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
+      ],
     [`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]:
-        session?.user?.profile?.[
-            `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-            ],
+      session?.user?.profile?.[
+      `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
+      ],
   };
 
   const { actions: loaderActions, loading } = usePageLoader();
@@ -244,19 +245,10 @@ export default function OtherAdvancesClient() {
   };
 
   const handleNewRequestClick = async () => {
-    await handleFetchingSetup();
-
-    if(selectedAdvanceType) {
+    if (selectedAdvanceType) {
       DEFAULT_FORM_DATA['imprestType'] = selectedAdvanceType
     }
-
-    console.log('imprestType', selectedAdvanceType)
-    dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: DEFAULT_FORM_DATA });
-    await fetchLineSetup();
-    dispatcher({
-      type: "ADVANCE_CREATION_STATUSES",
-      payload: { isNew: true, isEditing: false, setForView: false },
-    });
+    await triggerImprestModal(DEFAULT_FORM_DATA as unknown as FormData);
     setShowModal(true);
   };
 
@@ -265,7 +257,6 @@ export default function OtherAdvancesClient() {
     await fetchAdvances();
   };
 
-  // Effects
   useEffect(() => {
     if (advanceNo && advanceData.length) {
       const advance = advanceData.find((a) => a.no === advanceNo);
@@ -273,8 +264,6 @@ export default function OtherAdvancesClient() {
     }
   }, [advanceNo, advanceData, handleSetSelectedRow]);
 
-  // const searchParams = useSearchParams();
-  // const selectedAdvanceType = searchParams?.get("type");
   useEffect(() => {
     if (selectedAdvanceType) {
       handleNewRequestClick()
@@ -314,6 +303,11 @@ export default function OtherAdvancesClient() {
   useEffect(() => {
     fetchImprestsPendingSettlement();
   }, [fetchImprestsPendingSettlement]);
+
+  useEffect(() => {
+    const sync = async () => await handleFetchingSetup();
+    sync();
+  }, []);
 
   // Render functions
   const renderSummary = () => (

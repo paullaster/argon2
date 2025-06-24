@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState} from "react";
+import React, { useState } from "react";
 import "./SalaryAdvanceForm.css";
 import VerticalProgressCard from "./VerticalProgressCard";
 import OperationalHeaderStep from "./Operational/OperationalHeaderStep";
@@ -229,7 +229,7 @@ export default function OperationalAdvanceForm({
           primaryKey: ["lineNo", "documentType", "documentNo"]
         })
 
-        if(deletedLine.error) {
+        if (deletedLine.error) {
           throw new Error(deletedLine.error.message)
         }
 
@@ -455,8 +455,7 @@ export default function OperationalAdvanceForm({
         });
         return Swal.fire(
           "Validation Error!",
-          `Missing [${isMissingRequiredProp.prop.join(",")}] ${
-            isMissingRequiredProp.prop.length > 1 ? "Properties" : "Property"
+          `Missing [${isMissingRequiredProp.prop.join(",")}] ${isMissingRequiredProp.prop.length > 1 ? "Properties" : "Property"
           }`
         );
       }
@@ -526,24 +525,24 @@ export default function OperationalAdvanceForm({
         },
       });
       await handleSubmittingAdvanceLine(lineValidation, res as FormData);
-      Swal.fire(
-        "Success",
-        `${res.imprestType} advance was ${
-          isEditing ? "updated" : "created"
-        } successfully!`,
-        "success"
-      ).then(async (result) => {
-        if (result.isConfirmed) {
-          loaderDispatcher({
-            type: "PATCH_LOADING_STATE",
-            payload: {
-              message: "Just a second...",
-            },
-          });
-          await handleSendForApproval(res?.no);
-          // await postResourceAction(res?.no);
-        }
-      });
+      await handleSendForApproval(res?.no);
+      // Swal.fire(
+      //   "Success",
+      //   `${res.imprestType} advance was ${isEditing ? "updated" : "created"
+      //   } successfully!`,
+      //   "success"
+      // ).then(async (result) => {
+      //   if (result.isConfirmed) {
+      //     loaderDispatcher({
+      //       type: "PATCH_LOADING_STATE",
+      //       payload: {
+      //         message: "Just a second...",
+      //       },
+      //     });
+      //     await handleSendForApproval(res?.no);
+      //     // await postResourceAction(res?.no);
+      //   }
+      // });
     } catch (error: any) {
       loaderDispatcher({
         type: "PATCH_LOADING_STATE",
@@ -643,11 +642,11 @@ export default function OperationalAdvanceForm({
           (isEditing || formData?.status === "Open") &&
           validSchema?.lineNo >= 0
         ) {
-          const {documentNo, documentType,lineNo, expenseCode, missionType, missionCountry, Quantity } = validSchema;
+          const { documentNo, documentType, lineNo, expenseCode, missionType, missionCountry, Quantity } = validSchema;
           patchBatchRequestOptions.push(
             patchResource("imprestLine", {
               primaryKey: ["documentNo", "documentType", "lineNo"],
-              data: {documentNo, documentType,lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && {missionType, missionCountry}), Quantity },
+              data: { documentNo, documentType, lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && { missionType, missionCountry }), Quantity },
             })
           );
         } else {
@@ -715,8 +714,7 @@ export default function OperationalAdvanceForm({
           if (batchRequestOption.length !== expenses.length)
             Swal.fire(
               "Alert!",
-              `${
-                addedLines > 1 ? "Some" : "The"
+              `${addedLines > 1 ? "Some" : "The"
               } advance ${lineCaption} will not be submitted due to errors`,
               "info"
             );
@@ -734,8 +732,7 @@ export default function OperationalAdvanceForm({
             }
             if (failedLines) {
               throw new Error(
-                `${failedLines} ${
-                  failedLines > 1 ? "lines" : "line"
+                `${failedLines} ${failedLines > 1 ? "lines" : "line"
                 } did not save!`
               );
             }
@@ -964,20 +961,7 @@ export default function OperationalAdvanceForm({
       case "Bank_x0020_Transfer": {
         if (data.user?.profile?.type !== "Employee") return;
         await Promise.allSettled([
-          fetchSetups(["banks"]),
-          fetchSetups(
-            [
-              {
-                employeeBanks: {
-                  filters: {
-                    employee: data.user?.profile?.no,
-                    default: true,
-                  },
-                },
-              },
-            ],
-            true
-          ),
+          await fetchSetups(["banks"]),
         ]);
         updateEmployeeBank();
         updateMobileMoneyFields(true);
@@ -1028,6 +1012,10 @@ export default function OperationalAdvanceForm({
             ? formData.idPassportNumber
             : data.user?.profile?.identificationDocumentNo
         )
+      );
+      handleFormChange(
+        "currencyCode",
+        "KES"
       );
     }
   }
@@ -1149,9 +1137,8 @@ export default function OperationalAdvanceForm({
         {[1, 2].map((step) => (
           <div
             key={step}
-            className={`rounded-circle ${
-              currentStep === step ? "bg-danger" : "bg-secondary"
-            }`}
+            className={`rounded-circle ${currentStep === step ? "bg-danger" : "bg-secondary"
+              }`}
             style={{
               width: "10px",
               height: "10px",

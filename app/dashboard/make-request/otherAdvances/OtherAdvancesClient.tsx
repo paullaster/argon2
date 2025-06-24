@@ -106,7 +106,6 @@ export default function OtherAdvancesClient() {
   const { dispatcher: loaderDispatcher } = loaderActions;
   const searchParams = useSearchParams();
   const advanceNo = searchParams?.get("advanceNo");
-  const query = searchParams?.get("query");
   const selectedAdvanceType = searchParams?.get("type");
   const cards = [
     {

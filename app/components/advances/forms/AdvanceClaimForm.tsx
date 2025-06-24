@@ -49,8 +49,8 @@ export default function AdvanceClaimForm({
     existingClaim || null
   );
 
-  const [currencyCode, setCurrencyCode] = useState<string | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<string | null>(null);
+  const [currencyCode, setCurrencyCode] = useState<string>("");
+  const [paymentMethod, setPaymentMethod] = useState<string>("");
 
   const {
     paymentMethods,
@@ -490,15 +490,6 @@ export default function AdvanceClaimForm({
     }
     setCurrentStep(step);
   };
-
-  if (currencyCode === null || paymentMethod === null) {
-    return (
-      <div className="d-flex justify-content-center align-items-center py-5">
-        <Loader className="me-2 animate-spin" />
-        <span>Loading advance claims form...</span>
-      </div>
-    );
-  }
 
   return (
     <div className="row">

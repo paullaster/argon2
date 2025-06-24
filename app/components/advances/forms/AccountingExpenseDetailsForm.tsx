@@ -39,7 +39,11 @@ export default function AccountingExpenseDetailsForm({
     ];
     const updatedLine = draftAccountingLines[index];
     if (safeTypechecker(updatedLine) === "Object") {
-      updatedLine[field] = isNaN(Number(value)) ? value : Number(value);
+      if(field === "amount") {
+        updatedLine[field] = Number(value);
+      } else {
+        updatedLine[field] = value;
+      }
       draftAccountingLines.splice(index, 1, updatedLine);
       dispatcher({
         type: "SET_ACCOUNTING_LINES_FOR_SELECTED_ADVANCE_LINE_TO_VIEW_SETTLEMENT_DETAILS",

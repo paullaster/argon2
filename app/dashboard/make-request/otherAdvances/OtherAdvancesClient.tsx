@@ -19,7 +19,7 @@ import { useAdvance } from "../../../context/AdvanceContext";
 import AdvanceSettlement from "../../../components/advances/forms/AdvanceSettlement";
 import { usePageLoader } from "../../../context/PageLoaderContext";
 import { useSearchParams } from "next/navigation";
-import { findObjectFromArray } from "../../../utils/helpers";
+import {findObjectFromArray} from "../../../utils/helpers";
 import {useSession} from "next-auth/react";
 
 const ReusableSalaryAdvanceTabs = dynamic(
@@ -105,6 +105,7 @@ export default function OtherAdvancesClient() {
   const { dispatcher: loaderDispatcher } = loaderActions;
   const searchParams = useSearchParams();
   const advanceNo = searchParams?.get("advanceNo");
+  const selectedAdvanceType = searchParams?.get("type");
   const cards = [
     {
       title: "Open",
@@ -244,6 +245,9 @@ export default function OtherAdvancesClient() {
 
   const handleNewRequestClick = async () => {
     await handleFetchingSetup();
+
+    DEFAULT_FORM_DATA['imprestType'] = selectedAdvanceType
+    console.log('imprestType', selectedAdvanceType)
     dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: DEFAULT_FORM_DATA });
     await fetchLineSetup();
     dispatcher({
@@ -265,6 +269,12 @@ export default function OtherAdvancesClient() {
       if (advance) handleSetSelectedRow(advance as FormData);
     }
   }, [advanceNo, advanceData, handleSetSelectedRow]);
+
+  // const searchParams = useSearchParams();
+  // const selectedAdvanceType = searchParams?.get("type");
+  useEffect(() => {
+    handleNewRequestClick()
+  }, [selectedAdvanceType]);
 
   useEffect(() => {
     const abortController = new AbortController();

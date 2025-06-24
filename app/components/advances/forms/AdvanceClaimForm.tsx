@@ -12,16 +12,12 @@ import ClaimLinesForm from "./Claim/ClaimLinesForm";
 import "./Claim/AdvanceClaimForm.css";
 import ApprovalProgressCard from "./ApprovalProgressCard";
 import {
-  FileText,
-  List,
   Check,
   ArrowRight,
   ArrowLeft,
-  Edit,
   Send,
   X,
   AlertTriangle,
-  CheckCircle,
   Loader,
 } from "lucide-react";
 import { useMySetups } from "@/app/context/SetupContext";
@@ -161,10 +157,6 @@ export default function AdvanceClaimForm({
   ).toLowerCase();
   const isEditable = !currentStatus || currentStatus === "open";
 
-  const hasUploadedFiles = uploadedFiles.length > 0;
-  const canEditAttachments = currentStatus === "open" || !currentStatus;
-  const shouldShowAttachments = canEditAttachments || hasUploadedFiles;
-
   const isEditingExistingClaim =
     existingClaim && existingClaim.status?.toLowerCase() === "open";
 
@@ -258,6 +250,26 @@ export default function AdvanceClaimForm({
     }
   }, [currencyCode, paymentMethods]);
 
+  const uploadPendingAttachments = async (claimNo: string) => {
+    if (!uploadedFiles || uploadedFiles.length === 0) return;
+
+    for (const file of uploadedFiles) {
+      if (file.pendingUpload) {
+        const payload = {
+          no: claimNo,
+          fileName: file.name,
+          attachment: file.base64,
+        };
+        try {
+          await createResource("cashManagementAttachment", { data: payload });
+          file.pendingUpload = false; // clear the flag if needed
+        } catch (err) {
+          console.error(`Failed to upload ${file.name}`, err);
+        }
+      }
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile) return;
@@ -326,6 +338,7 @@ export default function AdvanceClaimForm({
 
         if (res?.no) {
           setClaimHeader(res);
+          await uploadPendingAttachments(res.no);
           await refetchClaimData();
           setCurrentStep(2);
         }
@@ -484,174 +497,27 @@ export default function AdvanceClaimForm({
     }
   };
 
-  const handleStepClick = (step: number) => {
-    if (step === 2 && !claimHeader?.no && !existingClaim?.no) {
-      return;
-    }
-    setCurrentStep(step);
-  };
-
   return (
     <div className="row">
       <div className="col-md-8">
         {/* Progress Steps Header */}
-        <div className="card shadow-sm mb-4">
-          <div className="card-header bg-white border-bottom-0">
-            <div className="d-flex align-items-center justify-content-between">
-              <h5 className="mb-0 fw-semibold text-danger">
-                {isEditingExistingClaim
-                  ? "Advance Claim"
-                  : "Create Advance Claim"}
-              </h5>
-              <div className="d-flex align-items-center gap-3">
-                <div
-                  className="d-flex align-items-center gap-2 cursor-pointer"
-                  onClick={() => handleStepClick(1)}
-                  style={{ cursor: "pointer" }}
-                >
-                  <div
-                    className={`rounded-circle d-flex align-items-center justify-content-center ${
-                      claimHeader?.no || existingClaim?.no
-                        ? "bg-danger text-white"
-                        : currentStep >= 1
-                        ? "bg-danger text-white"
-                        : "bg-light text-muted"
-                    }`}
-                    style={{
-                      width: "28px",
-                      height: "28px",
-                      fontSize: "10px",
-                      fontWeight: "600",
-                    }}
-                  >
-                    {claimHeader?.no || existingClaim?.no ? "✓" : "1"}
-                  </div>
-                  <span
-                    className={`fw-medium ${
-                      currentStep >= 1 ? "text-danger" : "text-muted"
-                    }`}
-                  >
-                    Claim Header
-                  </span>
-                  {(claimHeader || existingClaim) && (
-                    <div className="small text-muted">
-                      ({claimHeader?.no || existingClaim?.no}
-                      {(claimHeader?.totalAmount ||
-                        existingClaim?.totalAmount) && (
-                        <span>
-                          {" "}
-                          •{" "}
-                          {claimHeader?.currencyCode ||
-                            existingClaim?.currencyCode}{" "}
-                          {Number(
-                            claimHeader?.totalAmount ||
-                              existingClaim?.totalAmount ||
-                              0
-                          ).toLocaleString(undefined, {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}
-                        </span>
-                      )}
-                      )
-                    </div>
-                  )}
-                </div>
-                <div
-                  className={`border-top ${
-                    claimHeader?.no || existingClaim?.no
-                      ? "border-danger"
-                      : "border-light"
-                  }`}
-                  style={{ width: "40px", height: "2px" }}
-                ></div>
-                <div
-                  className={`d-flex align-items-center gap-2 ${
-                    !(claimHeader?.no || existingClaim?.no)
-                      ? ""
-                      : "cursor-pointer"
-                  }`}
-                  onClick={() => handleStepClick(2)}
-                  style={{
-                    cursor: !(claimHeader?.no || existingClaim?.no)
-                      ? "not-allowed"
-                      : "pointer",
-                    opacity: !(claimHeader?.no || existingClaim?.no) ? 0.6 : 1,
-                  }}
-                >
-                  <div
-                    className={`rounded-circle d-flex align-items-center justify-content-center ${
-                      currentStep >= 2 && (claimHeader?.no || existingClaim?.no)
-                        ? "bg-danger text-white"
-                        : "bg-light text-muted"
-                    }`}
-                    style={{
-                      width: "30px",
-                      height: "30px",
-                      fontSize: "12px",
-                      fontWeight: "600",
-                    }}
-                  >
-                    2
-                  </div>
-                  <span
-                    className={`fw-medium ${
-                      currentStep >= 2 && (claimHeader?.no || existingClaim?.no)
-                        ? "text-primary"
-                        : "text-muted"
-                    }`}
-                  >
-                    Line Items
-                  </span>
-                  <div className="small text-muted">
-                    (
-                    {claimHeader?.no || existingClaim?.no
-                      ? `${claimLines.length} items`
-                      : "Complete header first"}
-                    )
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div>
+        <div className="pt-4 bg-white">
           {currentStep === 1 && (
             <div className="card shadow-sm">
-              <div className="card-header bg-danger text-white">
-                <h5 className="mb-0">
-                  <FileText size={20} className="me-2" />
-                  Claim Header Information
-                </h5>
-              </div>
               <div className="card-body">
-                {(claimHeader?.no || existingClaim?.no) && (
-                  <div
-                    className="alert alert-success d-flex align-items-center mb-4"
-                    role="alert"
-                  >
-                    <CheckCircle size={20} className="me-2" />
-                    <div>
-                      <strong>
-                        Header {isEditingExistingClaim ? "loaded" : "submitted"}{" "}
-                        successfully!
-                      </strong>
-                      <div className="small">
-                        Claim Number: {claimHeader?.no || existingClaim?.no}
-                      </div>
-                    </div>
-                    <button
-                      className="btn btn-success btn-sm ms-auto"
-                      onClick={() => setCurrentStep(2)}
-                    >
-                      Continue to Line Items{" "}
-                      <ArrowRight size={16} className="ms-1" />
-                    </button>
-                  </div>
-                )}
-
                 <div>
                   <div className="row">
+                    <div style={{ marginTop: "-3rem" }}>
+                      <ClaimAttachmentsUpload
+                        claimNo={claimHeader?.no || existingClaim?.no}
+                        status={
+                          claimHeader?.status || existingClaim?.status || ""
+                        }
+                        canEdit={true}
+                        uploadedFiles={uploadedFiles}
+                        setUploadedFiles={setUploadedFiles}
+                      />
+                    </div>
                     <div className="row mb-4">
                       <div className="col-md-6">
                         <label className="form-label fw-medium">
@@ -710,7 +576,6 @@ export default function AdvanceClaimForm({
                         </select>
                       </div>
                     </div>
-
                     {selectedMethod?.type === "Mpesa" && (
                       <MpesaDetails
                         phone={phone}
@@ -752,7 +617,7 @@ export default function AdvanceClaimForm({
                       />
                     )}
 
-                    <div className="col-12">
+                    {/* <div className="col-12">
                       <div className="mb-4">
                         <label className="form-label fw-medium">
                           <Edit size={16} className="me-1" />
@@ -761,7 +626,6 @@ export default function AdvanceClaimForm({
                         <textarea
                           className="form-control"
                           rows={3}
-                          required
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
                           placeholder="Enter a detailed description of your claim..."
@@ -781,30 +645,7 @@ export default function AdvanceClaimForm({
                           of this claim.
                         </div>
                       </div>
-                    </div>
-
-                    {(claimHeader?.no || existingClaim?.no) &&
-                      shouldShowAttachments && (
-                        <div className="mb-4">
-                          <label className="form-label fw-medium d-flex justify-content-between">
-                            Attachments
-                            {!canEditAttachments && !hasUploadedFiles && (
-                              <span className="text-muted small">
-                                No attachments uploaded
-                              </span>
-                            )}
-                          </label>
-                          <ClaimAttachmentsUpload
-                            claimNo={claimHeader?.no || existingClaim?.no}
-                            status={
-                              claimHeader?.status || existingClaim?.status || ""
-                            }
-                            canEdit={canEditAttachments}
-                            uploadedFiles={uploadedFiles}
-                            setUploadedFiles={setUploadedFiles}
-                          />
-                        </div>
-                      )}
+                    </div> */}
                   </div>
 
                   {isEditable && (
@@ -812,7 +653,7 @@ export default function AdvanceClaimForm({
                       <button
                         className="btn btn-primary px-4"
                         onClick={handleSubmit}
-                        disabled={submitting || !description.trim()}
+                        disabled={submitting}
                       >
                         {submitting ? (
                           <>
@@ -823,21 +664,11 @@ export default function AdvanceClaimForm({
                           <>
                             <Check size={16} className="me-2" />
                             {isEditingExistingClaim
-                              ? "Update Header"
-                              : "Submit Header"}
+                              ? "Update Expense"
+                              : "Submit Expense"}
                           </>
                         )}
                       </button>
-                      {(claimHeader?.no || existingClaim?.no) && (
-                        <button
-                          type="button"
-                          className="btn btn-outline-primary"
-                          onClick={() => setCurrentStep(2)}
-                        >
-                          Continue to Line Items{" "}
-                          <ArrowRight size={16} className="ms-1" />
-                        </button>
-                      )}
                     </div>
                   )}
                 </div>
@@ -846,12 +677,6 @@ export default function AdvanceClaimForm({
           )}
           {currentStep === 2 && (
             <div className="card shadow-sm">
-              <div className="card-header bg-danger text-white">
-                <h5 className="mb-0">
-                  <List size={20} className="me-2" />
-                  Claim Line Items
-                </h5>
-              </div>
               <div className="card-body">
                 {(existingClaim?.no || claimHeader?.no) && currentStep === 2 ? (
                   <ClaimLinesForm
@@ -884,10 +709,10 @@ export default function AdvanceClaimForm({
             </div>
           )}
         </div>
-        {(showSubmitForApproval || showCancelApproval) && (
-          <div className="card shadow-sm mb-4">
+        {currentStatus && (
+          <div className="card shadow-sm mt-4 mb-4">
             <div className="card-body py-3">
-              <div className="d-flex align-items-center justify-content-between">
+              <div className="d-flex flex-wrap align-items-center justify-content-between">
                 <div>
                   <h6 className="mb-1 text-muted">Status Actions</h6>
                   <small className="text-muted">
@@ -897,7 +722,8 @@ export default function AdvanceClaimForm({
                     </span>
                   </small>
                 </div>
-                <div className="d-flex gap-2">
+
+                <div className="d-flex gap-2 mt-2 mt-md-0">
                   {showSubmitForApproval && (
                     <button
                       className="btn btn-danger"
@@ -928,34 +754,39 @@ export default function AdvanceClaimForm({
                   )}
                 </div>
               </div>
+
+              <hr className="my-3" />
+
+              <div className="d-flex justify-content-between align-items-center">
+                <button
+                  className={`btn btn-outline-secondary ${
+                    currentStep === 1 ? "invisible" : ""
+                  }`}
+                  onClick={() => setCurrentStep(currentStep - 1)}
+                  disabled={currentStep === 1}
+                >
+                  <ArrowLeft size={16} className="me-2" />
+                  Previous
+                </button>
+
+                <div className="text-muted small">Step {currentStep} of 2</div>
+
+                <button
+                  className={`btn btn-primary ${
+                    currentStep === 2 || !(claimHeader?.no || existingClaim?.no)
+                      ? "invisible"
+                      : ""
+                  }`}
+                  onClick={() => setCurrentStep(2)}
+                  disabled={!(claimHeader?.no || existingClaim?.no)}
+                >
+                  Next
+                  <ArrowRight size={16} className="ms-2" />
+                </button>
+              </div>
             </div>
           </div>
         )}
-        <div className="d-flex justify-content-between mt-4 pt-3 border-top">
-          <button
-            className={`btn btn-outline-secondary ${
-              currentStep === 1 ? "invisible" : ""
-            }`}
-            onClick={() => setCurrentStep(currentStep - 1)}
-            disabled={currentStep === 1}
-          >
-            <ArrowLeft size={16} className="me-2" />
-            Previous
-          </button>
-          <div className="text-muted small">Step {currentStep} of 2</div>
-          <button
-            className={`btn btn-primary ${
-              currentStep === 2 || !(claimHeader?.no || existingClaim?.no)
-                ? "invisible"
-                : ""
-            }`}
-            onClick={() => setCurrentStep(2)}
-            disabled={!(claimHeader?.no || existingClaim?.no)}
-          >
-            Next
-            <ArrowRight size={16} className="ms-2" />
-          </button>
-        </div>
       </div>
 
       <div className="col-md-4">

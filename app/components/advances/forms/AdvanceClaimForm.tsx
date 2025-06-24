@@ -28,6 +28,7 @@ import { useMySetups } from "@/app/context/SetupContext";
 import MpesaDetails from "./components/MpesaDetails";
 import BankDetails from "./components/BankDetails";
 import CashDetails from "./components/CashDetails";
+import ClaimAttachmentsUpload from "./components/ClaimAttachmentsUpload";
 
 export default function AdvanceClaimForm({
   refetch,
@@ -48,8 +49,9 @@ export default function AdvanceClaimForm({
     existingClaim || null
   );
 
-  const [currencyCode, setCurrencyCode] = useState("KES");
-  const [paymentMethod, setPaymentMethod] = useState("");
+  const [currencyCode, setCurrencyCode] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<string | null>(null);
+
   const {
     paymentMethods,
     currencies,
@@ -57,7 +59,6 @@ export default function AdvanceClaimForm({
     bankBranches,
     cashHours: cashHourOptions,
     fetchSetups,
-    employeeBanks,
   } = useMySetups();
 
   const [accountNo, setAccountNo] = useState("");
@@ -69,6 +70,7 @@ export default function AdvanceClaimForm({
   const [cashHour, setCashHour] = useState("");
   const selectedMethod = paymentMethods.find((pm) => pm.code === paymentMethod);
   const [filteredEmployeeBanks, setFilteredEmployeeBanks] = useState<any[]>([]);
+  const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
 
   useEffect(() => {
     fetchSetups([
@@ -126,7 +128,6 @@ export default function AdvanceClaimForm({
   }, [currencyCode, paymentMethods]);
 
   useEffect(() => {
-    // If the currency is not KES, prevent MPESA
     const selected = paymentMethods.find((pm) => pm.code === paymentMethod);
     const isKES = currencyCode === "KES";
 
@@ -143,51 +144,33 @@ export default function AdvanceClaimForm({
   }, [currencyCode, paymentMethod, paymentMethods]);
 
   useEffect(() => {
-    if (!existingClaim) {
+    if (existingClaim) {
+      setCurrencyCode(existingClaim.currencyCode || "KES");
+      setPaymentMethod(existingClaim.paymentMethod || "");
+    } else if (currencyCode === null && paymentMethod === null) {
       setCurrencyCode("KES");
-
-      const defaultPayment = paymentMethods.find(
-        (pm: any) => pm.type === "Mpesa"
-      );
-      if (defaultPayment) {
-        setPaymentMethod(defaultPayment.code);
-      }
-    } else {
-      if (existingClaim.currencyCode)
-        setCurrencyCode(existingClaim.currencyCode);
-      if (existingClaim.paymentMethod)
-        setPaymentMethod(existingClaim.paymentMethod);
+      const defaultPayment = paymentMethods.find((pm) => pm.type === "Mpesa");
+      setPaymentMethod(defaultPayment?.code || "");
     }
   }, [existingClaim, paymentMethods]);
 
-  const isEditable =
-    !existingClaim || existingClaim.status?.toLowerCase() === "open";
+  const currentStatus = (
+    claimHeader?.status ||
+    existingClaim?.status ||
+    ""
+  ).toLowerCase();
+  const isEditable = !currentStatus || currentStatus === "open";
+
+  const hasUploadedFiles = uploadedFiles.length > 0;
+  const canEditAttachments = currentStatus === "open" || !currentStatus;
+  const shouldShowAttachments = canEditAttachments || hasUploadedFiles;
 
   const isEditingExistingClaim =
     existingClaim && existingClaim.status?.toLowerCase() === "open";
 
-  const currentStatus = (
-    claimHeader?.status || existingClaim?.status
-  )?.toLowerCase();
   const showSubmitForApproval =
     currentStatus === "open" && (claimHeader?.no || existingClaim?.no);
   const showCancelApproval = currentStatus === "pending approval";
-
-  const claimData = useMemo(() => {
-    if (!profile) return null;
-
-    return {
-      employeeNo: profile.no ?? "",
-      employeeName: profile.fullName ?? "",
-      shortcutDimension1Code: profile.shortcutDimension1Code ?? "",
-      shortcutDimension2Code: profile.shortcutDimension2Code ?? "",
-      shortcutDimension3Code: profile.shortcutDimension3Code ?? "",
-      shortcutDimension4Code: profile.shortcutDimension4Code ?? "",
-      description,
-      currencyCode,
-      paymentMethod,
-    };
-  }, [profile, description, currencyCode, paymentMethod]);
 
   useEffect(() => {
     const isBankPayment = selectedMethod?.type?.toLowerCase().includes("bank");
@@ -290,7 +273,7 @@ export default function AdvanceClaimForm({
         shortcutDimension3Code: profile.shortcutDimension3Code ?? "",
         shortcutDimension4Code: profile.shortcutDimension4Code ?? "",
         description,
-        currencyCode,
+        currencyCode: currencyCode === "KES" ? "" : currencyCode,
         paymentMethod,
       };
 
@@ -298,14 +281,14 @@ export default function AdvanceClaimForm({
 
       if (selectedType === "Mpesa") {
         Object.assign(baseData, {
-          mobilePhoneNo: `+254${phone}`,
+          phoneNo: `+254${phone}`,
           idPassportNumber: idNumber,
         });
       }
 
       if (selectedType?.includes("Bank")) {
         Object.assign(baseData, {
-          accountNo,
+          collectingAccountNo: accountNo,
           bankCode: bank,
           bankBranchCode: branch,
           bankName: banks.find((b: any) => b.no === bank)?.name || "",
@@ -508,6 +491,15 @@ export default function AdvanceClaimForm({
     setCurrentStep(step);
   };
 
+  if (currencyCode === null || paymentMethod === null) {
+    return (
+      <div className="d-flex justify-content-center align-items-center py-5">
+        <Loader className="me-2 animate-spin" />
+        <span>Loading advance claims form...</span>
+      </div>
+    );
+  }
+
   return (
     <div className="row">
       <div className="col-md-8">
@@ -550,7 +542,6 @@ export default function AdvanceClaimForm({
                   >
                     Claim Header
                   </span>
-                  {/* Show header details */}
                   {(claimHeader || existingClaim) && (
                     <div className="small text-muted">
                       ({claimHeader?.no || existingClaim?.no}
@@ -621,7 +612,6 @@ export default function AdvanceClaimForm({
                   >
                     Line Items
                   </span>
-                  {/* Show line items count */}
                   <div className="small text-muted">
                     (
                     {claimHeader?.no || existingClaim?.no
@@ -634,9 +624,7 @@ export default function AdvanceClaimForm({
             </div>
           </div>
         </div>
-        {/* Content based on current step */}
         <div>
-          {/* Step 1: Header */}
           {currentStep === 1 && (
             <div className="card shadow-sm">
               <div className="card-header bg-danger text-white">
@@ -803,6 +791,29 @@ export default function AdvanceClaimForm({
                         </div>
                       </div>
                     </div>
+
+                    {(claimHeader?.no || existingClaim?.no) &&
+                      shouldShowAttachments && (
+                        <div className="mb-4">
+                          <label className="form-label fw-medium d-flex justify-content-between">
+                            Attachments
+                            {!canEditAttachments && !hasUploadedFiles && (
+                              <span className="text-muted small">
+                                No attachments uploaded
+                              </span>
+                            )}
+                          </label>
+                          <ClaimAttachmentsUpload
+                            claimNo={claimHeader?.no || existingClaim?.no}
+                            status={
+                              claimHeader?.status || existingClaim?.status || ""
+                            }
+                            canEdit={canEditAttachments}
+                            uploadedFiles={uploadedFiles}
+                            setUploadedFiles={setUploadedFiles}
+                          />
+                        </div>
+                      )}
                   </div>
 
                   {isEditable && (
@@ -842,8 +853,6 @@ export default function AdvanceClaimForm({
               </div>
             </div>
           )}
-
-          {/* Step 2: Lines */}
           {currentStep === 2 && (
             <div className="card shadow-sm">
               <div className="card-header bg-danger text-white">
@@ -884,8 +893,6 @@ export default function AdvanceClaimForm({
             </div>
           )}
         </div>
-
-        {/* Status Action Buttons - Right after header, before content */}
         {(showSubmitForApproval || showCancelApproval) && (
           <div className="card shadow-sm mb-4">
             <div className="card-body py-3">
@@ -933,8 +940,6 @@ export default function AdvanceClaimForm({
             </div>
           </div>
         )}
-
-        {/* Navigation Footer */}
         <div className="d-flex justify-content-between mt-4 pt-3 border-top">
           <button
             className={`btn btn-outline-secondary ${
@@ -964,13 +969,10 @@ export default function AdvanceClaimForm({
 
       <div className="col-md-4">
         <ApprovalProgressCard
-          documentNo={claimHeader?.no || existingClaim?.no || null}
-          applicationDate={
-            claimHeader?.applicationDate ||
-            existingClaim?.applicationDate ||
-            undefined
-          }
+          documentNo={claimHeader?.no || null}
+          applicationDate={claimHeader?.applicationDate}
           title="Advance Claim Approval"
+          key={claimHeader?.no + claimHeader?.status}
         />
       </div>
     </div>

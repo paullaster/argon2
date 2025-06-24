@@ -5,6 +5,7 @@ import { FormData } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
+import Select from "react-select";
 
 interface OperationalHeaderStepProps {
   formData: FormData;
@@ -35,10 +36,10 @@ export default function OperationalHeaderStep({
     isNew
       ? "isNew"
       : formData?.imprestStatus === "Issued"
-        ? "Issued"
-        : formData?.status === "Open" || formData?.status === "Pending Approval"
-          ? formData?.status
-          : "default"
+      ? "Issued"
+      : formData?.status === "Open" || formData?.status === "Pending Approval"
+      ? formData?.status
+      : "default"
   );
 
   const renderViewByTypes = (method: string) => {
@@ -60,15 +61,25 @@ export default function OperationalHeaderStep({
                     type="tel"
                     className="form-control"
                     style={
-                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                      !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                      )
+                        ? {
+                            backgroundColor: "#f1f1f1",
+                            color: "#6b7280",
+                            cursor: "not-allowed",
+                          } // Light gray bg, dim text, not-allowed cursor
                         : {}
                     }
                     id="mpesa-phone"
                     value={formData?.phoneNo}
                     onChange={(e) => onFormChange("phoneNo", e.target.value)}
                     maxLength={25}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                    disabled={
+                      !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                      )
+                    }
                   />
                 </div>
               </div>
@@ -80,8 +91,14 @@ export default function OperationalHeaderStep({
                   type="text"
                   className="form-control"
                   style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                      ? {
+                          backgroundColor: "#f1f1f1",
+                          color: "#6b7280",
+                          cursor: "not-allowed",
+                        } // Light gray bg, dim text, not-allowed cursor
                       : {}
                   }
                   id="id-passport"
@@ -90,7 +107,11 @@ export default function OperationalHeaderStep({
                     onFormChange("idPassportNumber", e.target.value)
                   }
                   placeholder="Enter ID or Passport number"
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  disabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                  }
                 />
               </div>
             </div>
@@ -110,14 +131,24 @@ export default function OperationalHeaderStep({
                   type="text"
                   className="form-control"
                   style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                      ? {
+                          backgroundColor: "#f1f1f1",
+                          color: "#6b7280",
+                          cursor: "not-allowed",
+                        } // Light gray bg, dim text, not-allowed cursor
                       : {}
                   }
                   id="account-no"
                   value={formData?.accountNo}
                   onChange={(e) => onFormChange("accountNo", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  disabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                  }
                 />
               </div>
               <div className="col-md-4 mb-3">
@@ -125,44 +156,60 @@ export default function OperationalHeaderStep({
                   Account Name
                 </label>
                 <input
-                    type="text"
-                    className="form-control"
-                    style={
-                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                          : {}
-                    }
-                    id="account-no"
-                    value={formData?.collectingAccountName	}
-                    onChange={(e) => onFormChange("collectingAccountName", e.target.value)}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  type="text"
+                  className="form-control"
+                  style={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                      ? {
+                          backgroundColor: "#f1f1f1",
+                          color: "#6b7280",
+                          cursor: "not-allowed",
+                        } // Light gray bg, dim text, not-allowed cursor
+                      : {}
+                  }
+                  id="account-no"
+                  value={formData?.collectingAccountName}
+                  onChange={(e) =>
+                    onFormChange("collectingAccountName", e.target.value)
+                  }
+                  disabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                  }
                 />
               </div>
               <div className="col-md-4 mb-3">
                 <label htmlFor="bank" className="form-label">
                   Select Bank
                 </label>
-                <select
-                  className="form-select"
-                  style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                      : {}
+                <Select
+                  isDisabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
                   }
-                  id="bank"
-                  value={formData?.bankCode	}
-                  onChange={(e) => onFormChange("bankCode", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                >
-                  <option defaultValue={""}> --Select bank --</option>
-                  {banks.map((bank: Record<string, any>) => {
-                    return (
-                      <option key={`bank-${bank.no}`} value={bank.no}>
-                        {bank.name}
-                      </option>
-                    );
-                  })}
-                </select>
+                  value={
+                    banks.find((b) => b.no === formData.bankCode)
+                      ? {
+                          value: formData.bankCode,
+                          label: banks.find((b) => b.no === formData.bankCode)
+                            ?.name,
+                        }
+                      : null
+                  }
+                  onChange={(selected) => {
+                    onFormChange("bankCode", selected?.value || "");
+                  }}
+                  options={banks.map((bank) => ({
+                    value: bank.no,
+                    label: bank.name,
+                  }))}
+                  classNamePrefix="react-select"
+                  className="basic-single"
+                />
               </div>
             </div>
             <div className="row">
@@ -170,27 +217,34 @@ export default function OperationalHeaderStep({
                 <label htmlFor="branch" className="form-label">
                   Select Branch
                 </label>
-                <select
-                    className="form-select"
-                    style={
-                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                          : {}
-                    }
-                    id="branch"
-                    value={formData?.bankBranchCode}
-                    onChange={(e) => onFormChange("bankBranchCode", e.target.value)}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                >
-                  <option> --Select branch-- </option>
-                  {bankBranches.map((branch: Record<string, any>) => {
-                    return (
-                        <option key={branch.branchNo} value={branch.branchNo}>
-                          {branch.name}
-                        </option>
-                    );
-                  })}
-                </select>
+                <Select
+                  isDisabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                  }
+                  value={
+                    bankBranches.find(
+                      (b) => b.branchNo === formData.bankBranchCode
+                    )
+                      ? {
+                          value: formData.bankBranchCode,
+                          label: bankBranches.find(
+                            (b) => b.branchNo === formData.bankBranchCode
+                          )?.name,
+                        }
+                      : null
+                  }
+                  onChange={(selected) => {
+                    onFormChange("bankBranchCode", selected?.value || "");
+                  }}
+                  options={bankBranches.map((branch) => ({
+                    value: branch.branchNo,
+                    label: branch.name,
+                  }))}
+                  classNamePrefix="react-select"
+                  className="basic-single"
+                />
               </div>
 
               <div className="col-6 mb-3">
@@ -198,17 +252,27 @@ export default function OperationalHeaderStep({
                   Swift Code
                 </label>
                 <input
-                    type="text"
-                    className="form-control"
-                    style={
-                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                          : {}
-                    }
-                    id="swift-code"
-                    value={formData?.swiftCode}
-                    onChange={(e) => onFormChange("swiftCode", e.target.value)}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  type="text"
+                  className="form-control"
+                  style={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                      ? {
+                          backgroundColor: "#f1f1f1",
+                          color: "#6b7280",
+                          cursor: "not-allowed",
+                        } // Light gray bg, dim text, not-allowed cursor
+                      : {}
+                  }
+                  id="swift-code"
+                  value={formData?.swiftCode}
+                  onChange={(e) => onFormChange("swiftCode", e.target.value)}
+                  disabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                  }
                 />
               </div>
             </div>
@@ -228,8 +292,14 @@ export default function OperationalHeaderStep({
                   id="cash-collection-date"
                   className="form-control"
                   style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                      ? {
+                          backgroundColor: "#f1f1f1",
+                          color: "#6b7280",
+                          cursor: "not-allowed",
+                        } // Light gray bg, dim text, not-allowed cursor
                       : {}
                   }
                   value={formData?.cashCollectionDate}
@@ -237,7 +307,11 @@ export default function OperationalHeaderStep({
                     onFormChange("cashCollectionDate", e.target.value)
                   }
                   min={new Date().toISOString().split("T")[0]}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  disabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                  }
                   required
                 />
               </div>
@@ -249,13 +323,23 @@ export default function OperationalHeaderStep({
                   id="cash-hours"
                   className="form-select"
                   style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                      ? {
+                          backgroundColor: "#f1f1f1",
+                          color: "#6b7280",
+                          cursor: "not-allowed",
+                        } // Light gray bg, dim text, not-allowed cursor
                       : {}
                   }
                   value={formData?.cashHours}
                   onChange={(e) => onFormChange("cashHours", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  disabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                  }
                   required
                 >
                   <option value="Morning">Morning (8:00 AM - 12:00 PM)</option>
@@ -282,8 +366,7 @@ export default function OperationalHeaderStep({
               globalCurrencies,
               "code",
               formData?.currencyCode
-            )?.description as string) || "KES"}
-            {" "}
+            )?.description as string) || "KES"}{" "}
             {formData?.amountToPayHeader}
           </div>
         )}
@@ -300,9 +383,19 @@ export default function OperationalHeaderStep({
                 className="form-select"
                 value={formData?.imprestType}
                 onChange={(e) => onFormChange("imprestType", e.target.value)}
-                disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                disabled={
+                  !["Draft", undefined, null, ""].includes(
+                    formData?.imprestStatus
+                  )
+                }
               >
-                <option defaultValue={formData?.imprestType}>{findObjectFromArray(imprestTypes, "code", formData?.imprestType)?.description as string || ""}</option>
+                <option defaultValue={formData?.imprestType}>
+                  {(findObjectFromArray(
+                    imprestTypes,
+                    "code",
+                    formData?.imprestType
+                  )?.description as string) || ""}
+                </option>
 
                 {imprestTypes.map((type: Record<string, any>) => {
                   return (
@@ -321,25 +414,32 @@ export default function OperationalHeaderStep({
                 id="payment-method"
                 className="form-select"
                 style={
-                  !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                  !["Draft", undefined, null, ""].includes(
+                    formData?.imprestStatus
+                  )
+                    ? {
+                        backgroundColor: "#f1f1f1",
+                        color: "#6b7280",
+                        cursor: "not-allowed",
+                      } // Light gray bg, dim text, not-allowed cursor
                     : {}
                 }
                 value={formData?.paymentMethod}
                 onChange={(e) => onFormChange("paymentMethod", e.target.value)}
                 disabled={
-                  !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                  !["Draft", undefined, null, ""].includes(
+                    formData?.imprestStatus
+                  )
                 }
               >
                 <option defaultValue={""}> -- Select payment method -- </option>
-                {paymentMethods
-                  .map((method: Record<string, any>) => {
-                    return (
-                      <option value={method.code} key={method.code}>
-                        {method.description}
-                      </option>
-                    );
-                  })}
+                {paymentMethods.map((method: Record<string, any>) => {
+                  return (
+                    <option value={method.code} key={method.code}>
+                      {method.description}
+                    </option>
+                  );
+                })}
               </select>
             </div>
             <div className="col-md-4 mb-3">
@@ -350,11 +450,24 @@ export default function OperationalHeaderStep({
                 id="currency"
                 className="form-select"
                 value={
-                  formData?.currencyCode ? formData?.currencyCode :
-                    formData?.currencyCode === " " || formData?.currencyCode === "" ? "KES" : "KES"
+                  formData?.currencyCode
+                    ? formData?.currencyCode
+                    : formData?.currencyCode === " " ||
+                      formData?.currencyCode === ""
+                    ? "KES"
+                    : "KES"
                 }
                 onChange={(e) => onFormChange("currencyCode", e.target.value)}
-                disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus) || findObjectFromArray(paymentMethods, 'code', formData.paymentMethod)?.type === 'Mpesa'}
+                disabled={
+                  !["Draft", undefined, null, ""].includes(
+                    formData?.imprestStatus
+                  ) ||
+                  findObjectFromArray(
+                    paymentMethods,
+                    "code",
+                    formData.paymentMethod
+                  )?.type === "Mpesa"
+                }
               >
                 <option defaultValue="KES"> Kenya Shillings </option>
                 {globalCurrencies.map((currency: Record<string, any>) => {
@@ -369,8 +482,8 @@ export default function OperationalHeaderStep({
           </div>
           {renderViewByTypes(formData?.paymentMethod)}
           <div className="row">
-            {
-              showAssociatedTravelRequestControl && <div className="col-md-6 mb-3">
+            {showAssociatedTravelRequestControl && (
+              <div className="col-md-6 mb-3">
                 <label htmlFor="reletedTravelRequest" className="form-label">
                   Releted Travel Request
                 </label>
@@ -379,121 +492,215 @@ export default function OperationalHeaderStep({
                   className="form-select"
                   value={formData?.relatedDocNo}
                   onChange={(e) => onFormChange("relatedDocNo", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                >
-                  <option defaultValue={""}> --Select associated Travel request-- </option>
-                  {
-                    travelRequests.map((request: Record<string, any>) => {
-                      return (
-                        <option value={request.no} key={request.no}>
-                          {`${request.no} - ${request.purposeOfTravel}`}
-                        </option>
-                      );
-                    })
+                  disabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
                   }
+                >
+                  <option defaultValue={""}>
+                    {" "}
+                    --Select associated Travel request--{" "}
+                  </option>
+                  {travelRequests.map((request: Record<string, any>) => {
+                    return (
+                      <option value={request.no} key={request.no}>
+                        {`${request.no} - ${request.purposeOfTravel}`}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
-            }
+            )}
 
             <div className="row">
               <div className="col-md-4 mb-3">
                 <label htmlFor="operationCenter" className="form-label">
                   Operation Center
                 </label>
-                <select
-                    className="form-select"
-                    value={
-                      formData[
-                          `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-                          ]
+                <Select
+                  isDisabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                  }
+                  value={
+                    OC.find(
+                      (o) =>
+                        o.code ===
+                        formData[
+                          `shortcutDimension${OC?.[0]?.globalDimensionNo}Code`
+                        ]
+                    )
+                      ? {
+                          value:
+                            formData[
+                              `shortcutDimension${OC?.[0]?.globalDimensionNo}Code`
+                            ],
+                          label: `${
+                            formData[
+                              `shortcutDimension${OC?.[0]?.globalDimensionNo}Code`
+                            ]
+                          } - ${
+                            OC.find(
+                              (o) =>
+                                o.code ===
+                                formData[
+                                  `shortcutDimension${OC?.[0]?.globalDimensionNo}Code`
+                                ]
+                            )?.name
+                          }`,
+                        }
+                      : null
+                  }
+                  onChange={(selected) => {
+                    const selectedDimention = OC.find(
+                      (o) => o.code === selected?.value
+                    );
+                    if (selectedDimention) {
+                      onFormChange("operationCenter", selected.value);
+                      onFormChange(
+                        `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                        selected.value
+                      );
                     }
-                    onChange={(e) => {
-                      const selectedDimention = findObjectFromArray(OC, "code", e.target.value);
-                      if (selectedDimention) {
-                        onFormChange("operationCenter", e.target.value);
-                        onFormChange(
-                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                            e.target.value
-                        );
-                      }
-                    }}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                >
-                  <option value="">-- Select Operation Center --</option>
-                  {OC.map((oc: Record<string, any>) => (
-                      <option value={oc.code} key={oc.code}>
-                        {`${oc.code}-${oc.name}`}
-                      </option>
-                  ))}
-                </select>
+                  }}
+                  options={OC.map((o) => ({
+                    value: o.code,
+                    label: `${o.code} - ${o.name}`,
+                  }))}
+                  classNamePrefix="react-select"
+                  className="basic-single"
+                />
               </div>
 
               <div className="col-md-4 mb-3">
                 <label htmlFor="costCenter" className="form-label">
                   Cost Center
                 </label>
-                <select
-                    className="form-select"
-                    value={
-                      formData[
-                          `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-                          ]
+                <Select
+                  isDisabled={
+                    !["Draft", undefined, null, ""].includes(
+                      formData?.imprestStatus
+                    )
+                  }
+                  value={
+                    DEPARTMENTS.find(
+                      (d) =>
+                        d.code ===
+                        formData[
+                          `shortcutDimension${DEPARTMENTS?.[0]?.globalDimensionNo}Code`
+                        ]
+                    )
+                      ? {
+                          value:
+                            formData[
+                              `shortcutDimension${DEPARTMENTS?.[0]?.globalDimensionNo}Code`
+                            ],
+                          label: `${
+                            formData[
+                              `shortcutDimension${DEPARTMENTS?.[0]?.globalDimensionNo}Code`
+                            ]
+                          } - ${
+                            DEPARTMENTS.find(
+                              (d) =>
+                                d.code ===
+                                formData[
+                                  `shortcutDimension${DEPARTMENTS?.[0]?.globalDimensionNo}Code`
+                                ]
+                            )?.name
+                          }`,
+                        }
+                      : null
+                  }
+                  onChange={(selected) => {
+                    const selectedDimention = DEPARTMENTS.find(
+                      (d) => d.code === selected?.value
+                    );
+                    if (selectedDimention) {
+                      onFormChange("costCenter", selected.value);
+                      onFormChange(
+                        `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                        selected.value
+                      );
                     }
-                    onChange={(e) => {
-                      const selectedDimention = findObjectFromArray(DEPARTMENTS, "code", e.target.value);
-                      if (selectedDimention) {
-                        onFormChange("costCenter", e.target.value);
-                        onFormChange(
-                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                            e.target.value
-                        );
-                      }
-                    }}
-                    disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                >
-                  <option value="">-- Select Cost Center --</option>
-                  {DEPARTMENTS.map((department: Record<string, any>) => (
-                      <option value={department.code} key={department.code}>
-                        {`${department.code}-${department.name}`}
-                      </option>
-                  ))}
-                </select>
+                  }}
+                  options={DEPARTMENTS.map((d) => ({
+                    value: d.code,
+                    label: `${d.code} - ${d.name}`,
+                  }))}
+                  classNamePrefix="react-select"
+                  className="basic-single"
+                />
               </div>
 
               <div className="col-md-4 mb-3">
                 <label htmlFor="project" className="form-label">
                   Project
                 </label>
-                <select
-                    className="form-select"
-                    value={
-                      formData[
-                          `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-                          ]
+                <Select
+                  isDisabled={
+                    !["Draft", undefined, null, "Open", ""].includes(
+                      formData?.imprestStatus || formData?.status
+                    )
+                  }
+                  value={
+                    PROJECT.find(
+                      (p) =>
+                        p.code ===
+                        formData[
+                          `shortcutDimension${PROJECT?.[0]?.globalDimensionNo}Code`
+                        ]
+                    )
+                      ? {
+                          value:
+                            formData[
+                              `shortcutDimension${PROJECT?.[0]?.globalDimensionNo}Code`
+                            ],
+                          label: `${
+                            formData[
+                              `shortcutDimension${PROJECT?.[0]?.globalDimensionNo}Code`
+                            ]
+                          } - ${
+                            PROJECT.find(
+                              (p) =>
+                                p.code ===
+                                formData[
+                                  `shortcutDimension${PROJECT?.[0]?.globalDimensionNo}Code`
+                                ]
+                            )?.name
+                          }`,
+                        }
+                      : null
+                  }
+                  onChange={(selected) => {
+                    const selectedDimention = PROJECT.find(
+                      (p) => p.code === selected?.value
+                    );
+                    if (selectedDimention) {
+                      onFormChange("project", selected.value);
+                      onFormChange(
+                        `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
+                        selected.value
+                      );
                     }
-
-                    onChange={(e) => {
-                      const selectedDimention = findObjectFromArray(PROJECT, "code", e.target.value);
-                      if (selectedDimention) {
-                        onFormChange("project", e.target.value);
-                        onFormChange(
-                            `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                            e.target.value
-                        );
-                      }
-                    }}
-                    disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
-                >
-                  <option value="">-- Select Project --</option>
-                  {PROJECT.map((project: Record<string, any>) => (
-                      <option value={project.code} key={project.code}>
-                        {`${project.code}-${project.name}`}
-                      </option>
-                  ))}
-                </select>
+                  }}
+                  options={PROJECT.map((p) => ({
+                    value: p.code,
+                    label: `${p.code} - ${p.name}`,
+                  }))}
+                  classNamePrefix="react-select"
+                  className="basic-single"
+                />
               </div>
             </div>
-            <div className={showAssociatedTravelRequestControl ? 'col-md-6 mb-3' : 'col-md-12 mb-3'}>
+            <div
+              className={
+                showAssociatedTravelRequestControl
+                  ? "col-md-6 mb-3"
+                  : "col-md-12 mb-3"
+              }
+            >
               <label htmlFor="purpose" className="form-label">
                 Purpose
               </label>
@@ -502,13 +709,24 @@ export default function OperationalHeaderStep({
                 id="purpose"
                 className="form-control"
                 style={
-                  !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }                  : {}
+                  !["Draft", undefined, null, ""].includes(
+                    formData?.imprestStatus
+                  )
+                    ? {
+                        backgroundColor: "#f1f1f1",
+                        color: "#6b7280",
+                        cursor: "not-allowed",
+                      }
+                    : {}
                 }
                 placeholder="e.g. Fuel, petty cash..."
                 value={formData?.Purpose}
                 onChange={(e) => onFormChange("Purpose", e.target.value)}
-                disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                disabled={
+                  !["Draft", undefined, null, ""].includes(
+                    formData?.imprestStatus
+                  )
+                }
               />
             </div>
           </div>

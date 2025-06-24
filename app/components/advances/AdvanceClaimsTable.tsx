@@ -18,8 +18,8 @@ interface AdvanceClaimsTableProps {
 
 const BADGE_CLASSES = {
   Open: "badge bg-info-subtle text-info",
-  Approved: "badge bg-success-subtle text-success",
-  Rejected: "badge bg-danger-subtle text-danger",
+  "Pending Approval": "badge bg-warning-subtle text-warning",
+  Released: "badge bg-success-subtle text-success",
 };
 
 export default function AdvanceClaimsTable({
@@ -44,11 +44,17 @@ export default function AdvanceClaimsTable({
     setShowModal(false);
   };
 
+  const reverseList = (list: AdvanceClaim[]) => [...list].reverse();
+
   const entriesByStatus = useMemo(() => {
     return {
-      Open: data.filter((entry) => entry.status === "Open"),
-      Approved: data.filter((entry) => entry.status === "Approved"),
-      Rejected: data.filter((entry) => entry.status === "Rejected"),
+      Open: reverseList(data.filter((entry) => entry.status === "Open")),
+      "Pending Approval": reverseList(
+        data.filter((entry) => entry.status === "Pending Approval")
+      ),
+      Released: reverseList(
+        data.filter((entry) => entry.status === "Released")
+      ),
     };
   }, [data]);
 
@@ -76,10 +82,14 @@ export default function AdvanceClaimsTable({
       style: { minWidth: "150px" },
     },
     {
-      name: "Payee",
-      selector: (row: AdvanceClaim) => row.payeeName,
+      name: "Payment Method",
+      selector: (row: AdvanceClaim) => row.paymentMethod,
       sortable: true,
-      style: { minWidth: "180px" },
+      cell: (row: AdvanceClaim) => <span>{row.paymentMethod}</span>,
+      style: {
+        minWidth: "140px",
+        whiteSpace: "nowrap",
+      },
     },
     {
       name: "Status",
@@ -101,13 +111,18 @@ export default function AdvanceClaimsTable({
       name: "Amount",
       selector: (row: AdvanceClaim) => row.totalAmount,
       sortable: true,
-      cell: (row: AdvanceClaim) => (
-        <span>
-          {row.totalAmount?.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-          })}
-        </span>
-      ),
+      cell: (row: AdvanceClaim) => {
+        const currency = row.currencyCode || "KES";
+        return (
+          <span>
+            {currency}{" "}
+            {row.totalAmount?.toLocaleString(undefined, {
+              minimumFractionDigits: 2,
+            })}
+          </span>
+        );
+      },
+      style: { minWidth: "150px" },
     },
     {
       name: "Actions",
@@ -131,7 +146,7 @@ export default function AdvanceClaimsTable({
           activeKey={activeTab}
           onSelect={(key) => setActiveTab(key || "Open")}
         >
-          {["Open", "Approved", "Rejected"].map((status) => (
+          {["Open", "Pending Approval", "Released"].map((status) => (
             <Tab
               key={status}
               eventKey={status}
@@ -154,7 +169,7 @@ export default function AdvanceClaimsTable({
         show={showModal}
         onClose={closeModal}
         title="Advance Claim Details"
-        size="xl"
+        size="xxl"
       >
         <AdvanceClaimForm refetch={refetch} existingClaim={selectedClaim} />
       </CustomModal>

@@ -282,7 +282,7 @@ export default function AdvancesClient() {
         show={showModal}
         onClose={handleCloseModal}
         title="Request Salary Advance"
-        size="xl"
+        size="xxl"
         titleIcon={<Wallet size={18} className="text-white" />}
       >
         <SalaryAdvanceForm

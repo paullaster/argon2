@@ -1013,7 +1013,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                       <h5 className="">Cashback requests</h5>
                       {expenses.filter(line => line.isCashBack).map((exp, idx) => {
                         return (
-                            <div
+                            <div key={exp.lineNo}
                                 className=" border-0 border-bottom"
                             >
                               <div className="" id={`heading-${idx}`}>

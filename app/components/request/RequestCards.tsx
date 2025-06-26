@@ -132,10 +132,12 @@ export default function RequestCards() {
   };
   const handleSetAdvanceType = async (event: React.MouseEvent) => {
     event.stopPropagation();
-    let dataType = event.currentTarget.getAttribute(
+    let dataTypeMeta = event.currentTarget.getAttribute(
       "datatype"
-    ) as AdvanceTypeKey;
-    dataType = dataType.split(':')[0] as AdvanceTypeKey;
+    );
+    const dataTypeParts = dataTypeMeta?.split(':') || [];
+    const dataType = dataTypeParts[0] as AdvanceTypeKey;
+    const query = dataTypeParts[1];
     switch (dataType) {
       case "Salary": {
         setAdvanceType(dataType);
@@ -145,6 +147,7 @@ export default function RequestCards() {
       }
       case "Other": {
         // await handleFetchingSetup();
+        DEFAULT_FORM_DATA['imprestType'] = query;
         await triggerImprestModal(DEFAULT_FORM_DATA as unknown as FormData);
         setAdvanceType(dataType);
         setShowNewDropdown(false);

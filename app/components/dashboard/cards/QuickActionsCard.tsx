@@ -53,13 +53,13 @@ export default function QuickActionsCard() {
       bgColor: "bg-warning",
     },
     {
-      href: "/dashboard/make-request/otherAdvances?type=OPERATIONAL ADVANCE",
+      href: "/dashboard/make-request/otherAdvances?query=OPERATIONAL ADVANCE",
       icon: "iconoir-cash",
       title: "Operational Advances",
       bgColor: "bg-info",
     },
     {
-      href: "/dashboard/make-request/otherAdvances?type=TRAVEL",
+      href: "/dashboard/make-request/otherAdvances?query=TRAVEL",
       icon: "iconoir-money-square",
       title: "Travel Advances",
       bgColor: "bg-primary",

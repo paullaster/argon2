@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useReducer, useMemo } from "react";
+import {useState, useReducer, useMemo, useEffect} from "react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { getResource } from "../../lib/api/http";
 import ApprovalDetailsModal from "../../components/approvals/ApprovalDetailsModal";
@@ -15,6 +15,7 @@ interface ApprovalDataTableProps {
   data: ApprovalEntry[];
   loading: boolean;
   onRefresh?: () => void;
+  parentActiveTab;
 }
 
 type ApprovalReducerAction =
@@ -53,6 +54,7 @@ export default function ApprovalDataTable({
   data,
   loading,
   onRefresh,
+  parentActiveTab,
 }: ApprovalDataTableProps) {
   const [opening, setOpening] = useState(false);
   const [allApprovalDocuments, dispatch] = useReducer(
@@ -183,6 +185,10 @@ export default function ApprovalDataTable({
       ignoreRowClick: true,
     },
   ];
+
+  useEffect(() => {
+    setActiveTab(parentActiveTab)
+  }, [parentActiveTab]);
 
   return (
     <>

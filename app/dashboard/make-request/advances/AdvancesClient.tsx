@@ -126,10 +126,10 @@ export default function AdvancesClient() {
       bgColorClass: "bg-light-warning",
       textColorClass: "text-warning",
       onClick: () => {
-        setActiveStatusTab("Open"),
-          setTimeout(() => {
-            tableRef.current?.scrollIntoView({ behavior: "smooth" });
-          }, 100);
+        setActiveStatusTab("Open");
+        setTimeout(() => {
+          tableRef.current?.scrollIntoView({ behavior: "smooth" });
+        }, 100);
       },
     },
     {
@@ -140,10 +140,10 @@ export default function AdvancesClient() {
       bgColorClass: "bg-light-success",
       textColorClass: "text-success",
       onClick: () => {
-        setActiveStatusTab("pending"),
-          setTimeout(() => {
-            tableRef.current?.scrollIntoView({ behavior: "smooth" });
-          }, 100);
+        setActiveStatusTab("pending");
+        setTimeout(() => {
+          tableRef.current?.scrollIntoView({ behavior: "smooth" });
+        }, 100);
       },
     },
     {
@@ -154,10 +154,10 @@ export default function AdvancesClient() {
       bgColorClass: "bg-light-info",
       textColorClass: "text-info",
       onClick: () => {
-        setActiveStatusTab("released"),
-          setTimeout(() => {
-            tableRef.current?.scrollIntoView({ behavior: "smooth" });
-          }, 100);
+        setActiveStatusTab("released");
+        setTimeout(() => {
+          tableRef.current?.scrollIntoView({ behavior: "smooth" });
+        }, 100);
       },
     },
     {
@@ -168,10 +168,10 @@ export default function AdvancesClient() {
       bgColorClass: "bg-light-warning",
       textColorClass: "text-secondary",
       onClick: () => {
-        setActiveStatusTab("open"),
-          setTimeout(() => {
-            tableRef.current?.scrollIntoView({ behavior: "smooth" });
-          }, 100);
+        setActiveStatusTab("open");
+        setTimeout(() => {
+          tableRef.current?.scrollIntoView({ behavior: "smooth" });
+        }, 100);
       },
     },
   ];

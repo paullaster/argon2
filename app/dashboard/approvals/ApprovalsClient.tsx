@@ -113,7 +113,7 @@ export default function ApprovalsClient() {
         icon: <Layers size={28} />,
         bgColorClass: "bg-light-info",
         textColorClass: "text-secondary",
-        onClick: () => setStatusFilter("all"),
+        onClick: () => setStatusFilter("Open"),
       },
     ];
   }, [
@@ -122,12 +122,6 @@ export default function ApprovalsClient() {
     rejectedRequestsCounts,
     totalRequestsCounts,
   ]);
-
-  const filteredData = useMemo(() => {
-    return approvalEntries.filter(
-      (entry) => statusFilter === "all" || entry.status === statusFilter
-    );
-  }, [approvalEntries, statusFilter]);
 
   return (
     <div className="page-content dashboard-container p-3">
@@ -143,9 +137,10 @@ export default function ApprovalsClient() {
       </div>
 
       <ApprovalDataTableTable
-        data={filteredData}
+        data={approvalEntries}
         loading={loading}
         onRefresh={fetchApprovalEntries}
+        parentActiveTab={statusFilter}
       />
     </div>
   );

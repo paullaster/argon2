@@ -244,8 +244,8 @@ export default function OtherAdvancesClient() {
   };
 
   const handleNewRequestClick = async () => {
-    DEFAULT_FORM_DATA['imprestType'] = searchParams.get('query'),
-      await triggerImprestModal(DEFAULT_FORM_DATA as unknown as FormData);
+    DEFAULT_FORM_DATA['imprestType'] = searchParams.get('query');
+    await triggerImprestModal(DEFAULT_FORM_DATA as unknown as FormData);
     setShowModal(true);
   };
 

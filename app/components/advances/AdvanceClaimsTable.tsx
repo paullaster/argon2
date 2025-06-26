@@ -44,17 +44,14 @@ export default function AdvanceClaimsTable({
     setShowModal(false);
   };
 
-  const reverseList = (list: AdvanceClaim[]) => [...list].reverse();
-
   const entriesByStatus = useMemo(() => {
+    const open = data.filter((entry) => entry.status === "Open");
+    const pending = data.filter((entry) => entry.status === "Pending Approval");
+    const released = data.filter((entry) => entry.status === "Released");
     return {
-      Open: reverseList(data.filter((entry) => entry.status === "Open")),
-      "Pending Approval": reverseList(
-        data.filter((entry) => entry.status === "Pending Approval")
-      ),
-      Released: reverseList(
-        data.filter((entry) => entry.status === "Released")
-      ),
+      Open: [...open].reverse(),
+      "Pending Approval": [...pending].reverse(),
+      Released: [...released].reverse(),
     };
   }, [data]);
 

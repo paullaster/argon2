@@ -82,8 +82,6 @@ export default function RequestCards() {
   // Refs for dropdown positioning
   const advanceViewDropdownRef = useRef<HTMLDivElement>(null);
   const advanceNewDropdownRef = useRef<HTMLDivElement>(null);
-  const expenseViewDropdownRef = useRef<HTMLDivElement>(null);
-  const expenseNewDropdownRef = useRef<HTMLDivElement>(null);
 
   const DEFAULT_FORM_DATA = {
     imprestType: "",
@@ -790,15 +788,11 @@ export default function RequestCards() {
               />
             </div>
           )}
-
-          {/* Expense Settlement Form */}
           {requestType === "Expense" && (
             <div className="col-md-12">
               <AdvanceSettlementForm />
             </div>
           )}
-
-          {/* Expense Claim Form */}
           {requestType === "ExpenseClaim" && (
             <div className="col-md-12">
               <AdvanceClaimForm
@@ -807,8 +801,6 @@ export default function RequestCards() {
               />
             </div>
           )}
-
-          {/* Requisition Form */}
           {requestType === "Requisition" && (
             <div className="col-md-12">
               <RequisitionForm onClose={() => handleCloseModal()} />

@@ -3,14 +3,14 @@
 import dynamic from "next/dynamic";
 import { ToastContainer } from "react-toastify";
 import { useSession } from "next-auth/react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getResource } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import SummaryCards from "@/app/components/cards/SummaryCards";
 import { decodeValue, formatNumber } from "@/app/utils/helpers";
 import {
   BadgeCheck,
-  CircleXIcon,
+  ClipboardList,
   FileClock,
   Layers,
   Wallet,
@@ -31,8 +31,7 @@ export default function AdvanceClaimsClient() {
   const [loading, setLoading] = useState(false);
   const [activeStatusTab, setActiveStatusTab] = useState("Open");
   const [showModal, setShowModal] = useState(false);
-  const handleNewClaimClick = () => setShowModal(true);
-  const handleCloseModal = () => setShowModal(false);
+  const tableRef = useRef<HTMLDivElement>(null);
   const { setBreadcrumb } = useBreadcrumb();
 
   const fetchClaims = useCallback(async () => {
@@ -43,7 +42,6 @@ export default function AdvanceClaimsClient() {
           $filter: `employeeNo eq '${session?.user?.profile?.no}'`,
         },
       });
-
       if (res.error) throw new Error(res.error.message);
       setClaims(res.value);
     } catch (error: any) {
@@ -72,15 +70,23 @@ export default function AdvanceClaimsClient() {
     () => claims.filter((c) => c.status === "Open").length,
     [claims]
   );
-  const approvedCount = useMemo(
-    () => claims.filter((c) => decodeValue(c.status) === "Approved").length,
+  const pendingCount = useMemo(
+    () =>
+      claims.filter((c) => decodeValue(c.status) === "Pending Approval").length,
     [claims]
   );
-  const rejectedCount = useMemo(
-    () => claims.filter((c) => c.status === "Rejected").length,
+  const approvedCount = useMemo(
+    () => claims.filter((c) => c.status === "Released").length,
     [claims]
   );
   const totalCount = useMemo(() => claims.length, [claims]);
+
+  const scrollToTable = (tab: string) => {
+    setActiveStatusTab(tab);
+    setTimeout(() => {
+      tableRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 100);
+  };
 
   const cards = useMemo(
     () => [
@@ -91,25 +97,25 @@ export default function AdvanceClaimsClient() {
         icon: <FileClock size={28} />,
         bgColorClass: "bg-light-info",
         textColorClass: "text-info",
-        onClick: () => setActiveStatusTab("Open"),
+        onClick: () => scrollToTable("Open"),
+      },
+      {
+        title: "Pending Claims",
+        value: `${formatNumber(pendingCount)} Pending`,
+        description: "Pending advance claims",
+        icon: <ClipboardList size={28} />,
+        bgColorClass: "bg-light-success",
+        textColorClass: "text-success",
+        onClick: () => scrollToTable("Pending Approval"),
       },
       {
         title: "Approved Claims",
         value: `${formatNumber(approvedCount)} Approved`,
         description: "Approved advance claims",
         icon: <BadgeCheck size={28} />,
-        bgColorClass: "bg-light-success",
-        textColorClass: "text-success",
-        onClick: () => setActiveStatusTab("Approved"),
-      },
-      {
-        title: "Rejected Claims",
-        value: `${formatNumber(rejectedCount)} Rejected`,
-        description: "Rejected advance claims",
-        icon: <CircleXIcon size={28} />,
         bgColorClass: "bg-light-warning",
         textColorClass: "text-danger",
-        onClick: () => setActiveStatusTab("Rejected"),
+        onClick: () => scrollToTable("Released"),
       },
       {
         title: "Total Claims",
@@ -118,10 +124,10 @@ export default function AdvanceClaimsClient() {
         icon: <Layers size={28} />,
         bgColorClass: "bg-light-info",
         textColorClass: "text-secondary",
-        onClick: () => setActiveStatusTab("all"),
+        onClick: () => scrollToTable("Open"),
       },
     ],
-    [openCount, approvedCount, rejectedCount, totalCount]
+    [openCount, pendingCount, approvedCount, totalCount]
   );
 
   return (
@@ -136,7 +142,7 @@ export default function AdvanceClaimsClient() {
             actionButton={
               <button
                 className="btn bg-danger text-white btn-md"
-                onClick={handleNewClaimClick}
+                onClick={() => setShowModal(true)}
               >
                 <i className="fa fa-plus me-1" />
                 Create Expense
@@ -146,20 +152,27 @@ export default function AdvanceClaimsClient() {
         </div>
       </div>
 
-      <AdvanceClaimsTable
-        data={claims}
-        loading={loading}
-        initialTab={activeStatusTab}
-        refetch={fetchClaims}
-      />
+      <div ref={tableRef}>
+        <AdvanceClaimsTable
+          data={claims}
+          loading={loading}
+          activeTab={activeStatusTab}
+          refetch={fetchClaims}
+          onTabChange={(tab) => setActiveStatusTab(tab)}
+        />
+      </div>
+
       <CustomModal
         show={showModal}
-        onClose={handleCloseModal}
+        onClose={() => setShowModal(false)}
         title="Create Expense"
         size="xl"
         titleIcon={<Wallet size={18} className="text-white" />}
       >
-        <AdvanceClaimForm refetch={fetchClaims} onSuccess={handleCloseModal} />
+        <AdvanceClaimForm
+          refetch={fetchClaims}
+          onSuccess={() => setShowModal(false)}
+        />
       </CustomModal>
     </div>
   );

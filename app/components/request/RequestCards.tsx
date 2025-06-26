@@ -393,7 +393,6 @@ export default function RequestCards() {
             : "row-cols-1 row-cols-md-2 row-cols-lg-3"
         }`}
       >
-        {/* Advances Card */}
         <div className="col">
           <div
             className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
@@ -565,8 +564,6 @@ export default function RequestCards() {
             </div>
           </div>
         </div>
-
-        {/* Travel Requests Card */}
         <div className="col">
           <div
             className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
@@ -605,8 +602,6 @@ export default function RequestCards() {
             </div>
           </div>
         </div>
-
-        {/* Requisitions Card */}
         <div className="col">
           <div
             className="card request-hover-card h-100 text-center d-flex flex-column p-2 bg-light-secondary"
@@ -765,7 +760,6 @@ export default function RequestCards() {
         titleIcon={<PlusCircle size={18} className="text-white" />}
       >
         <div className="row">
-          {/* Salary Advance Form */}
           {requestType === "Advance" && advanceType === "Salary" && (
             <div className="col-md-12">
               <SalaryAdvanceForm
@@ -778,8 +772,6 @@ export default function RequestCards() {
               />
             </div>
           )}
-
-          {/* Operational Advance Form */}
           {requestType === "Advance" && advanceType === "Other" && (
             <div className="col-md-12">
               <OperationalAdvanceForm

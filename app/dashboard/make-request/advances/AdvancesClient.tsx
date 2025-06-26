@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useBreadcrumb } from "../../../context/BreadcrumbContext";
 import SummaryCards from "../../../components/cards/SummaryCards";
@@ -37,6 +37,7 @@ export default function AdvancesClient() {
   const [activeStatusTab, setActiveStatusTab] = useState(defaultTab);
   const { payrollPeriods, fetchSetups } = useMySetups();
   const [cutoffPassed, setCutoffPassed] = useState(false);
+  const tableRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchAndCheckCutoff = async () => {
@@ -108,7 +109,12 @@ export default function AdvancesClient() {
       icon: <FileClock size={28} />,
       bgColorClass: "bg-light-warning",
       textColorClass: "text-warning",
-      onClick: () => setActiveStatusTab("open"),
+      onClick: () => {
+        setActiveStatusTab("Open"),
+          setTimeout(() => {
+            tableRef.current?.scrollIntoView({ behavior: "smooth" });
+          }, 100);
+      },
     },
     {
       title: "Approvals",
@@ -117,7 +123,12 @@ export default function AdvancesClient() {
       icon: <ClipboardList size={28} />,
       bgColorClass: "bg-light-success",
       textColorClass: "text-success",
-      onClick: () => setActiveStatusTab("pending"),
+      onClick: () => {
+        setActiveStatusTab("pending"),
+          setTimeout(() => {
+            tableRef.current?.scrollIntoView({ behavior: "smooth" });
+          }, 100);
+      },
     },
     {
       title: "Approved",
@@ -126,7 +137,12 @@ export default function AdvancesClient() {
       icon: <BadgeCheck size={28} />,
       bgColorClass: "bg-light-info",
       textColorClass: "text-info",
-      onClick: () => setActiveStatusTab("released"),
+      onClick: () => {
+        setActiveStatusTab("released"),
+          setTimeout(() => {
+            tableRef.current?.scrollIntoView({ behavior: "smooth" });
+          }, 100);
+      },
     },
     {
       title: "Total",
@@ -135,7 +151,12 @@ export default function AdvancesClient() {
       icon: <Layers3 size={28} />,
       bgColorClass: "bg-light-warning",
       textColorClass: "text-secondary",
-      onClick: () => setActiveStatusTab("open"),
+      onClick: () => {
+        setActiveStatusTab("open"),
+          setTimeout(() => {
+            tableRef.current?.scrollIntoView({ behavior: "smooth" });
+          }, 100);
+      },
     },
   ];
 
@@ -222,7 +243,7 @@ export default function AdvancesClient() {
         {placement === "left" && (
           <>
             <div className="col-lg-3">{renderSummary()}</div>
-            <div className="col-lg-9">
+            <div className="col-lg-9" ref={tableRef}>
               <div className="card h-100 p-2">
                 <ReusableSalaryAdvanceTabs
                   key={activeStatusTab}
@@ -242,7 +263,7 @@ export default function AdvancesClient() {
 
         {placement === "right" && (
           <>
-            <div className="col-lg-9">
+            <div className="col-lg-9" ref={tableRef}>
               <div className="card h-100 p-2">
                 <ReusableSalaryAdvanceTabs
                   key={activeStatusTab}
@@ -261,7 +282,7 @@ export default function AdvancesClient() {
           </>
         )}
         {placement === "top" || placement === "bottom" ? (
-          <div className="col-12">
+          <div className="col-12" ref={tableRef}>
             <div className="card h-100 p-2">
               <ReusableSalaryAdvanceTabs
                 key={activeStatusTab}
@@ -286,16 +307,23 @@ export default function AdvancesClient() {
         titleIcon={<Wallet size={18} className="text-white" />}
       >
         <SalaryAdvanceForm
-          onSuccess={(status) => {
+          onSuccess={(status, shouldClose) => {
             const statusToTab: Record<string, string> = {
               Open: "open",
               "Pending Approval": "pending",
               Released: "released",
             };
+
             if (status && statusToTab[status]) {
               setActiveStatusTab(statusToTab[status]);
             }
+
             fetchAdvances();
+
+            if (shouldClose) {
+              setShowModal(false);
+              setSelectedAdvance(null);
+            }
           }}
           advance={selectedAdvance}
           setSelectedRowHandler={handleSetSelectedRow}

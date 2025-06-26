@@ -57,7 +57,7 @@ const LoadingOverlay = () => (
 interface SalaryAdvanceFormProps {
   advance?: SalaryAdvanceData | null;
   isViewMode?: boolean;
-  onSuccess?: (updatedStatus?: string) => void;
+  onSuccess?: (updatedStatus?: string, shouldClose?: boolean) => void;
   setSelectedRowHandler?: (advance: Advance) => void;
 }
 
@@ -224,20 +224,26 @@ export default function SalaryAdvanceForm({
       banks.length > 0 &&
       !didSetInitialAmount.current;
 
-    if (shouldInitialize) {
+    if (shouldInitialize && advance) {
       setAdvanceAmount(advanceApplicationAmount?.toString() || "");
-      didSetInitialAmount.current = true;
-
       setCurrency(advanceCurrencyCode || "KES");
 
       if (advancePaymentMethod && advancePaymentMethod.trim() !== "") {
         setPaymentMethod(advancePaymentMethod);
       }
-
-      setAccountNo(advanceAccountNo || "");
       setBank(advanceBankCode || "");
+      setAccountNo(advanceAccountNo || "");
       setChequeName(advanceChequeName || "");
       setSwiftCode(advanceSwiftCode || "");
+      setTimeout(() => {
+        const validBranch = bankBranches.find(
+          (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
+        );
+        if (validBranch) {
+          setBranch(validBranch.branchNo);
+          console.log("✅ Set saved branch:", validBranch.branchNo);
+        }
+      }, 100);
 
       if (advanceMobilePhoneNo) {
         const cleanPhone = advanceMobilePhoneNo.startsWith("+254")
@@ -250,20 +256,18 @@ export default function SalaryAdvanceForm({
         setIdNumber(advanceIdNo);
       }
 
-      const validBranch = bankBranches.find(
-        (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
-      );
-      if (validBranch) {
-        setBranch(validBranch.branchNo);
-      }
-
+      didSetInitialAmount.current = true;
       didInitDefaults.current = true;
+      if (advanceBankCode) {
+        setIsBankPrefilled(true);
+      }
     }
   }, [
     currencies.length,
     paymentMethods.length,
-    banks.length, // ✅ include banks here
-    bankBranches.length, // ✅ make sure both are loaded
+    banks.length,
+    bankBranches.length,
+    advance,
     advanceApplicationAmount,
     advancePaymentMethod,
     advanceCurrencyCode,
@@ -278,6 +282,8 @@ export default function SalaryAdvanceForm({
 
   useEffect(() => {
     if (advanceNo) return;
+    if (!didSetInitialAmount.current) return;
+
     setAccountNo("");
     setBank("");
     setBranch("");
@@ -297,6 +303,10 @@ export default function SalaryAdvanceForm({
       console.log("ℹ️ Skipping prefill because selected method is not bank.");
       return;
     }
+    if (advanceNo && (bank || accountNo)) {
+      console.log("ℹ️ Skipping prefill because we have saved bank data.");
+      return;
+    }
 
     const currencyMatch = currency === "KES" || currency === "" ? "" : currency;
 
@@ -304,23 +314,13 @@ export default function SalaryAdvanceForm({
       (b: Record<string, any>) => (b.currency || "") === currencyMatch
     );
 
-    if (matchingBank) {
-      console.log(
-        "✅ Prefilling bank fields with employee bank match:",
-        matchingBank
-      );
+    if (matchingBank && !isBankPrefilled) {
       setAccountNo(matchingBank.accountNo || "");
       setBank(matchingBank.bankCode || "");
       setBranch(matchingBank.bankBranch || "");
       setChequeName(matchingBank.name || "");
       setSwiftCode(matchingBank.swiftCode || "");
       setIsBankPrefilled(true);
-    } else {
-      setAccountNo("");
-      setBank("");
-      setBranch("");
-      setChequeName("");
-      setSwiftCode("");
     }
   }, [
     employeeBanks,
@@ -329,6 +329,9 @@ export default function SalaryAdvanceForm({
     selectedPaymentMethod,
     isBankPrefilled,
     isEmployeeBanksLoading,
+    advanceNo,
+    bank,
+    accountNo,
   ]);
 
   useEffect(() => {
@@ -571,14 +574,14 @@ export default function SalaryAdvanceForm({
               approvalJson?.error?.details?.[0]?.message ||
               "Approval failed.";
             Swal.fire("Warning", approvalError, "warning");
-            onSuccess?.(advanceStatus);
+            onSuccess?.(advanceStatus, false);
           } else {
             Swal.fire(
               "Success",
               "Advance submitted for approval successfully.",
               "success"
             );
-            onSuccess?.(advanceStatus);
+            onSuccess?.("Pending Approval", true);
           }
         } catch (approvalError: any) {
           Swal.fire(
@@ -586,7 +589,7 @@ export default function SalaryAdvanceForm({
             approvalError.message || "Saved but failed to submit for approval.",
             "warning"
           );
-          onSuccess?.(advanceStatus);
+          onSuccess?.(advanceStatus, true);
         }
       } catch (error: any) {
         let message = "An unexpected error occurred.";

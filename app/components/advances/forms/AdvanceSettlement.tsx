@@ -1008,181 +1008,135 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                   </div>
                 )} */}
 
-                {expenses.filter(line => line.isCashBack).length ? (
+                {expenses.filter(line => line.isCashBack).length > 0 ? (
                     <>
-                      <h5 className="">Cashback requests</h5>
-                      {expenses.filter(line => line.isCashBack).map((exp, idx) => {
-                        return (
-                            <div key={exp.lineNo}
-                                className=" border-0 border-bottom"
-                            >
-                              <div className="" id={`heading-${idx}`}>
-                                <div
-                                    className="accordion-button collapsed bg-white text-black fw-medium py-2 px-3 border-0 shadow-none"
-                                >
-                                  <div className="d-flex align-items-center justify-content-between w-100 me-2">
-                                    <div className="d-flex align-items-center flex-grow-1">
-                                      <div className="bg-danger rounded-circle p-1 me-2">
-                                        <DollarSign size={12} className="text-white" />
-                                      </div>
-                                      <div className="me-3">
-                                        <div className="fw-bold text-black small">
-                                          {exp.description || exp.expenseCode}
+                      <h5 className="mb-3">{claimOverspent ? 'Expense Claim' : 'Cashback requests'}</h5>
+                      {expenses
+                          .filter(line => line.isCashBack)
+                          .map((exp, idx) => (
+                              <div key={exp.lineNo} className="border-0 border-bottom">
+                                <div className="" id={`heading-${idx}`}>
+                                  <div className="accordion-button collapsed bg-white text-black fw-medium py-2 px-3 border-0 shadow-none">
+                                    <div className="d-flex align-items-center justify-content-between w-100 me-2">
+                                      <div className="d-flex align-items-center flex-grow-1">
+                                        <div className="bg-danger rounded-circle p-1 me-2">
+                                          <DollarSign size={12} className="text-white" />
                                         </div>
-                                        <small className="text-black-50">
-                                          Line #{exp.lineNo}
-                                        </small>
-                                      </div>
-                                    </div>
-                                    <div className="d-flex align-items-center gap-3 flex-shrink-0">
-                                      <div className="text-center">
-                                        <div className="small text-black-50">
-                                          payment Reference
-                                        </div>
-                                        <div className="fw-medium small text-black">
-                                          { exp.paymentReference }
+                                        <div className="me-3">
+                                          <div className="fw-bold text-black small">
+                                            {exp.description || exp.expenseCode}
+                                          </div>
+                                          <small className="text-black-50">
+                                            Line #{exp.lineNo}
+                                          </small>
                                         </div>
                                       </div>
-                                      <div className="text-center">
-                                        <div className="small text-black-50">
-                                          Payment Method
+                                      <div className="d-flex align-items-center gap-3 flex-shrink-0">
+                                        <div className="text-center">
+                                          <div className="small text-black-50">Payment Reference</div>
+                                          <div className="fw-medium small text-black">
+                                            {exp.paymentReference}
+                                          </div>
                                         </div>
-                                        <div className="fw-medium small text-black">
-                                          { exp.paymentMethod	}
+                                        <div className="text-center">
+                                          <div className="small text-black-50">Payment Method</div>
+                                          <div className="fw-medium small text-black">
+                                            {exp.paymentMethod}
+                                          </div>
+                                        </div>
+                                        <div className="text-center">
+                                          <div className="small text-black-50">Amount</div>
+                                          <span className="badge bg-danger text-white small">
+                      KES {exp.cashBackAmount?.toLocaleString()}
+                    </span>
                                         </div>
                                       </div>
-                                      <div className="text-center">
-                                        <div className="small text-black-50">
-                                          Amount
-                                        </div>
-                                        <span className="badge bg-danger text-white small">
-                                  KES {exp.cashBackAmount?.toLocaleString()}
-                                </span>
-                                      </div>
-                                      {/*<div className="text-center">*/}
-                                      {/*  <div className="small text-black-50">*/}
-                                      {/*    Surrendered*/}
-                                      {/*  </div>*/}
-                                      {/*  <div className="fw-medium small text-black">*/}
-                                      {/*    KES{" "}*/}
-                                      {/*    {exp?.accountedAmount?.toLocaleString() ||*/}
-                                      {/*        "0"}*/}
-                                      {/*  </div>*/}
-                                      {/*</div>*/}
                                     </div>
                                   </div>
                                 </div>
                               </div>
-                            </div>
-                        );
-                      })}
+                          ))}
                     </>
-                ): (
-                    <>
-                      <div className="row g-4 mt-3 d-flex align-items-center">
-                        {showAdvannceSettlementForm && underspent && (
-                            <>
-                              <div className="col-md-6">
-                                <label className="form-label fw-medium">
-                                  Return Advance Balance?
-                                </label>
-                                <select
-                                    className="form-select"
-                                    value={returnAdvanceBalance}
-                                    onChange={(e) =>
-                                        setReturnAdvanceBalance(e.target.value)
-                                    }
-                                >
-                                  <option value="No">No</option>
-                                  <option value="Yes">Yes</option>
-                                </select>
-                              </div>
-                              {returnAdvanceBalance === "Yes" && (
-                                  <div className="col-md-6">
-                                    <label className="form-label fw-medium">
-                                      Deliverer to Return Balance
-                                    </label>
-                                    <Select
-                                        value={
-                                            userProfiles.find(
-                                                (u) => u.no === selectedDeliverer
-                                            ) || null
-                                        }
-                                        onChange={(selectedOption) =>
-                                            setSelectedDeliverer(selectedOption?.no)
-                                        }
-                                        getOptionLabel={(option) =>
-                                            `${option.firstName} ${option.secondName} ${option.lastName}`
-                                        }
-                                        getOptionValue={(option) => option.no}
-                                        options={userProfiles}
-                                        styles={customSelectStyles}
-                                        isSearchable
-                                        placeholder="Search and select deliverer"
-                                    />
-                                  </div>
-                              )}
-                            </>
-                        )}
-                        {showAdvannceSettlementForm && overspent && (
-                            <>
-                              <div className="col-md-6">
-                                <label className="form-label fw-medium">
-                                  Claim Overspent Amount?
-                                </label>
-                                <select
-                                    className="form-select"
-                                    value={claimOverspent}
-                                    onChange={(e) => setClaimOverspent(e.target.value)}
-                                >
-                                  <option value="Yes">Yes</option>
-                                  <option value="No">No, Convert to Donation</option>
-                                </select>
-                              </div>
-
-                              {claimOverspent === "Yes" && (
-                                  <div className="col-md-6">
-                                    <label className="form-label fw-medium">
-                                      Recipient
-                                    </label>
-                                    <Select
-                                        value={
-                                            userProfiles.find(
-                                                (u) => u.no === selectedRecipient
-                                            ) || null
-                                        }
-                                        onChange={(selectedOption) =>
-                                            setSelectedRecipient(selectedOption?.no)
-                                        }
-                                        getOptionLabel={(option) =>
-                                            `${option.firstName} ${option.secondName} ${option.lastName}`
-                                        }
-                                        getOptionValue={(option) => option.no}
-                                        options={userProfiles}
-                                        styles={customSelectStyles}
-                                        isSearchable
-                                        placeholder="Search and select recipient"
-                                    />
-                                  </div>
-                              )}
-                            </>
-                        )}
-                      </div>
-
-                      {(returnAdvanceBalance === "Yes" ||
-                          claimOverspent === "Yes") && (
-                          <div className="row g-3 mt-2">
+                ) : (
+                    <div className="row g-4 mt-3 d-flex align-items-center">
+                      {showAdvannceSettlementForm && underspent && (
+                          <>
                             <div className="col-md-6">
                               <label className="form-label fw-medium">
-                                Payment method
+                                Return Advance Balance?
                               </label>
+                              <select
+                                  className="form-select"
+                                  value={returnAdvanceBalance}
+                                  onChange={(e) => setReturnAdvanceBalance(e.target.value)}
+                              >
+                                <option value="No">No</option>
+                                <option value="Yes">Yes</option>
+                              </select>
+                            </div>
+                            {returnAdvanceBalance === "Yes" && (
+                                <div className="col-md-6">
+                                  <label className="form-label fw-medium">
+                                    Deliverer to Return Balance
+                                  </label>
+                                  <Select
+                                      value={userProfiles.find(u => u.no === selectedDeliverer) || null}
+                                      onChange={(selectedOption) => setSelectedDeliverer(selectedOption?.no)}
+                                      getOptionLabel={(option) => `${option.firstName} ${option.secondName} ${option.lastName}`}
+                                      getOptionValue={(option) => option.no}
+                                      options={userProfiles}
+                                      styles={customSelectStyles}
+                                      isSearchable
+                                      placeholder="Search and select deliverer"
+                                  />
+                                </div>
+                            )}
+                          </>
+                      )}
+
+                      {showAdvannceSettlementForm && overspent && (
+                          <>
+                            <div className="col-md-6">
+                              <label className="form-label fw-medium">
+                                Claim Overspent Amount?
+                              </label>
+                              <select
+                                  className="form-select"
+                                  value={claimOverspent}
+                                  onChange={(e) => setClaimOverspent(e.target.value)}
+                              >
+                                <option value="Yes">Yes</option>
+                                <option value="No">No, Convert to Donation</option>
+                              </select>
+                            </div>
+
+                            {claimOverspent === "Yes" && (
+                                <div className="col-md-6">
+                                  <label className="form-label fw-medium">Recipient</label>
+                                  <Select
+                                      value={userProfiles.find(u => u.no === selectedRecipient) || null}
+                                      onChange={(selectedOption) => setSelectedRecipient(selectedOption?.no)}
+                                      getOptionLabel={(option) => `${option.firstName} ${option.secondName} ${option.lastName}`}
+                                      getOptionValue={(option) => option.no}
+                                      options={userProfiles}
+                                      styles={customSelectStyles}
+                                      isSearchable
+                                      placeholder="Search and select recipient"
+                                  />
+                                </div>
+                            )}
+                          </>
+                      )}
+
+                      {(returnAdvanceBalance === "Yes" || claimOverspent === "Yes") && (
+                          <div className="row g-3 mt-2">
+                            <div className="col-md-6">
+                              <label className="form-label fw-medium">Payment method</label>
                               <select
                                   className="form-select"
                                   onChange={(e) => setPaymentMethod(e.target.value)}
                               >
-                                <option defaultValue="">
-                                  --select payment method--
-                                </option>
+                                <option value="">--select payment method--</option>
                                 {paymentMethods?.map((item: Record<string, any>) => (
                                     <option key={item?.code} value={item?.code}>
                                       {item.description}
@@ -1190,25 +1144,21 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                                 ))}
                               </select>
                             </div>
-                            {
-                              (returnAdvanceBalance === "Yes" && (
-                                  <div className="col-md-6">
-                                    <label className="form-label fw-medium">
-                                      Payment Reference
-                                    </label>
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        ref={paymentRef}
-                                        placeholder="Enter description"
-                                    />
-                                  </div>
-                              ))}
+
+                            {returnAdvanceBalance === "Yes" && (
+                                <div className="col-md-6">
+                                  <label className="form-label fw-medium">Payment Reference</label>
+                                  <input
+                                      type="text"
+                                      className="form-control"
+                                      ref={paymentRef}
+                                      placeholder="Enter description"
+                                  />
+                                </div>
+                            )}
 
                             <div className="col-md-6">
-                              <label className="form-label fw-medium">
-                                Payment Description
-                              </label>
+                              <label className="form-label fw-medium">Payment Description</label>
                               <input
                                   type="text"
                                   className="form-control"
@@ -1220,7 +1170,6 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                       )}
 
                       <div className="mt-3 d-flex justify-content-end">
-
                         <button
                             type="button"
                             className="btn btn-outline-warning d-flex align-items-center gap-1"
@@ -1231,8 +1180,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                           Submit Cashback
                         </button>
                       </div>
-                    </>
-                  )}
+                    </div>
+                )}
               </>
 
               <div className="d-flex justify-content-between mt-4">

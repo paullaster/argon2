@@ -473,7 +473,7 @@ export default function OperationalHeaderStep({
             <div className="row">
               <div className="col-md-4 mb-3">
                 <label htmlFor="operationCenter" className="form-label">
-                  Operation Center
+                  OC/Section
                 </label>
                 <Select
                   value={OC.find(option =>
@@ -494,7 +494,7 @@ export default function OperationalHeaderStep({
                   options={OC}
                   styles={customSelectStyles}
                   isSearchable
-                  placeholder="Search and select deliverer"
+                  placeholder="Search and select OC/Section"
                 />
 
                 {/*    formatOptionLabel={(option) => (*/}
@@ -527,7 +527,7 @@ export default function OperationalHeaderStep({
                   options={DEPARTMENTS}
                   styles={customSelectStyles}
                   isSearchable
-                  placeholder="Search and select deliverer"
+                  placeholder="Search and select  Cost Center"
                 />
               </div>
 
@@ -560,7 +560,7 @@ export default function OperationalHeaderStep({
                   options={PROJECT}
                   styles={customSelectStyles}
                   isSearchable
-                  placeholder="Search and select deliverer"
+                  placeholder="Search and select project"
                   isClearable // Allows clearing the selection
                 />
               </div>

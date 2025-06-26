@@ -156,6 +156,11 @@ export default function OperationalHeaderStep({
                   options={banks}
                   isSearchable
                   placeholder="--Select branch--"
+                  isDisabled={
+                    !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                    )
+                  }
                 />
               </div>
               <div className="col-md-4 mb-3">
@@ -175,6 +180,11 @@ export default function OperationalHeaderStep({
                   isClearable
                   placeholder="--Select branch--"
                   noOptionsMessage={() => "No branches available"}
+                  isDisabled={
+                    !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                    )
+                  }
                 />
 
 

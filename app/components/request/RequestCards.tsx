@@ -79,7 +79,6 @@ export default function RequestCards() {
   const [showExpenseCounts, setShowExpenseCounts] = useState(false);
   const { OC, DEPARTMENTS, PROJECT } = useMySetups();
 
-  // Refs for dropdown positioning
   const advanceViewDropdownRef = useRef<HTMLDivElement>(null);
   const advanceNewDropdownRef = useRef<HTMLDivElement>(null);
 

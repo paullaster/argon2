@@ -65,11 +65,11 @@ export default function SidebarMenu() {
       icon: "shopping-bag",
       subItems: [
         { href: "/dashboard/make-request", label: "My Requests" },
-        { href: "/dashboard/make-request/advances", label: "Salary Advances" },
-        {
-          href: "/dashboard/make-request/otherAdvances",
-          label: "Other Advances",
-        },
+        // { href: "/dashboard/make-request/advances", label: "Salary Advances" },
+        // {
+        //   href: "/dashboard/make-request/otherAdvances",
+        //   label: "Other Advances",
+        // },
         {
           href: "/dashboard/make-request/advanceClaims",
           label: "Advance Claims",
@@ -171,11 +171,10 @@ export default function SidebarMenu() {
       <li className="nav-item">
         <a
           href="/dashboard"
-          className={`nav-link ${
-            selectedSection === "dashboard" && currentPath === "/dashboard"
+          className={`nav-link ${selectedSection === "dashboard" && currentPath === "/dashboard"
               ? "active"
               : ""
-          }`}
+            }`}
           onClick={(e) => {
             e.preventDefault();
             setSelectedSection("dashboard");
@@ -191,9 +190,8 @@ export default function SidebarMenu() {
         <li className="nav-item">
           <a
             href="/dashboard/make-request/travel"
-            className={`nav-link ${
-              currentPath === "/dashboard/make-request/travel" ? "active" : ""
-            }`}
+            className={`nav-link ${currentPath === "/dashboard/make-request/travel" ? "active" : ""
+              }`}
             onClick={(e) => {
               setSelectedSection("travel");
               handleNav(e, "/dashboard/make-request/travel");
@@ -237,9 +235,8 @@ export default function SidebarMenu() {
                       {item.href ? (
                         <a
                           href={item.href}
-                          className={`nav-link ${
-                            currentPath === item.href ? "active" : ""
-                          }`}
+                          className={`nav-link ${currentPath === item.href ? "active" : ""
+                            }`}
                           onClick={(e) => {
                             setSelectedSection(key);
                             handleNav(e, item.href);

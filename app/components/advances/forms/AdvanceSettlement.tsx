@@ -710,6 +710,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
   useEffect(() => {
     fetchSetups(["userProfiles", "paymentMethods"]);
     setSelectedDeliverer(user?.user?.profile?.no);
+    setSelectedRecipient(user?.user?.profile?.no);
   });
 
   useEffect(() => {
@@ -1010,7 +1011,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
 
                 {expenses.filter(line => line.isCashBack).length > 0 ? (
                     <>
-                      <h5 className="mb-3">{claimOverspent ? 'Overspent' : 'Cashback requests'}</h5>
+                      <h5 className="mb-3">{claimOverspent ? 'Expense Claim' : 'Cashback requests'}</h5>
                       {expenses
                           .filter(line => line.isCashBack)
                           .map((exp, idx) => (

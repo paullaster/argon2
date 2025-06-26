@@ -68,18 +68,34 @@ export default function AdvancesClient() {
         `/api/bc/advances/salary/requests?employeeNo=${employeeNo}`
       );
       const json = await res.json();
-      console.log("Fetched data:  advance client", json["data"]["value"]);
-      setAdvanceData(() => {
-        const newAdvance = json["data"]["value"] || [];
-        setSelectedAdvance((prev) => {
-          if (prev) {
-            return newAdvance.find(
-              (val: Record<string, any>) => val.no === prev.no
-            );
-          }
-          return prev;
-        });
-        return newAdvance;
+
+      const newAdvance = json["data"]?.["value"] || []; // ✅ Corrected path
+      console.log("Fetched data: advance client", newAdvance);
+
+      // Group and reverse by status
+      const open = newAdvance.filter(
+        (entry: Advance) => entry.status === "Open"
+      );
+      const pending = newAdvance.filter(
+        (entry: Advance) => entry.status === "Pending Approval"
+      );
+      const released = newAdvance.filter(
+        (entry: Advance) => entry.status === "Released"
+      );
+
+      const sorted = [
+        ...open.reverse(),
+        ...pending.reverse(),
+        ...released.reverse(),
+      ];
+
+      setAdvanceData(sorted);
+
+      setSelectedAdvance((prev) => {
+        if (prev) {
+          return sorted.find((val) => val.no === prev.no);
+        }
+        return prev;
       });
     } catch (err) {
       console.error("❌ Parent failed to fetch advances:", err);

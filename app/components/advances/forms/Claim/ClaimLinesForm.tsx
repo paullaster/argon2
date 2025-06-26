@@ -53,8 +53,6 @@ export default function ClaimLinesForm({
   useEffect(() => {
     fetchSetups(["expenseCodes"]);
   }, [fetchSetups]);
-
-  // Filter expense codes based on the selected expense type
   const filteredExpenseCodes = expenseCodes.filter((code) => {
     if (!expenseType?.value) return false;
     return code.imprestType === expenseType.value;
@@ -120,8 +118,6 @@ export default function ClaimLinesForm({
       }
 
       if (res?.error) throw new Error(res.error.message || "Unknown error");
-
-      // Show toast notification instead of alert
       const Toast = Swal.mixin({
         toast: true,
         position: "top-end",
@@ -142,8 +138,6 @@ export default function ClaimLinesForm({
       });
 
       resetForm();
-
-      // Add loading state for refetch
       setRefetching(true);
       await refetchClaimData();
       setRefetching(false);

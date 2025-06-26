@@ -241,7 +241,6 @@ export default function SalaryAdvanceForm({
         );
         if (validBranch) {
           setBranch(validBranch.branchNo);
-          console.log("✅ Set saved branch:", validBranch.branchNo);
         }
       }, 100);
 
@@ -542,15 +541,6 @@ export default function SalaryAdvanceForm({
         }
 
         setSavedAdvanceNo(newAdvanceNo);
-
-        Swal.fire(
-          "Success",
-          isEdit
-            ? `Salary advance #${newAdvanceNo} updated successfully!`
-            : `Salary advance #${newAdvanceNo} created successfully!`,
-          "success"
-        );
-
         try {
           const approvalRes = await fetch(
             "/api/bc/advances/salary/sendApproval",

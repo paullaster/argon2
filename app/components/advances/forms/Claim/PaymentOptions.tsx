@@ -12,7 +12,6 @@ export default function PaymentOptions({
   paymentMethods,
   selectedMethod,
   isEditable,
-  // Mpesa props
   phone,
   setPhone,
   idNumber,

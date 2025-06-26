@@ -378,7 +378,6 @@ export default function ExpenseHeaderForm({
         </div>
       </div>
 
-      {/* Travel Request - Full Width */}
       {expenseType?.value === "TRAVEL" && (
         <div className="row">
           <div className="col-12">

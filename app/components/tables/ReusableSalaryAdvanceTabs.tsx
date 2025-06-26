@@ -81,7 +81,7 @@ export default function ReusableSalaryAdvanceTabs({
   refetch,
   setSelectedRowHandler,
 }: Props) {
-  const [activeTab, setActiveTab] = useState("open");
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
   const didSetInitialTab = useRef(false);
   const path = usePathname();
   const { actions } = useAdvance();

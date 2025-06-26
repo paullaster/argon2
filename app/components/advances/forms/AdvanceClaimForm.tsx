@@ -97,8 +97,6 @@ export default function AdvanceClaimForm({
     () => bankBranches.filter((b: Record<string, any>) => b.mainBank === bank),
     [bankBranches, bank]
   );
-
-  // Check if ClaimLines and PaymentOptions should be visible
   const shouldShowClaimLines = expenseHeaderData.expenseType !== null;
   const shouldShowPaymentOptions = expenseHeaderData.expenseType !== null;
 
@@ -313,11 +311,11 @@ export default function AdvanceClaimForm({
       ]);
 
       if (claimRes?.value?.[0]) {
-        setClaimHeader(claimRes.value[0]); // ✅ this will include fresh status, documentType, etc.
+        setClaimHeader(claimRes.value[0]); 
       }
 
       setClaimLines(linesRes?.value || []);
-      await fetchAttachments(claimNo); // ✅ fetch and display fresh attachments
+      await fetchAttachments(claimNo); 
     } catch (err: any) {
       Swal.fire("Error", err.message, "error");
     } finally {
@@ -325,7 +323,6 @@ export default function AdvanceClaimForm({
     }
   };
 
-  // Load initial data for existing claims
   useEffect(() => {
     const loadInitialData = async () => {
       if (!existingClaim?.no) return;
@@ -335,7 +332,6 @@ export default function AdvanceClaimForm({
         setLinesLoading(true);
         setAttachmentsLoading(true);
 
-        // Load lines and attachments in parallel
         const [linesRes] = await Promise.all([
           getResource("advanceClaimsLines", {
             params: {

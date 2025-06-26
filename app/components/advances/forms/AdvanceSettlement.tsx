@@ -833,7 +833,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 {showAdvannceSettlementForm && (
                   <div
                     className={`toast d-flex align-items-center w-100 text-white border-0 show ${overspent
-                      ? "bg-danger"
+                      ? "bg-dark"
                       : fullyAccounted
                         ? "bg-success"
                         : "bg-dark"

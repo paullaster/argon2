@@ -114,7 +114,7 @@ export default function SalaryAdvanceFields({
         >
           <option value="">-- Select Currency --</option>
           {currencies
-            .filter((currencies) => !currencies.isGlobalCurrency)
+            .filter((currencies) => !currencies.isPayrollCurrency)
             .map((c) => (
               <option key={c.code} value={c.code}>
                 {c.description}

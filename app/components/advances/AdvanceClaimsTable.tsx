@@ -169,7 +169,7 @@ export default function AdvanceClaimsTable({
         show={showModal}
         onClose={closeModal}
         title="Advance Claim Details"
-        size="xxl"
+        size="xl"
       >
         <AdvanceClaimForm refetch={refetch} existingClaim={selectedClaim} />
       </CustomModal>

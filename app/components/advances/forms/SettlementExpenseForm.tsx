@@ -59,7 +59,7 @@ export default function SettlementExpenseForm({
             </div>
             <div className="card-body p-0">
               <div className="accordion" id="settlementAccordion">
-                {expenses.map((exp, idx) => {
+                {expenses.filter(line => !line.isCashBack).map((exp, idx) => {
                   const departmentName = findObjectFromArray(
                     DEPARTMENTS,
                     "code",

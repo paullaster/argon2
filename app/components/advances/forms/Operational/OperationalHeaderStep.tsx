@@ -5,7 +5,19 @@ import { FormData } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
-import { useSession } from "next-auth/react";
+import Select from "react-select";
+
+const customSelectStyles = {
+  control: (base: any, state: any) => ({
+    ...base,
+    borderColor: state.isFocused ? "#198754" : base.borderColor,
+    minHeight: 38,
+  }),
+  menu: (base: any) => ({
+    ...base,
+    zIndex: 9999,
+  }),
+};
 
 interface OperationalHeaderStepProps {
   formData: FormData;
@@ -28,8 +40,8 @@ export default function OperationalHeaderStep({
     PROJECT,
     DEPARTMENTS,
     OC,
+    cashHours
   } = useMySetups();
-  const { data: user } = useSession();
 
   const { isNew, showAssociatedTravelRequestControl } = useAdvance();
 
@@ -125,6 +137,64 @@ export default function OperationalHeaderStep({
           <div className="fade-in">
             <div className="row">
               <div className="col-md-4 mb-3">
+                <label htmlFor="bank" className="form-label">
+                  Select Bank
+                </label>
+
+                <Select
+                  value={banks.find((b) => b.no === formData?.bankCode)}
+                  onChange={(selectedOption) =>
+                    onFormChange("bankBranchCode", selectedOption?.no ?? "")
+                  }
+                  getOptionLabel={(option) => option.name}
+                  getOptionValue={(option) => option.no}
+                  options={banks}
+                  isSearchable
+                  placeholder="--Select branch--"
+                />
+              </div>
+              <div className="col-md-4 mb-3">
+                <label htmlFor="branch" className="form-label">
+                  Select Branch
+                </label>
+
+                <Select
+                  value={bankBranches.find((b) => b.branchNo === formData?.bankBranchCode) || null}
+                  onChange={(selected) => {
+                    onFormChange("bankBranchCode", selected?.branchNo || "");
+                  }}
+                  getOptionLabel={(option) => option.name}
+                  getOptionValue={(option) => option.branchNo}
+                  options={bankBranches}
+                  isSearchable
+                  isClearable
+                  placeholder="--Select branch--"
+                  noOptionsMessage={() => "No branches available"}
+                />
+
+
+              </div>
+              <div className="col-md-4 mb-3">
+                <label htmlFor="account-no" className="form-label">
+                  Account Name
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  style={
+                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
+                      : {}
+                  }
+                  id="account-no"
+                  value={formData?.collectingAccountName}
+                  onChange={(e) => onFormChange("collectingAccountName", e.target.value)}
+                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                />
+              </div>
+            </div>
+            <div className="row">
+              <div className="col-md-6 mb-3">
                 <label htmlFor="account-no" className="form-label">
                   Account No.
                 </label>
@@ -152,73 +222,6 @@ export default function OperationalHeaderStep({
                   }
                 />
               </div>
-              <div className="col-md-4 mb-3">
-                <label htmlFor="account-no" className="form-label">
-                  Account Name
-                </label>
-                <input
-                  type="text"
-                  className="form-control"
-                  style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                      : {}
-                  }
-                  id="account-no"
-                  value={formData?.collectingAccountName}
-                  onChange={(e) => onFormChange("collectingAccountName", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                />
-              </div>
-              <div className="col-md-4 mb-3">
-                <label htmlFor="bank" className="form-label">
-                  Select Bank
-                </label>
-                <select
-                  id="bank"
-                  value={formData?.bankCode}
-                  onChange={(e) => onFormChange("bankCode", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                >
-                  <option defaultValue={""}> --Select bank --</option>
-                  {banks.map((bank: Record<string, any>) => {
-                    return (
-                      <option key={`bank-${bank.no}`} value={bank.no}>
-                        {bank.name}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            </div>
-            <div className="row">
-              <div className="col-md-6 mb-3">
-                <label htmlFor="branch" className="form-label">
-                  Select Branch
-                </label>
-                <select
-                  className="form-select"
-                  style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                      : {}
-                  }
-                  id="branch"
-                  value={formData?.bankBranchCode}
-                  onChange={(e) => onFormChange("bankBranchCode", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                >
-                  <option> --Select branch-- </option>
-                  {bankBranches.map((branch: Record<string, any>) => {
-                    return (
-                      <option key={branch.branchNo} value={branch.branchNo}>
-                        {branch.name}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-
               <div className="col-6 mb-3">
                 <label htmlFor="swift-code" className="form-label">
                   Swift Code
@@ -285,29 +288,27 @@ export default function OperationalHeaderStep({
                   id="cash-hours"
                   className="form-select"
                   style={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
+                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
                       ? {
                         backgroundColor: "#f1f1f1",
                         color: "#6b7280",
                         cursor: "not-allowed",
-                      } // Light gray bg, dim text, not-allowed cursor
+                      }
                       : {}
                   }
                   value={formData?.cashHours}
                   onChange={(e) => onFormChange("cashHours", e.target.value)}
                   disabled={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
+                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
                   }
                   required
                 >
-                  <option value="Morning">Morning (8:00 AM - 12:00 PM)</option>
-                  <option value="Afternoon">
-                    Afternoon (1:00 PM - 5:00 PM)
-                  </option>
+                  <option value="">Select time slot</option>
+                  {cashHours.map((item) => (
+                    <option key={item.name} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -472,105 +473,96 @@ export default function OperationalHeaderStep({
             <div className="row">
               <div className="col-md-4 mb-3">
                 <label htmlFor="operationCenter" className="form-label">
-                  Operation Center
+                  OC/Section
                 </label>
-                <select
-                  className="form-select"
-                  value={
-                    formData[
-                    `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-                    ]
-                  }
-                  onChange={(e) => {
-                    const selectedDimention = findObjectFromArray(OC, "code", e.target.value);
-                    if (selectedDimention) {
-                      onFormChange("operationCenter", e.target.value);
+                <Select
+                  value={OC.find(option =>
+                    option.code === formData[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]
+                  )}
+                  onChange={(selectedOption) => {
+                    const selectedDimension = selectedOption; // react-select passes the full option object
+                    if (selectedDimension) {
+                      onFormChange("operationCenter", selectedDimension.code);
                       onFormChange(
-                        `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                        e.target.value
+                        `shortcutDimension${selectedDimension.globalDimensionNo}Code`,
+                        selectedDimension.code
                       );
                     }
                   }}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                >
-                  <option defaultValue={user.user.profile[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`] || ""}>
-                    {user.user.profile[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`] || "--Select Operation Center --"}
-                  </option>
-                  {OC.map((oc: Record<string, any>) => (
-                    <option value={oc.code} key={oc.code}>
-                      {`${oc.code}-${oc.name}`}
-                    </option>
-                  ))}
-                </select>
+                  getOptionLabel={(option) => `${option.code}-${option.name}`}
+                  getOptionValue={(option) => option.code}
+                  options={OC}
+                  styles={customSelectStyles}
+                  isSearchable
+                  placeholder="Search and select OC/Section"
+                />
+
+                {/*    formatOptionLabel={(option) => (*/}
+                {/*    <div>*/}
+                {/*        <span className="fw-semibold">{option.value}</span>*/}
+                {/*        <span className="text-muted ms-2">{option.label.replace(`${option.value}-`, '')}</span>*/}
+                {/*    </div>*/}
+                {/*)}*/}
               </div>
 
               <div className="col-md-4 mb-3">
                 <label htmlFor="costCenter" className="form-label">
                   Cost Center
                 </label>
-                <select
-                  className="form-select"
-                  value={
-                    formData[
-                    `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-                    ]
-                  }
-                  onChange={(e) => {
-                    const selectedDimention = findObjectFromArray(DEPARTMENTS, "code", e.target.value);
-                    if (selectedDimention) {
-                      onFormChange("costCenter", e.target.value);
+                <Select
+                  value={DEPARTMENTS.find(
+                    option => option.code === formData[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]
+                  )}
+                  onChange={(selectedOption) => {
+                    if (selectedOption) {
+                      onFormChange("costCenter", selectedOption.code);
                       onFormChange(
-                        `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                        e.target.value
+                        `shortcutDimension${selectedOption.globalDimensionNo}Code`,
+                        selectedOption.code
                       );
                     }
                   }}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                >
-                  <option value={user.user.profile[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`] || ""}>
-                    {user.user.profile[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`] || "-- Select Cost Center --"}
-                  </option>
-                  {DEPARTMENTS.map((department: Record<string, any>) => (
-                    <option value={department.code} key={department.code}>
-                      {`${department.code}-${department.name}`}
-                    </option>
-                  ))}
-                </select>
+                  getOptionLabel={(option) => `${option.code}-${option.name}`}
+                  getOptionValue={(option) => option.code}
+                  options={DEPARTMENTS}
+                  styles={customSelectStyles}
+                  isSearchable
+                  placeholder="Search and select  Cost Center"
+                />
               </div>
 
               <div className="col-md-4 mb-3">
                 <label htmlFor="project" className="form-label">
                   Project
                 </label>
-                <select
-                  className="form-select"
-                  value={
-                    formData[
-                    `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-                    ]
-                  }
-
-                  onChange={(e) => {
-                    const selectedDimention = findObjectFromArray(PROJECT, "code", e.target.value);
-                    if (selectedDimention) {
-                      onFormChange("project", e.target.value);
+                <Select
+                  value={PROJECT.find(
+                    option => option.code === formData[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]
+                  )}
+                  onChange={(selectedOption) => {
+                    if (selectedOption) {
+                      onFormChange("project", selectedOption.code);
                       onFormChange(
-                        `shortcutDimension${selectedDimention.globalDimensionNo}Code`,
-                        e.target.value
+                        `shortcutDimension${selectedOption.globalDimensionNo}Code`,
+                        selectedOption.code
+                      );
+                    } else {
+                      // Handle clear/empty selection if needed
+                      onFormChange("project", "");
+                      onFormChange(
+                        `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`,
+                        ""
                       );
                     }
                   }}
-                  disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
-                >
-                  <option value={user.user.profile[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`] || ""}>
-                    {user.user.profile[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`] || "-- Select Project --"}
-                  </option>
-                  {PROJECT.map((project: Record<string, any>) => (
-                    <option value={project.code} key={project.code}>
-                      {`${project.code}-${project.name}`}
-                    </option>
-                  ))}
-                </select>
+                  getOptionLabel={(option) => `${option.code} ${option.name}`}
+                  getOptionValue={(option) => option.code}
+                  options={PROJECT}
+                  styles={customSelectStyles}
+                  isSearchable
+                  placeholder="Search and select project"
+                  isClearable // Allows clearing the selection
+                />
               </div>
             </div>
             <div

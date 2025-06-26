@@ -335,7 +335,7 @@ export default function ExpenseHeaderForm({
 
         {/* Operation Center */}
         <div className="col-sm-6">
-          <label className="form-label">Operation Center</label>
+          <label className="form-label">Operational Center</label>
           <Select
             options={dimensionGroups["OC"] || []}
             value={operationCenter}

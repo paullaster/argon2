@@ -132,7 +132,7 @@ export default function RequestCards() {
   };
   const handleSetAdvanceType = async (event: React.MouseEvent) => {
     event.stopPropagation();
-    let dataTypeMeta = event.currentTarget.getAttribute(
+    const dataTypeMeta = event.currentTarget.getAttribute(
       "datatype"
     );
     const dataTypeParts = dataTypeMeta?.split(':') || [];

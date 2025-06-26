@@ -106,7 +106,6 @@ export default function OtherAdvancesClient() {
   const { dispatcher: loaderDispatcher } = loaderActions;
   const searchParams = useSearchParams();
   const advanceNo = searchParams?.get("advanceNo");
-  const selectedAdvanceType = searchParams?.get("type");
   const cards = [
     {
       title: "Open",
@@ -245,10 +244,8 @@ export default function OtherAdvancesClient() {
   };
 
   const handleNewRequestClick = async () => {
-    if (selectedAdvanceType) {
-      DEFAULT_FORM_DATA['imprestType'] = selectedAdvanceType
-    }
-    await triggerImprestModal(DEFAULT_FORM_DATA as unknown as FormData);
+    DEFAULT_FORM_DATA['imprestType'] = searchParams.get('query'),
+      await triggerImprestModal(DEFAULT_FORM_DATA as unknown as FormData);
     setShowModal(true);
   };
 
@@ -263,12 +260,6 @@ export default function OtherAdvancesClient() {
       if (advance) handleSetSelectedRow(advance as FormData);
     }
   }, [advanceNo, advanceData, handleSetSelectedRow]);
-
-  useEffect(() => {
-    if (selectedAdvanceType) {
-      handleNewRequestClick()
-    }
-  }, [selectedAdvanceType]);
 
   useEffect(() => {
     const abortController = new AbortController();

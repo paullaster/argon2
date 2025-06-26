@@ -121,6 +121,12 @@ export default function SalaryAdvanceFields({
               </option>
             ))}
         </select>
+        {currency === "EUR" && (
+          <div className="mt-1 small text-warning">
+            ⚠ Note: EUR amounts are subject to currency conversion at the time
+            of deduction.
+          </div>
+        )}
       </div>
 
       <div className="col-12 col-md-6 col-lg-4 mb-3">

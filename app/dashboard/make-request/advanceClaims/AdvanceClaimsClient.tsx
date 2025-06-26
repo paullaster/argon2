@@ -60,6 +60,7 @@ export default function AdvanceClaimsClient() {
   useEffect(() => {
     setBreadcrumb([
       { label: "Dashboard", path: "/dashboard" },
+      { label: "Make Request", path: "/dashboard/make-request" },
       {
         label: "Advance Claim Requests",
         path: "/dashboard/make-request/advanceClaims",
@@ -158,7 +159,7 @@ export default function AdvanceClaimsClient() {
         size="xl"
         titleIcon={<Wallet size={18} className="text-white" />}
       >
-        <AdvanceClaimForm refetch={fetchClaims} />
+        <AdvanceClaimForm refetch={fetchClaims} onSuccess={handleCloseModal} />
       </CustomModal>
     </div>
   );

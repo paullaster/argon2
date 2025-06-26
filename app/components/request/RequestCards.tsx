@@ -12,6 +12,7 @@ import SalaryAdvanceForm from "../advances/forms/SalaryAdvanceForm";
 import OperationalAdvanceForm from "../advances/forms/OperationalAdvanceForm";
 import RequisitionForm from "../requisitions/forms/RequisitionForm";
 import AdvanceSettlementForm from "../advances/forms/AdvanceSettlement";
+import AdvanceClaimForm from "../advances/forms/AdvanceClaimForm";
 import { usePageLoader } from "../../context/PageLoaderContext";
 import { useRouter } from "next/navigation";
 import { useAdvance } from "../../context/AdvanceContext";
@@ -20,9 +21,15 @@ import { useSidebarContext } from "../../context/SidebarContext";
 import "../../dashboard/DashboardClient.css";
 import { useMySetups } from "@/app/context/SetupContext";
 import { FormData } from "../../types/advance";
+import { getResource } from "@/app/lib/api/http";
 
 type AdvanceTypeKey = "Salary" | "Other" | null;
-type RequestType = "Advance" | "Expense" | "Requisition" | null;
+type RequestType =
+  | "Advance"
+  | "Expense"
+  | "Requisition"
+  | "ExpenseClaim"
+  | null;
 
 const captions = {
   Other: "",
@@ -37,16 +44,23 @@ export default function RequestCards() {
     pending: number;
     released: number;
   } | null>(null);
+  const [claimMetrics, setClaimMetrics] = useState<{
+    pending: number;
+    released: number;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isClaimLoading, setIsClaimLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [advanceType, setAdvanceType] = useState<AdvanceTypeKey>(null);
   const [requestType, setRequestType] = useState<RequestType>(null);
+  const [showAdvanceCounts, setShowAdvanceCounts] = useState(false);
+  const [showClaimCounts, setShowClaimCounts] = useState(false);
+
   const { data: session } = useSession();
   const { actions: loaderActions } = usePageLoader();
   const { dispatcher: dispatchLoader } = loaderActions;
   const { advanceTypes, actions } = useAdvance();
   const [isUltraWideScreen, setIsUltraWideScreen] = useState(false);
-  const [showAdvanceCounts, setShowAdvanceCounts] = useState(false);
   const { OC, DEPARTMENTS, PROJECT } = useMySetups();
 
   const DEFAULT_FORM_DATA = {
@@ -130,6 +144,7 @@ export default function RequestCards() {
     setRequestType(type);
     setShowModal(true);
   };
+
   const handleSetAdvanceType = async (event: React.MouseEvent) => {
     event.stopPropagation();
     const dataTypeMeta = event.currentTarget.getAttribute("datatype");
@@ -144,7 +159,6 @@ export default function RequestCards() {
         break;
       }
       case "Other": {
-        // await handleFetchingSetup();
         DEFAULT_FORM_DATA["imprestType"] = query;
         await triggerImprestModal(DEFAULT_FORM_DATA as unknown as FormData);
         setAdvanceType(dataType);
@@ -227,15 +241,51 @@ export default function RequestCards() {
     }
   }, [session?.user?.profile?.no]);
 
+  const fetchClaims = useCallback(async () => {
+    if (!session?.user?.profile?.no) return;
+    setIsClaimLoading(true);
+    try {
+      const res = await getResource("advanceClaims", {
+        params: {
+          $filter: `employeeNo eq '${session?.user?.profile?.no}'`,
+        },
+      });
+      if (res.error) throw new Error(res.error.message);
+
+      const data = res.value || [];
+
+      const pending = data.filter(
+        (claim: any) => claim.status === "Pending Approval"
+      ).length;
+      const released = data.filter(
+        (claim: any) => claim.status === "Released"
+      ).length;
+
+      setClaimMetrics({ pending, released });
+    } catch (error: any) {
+      console.error("❌ Failed to fetch advance claims:", error.message);
+    } finally {
+      setIsClaimLoading(false);
+    }
+  }, [session?.user?.profile?.no]);
+
   useEffect(() => {
     router.prefetch("/dashboard/make-request/advances");
     router.prefetch("/dashboard/make-request/travel");
+    router.prefetch("/dashboard/make-request/advanceClaims");
   }, [router]);
+
   useEffect(() => {
     if (activeIndex === 0 && !metrics && !isLoading) {
       fetchAdvances();
     }
   }, [activeIndex, metrics, isLoading, fetchAdvances]);
+
+  useEffect(() => {
+    if (activeIndex === 2 && !claimMetrics && !isClaimLoading) {
+      fetchClaims();
+    }
+  }, [activeIndex, claimMetrics, isClaimLoading, fetchClaims]);
 
   useEffect(() => {
     const checkWidth = () => {
@@ -251,6 +301,7 @@ export default function RequestCards() {
     const sync = async () => await handleFetchingSetup();
     sync();
   }, []);
+
   return (
     <>
       <div
@@ -262,6 +313,7 @@ export default function RequestCards() {
             : "row-cols-1 row-cols-md-2 row-cols-lg-3"
         }`}
       >
+        {/* Advances Card */}
         <div className="col">
           <div
             className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
@@ -281,12 +333,6 @@ export default function RequestCards() {
             }}
             style={{ cursor: "pointer" }}
           >
-            {/* <div className="ribbon4 rib4-danger">
-              <span className="ribbon4-band ribbon4-band-danger text-white text-center">
-                New
-              </span>
-            </div> */}
-
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
               <div className="mb-2">
                 <Wallet className="text-primary card-icon" size={28} />
@@ -367,10 +413,10 @@ export default function RequestCards() {
                       zIndex: 1000,
                     }}
                   >
-                    {advanceTypes.map((type) => {
+                    {advanceTypes.map((type, index) => {
                       return (
                         <button
-                          key={type.key}
+                          key={`view-${type.key}-${index}`}
                           className="dropdown-item"
                           onClick={(e) => {
                             e.stopPropagation();
@@ -408,11 +454,11 @@ export default function RequestCards() {
                       zIndex: 1000,
                     }}
                   >
-                    {advanceTypes.map((advance: AdvanceType) => {
+                    {advanceTypes.map((advance: AdvanceType, index) => {
                       return (
                         <button
                           className="dropdown-item"
-                          key={advance.key}
+                          key={`new-${advance.key}-${index}`}
                           datatype={`${advance.key}:${advance.query}`}
                           onClick={handleSetAdvanceType}
                           disabled={advance.disabled}
@@ -427,6 +473,8 @@ export default function RequestCards() {
             </div>
           </div>
         </div>
+
+        {/* Travel Requests Card */}
         <div className="col">
           <div
             className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
@@ -459,21 +507,112 @@ export default function RequestCards() {
               >
                 <Eye size={16} /> View
               </button>
-
-              {/* <button
-                className="btn btn-sm btn-outline-success d-flex align-items-center gap-1"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setAdvanceType("Travel");
-                  handleOpenModal("Advance");
-                }}
-              >
-                <PlusCircle size={16} /> New
-              </button> */}
             </div>
           </div>
         </div>
 
+        {/* Expense Claims Card */}
+        <div className="col">
+          <div
+            className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
+              activeIndex === 2 ? "active" : ""
+            }`}
+            onClick={(e) => {
+              const target = e.target as HTMLElement;
+              if (
+                !target.closest("a") &&
+                !target.closest("button") &&
+                !target.closest(".dropdown-menu")
+              ) {
+                const newIndex = activeIndex === 2 ? null : 2;
+                setActiveIndex(newIndex);
+                setShowClaimCounts(newIndex === 2);
+              }
+            }}
+            style={{ cursor: "pointer" }}
+          >
+            <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
+              <div className="mb-2">
+                <Wallet className="text-primary card-icon" size={28} />
+                <h6 className="mt-2 fw-semibold small text-uppercase">
+                  Expense Claims
+                </h6>
+              </div>
+              <div className="row g-2 mb-2 w-100">
+                <div className="col-6">
+                  <div className="p-2 bg-light-primary rounded">
+                    <h6 className="mb-0 small">Pending</h6>
+                    <h5 className="text-primary">
+                      {isClaimLoading ? (
+                        <Skeleton width={30} />
+                      ) : showClaimCounts ? (
+                        claimMetrics?.pending ?? "--"
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-link p-0 border-0"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowClaimCounts(true);
+                            fetchClaims();
+                          }}
+                        >
+                          <Eye size={18} />
+                        </button>
+                      )}
+                    </h5>
+                  </div>
+                </div>
+                <div className="col-6">
+                  <div className="p-2 bg-light-success rounded">
+                    <h6 className="mb-0 small">Approved</h6>
+                    <h5 className="text-primary">
+                      {isClaimLoading ? (
+                        <Skeleton width={30} />
+                      ) : showClaimCounts ? (
+                        claimMetrics?.released ?? "--"
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-link p-0 border-0"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowClaimCounts(true);
+                            fetchClaims();
+                          }}
+                        >
+                          <Eye size={18} />
+                        </button>
+                      )}
+                    </h5>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="card-footer border-0 bg-transparent d-flex justify-content-center gap-3 pb-3 pt-0">
+              <button
+                className="btn btn-sm btn-outline-info d-flex align-items-center gap-1"
+                onClick={(e) =>
+                  handleNavigate(e, "/dashboard/make-request/advanceClaims")
+                }
+              >
+                <Eye size={16} /> View
+              </button>
+              <button
+                className="btn btn-sm btn-outline-success d-flex align-items-center gap-1"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenModal("ExpenseClaim");
+                }}
+              >
+                <PlusCircle size={16} /> New
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Requisitions Card */}
         <div className="col">
           <div className="card request-hover-card h-100 text-center d-flex flex-column p-2 bg-light-secondary">
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
@@ -500,29 +639,8 @@ export default function RequestCards() {
             </div>
           </div>
         </div>
-
-        {/*<div className="col">*/}
-        {/*  <div*/}
-        {/*    className="card request-hover-card h-100 text-center d-flex flex-column p-2 bg-light-secondary"*/}
-        {/*    style={{ opacity: 0.5, cursor: "not-allowed" }}*/}
-        {/*  >*/}
-        {/*    <div className="ribbon4 rib4-secondary">*/}
-        {/*      <span className="ribbon4-band ribbon4-band-secondary text-white text-center">*/}
-        {/*        Soon*/}
-        {/*      </span>*/}
-        {/*    </div>*/}
-        {/*    <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">*/}
-        {/*      <Wallet className="text-muted card-icon" size={28} />*/}
-        {/*      <h6 className="mt-2 fw-semibold small text-uppercase text-muted">*/}
-        {/*        Record Expenses*/}
-        {/*      </h6>*/}
-        {/*    </div>*/}
-        {/*    <div className="card-footer border-0 bg-transparent text-muted">*/}
-        {/*      Coming Soon*/}
-        {/*    </div>*/}
-        {/*  </div>*/}
-        {/*</div>*/}
       </div>
+
       <CustomModal
         show={showModal}
         onClose={handleCloseModal}
@@ -531,6 +649,8 @@ export default function RequestCards() {
             ? "Record Expense"
             : requestType === "Requisition"
             ? "New Requisition"
+            : requestType === "ExpenseClaim"
+            ? "New Expense Claim"
             : advanceType === "Salary"
             ? "New Salary Advance"
             : `Request ${captions[advanceType]} Advance`
@@ -561,6 +681,17 @@ export default function RequestCards() {
           {requestType === "Expense" && (
             <div className="col-md-12">
               <AdvanceSettlementForm />
+            </div>
+          )}
+          {requestType === "ExpenseClaim" && (
+            <div className="col-md-12">
+              <AdvanceClaimForm
+                refetch={fetchClaims}
+                onSuccess={() => {
+                  fetchClaims();
+                  setShowModal(false);
+                }}
+              />
             </div>
           )}
           {requestType === "Requisition" && (

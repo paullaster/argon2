@@ -34,7 +34,6 @@ export default function ExpenseHeaderForm({
   onChange,
 }: Props) {
   const { dimensions, imprestTypes, fetchSetups } = useMySetups();
-  const setupsLoading = false;
   const { data: session } = useSession();
   const profileNo = session?.user?.profile?.no;
   const profile = session?.user?.profile;
@@ -48,11 +47,50 @@ export default function ExpenseHeaderForm({
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
   const [loadingTravel, setLoadingTravel] = useState(false);
+  const [setupsReady, setSetupsReady] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const MAX_RETRIES = 3;
 
-  // Fetch required setups
+  // Improved setup fetching with retry logic
   useEffect(() => {
-    fetchSetups(["dimensions", "imprestTypes"]);
-  }, [fetchSetups]);
+    const fetchSetupsWithRetry = async () => {
+      try {
+        // Only proceed if we have a valid session
+        if (!session?.user?.profile?.no) {
+          return;
+        }
+
+        console.log("Fetching setups, attempt:", retryCount + 1);
+
+        await fetchSetups(["dimensions", "imprestTypes"]);
+
+        // Check if data was actually loaded
+        if (dimensions.length > 0 && imprestTypes.length > 0) {
+          setSetupsReady(true);
+        } else if (retryCount < MAX_RETRIES) {
+          // Retry after a delay if data is still empty
+          setTimeout(() => {
+            setRetryCount((prev) => prev + 1);
+          }, 1000 * (retryCount + 1)); // Exponential backoff
+        }
+      } catch (error) {
+        console.error("Failed to fetch setups:", error);
+        if (retryCount < MAX_RETRIES) {
+          setTimeout(() => {
+            setRetryCount((prev) => prev + 1);
+          }, 1000 * (retryCount + 1));
+        }
+      }
+    };
+
+    fetchSetupsWithRetry();
+  }, [fetchSetups, session?.user?.profile?.no, retryCount]);
+
+  // Reset retry count when dependencies change
+  useEffect(() => {
+    setRetryCount(0);
+    setSetupsReady(false);
+  }, [session?.user?.profile?.no]);
 
   // Fetch travel requests
   useEffect(() => {
@@ -227,15 +265,37 @@ export default function ExpenseHeaderForm({
     onChange,
   ]);
 
+  // Manual refresh function
+  const handleManualRefresh = () => {
+    setRetryCount(0);
+    setSetupsReady(false);
+    fetchSetups(["dimensions", "imprestTypes"]);
+  };
+
   // Check if data is loading
   const isDataLoading =
-    loading || setupsLoading || !dimensions.length || !imprestTypes.length;
+    loading ||
+    !setupsReady ||
+    !session?.user?.profile?.no ||
+    !dimensions.length ||
+    !imprestTypes.length;
 
   if (isDataLoading) {
     return (
       <div className="text-center py-2">
         <Loader2 size={16} className="text-primary animate-spin mb-1" />
-        <p className="text-muted small mb-0">Loading...</p>
+        <p className="text-muted small mb-0">
+          Loading... {retryCount > 0 && `(Retry ${retryCount}/${MAX_RETRIES})`}
+        </p>
+        {retryCount >= MAX_RETRIES && (
+          <button
+            className="btn btn-sm btn-outline-primary mt-1"
+            onClick={handleManualRefresh}
+            type="button"
+          >
+            Retry
+          </button>
+        )}
       </div>
     );
   }

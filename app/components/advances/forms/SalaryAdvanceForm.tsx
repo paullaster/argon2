@@ -221,36 +221,19 @@ export default function SalaryAdvanceForm({
       currencies.length > 0 &&
       paymentMethods.length > 0 &&
       bankBranches.length > 0 &&
+      banks.length > 0 &&
       !didSetInitialAmount.current;
 
     if (shouldInitialize) {
       setAdvanceAmount(advanceApplicationAmount?.toString() || "");
       didSetInitialAmount.current = true;
 
-      // Set currency
-      if (advanceCurrencyCode !== undefined) {
-        const selectedCurrency = advanceCurrencyCode || "KES";
-        setCurrency(selectedCurrency);
-      }
+      setCurrency(advanceCurrencyCode || "KES");
 
-      // Set payment method
       if (advancePaymentMethod && advancePaymentMethod.trim() !== "") {
         setPaymentMethod(advancePaymentMethod);
-      } else {
-        const isKES = advanceCurrencyCode === "KES" || !advanceCurrencyCode;
-        const preferredType = isKES ? "Mpesa" : "Bank";
-        const defaultMethod =
-          paymentMethods.find((pm) => pm.type === preferredType) ||
-          paymentMethods[0];
-
-        if (defaultMethod) {
-          setPaymentMethod(defaultMethod.code);
-        } else {
-          console.warn("⚠️ No valid default payment method found.");
-        }
       }
 
-      // Set account/bank details
       setAccountNo(advanceAccountNo || "");
       setBank(advanceBankCode || "");
       setChequeName(advanceChequeName || "");
@@ -267,7 +250,7 @@ export default function SalaryAdvanceForm({
         setIdNumber(advanceIdNo);
       }
 
-      const validBranch = (bankBranches as { branchNo: string }[]).find(
+      const validBranch = bankBranches.find(
         (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
       );
       if (validBranch) {
@@ -279,7 +262,8 @@ export default function SalaryAdvanceForm({
   }, [
     currencies.length,
     paymentMethods.length,
-    bankBranches.length,
+    banks.length, // ✅ include banks here
+    bankBranches.length, // ✅ make sure both are loaded
     advanceApplicationAmount,
     advancePaymentMethod,
     advanceCurrencyCode,
@@ -306,22 +290,6 @@ export default function SalaryAdvanceForm({
   }, [currency, paymentMethod]);
 
   useEffect(() => {
-    if (isEmployeeBanksLoading) {
-      console.log("⏳ Waiting for employee banks to load...");
-      return;
-    }
-
-    if (!employeeBanks?.length) {
-      console.log("❌ No employee banks available for prefill.");
-      return;
-    }
-
-    if (isBankPrefilled) {
-      console.log("⚠️ Bank fields already prefilled; skipping.");
-      return;
-    }
-
-    // Prefill only if payment method is of type BANK
     const isBankType = selectedPaymentMethod?.type
       ?.toLowerCase()
       .includes("bank");
@@ -348,7 +316,6 @@ export default function SalaryAdvanceForm({
       setSwiftCode(matchingBank.swiftCode || "");
       setIsBankPrefilled(true);
     } else {
-      console.log("❌ No matching bank for selected currency:", currencyMatch);
       setAccountNo("");
       setBank("");
       setBranch("");

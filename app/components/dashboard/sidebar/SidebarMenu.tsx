@@ -70,10 +70,6 @@ export default function SidebarMenu() {
           href: "/dashboard/make-request/otherAdvances",
           label: "Other Advances",
         },
-        {
-          href: "/dashboard/make-request/advanceClaims",
-          label: "Advance Claims",
-        },
         { label: "Track My Requests & View Payment Status" },
         { label: "Employee Profile" },
         { label: "Appraisals" },

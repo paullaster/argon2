@@ -99,7 +99,7 @@ export default function OperationalHeaderStep({
                         backgroundColor: "#f1f1f1",
                         color: "#6b7280",
                         cursor: "not-allowed",
-                      } // Light gray bg, dim text, not-allowed cursor
+                      } 
                       : {}
                   }
                   id="id-passport"
@@ -139,7 +139,7 @@ export default function OperationalHeaderStep({
                         backgroundColor: "#f1f1f1",
                         color: "#6b7280",
                         cursor: "not-allowed",
-                      } // Light gray bg, dim text, not-allowed cursor
+                      } 
                       : {}
                   }
                   id="account-no"

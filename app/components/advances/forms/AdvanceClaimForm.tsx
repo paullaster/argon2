@@ -158,11 +158,7 @@ export default function AdvanceClaimForm({
 
     try {
       const currentStatus = (claimHeader?.status || "").toLowerCase();
-
-      // ⛔ Cancel approval early and exit
       if (currentStatus === "pending approval") {
-        console.log("⛔ Cancelling approval...");
-
         const cancel = await codeUnit("cancelCashClaimApprovals", {
           data: { headerNo: claimHeader?.no },
         });
@@ -173,9 +169,6 @@ export default function AdvanceClaimForm({
 
         await refetchClaimData();
         refetch();
-
-        console.log("❎ Cancel approval response:", cancel);
-
         await Swal.fire(
           "Cancelled",
           "Approval request has been withdrawn",
@@ -194,18 +187,12 @@ export default function AdvanceClaimForm({
         currencyCode: currencyCode === "KES" ? "" : currencyCode,
         paymentMethod,
         cashType: expenseHeaderData.expenseType?.value || "",
-        description: expenseHeaderData.travelRequest?.value || "",
+        relatedDocNo: expenseHeaderData.travelRequest?.value || "",
       };
 
       const selectedType = selectedMethod?.type;
-      console.log("📌 Payment Type:", selectedType);
-
       if (selectedType === "Mpesa") {
         Object.assign(baseData, {
-          phoneNo: `+254${phone}`,
-          idPassportNumber: idNumber,
-        });
-        console.log("📱 M-PESA Details:", {
           phoneNo: `+254${phone}`,
           idPassportNumber: idNumber,
         });
@@ -222,13 +209,6 @@ export default function AdvanceClaimForm({
           collectingAccountName: chequeName,
           swiftCode,
         });
-        console.log("🏦 Bank Details:", {
-          accountNo,
-          bank,
-          branch,
-          chequeName,
-          swiftCode,
-        });
       }
 
       if (selectedType === "Cash") {
@@ -236,17 +216,12 @@ export default function AdvanceClaimForm({
           collectionDate,
           cashHours: cashHour,
         });
-        console.log("💵 Cash Details:", {
-          collectionDate,
-          cashHour,
-        });
       }
 
       let res;
       let claimNo = claimHeader?.no;
 
       if (isEditingExistingClaim && claimHeader?.documentType) {
-        console.log("✏️ Updating existing claim:", claimHeader.no);
         res = await patchResource("advanceClaims", {
           primaryKey: ["no", "documentType"],
           data: {
@@ -256,7 +231,6 @@ export default function AdvanceClaimForm({
           },
         });
       } else {
-        console.log("🆕 Creating new claim...");
         res = await createResource("advanceClaims", { data: baseData });
       }
 
@@ -268,14 +242,8 @@ export default function AdvanceClaimForm({
 
       claimNo = res.no;
       setClaimHeader((prev) => ({ ...prev, ...res }));
-      console.log("📄 Header submission response:", res);
-
-      // 📎 Upload attachments
       await uploadPendingAttachments(claimNo);
-
-      // 🧾 Submit claim lines
       if (temporaryLines.length > 0) {
-        console.log(`📋 Submitting ${temporaryLines.length} claim lines...`);
         for (const line of temporaryLines) {
           const lineRes = await createResource("advanceClaimsLines", {
             data: {
@@ -283,13 +251,10 @@ export default function AdvanceClaimForm({
               documentNo: claimNo,
             },
           });
-          console.log("🧾 Line created:", lineRes);
+          console.log(lineRes);
         }
         setTemporaryLines([]);
       }
-
-      // 🚀 Send for approval
-      console.log("🚀 Sending claim for approval...");
       await new Promise((resolve) => setTimeout(resolve, 500));
       const approve = await codeUnit("cashClaimApprovals", {
         data: { headerNo: claimNo },
@@ -298,23 +263,16 @@ export default function AdvanceClaimForm({
       if (approve?.error || approve?.success === false) {
         throw new Error(approve?.error?.message || "Approval failed");
       }
-
-      console.log("✅ Approval response:", approve);
-
-      // 🔄 Refresh data after successful submission
       await refetchClaimData();
       refetch();
 
       await Swal.fire("Submitted", "Claim sent for approval", "success");
-
-      // Close modal after successful submission
       onSuccess?.();
     } catch (err: any) {
       console.error("❌ Submission Error:", err);
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
-      console.log("✅ Submission process complete.");
     }
   };
 
@@ -498,8 +456,6 @@ export default function AdvanceClaimForm({
   const isEditable = !currentStatus || currentStatus === "open";
   const isEditingExistingClaim =
     existingClaim && existingClaim.status?.toLowerCase() === "open";
-
-  // Show initial loading for existing claims
   if (initialDataLoading && existingClaim) {
     return (
       <div
@@ -534,7 +490,6 @@ export default function AdvanceClaimForm({
                       }
                       loading={attachmentsLoading}
                     />
-
                     <>
                       <ExpenseHeaderAccordion
                         isEditable={isEditable}
@@ -542,8 +497,6 @@ export default function AdvanceClaimForm({
                         loading={initialDataLoading}
                         existingClaim={claimHeader || existingClaim}
                       />
-
-                      {/* Only show ClaimLines if expenseType is selected */}
                       {shouldShowClaimLines && (
                         <ClaimLinesAccordion
                           claimNo={claimHeader?.no || existingClaim?.no || ""}
@@ -562,8 +515,6 @@ export default function AdvanceClaimForm({
                           expenseType={expenseHeaderData.expenseType}
                         />
                       )}
-
-                      {/* Only show PaymentOptions if expenseType is selected */}
                       {shouldShowPaymentOptions && (
                         <PaymentOptionsAccordion
                           currencyCode={currencyCode}

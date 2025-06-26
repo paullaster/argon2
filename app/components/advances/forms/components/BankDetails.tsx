@@ -114,21 +114,23 @@ export default function BankDetails({
             Select Branch {isRequired && <span className="text-danger">*</span>}
           </label>
           {isLoading ? (
-              <div
-                  className="skeleton-box"
-                  style={{ height: "38px", borderRadius: "0.375rem" }}
-              />
+            <div
+              className="skeleton-box"
+              style={{ height: "38px", borderRadius: "0.375rem" }}
+            />
           ) : (
-              <Select
-                  id="branch"
-                  options={branchOptions}
-                  value={branchOptions.find((b) => b.value === branch) || null}
-                  onChange={(option) => setBranch(option?.value || "")}
-                  isDisabled={!bank || isDisabled}
-                  isClearable
-                  placeholder="-- Select Branch --"
-                  styles={{ control: (base) => ({ ...base, ...readOnlyStyle }) }}
-              />
+            <Select
+              id="branch"
+              options={branchOptions}
+              value={
+                branch ? branchOptions.find((b) => b.value === branch) : null
+              }
+              onChange={(option) => setBranch(option?.value || "")}
+              isDisabled={!bank || isDisabled}
+              isClearable
+              placeholder="-- Select Branch --"
+              styles={{ control: (base) => ({ ...base, ...readOnlyStyle }) }}
+            />
           )}
         </div>
       </div>
@@ -157,27 +159,26 @@ export default function BankDetails({
           )}
         </div>
 
-
         <div className="col-12 col-md-6 mb-3">
           <label htmlFor="account-no" className="form-label">
             Account No. {isRequired && <span className="text-danger">*</span>}
           </label>
           {isLoading ? (
-              <div
-                  className="skeleton-box"
-                  style={{ height: "38px", borderRadius: "0.375rem" }}
-              />
+            <div
+              className="skeleton-box"
+              style={{ height: "38px", borderRadius: "0.375rem" }}
+            />
           ) : (
-              <input
-                  id="account-no"
-                  type="text"
-                  className="form-control"
-                  value={accountNo}
-                  onChange={(e) => setAccountNo(e.target.value)}
-                  required={isRequired}
-                  disabled={isDisabled}
-                  style={readOnlyStyle}
-              />
+            <input
+              id="account-no"
+              type="text"
+              className="form-control"
+              value={accountNo}
+              onChange={(e) => setAccountNo(e.target.value)}
+              required={isRequired}
+              disabled={isDisabled}
+              style={readOnlyStyle}
+            />
           )}
         </div>
       </div>

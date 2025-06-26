@@ -90,7 +90,7 @@ export default function OperationalLineStep({
               </tr>
               </thead>
               <tbody>
-              {expenses.map((exp, idx) => (
+              {expenses.filter(expense => !expense.isCashBack).map((exp, idx) => (
                   <tr key={`${idx}-${exp.expenseCode}`}>
                     <td>
                         <select

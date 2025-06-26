@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Tabs, Tab } from "react-bootstrap";
 import { Eye } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
@@ -12,7 +12,8 @@ import AdvanceClaimForm from "./forms/AdvanceClaimForm";
 interface AdvanceClaimsTableProps {
   data: AdvanceClaim[];
   loading: boolean;
-  initialTab?: string;
+  activeTab: string;
+  onTabChange?: (tab: string) => void;
   refetch?: () => void;
 }
 
@@ -25,12 +26,10 @@ const BADGE_CLASSES = {
 export default function AdvanceClaimsTable({
   data,
   loading,
-  initialTab = "Open",
+  activeTab,
+  onTabChange,
   refetch,
 }: AdvanceClaimsTableProps) {
-  const [activeTab, setActiveTab] = useState<string>(initialTab);
-  const didSetInitialTab = useRef(false);
-
   const [showModal, setShowModal] = useState(false);
   const [selectedClaim, setSelectedClaim] = useState<AdvanceClaim | null>(null);
 
@@ -55,13 +54,6 @@ export default function AdvanceClaimsTable({
     };
   }, [data]);
 
-  useEffect(() => {
-    if (!didSetInitialTab.current && initialTab) {
-      setActiveTab(initialTab);
-      didSetInitialTab.current = true;
-    }
-  }, [initialTab]);
-
   const columns = [
     {
       name: "Claim No",
@@ -70,7 +62,6 @@ export default function AdvanceClaimsTable({
       cell: (row: AdvanceClaim) => (
         <span
           className="text-blue text-decoration-underline cursor-pointer"
-          style={{ textDecoration: "underline" }}
           onClick={() => openModal(row)}
         >
           {row.no}
@@ -83,10 +74,7 @@ export default function AdvanceClaimsTable({
       selector: (row: AdvanceClaim) => row.paymentMethod,
       sortable: true,
       cell: (row: AdvanceClaim) => <span>{row.paymentMethod}</span>,
-      style: {
-        minWidth: "140px",
-        whiteSpace: "nowrap",
-      },
+      style: { minWidth: "140px", whiteSpace: "nowrap" },
     },
     {
       name: "Status",
@@ -141,7 +129,7 @@ export default function AdvanceClaimsTable({
       <div className="card h-100 p-2">
         <Tabs
           activeKey={activeTab}
-          onSelect={(key) => setActiveTab(key || "Open")}
+          onSelect={(key) => onTabChange?.(key || "Open")}
         >
           {["Open", "Pending Approval", "Released"].map((status) => (
             <Tab

@@ -531,6 +531,8 @@ export default function RequestCards() {
             ? "Record Expense"
             : requestType === "Requisition"
             ? "New Requisition"
+            : advanceType === "Salary"
+            ? "New Salary Advance"
             : `Request ${captions[advanceType]} Advance`
         }
         size="xxl"
@@ -540,10 +542,12 @@ export default function RequestCards() {
           {requestType === "Advance" && advanceType === "Salary" && (
             <>
               <SalaryAdvanceForm
-                onSuccess={() => {
-                  setShowModal(false);
+                onSuccess={(status, shouldClose) => {
                   fetchAdvances();
+                  if (shouldClose) setShowModal(false);
                 }}
+                advance={null}
+                setSelectedRowHandler={() => setShowModal(false)}
               />
             </>
           )}

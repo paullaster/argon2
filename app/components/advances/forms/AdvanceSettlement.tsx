@@ -710,6 +710,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
   useEffect(() => {
     fetchSetups(["userProfiles", "paymentMethods"]);
     setSelectedDeliverer(user?.user?.profile?.no);
+    setSelectedRecipient(user?.user?.profile?.no);
   });
 
   useEffect(() => {

@@ -77,7 +77,7 @@ export default function OperationalLineStep({
               <thead className="table-light">
               <tr>
                 <th>Category</th>
-                <th>Amount ({selectedCurrency})</th>
+                <th>Amount ({formData.currencyCode === "KES" || formData.currencyCode === "Kenya Shillings" ? 'KES' : formData.currencyCode})</th>
                 {showMileageColumn && <th>Mileage</th>}
                 {isTravel && (
                     <>

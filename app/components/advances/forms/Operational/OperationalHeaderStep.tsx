@@ -55,6 +55,11 @@ export default function OperationalHeaderStep({
           : "default"
   );
 
+  const readOnlyStyle =
+      !["Open", ""].includes(status)
+          ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
+          : {};
+
   const renderViewByTypes = (method: string) => {
     if (!method) return null;
     const type: string = findObjectFromArray(paymentMethods, "code", method)
@@ -492,9 +497,19 @@ export default function OperationalHeaderStep({
                   getOptionLabel={(option) => `${option.code}-${option.name}`}
                   getOptionValue={(option) => option.code}
                   options={OC}
-                  styles={customSelectStyles}
+                  styles={{
+                    ...customSelectStyles,
+                    ...( !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                    ) ? readOnlyStyle : {}),
+                  }}
                   isSearchable
                   placeholder="Search and select OC/Section"
+                  isDisabled={
+                    !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                    )
+                  }
                 />
 
                 {/*    formatOptionLabel={(option) => (*/}
@@ -525,9 +540,19 @@ export default function OperationalHeaderStep({
                   getOptionLabel={(option) => `${option.code}-${option.name}`}
                   getOptionValue={(option) => option.code}
                   options={DEPARTMENTS}
-                  styles={customSelectStyles}
+                  styles={{
+                    ...customSelectStyles,
+                    ...( !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                    ) ? readOnlyStyle : {}),
+                  }}
                   isSearchable
                   placeholder="Search and select  Cost Center"
+                  isDisabled={
+                    !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                    )
+                  }
                 />
               </div>
 
@@ -558,10 +583,20 @@ export default function OperationalHeaderStep({
                   getOptionLabel={(option) => `${option.code} ${option.name}`}
                   getOptionValue={(option) => option.code}
                   options={PROJECT}
-                  styles={customSelectStyles}
+                  styles={{
+                    ...customSelectStyles,
+                    ...( !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                    ) ? readOnlyStyle : {}),
+                  }}
                   isSearchable
                   placeholder="Search and select project"
                   isClearable // Allows clearing the selection
+                  isDisabled={
+                    !["Draft", undefined, null, ""].includes(
+                        formData?.imprestStatus
+                    )
+                  }
                 />
               </div>
             </div>

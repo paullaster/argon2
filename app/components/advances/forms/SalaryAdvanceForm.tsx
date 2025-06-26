@@ -226,7 +226,13 @@ export default function SalaryAdvanceForm({
 
     if (shouldInitialize && advance) {
       setAdvanceAmount(advanceApplicationAmount?.toString() || "");
-      setCurrency(advanceCurrencyCode || "KES");
+      setCurrency(
+        advanceCurrencyCode === ""
+          ? "KES"
+          : advanceCurrencyCode !== undefined && advanceCurrencyCode !== null
+          ? advanceCurrencyCode
+          : "KES"
+      );
 
       if (advancePaymentMethod && advancePaymentMethod.trim() !== "") {
         setPaymentMethod(advancePaymentMethod);

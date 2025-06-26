@@ -307,11 +307,27 @@ export default function SalaryAdvanceForm({
       return;
     }
 
-    const currencyMatch = currency === "KES" || currency === "" ? "" : currency;
+    // Client-side filtering for EUR currencies
+    let filteredEmployeeBanks = employeeBanks;
 
-    const matchingBank = employeeBanks.find(
-      (b: Record<string, any>) => (b.currency || "") === currencyMatch
-    );
+    if (currency === "EUR") {
+      filteredEmployeeBanks = employeeBanks.filter(
+        (b: Record<string, any>) =>
+          b.currency === "EUR" ||
+          b.currency === "EURO PAY" ||
+          (b.currency || "").toUpperCase().includes("EUR")
+      );
+    } else if (currency === "KES") {
+      filteredEmployeeBanks = employeeBanks.filter(
+        (b: Record<string, any>) => !b.currency || b.currency === ""
+      );
+    } else {
+      filteredEmployeeBanks = employeeBanks.filter(
+        (b: Record<string, any>) => b.currency === currency
+      );
+    }
+
+    const matchingBank = filteredEmployeeBanks[0]; // Get first matching bank
 
     if (matchingBank && !isBankPrefilled) {
       setAccountNo(matchingBank.accountNo || "");
@@ -339,16 +355,45 @@ export default function SalaryAdvanceForm({
     const fetchFilteredEmployeeBanks = async () => {
       try {
         setIsEmployeeBanksLoading(true);
-        await fetchSetups([
-          {
-            employeeBanks: {
-              filters: {
-                employee: employeeNo,
-                currency: currency === "KES" ? "" : currency,
+
+        if (currency === "EUR") {
+          const eurPromise = fetchSetups([
+            {
+              employeeBanks: {
+                filters: {
+                  employee: employeeNo,
+                  currency: "EUR",
+                },
               },
             },
-          },
-        ]);
+          ]);
+
+          const euroPayPromise = fetchSetups([
+            {
+              employeeBanks: {
+                filters: {
+                  employee: employeeNo,
+                  currency: "EURO PAY",
+                },
+              },
+            },
+          ]);
+
+          // Wait for both calls to complete
+          await Promise.all([eurPromise, euroPayPromise]);
+        } else {
+          const currencyFilter = currency === "KES" ? "" : currency;
+          await fetchSetups([
+            {
+              employeeBanks: {
+                filters: {
+                  employee: employeeNo,
+                  currency: currencyFilter,
+                },
+              },
+            },
+          ]);
+        }
       } catch (err) {
         console.error("❌ Failed to refetch employee banks:", err);
       } finally {

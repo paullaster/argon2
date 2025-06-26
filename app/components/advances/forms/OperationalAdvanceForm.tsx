@@ -259,7 +259,7 @@ export default function OperationalAdvanceForm({
       type: "ADD_NEW_ADVANCE_LINE",
       payload: {
         expenseCode: "",
-        unitCost: NaN,
+        unitCost: null,
         description: "",
         Quantity: 1,
         missionType: "",
@@ -631,7 +631,7 @@ export default function OperationalAdvanceForm({
         ]);
         const validateRequiredProps = checkIfMissingRequiredProperty(
           validSchema,
-          ["documentType", "expenseCode", "unitCost", "Quantity"]
+            linePayload.expenseCode === 'PERDIEM' ? ["documentType", "expenseCode",  "Quantity"] : ["documentType", "expenseCode", "unitCost", "Quantity"]
         );
         if (!validateRequiredProps)
           throw new Error(`Line ${index + 1} could noe be validated`);
@@ -693,7 +693,7 @@ export default function OperationalAdvanceForm({
                 "documentNo",
                 "documentType",
                 "expenseCode",
-                "unitCost",
+                // "unitCost",
                 "Quantity",
               ]
             );

@@ -16,7 +16,7 @@ interface Props {
   defaultCostCenter?: Option;
   isEditable?: boolean;
   loading?: boolean;
-  existingClaim?: any; // Pass existing claim data for prefilling
+  existingClaim?: any;
   onChange?: (data: {
     expenseType: Option | null;
     travelRequest?: Option | null;
@@ -33,7 +33,7 @@ export default function ExpenseHeaderForm({
   existingClaim,
   onChange,
 }: Props) {
-  const { dimensions, imprestTypes, fetchSetups } = useMySetups();
+  const { dimensions, fetchSetups } = useMySetups();
   const { data: session } = useSession();
   const profileNo = session?.user?.profile?.no;
   const profile = session?.user?.profile;
@@ -49,29 +49,62 @@ export default function ExpenseHeaderForm({
   const [loadingTravel, setLoadingTravel] = useState(false);
   const [setupsReady, setSetupsReady] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
+  const [loadingPettyCash, setLoadingPettyCash] = useState(false);
   const MAX_RETRIES = 3;
 
-  // Improved setup fetching with retry logic
+  // Fetch petty cash types directly using getResource
+  useEffect(() => {
+    const fetchPettyCashTypes = async () => {
+      setLoadingPettyCash(true);
+      try {
+        console.log("🚀 Fetching pettyCashTypes...");
+        const res = await getResource("pettyCashTypes", {
+          params: {
+            filters: {
+              documentTypeCaption: "Claim Voucher",
+            },
+          },
+        });
+
+        console.log("💵 pettyCashTypes raw response:", res);
+        
+        if (res?.value && Array.isArray(res.value)) {
+          setPettyCashTypes(res.value);
+          console.log("✅ Successfully loaded petty cash types:", res.value);
+        } else {
+          console.warn("⚠️ Invalid response structure:", res);
+          setPettyCashTypes([]);
+        }
+      } catch (error) {
+        console.error("❌ Failed to fetch pettyCashTypes:", error);
+        setPettyCashTypes([]);
+      } finally {
+        setLoadingPettyCash(false);
+      }
+    };
+
+    fetchPettyCashTypes();
+  }, []);
+
+  // Fetch dimensions from setup context
   useEffect(() => {
     const fetchSetupsWithRetry = async () => {
       try {
-        // Only proceed if we have a valid session
         if (!session?.user?.profile?.no) {
           return;
         }
 
-        console.log("Fetching setups, attempt:", retryCount + 1);
+        console.log("🔄 Fetching dimensions setup...");
+        await fetchSetups(["dimensions"]);
 
-        await fetchSetups(["dimensions", "imprestTypes"]);
-
-        // Check if data was actually loaded
-        if (dimensions.length > 0 && imprestTypes.length > 0) {
+        if (dimensions.length > 0) {
           setSetupsReady(true);
+          console.log("✅ Dimensions loaded successfully:", dimensions.length);
         } else if (retryCount < MAX_RETRIES) {
-          // Retry after a delay if data is still empty
           setTimeout(() => {
             setRetryCount((prev) => prev + 1);
-          }, 1000 * (retryCount + 1)); // Exponential backoff
+          }, 1000 * (retryCount + 1));
         }
       } catch (error) {
         console.error("Failed to fetch setups:", error);
@@ -99,6 +132,7 @@ export default function ExpenseHeaderForm({
       setLoadingTravel(true);
 
       try {
+        console.log("🚀 Fetching travel requests for:", profileNo);
         const res = await getResource("travelRequests", {
           params: {
             filters: {
@@ -118,14 +152,13 @@ export default function ExpenseHeaderForm({
             } (${item.departureDate} to ${item.returnDate})`,
           }));
           setTravelRequests(mappedOptions);
+          console.log("✅ Travel requests loaded:", mappedOptions.length);
         } else {
           setTravelRequests([]);
+          console.log("📭 No travel requests found");
         }
       } catch (error: any) {
-        console.error(
-          "❌ Failed to fetch released travel requests:",
-          error.message
-        );
+        console.error("❌ Failed to fetch released travel requests:", error.message);
         setTravelRequests([]);
       } finally {
         setLoadingTravel(false);
@@ -146,24 +179,24 @@ export default function ExpenseHeaderForm({
         label: `${dim.code} - ${dim.name}`,
       });
     });
+    console.log("📊 Dimension groups:", grouped);
     return grouped;
   }, [dimensions]);
 
-  // Expense type options: Only include Petty Cash Expenditure
-  const expenseTypeOptions = useMemo(
-    () =>
-      imprestTypes
-        .filter(
-          (t) =>
-            !t.blockApplication &&
-            t.documentType === "Petty_x0020_Cash_x0020_Expenditure"
-        )
-        .map((t) => ({
-          value: t.code,
-          label: t.description.replace(/advance/i, "").trim(),
-        })),
-    [imprestTypes]
-  );
+  // Create expense type options from petty cash types
+  const expenseTypeOptions = useMemo(() => {
+    console.log("🔍 Processing petty cash types:", pettyCashTypes);
+
+    const options = pettyCashTypes
+      .filter((t) => !t.blockApplication) // Only exclude blocked types
+      .map((t) => ({
+        value: t.code,
+        label: t.description?.replace(/advance/i, "").trim() || t.code,
+      }));
+
+    console.log("✅ Final expense type options:", options);
+    return options;
+  }, [pettyCashTypes]);
 
   // Helper function to find option by value in dimension groups
   const findDimensionOption = (
@@ -171,17 +204,22 @@ export default function ExpenseHeaderForm({
     value: string
   ): Option | null => {
     const options = dimensionGroups[dimensionCode] || [];
-    return options.find((opt) => opt.value === value) || null;
+    const found = options.find((opt) => opt.value === value) || null;
+    console.log(`🔍 Finding dimension option: ${dimensionCode}=${value}`, found);
+    return found;
   };
 
   // Prefill data from existing claim or profile defaults
   useEffect(() => {
-    if (existingClaim && dimensions.length > 0 && imprestTypes.length > 0) {
+    if (existingClaim && dimensions.length > 0 && pettyCashTypes.length > 0) {
+      console.log("📋 Prefilling from existing claim:", existingClaim);
+
       // Prefill from existing claim data
       if (existingClaim.cashType) {
         const foundExpenseType = expenseTypeOptions.find(
           (opt) => opt.value === existingClaim.cashType
         );
+        console.log("💼 Setting expense type:", foundExpenseType);
         setExpenseType(foundExpenseType || null);
       }
 
@@ -209,8 +247,9 @@ export default function ExpenseHeaderForm({
         setProject(foundProject);
       }
 
-      // Don't prefill travel request as requested
     } else if (!existingClaim && profile && dimensions.length > 0) {
+      console.log("👤 Prefilling from profile defaults:", profile);
+
       // Prefill from profile defaults for new claims
       if (profile.shortcutDimension1Code) {
         const defaultOC = findDimensionOption(
@@ -240,7 +279,7 @@ export default function ExpenseHeaderForm({
     existingClaim,
     profile,
     dimensions,
-    imprestTypes,
+    pettyCashTypes,
     expenseTypeOptions,
     dimensionGroups,
   ]);
@@ -248,13 +287,15 @@ export default function ExpenseHeaderForm({
   // Trigger parent onChange
   useEffect(() => {
     if (onChange) {
-      onChange({
+      const data = {
         expenseType,
         travelRequest,
         costCenter,
         operationCenter,
         project,
-      });
+      };
+      console.log("📤 Triggering onChange:", data);
+      onChange(data);
     }
   }, [
     expenseType,
@@ -269,31 +310,86 @@ export default function ExpenseHeaderForm({
   const handleManualRefresh = () => {
     setRetryCount(0);
     setSetupsReady(false);
-    fetchSetups(["dimensions", "imprestTypes"]);
+    setPettyCashTypes([]);
+    setLoadingPettyCash(true);
+    
+    // Refresh both data sources
+    fetchSetups(["dimensions"]);
+    
+    // Re-fetch petty cash types
+    const refetchPettyCash = async () => {
+      try {
+        const res = await getResource("pettyCashTypes", {
+          params: {
+            filters: {
+              documentTypeCaption: "Claim Voucher",
+            },
+          },
+        });
+        if (res?.value) {
+          setPettyCashTypes(res.value);
+        }
+      } catch (error) {
+        console.error("Failed to refetch petty cash types:", error);
+      } finally {
+        setLoadingPettyCash(false);
+      }
+    };
+    
+    refetchPettyCash();
   };
 
   // Check if data is loading
   const isDataLoading =
     loading ||
+    loadingPettyCash ||
     !setupsReady ||
     !session?.user?.profile?.no ||
     !dimensions.length ||
-    !imprestTypes.length;
+    !pettyCashTypes.length;
+
+  console.log("🔍 Data loading status:", {
+    loading,
+    loadingPettyCash,
+    setupsReady,
+    hasSession: !!session?.user?.profile?.no,
+    dimensionsCount: dimensions.length,
+    pettyCashTypesCount: pettyCashTypes.length,
+    isDataLoading,
+  });
 
   if (isDataLoading) {
     return (
-      <div className="text-center py-2">
-        <Loader2 size={16} className="text-primary animate-spin mb-1" />
-        <p className="text-muted small mb-0">
-          Loading... {retryCount > 0 && `(Retry ${retryCount}/${MAX_RETRIES})`}
-        </p>
+      <div className="text-center py-3">
+        <Loader2 size={20} className="text-primary animate-spin mb-2" />
+        <div className="text-muted">
+          <div>Loading expense form data...</div>
+          <small className="d-block mt-1">
+            {!session?.user?.profile?.no && "Waiting for user session... "}
+            {loadingPettyCash && "Loading expense types... "}
+            {!dimensions.length && "Loading dimensions... "}
+          </small>
+        </div>
+        
+        {/* Status indicators */}
+        <div className="mt-2 p-2 bg-light rounded small text-muted">
+          <div>Session: {session?.user?.profile?.no ? "✓" : "⏳"}</div>
+          <div>Expense Types: {pettyCashTypes.length} {loadingPettyCash ? "⏳" : "✓"}</div>
+          <div>Dimensions: {dimensions.length} {!setupsReady ? "⏳" : "✓"}</div>
+        </div>
+
+        {retryCount > 0 && (
+          <p className="text-muted small mt-2">
+            Retry attempt {retryCount}/{MAX_RETRIES}
+          </p>
+        )}
         {retryCount >= MAX_RETRIES && (
           <button
-            className="btn btn-sm btn-outline-primary mt-1"
+            className="btn btn-sm btn-outline-primary mt-2"
             onClick={handleManualRefresh}
             type="button"
           >
-            Retry
+            Retry Loading
           </button>
         )}
       </div>
@@ -354,6 +450,12 @@ export default function ExpenseHeaderForm({
     }),
   };
 
+  console.log("✅ Rendering form with data:", {
+    expenseTypeOptionsCount: expenseTypeOptions.length,
+    dimensionGroupKeys: Object.keys(dimensionGroups),
+    selectedExpenseType: expenseType?.label,
+  });
+
   return (
     <div className="compact-expense-form">
       <style jsx>{`
@@ -383,14 +485,24 @@ export default function ExpenseHeaderForm({
             options={expenseTypeOptions}
             value={expenseType}
             onChange={(selected) => {
+              console.log("💼 Expense type changed:", selected);
               setExpenseType(selected);
-              if (selected?.value !== "TRAVEL") setTravelRequest(null);
+              if (selected?.value !== "TRAVEL") {
+                console.log("🚫 Clearing travel request (not travel expense)");
+                setTravelRequest(null);
+              }
             }}
             placeholder="Select Expense Type"
             isSearchable
             isDisabled={!isEditable}
             styles={compactSelectStyles}
+            noOptionsMessage={() => "No expense types available"}
           />
+          {expenseTypeOptions.length === 0 && (
+            <div className="form-text text-warning">
+              ⚠️ No expense types found. Check API connection.
+            </div>
+          )}
         </div>
 
         {/* Operation Center */}
@@ -399,11 +511,15 @@ export default function ExpenseHeaderForm({
           <Select
             options={dimensionGroups["OC"] || []}
             value={operationCenter}
-            onChange={(selected) => setOperationCenter(selected)}
+            onChange={(selected) => {
+              console.log("🏢 Operation center changed:", selected);
+              setOperationCenter(selected);
+            }}
             placeholder="Select Operation Center"
             isSearchable
             isDisabled={!isEditable}
             styles={compactSelectStyles}
+            noOptionsMessage={() => "No operation centers available"}
           />
         </div>
       </div>
@@ -415,11 +531,15 @@ export default function ExpenseHeaderForm({
           <Select
             options={dimensionGroups["PROJECT"] || []}
             value={project}
-            onChange={(selected) => setProject(selected)}
+            onChange={(selected) => {
+              console.log("📋 Project changed:", selected);
+              setProject(selected);
+            }}
             placeholder="Select Project"
             isSearchable
             isDisabled={!isEditable}
             styles={compactSelectStyles}
+            noOptionsMessage={() => "No projects available"}
           />
         </div>
 
@@ -429,11 +549,15 @@ export default function ExpenseHeaderForm({
           <Select
             options={dimensionGroups["DEPARTMENTS"] || []}
             value={costCenter}
-            onChange={(selected) => setCostCenter(selected)}
+            onChange={(selected) => {
+              console.log("💰 Cost center changed:", selected);
+              setCostCenter(selected);
+            }}
             placeholder="Select Cost Center"
             isSearchable
             isDisabled={!isEditable}
             styles={compactSelectStyles}
+            noOptionsMessage={() => "No cost centers available"}
           />
         </div>
       </div>
@@ -457,11 +581,15 @@ export default function ExpenseHeaderForm({
               <Select
                 options={travelRequests}
                 value={travelRequest}
-                onChange={(selected) => setTravelRequest(selected)}
+                onChange={(selected) => {
+                  console.log("✈️ Travel request changed:", selected);
+                  setTravelRequest(selected);
+                }}
                 placeholder="Select Released Travel Request"
                 isSearchable
                 isDisabled={!isEditable}
                 styles={compactSelectStyles}
+                noOptionsMessage={() => "No matching travel requests"}
               />
             )}
           </div>

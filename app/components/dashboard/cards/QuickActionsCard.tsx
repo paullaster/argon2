@@ -24,22 +24,16 @@ export default function QuickActionsCard() {
 
   useEffect(() => {
     const fetchApprovalCount = async () => {
-      // Don't fetch if no profile reference number
       if (!profile?.no) return;
 
       try {
         const res = await getResource("approvalEntries", {
           params: { filters: { status: "Open", approverID: profile.no } },
         });
-        console.log("QuickActions approval response:", res);
-        console.log("QuickActions profile no:", profile.no);
-        console.log("QuickActions is external user:", isExternalUser);
-
         if (res.error) throw new Error(res.error.message);
         setApprovalCount(res.value.length);
       } catch (error: any) {
         console.error("Failed to fetch approval count:", error);
-        // Set count to 0 on error so badge doesn't show incorrect data
         setApprovalCount(0);
       }
     };
@@ -101,22 +95,16 @@ export default function QuickActionsCard() {
       });
     });
   };
-
-  // Determine responsive column classes based on number of actions and sidebar state
   const getColumnClasses = () => {
     const actionCount = quickActions.length;
 
     if (actionCount === 1) {
-      // Single card: optimize for the new dashboard layout
       return "col-12";
     } else if (actionCount === 2) {
-      // Two cards: 2 columns
       return "col-6";
     } else if (actionCount === 3) {
-      // Three cards: responsive layout - 2 on top, 1 on bottom
       return "col-6 col-lg-4";
     } else {
-      // Four cards: 2x2 grid
       return "col-6";
     }
   };

@@ -89,7 +89,11 @@ export default function SidebarMenu() {
       label: "Finance & Procurement",
       icon: "wallet",
       subItems: [
-        { href: "/dashboard/make-request/requisitions", label: "Requisition" },
+        { href: "/dashboard/make-request/advances", label: "Salary Advances" },
+        {
+          href: "/dashboard/make-request/otherAdvances",
+          label: "Other Advances",
+        },
         { label: "Procurement" },
         { label: "Budgeting" },
         { label: "Invoices" },
@@ -146,7 +150,7 @@ export default function SidebarMenu() {
       setOpenSection(null);
       console.log("Active menu section: none");
     }
-  }, [currentPath, menuSections]);
+  }, [currentPath]);
 
   if (status === "loading") return null;
 

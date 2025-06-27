@@ -6,6 +6,7 @@ import { usePageLoader } from "../../../context/PageLoaderContext";
 import { useSidebarContext } from "../../../context/SidebarContext";
 import { useSession } from "next-auth/react";
 import { getResource } from "../../../lib/api/http";
+import { useThemeContext } from "@/app/context/ThemeContext";
 import "./Cards.css";
 
 export default function QuickActionsCard() {
@@ -14,6 +15,7 @@ export default function QuickActionsCard() {
   const { dispatcher } = actions;
   const { isCollapsed } = useSidebarContext();
   const { data: session } = useSession();
+  const { theme } = useThemeContext();
 
   const profile = session?.user?.profile;
   const isExternalUser = ["visitor", "non resident"].includes(
@@ -44,37 +46,25 @@ export default function QuickActionsCard() {
       href: "/dashboard/make-request/advances",
       icon: "iconoir-wallet",
       title: "Salary Advances",
-      bgColor: "bg-success",
-    },
-    {
-      href: "/dashboard/make-request/travel",
-      icon: "iconoir-airplane",
-      title: "Admin & Travel",
-      bgColor: "bg-warning",
+      bgColor: "bg-success text-white",
     },
     {
       href: "/dashboard/make-request/otherAdvances?query=OPERATIONAL ADVANCE",
       icon: "iconoir-cash",
       title: "Operational Advances",
-      bgColor: "bg-info",
+      bgColor: "bg-info text-white",
     },
     {
       href: "/dashboard/make-request/otherAdvances?query=TRAVEL",
       icon: "iconoir-money-square",
       title: "Travel Advances",
-      bgColor: "bg-primary",
-    },
-    {
-      href: "/dashboard/make-request/requisitions",
-      icon: "iconoir-page",
-      title: "Requisitions",
-      bgColor: "bg-danger",
+      bgColor: "bg-primary text-white",
     },
     {
       href: "/dashboard/approvals",
       icon: "iconoir-clipboard-check",
       title: "Approvals",
-      bgColor: "bg-dark",
+      bgColor: theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
       badge: approvalCount,
     },
   ];
@@ -106,6 +96,7 @@ export default function QuickActionsCard() {
             <i className="fa-solid fa-exclamation text-danger" />
           </div>
         </div>
+
         <div className="row g-1">
           {quickActions.map((action, index) => (
             <div
@@ -114,7 +105,7 @@ export default function QuickActionsCard() {
             >
               <a
                 href={action.href}
-                className={`action-card ${action.bgColor} py-3 px-2 rounded-3 text-center d-block text-white text-decoration-none shadow-sm position-relative overflow-hidden transition-all`}
+                className={`action-card ${action.bgColor} py-3 px-2 rounded-3 text-center d-block text-decoration-none shadow-sm position-relative overflow-hidden transition-all`}
                 style={{
                   minHeight: "90px",
                   transition: "all 0.2s ease-in-out",
@@ -148,6 +139,7 @@ export default function QuickActionsCard() {
                     </span>
                   )}
                 </div>
+
                 <div
                   className="fw-semibold"
                   style={{ fontSize: "0.75rem", lineHeight: "1.2" }}

@@ -108,11 +108,11 @@ export default function OperationalLineStep({
                                 ? expenseCodes.filter(item =>
                                     !item.isSecurityMoney &&
                                     (!selectedExpenseCodes.includes(item.code) || // Not selected in other lines
-                                        item.code === exp.expenseCode // Or is the current selection
+                                        item.code === exp.expenseCode || item.allowMultipleSelection // Or is the current selection
                                     ))
                                 : expenseCodes.filter(item =>
                                     (!selectedExpenseCodes.includes(item.code)) ||
-                                    item.code === exp.expenseCode
+                                    item.code === exp.expenseCode || item.allowMultipleSelection
                                 );
 
                             return (

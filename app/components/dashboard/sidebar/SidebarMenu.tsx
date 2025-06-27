@@ -117,11 +117,6 @@ export default function SidebarMenu() {
       label: "Finance & Procurement",
       icon: "wallet",
       subItems: [
-        { href: "/dashboard/make-request/advances", label: "Salary Advances" },
-        {
-          href: "/dashboard/make-request/otherAdvances",
-          label: "Other Advances",
-        },
         { label: "Procurement" },
         { label: "Budgeting" },
         { label: "Invoices" },

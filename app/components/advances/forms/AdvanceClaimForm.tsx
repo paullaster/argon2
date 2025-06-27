@@ -311,11 +311,11 @@ export default function AdvanceClaimForm({
       ]);
 
       if (claimRes?.value?.[0]) {
-        setClaimHeader(claimRes.value[0]); 
+        setClaimHeader(claimRes.value[0]);
       }
 
       setClaimLines(linesRes?.value || []);
-      await fetchAttachments(claimNo); 
+      await fetchAttachments(claimNo);
     } catch (err: any) {
       Swal.fire("Error", err.message, "error");
     } finally {

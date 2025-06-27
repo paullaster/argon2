@@ -375,7 +375,7 @@ export default function OtherAdvancesClient() {
           show={showModal}
           onClose={handleCloseModal}
           title="Request Advance"
-          size="xl"
+          size="xxl"
           titleIcon={<Wallet size={18} className="text-white" />}
         >
           <div className="row">
@@ -393,7 +393,7 @@ export default function OtherAdvancesClient() {
           onClose={handleSettlementClosing}
           title="Settle Advance"
           titleIcon={<i className="las la-wallet fs-18" />}
-          size="xl"
+          size="xxl"
         >
           <AdvanceSettlement closeSettlementDialog={handleSettlementClosing} />
         </CustomModal>
@@ -403,7 +403,7 @@ export default function OtherAdvancesClient() {
           onClose={handleClosingAdvanceAccountedLineDetailsModal}
           title="Acoounted Line Details"
           titleIcon={<i className="las la-wallet fs-18" />}
-          size="xl"
+          size="xxl"
         >
           <AdvanceSettlement />
         </CustomModal>

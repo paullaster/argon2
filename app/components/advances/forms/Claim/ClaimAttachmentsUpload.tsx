@@ -144,7 +144,7 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
         );
         return fullFile.attachment;
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to load file data");
     } finally {
       setDownloadingFileId(null);

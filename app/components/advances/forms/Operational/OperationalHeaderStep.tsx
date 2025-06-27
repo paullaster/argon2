@@ -26,10 +26,10 @@ interface OperationalHeaderStepProps {
 }
 
 export default function OperationalHeaderStep({
-  formData,
-  onFormChange,
-  buttonsArray,
-}: OperationalHeaderStepProps) {
+                                                formData,
+                                                onFormChange,
+                                                buttonsArray,
+                                              }: OperationalHeaderStepProps) {
   const {
     imprestTypes,
     travelRequests,
@@ -46,13 +46,13 @@ export default function OperationalHeaderStep({
   const { isNew, showAssociatedTravelRequestControl } = useAdvance();
 
   const buttonSet = buttonsArray(
-    isNew
-      ? "isNew"
-      : formData?.imprestStatus === "Issued"
-        ? "Issued"
-        : formData?.status === "Open" || formData?.status === "Pending Approval"
-          ? formData?.status
-          : "default"
+      isNew
+          ? "isNew"
+          : formData?.imprestStatus === "Issued"
+              ? "Issued"
+              : formData?.status === "Open" || formData?.status === "Pending Approval"
+                  ? formData?.status
+                  : "default"
   );
 
   const readOnlyStyle =
@@ -60,609 +60,607 @@ export default function OperationalHeaderStep({
           ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
           : {};
 
+  const handleBankChange = (selectedOption: any) => {
+    // Clear bank-related fields when bank changes
+    onFormChange("bankCode", selectedOption?.no ?? "");
+    onFormChange("bankBranchCode", "");
+    onFormChange("collectingAccountName", "");
+    onFormChange("accountNo", "");
+    onFormChange("swiftCode", "");
+  };
+
   const renderViewByTypes = (method: string) => {
     if (!method) return null;
     const type: string = findObjectFromArray(paymentMethods, "code", method)
-      ?.type as string;
+        ?.type as string;
     switch (type) {
       case "Mpesa": {
         return (
-          <div className="fade-in">
-            <div className="row">
-              <div className="col-md-6 mb-3">
-                <label htmlFor="mpesa-phone" className="form-label">
-                  Mpesa Phone Number
-                </label>
-                <div className="input-group">
-                  <span className="input-group-text">+254</span>
+            <div className="fade-in">
+              <div className="row">
+                <div className="col-md-6 mb-3">
+                  <label htmlFor="mpesa-phone" className="form-label">
+                    Mpesa Phone Number
+                  </label>
+                  <div className="input-group">
+                    <span className="input-group-text">+254</span>
+                    <input
+                        type="tel"
+                        className="form-control"
+                        style={
+                          !["Draft", undefined, null, ""].includes(
+                              formData?.imprestStatus
+                          )
+                              ? {
+                                backgroundColor: "#f1f1f1",
+                                color: "#6b7280",
+                                cursor: "not-allowed",
+                              } // Light gray bg, dim text, not-allowed cursor
+                              : {}
+                        }
+                        id="mpesa-phone"
+                        value={formData?.phoneNo}
+                        onChange={(e) => onFormChange("phoneNo", e.target.value)}
+                        maxLength={25}
+                        disabled={
+                          !["Draft", undefined, null, ""].includes(
+                              formData?.imprestStatus
+                          )
+                        }
+                    />
+                  </div>
+                </div>
+                <div className="col-md-6 mb-3">
+                  <label htmlFor="id-passport" className="form-label">
+                    ID/Passport Number
+                  </label>
                   <input
-                    type="tel"
-                    className="form-control"
-                    style={
-                      !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                      )
-                        ? {
-                          backgroundColor: "#f1f1f1",
-                          color: "#6b7280",
-                          cursor: "not-allowed",
-                        } // Light gray bg, dim text, not-allowed cursor
-                        : {}
-                    }
-                    id="mpesa-phone"
-                    value={formData?.phoneNo}
-                    onChange={(e) => onFormChange("phoneNo", e.target.value)}
-                    maxLength={25}
-                    disabled={
-                      !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                      )
-                    }
+                      type="text"
+                      className="form-control"
+                      style={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                            ? {
+                              backgroundColor: "#f1f1f1",
+                              color: "#6b7280",
+                              cursor: "not-allowed",
+                            }
+                            : {}
+                      }
+                      id="id-passport"
+                      value={formData?.idPassportNumber}
+                      onChange={(e) =>
+                          onFormChange("idPassportNumber", e.target.value)
+                      }
+                      placeholder="Enter ID or Passport number"
+                      disabled={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                      }
                   />
                 </div>
               </div>
-              <div className="col-md-6 mb-3">
-                <label htmlFor="id-passport" className="form-label">
-                  ID/Passport Number
-                </label>
-                <input
-                  type="text"
-                  className="form-control"
-                  style={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
-                      ? {
-                        backgroundColor: "#f1f1f1",
-                        color: "#6b7280",
-                        cursor: "not-allowed",
-                      } 
-                      : {}
-                  }
-                  id="id-passport"
-                  value={formData?.idPassportNumber}
-                  onChange={(e) =>
-                    onFormChange("idPassportNumber", e.target.value)
-                  }
-                  placeholder="Enter ID or Passport number"
-                  disabled={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
-                  }
-                />
-              </div>
             </div>
-          </div>
         );
       }
       case "Cheques":
       case "Bank_x0020_Transfer": {
         return (
-          <div className="fade-in">
-            <div className="row">
-              <div className="col-md-4 mb-3">
-                <label htmlFor="bank" className="form-label">
-                  Select Bank
-                </label>
+            <div className="fade-in">
+              <div className="row">
+                <div className="col-md-4 mb-3">
+                  <label htmlFor="bank" className="form-label">
+                    Select Bank
+                  </label>
 
-                <Select
-                  value={banks.find((b) => b.no === formData?.bankCode)}
-                  onChange={(selectedOption) =>
-                    onFormChange("bankBranchCode", selectedOption?.no ?? "")
-                  }
-                  getOptionLabel={(option) => option.name}
-                  getOptionValue={(option) => option.no}
-                  options={banks}
-                  isSearchable
-                  placeholder="--Select branch--"
-                  isDisabled={
-                    !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                    )
-                  }
-                />
+                  <Select
+                      value={banks.find((b) => b.no === formData?.bankCode)}
+                      onChange={handleBankChange}
+                      getOptionLabel={(option) => option.name}
+                      getOptionValue={(option) => option.no}
+                      options={banks}
+                      isSearchable
+                      placeholder="--Select bank--"
+                      isDisabled={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                      }
+                  />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label htmlFor="branch" className="form-label">
+                    Select Branch
+                  </label>
+
+                  <Select
+                      value={bankBranches.find((b) => b.branchNo === formData?.bankBranchCode) || null}
+                      onChange={(selected) => {
+                        onFormChange("bankBranchCode", selected?.branchNo || "");
+                      }}
+                      getOptionLabel={(option) => option.name}
+                      getOptionValue={(option) => option.branchNo}
+                      options={bankBranches}
+                      isSearchable
+                      isClearable
+                      placeholder="--Select branch--"
+                      noOptionsMessage={() => "No branches available"}
+                      isDisabled={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                      }
+                  />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label htmlFor="account-no" className="form-label">
+                    Account Name
+                  </label>
+                  <input
+                      type="text"
+                      className="form-control"
+                      style={
+                        !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                            ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                            : {}
+                      }
+                      id="account-no"
+                      value={formData?.collectingAccountName}
+                      onChange={(e) => onFormChange("collectingAccountName", e.target.value)}
+                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  />
+                </div>
               </div>
-              <div className="col-md-4 mb-3">
-                <label htmlFor="branch" className="form-label">
-                  Select Branch
-                </label>
-
-                <Select
-                  value={bankBranches.find((b) => b.branchNo === formData?.bankBranchCode) || null}
-                  onChange={(selected) => {
-                    onFormChange("bankBranchCode", selected?.branchNo || "");
-                  }}
-                  getOptionLabel={(option) => option.name}
-                  getOptionValue={(option) => option.branchNo}
-                  options={bankBranches}
-                  isSearchable
-                  isClearable
-                  placeholder="--Select branch--"
-                  noOptionsMessage={() => "No branches available"}
-                  isDisabled={
-                    !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                    )
-                  }
-                />
-
-
-              </div>
-              <div className="col-md-4 mb-3">
-                <label htmlFor="account-no" className="form-label">
-                  Account Name
-                </label>
-                <input
-                  type="text"
-                  className="form-control"
-                  style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                      : {}
-                  }
-                  id="account-no"
-                  value={formData?.collectingAccountName}
-                  onChange={(e) => onFormChange("collectingAccountName", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                />
+              <div className="row">
+                <div className="col-md-6 mb-3">
+                  <label htmlFor="account-no" className="form-label">
+                    Account No.
+                  </label>
+                  <input
+                      type="text"
+                      className="form-control"
+                      style={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                            ? {
+                              backgroundColor: "#f1f1f1",
+                              color: "#6b7280",
+                              cursor: "not-allowed",
+                            }
+                            : {}
+                      }
+                      id="account-no"
+                      value={formData?.accountNo}
+                      onChange={(e) => onFormChange("accountNo", e.target.value)}
+                      disabled={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                      }
+                  />
+                </div>
+                <div className="col-6 mb-3">
+                  <label htmlFor="swift-code" className="form-label">
+                    Swift Code
+                  </label>
+                  <input
+                      type="text"
+                      className="form-control"
+                      style={
+                        !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                            ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                            : {}
+                      }
+                      id="swift-code"
+                      value={formData?.swiftCode}
+                      onChange={(e) => onFormChange("swiftCode", e.target.value)}
+                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                  />
+                </div>
               </div>
             </div>
-            <div className="row">
-              <div className="col-md-6 mb-3">
-                <label htmlFor="account-no" className="form-label">
-                  Account No.
-                </label>
-                <input
-                  type="text"
-                  className="form-control"
-                  style={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
-                      ? {
-                        backgroundColor: "#f1f1f1",
-                        color: "#6b7280",
-                        cursor: "not-allowed",
-                      } 
-                      : {}
-                  }
-                  id="account-no"
-                  value={formData?.accountNo}
-                  onChange={(e) => onFormChange("accountNo", e.target.value)}
-                  disabled={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
-                  }
-                />
-              </div>
-              <div className="col-6 mb-3">
-                <label htmlFor="swift-code" className="form-label">
-                  Swift Code
-                </label>
-                <input
-                  type="text"
-                  className="form-control"
-                  style={
-                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                      ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                      : {}
-                  }
-                  id="swift-code"
-                  value={formData?.swiftCode}
-                  onChange={(e) => onFormChange("swiftCode", e.target.value)}
-                  disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                />
-              </div>
-            </div>
-          </div>
         );
       }
       case "Cash": {
         return (
-          <div className="fade-in">
-            <div className="row">
-              <div className="col-md-6 mb-3">
-                <label htmlFor="cash-collection-date" className="form-label">
-                  Cash Collection Date
-                </label>
-                <input
-                  type="date"
-                  id="cash-collection-date"
-                  className="form-control"
-                  style={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
-                      ? {
-                        backgroundColor: "#f1f1f1",
-                        color: "#6b7280",
-                        cursor: "not-allowed",
-                      } // Light gray bg, dim text, not-allowed cursor
-                      : {}
-                  }
-                  value={formData?.cashCollectionDate}
-                  onChange={(e) =>
-                    onFormChange("cashCollectionDate", e.target.value)
-                  }
-                  min={new Date().toISOString().split("T")[0]}
-                  disabled={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
-                  }
-                  required
-                />
-              </div>
-              <div className="col-md-6 mb-3 fade-in">
-                <label htmlFor="cash-hours" className="form-label">
-                  Collection Time
-                </label>
-                <select
-                  id="cash-hours"
-                  className="form-select"
-                  style={
-                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-                      ? {
-                        backgroundColor: "#f1f1f1",
-                        color: "#6b7280",
-                        cursor: "not-allowed",
+            <div className="fade-in">
+              <div className="row">
+                <div className="col-md-6 mb-3">
+                  <label htmlFor="cash-collection-date" className="form-label">
+                    Cash Collection Date
+                  </label>
+                  <input
+                      type="date"
+                      id="cash-collection-date"
+                      className="form-control"
+                      style={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                            ? {
+                              backgroundColor: "#f1f1f1",
+                              color: "#6b7280",
+                              cursor: "not-allowed",
+                            } // Light gray bg, dim text, not-allowed cursor
+                            : {}
                       }
-                      : {}
-                  }
-                  value={formData?.cashHours}
-                  onChange={(e) => onFormChange("cashHours", e.target.value)}
-                  disabled={
-                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-                  }
-                  required
-                >
-                  <option value="">Select time slot</option>
-                  {cashHours.map((item) => (
-                    <option key={item.name} value={item.name}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
+                      value={formData?.cashCollectionDate}
+                      onChange={(e) =>
+                          onFormChange("cashCollectionDate", e.target.value)
+                      }
+                      min={new Date().toISOString().split("T")[0]}
+                      disabled={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                      }
+                      required
+                  />
+                </div>
+                <div className="col-md-6 mb-3 fade-in">
+                  <label htmlFor="cash-hours" className="form-label">
+                    Collection Time
+                  </label>
+                  <select
+                      id="cash-hours"
+                      className="form-select"
+                      style={
+                        !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                            ? {
+                              backgroundColor: "#f1f1f1",
+                              color: "#6b7280",
+                              cursor: "not-allowed",
+                            }
+                            : {}
+                      }
+                      value={formData?.cashHours}
+                      onChange={(e) => onFormChange("cashHours", e.target.value)}
+                      disabled={
+                        !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                      }
+                      required
+                  >
+                    <option value="">Select time slot</option>
+                    {cashHours.map((item) => (
+                        <option key={item.name} value={item.name}>
+                          {item.name}
+                        </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
-          </div>
         );
       }
     }
   };
 
   return (
-    <div className="card mb-4 border-secondary">
-      <div className="card-header bg-primary-subtle d-flex justify-content-between align-items-center">
-        <h5 className="mb-0 text-dark">Step 1: Advance Request</h5>
-        {formData?.amountToPayHeader && (
-          <div className="badge text-dark fs-6">
-            Total Advance:{" "}
-            {(findObjectFromArray(
-              currencies,
-              "code",
-              formData?.currencyCode
-            )?.description as string) || "KES"}{" "}
-            {formData?.amountToPayHeader}
-          </div>
-        )}
-      </div>
-      <div className="card-body">
-        <form className="p-2 pt-3">
-          <div className="row">
-            <div className="col-md-4 mb-3">
-              <label htmlFor="advance_type" className="form-label">
-                Advance Type
-              </label>
-              <select
-                id="advance_type"
-                className="form-select"
-                value={formData?.imprestType}
-                onChange={(e) => onFormChange("imprestType", e.target.value)}
-                disabled={
-                  !["Draft", undefined, null, ""].includes(
-                    formData?.imprestStatus
-                  )
-                }
-              >
-                <option defaultValue={formData?.imprestType ?? ""}>{findObjectFromArray(imprestTypes, "code", formData?.imprestType)?.description as string ?? "--Select Advance Type--"}</option>
-
-                {imprestTypes.map((type: Record<string, any>) => {
-                  return (
-                    <option value={type.code} key={type.code}>
-                      {type.description}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-            <div className="col-md-4 mb-3">
-              <label htmlFor="payment-method" className="form-label">
-                Payment Method
-              </label>
-              <select
-                id="payment-method"
-                className="form-select"
-                style={
-                  !["Draft", undefined, null, ""].includes(
-                    formData?.imprestStatus
-                  )
-                    ? {
-                      backgroundColor: "#f1f1f1",
-                      color: "#6b7280",
-                      cursor: "not-allowed",
-                    } // Light gray bg, dim text, not-allowed cursor
-                    : {}
-                }
-                value={formData?.paymentMethod}
-                onChange={(e) => onFormChange("paymentMethod", e.target.value)}
-                disabled={
-                  !["Draft", undefined, null, ""].includes(
-                    formData?.imprestStatus
-                  )
-                }
-              >
-                <option defaultValue={""}> -- Select payment method -- </option>
-                {paymentMethods.map((method: Record<string, any>) => {
-                  return (
-                    <option value={method.code} key={method.code}>
-                      {method.description}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-            <div className="col-md-4 mb-3">
-              <label htmlFor="currency" className="form-label">
-                Currency
-              </label>
-              <select
-                id="currency"
-                className="form-select"
-                value={
-                  formData?.currencyCode
-                    ? formData?.currencyCode
-                    : formData?.currencyCode === " " ||
-                      formData?.currencyCode === ""
-                      ? "KES"
-                      : "KES"
-                }
-                onChange={(e) => onFormChange("currencyCode", e.target.value)}
-                disabled={
-                  !["Draft", undefined, null, ""].includes(
-                    formData?.imprestStatus
-                  ) ||
-                  findObjectFromArray(
-                    paymentMethods,
+      <div className="card mb-4 border-secondary">
+        <div className="card-header bg-primary-subtle d-flex justify-content-between align-items-center">
+          <h5 className="mb-0 text-dark">Step 1: Advance Request</h5>
+          {formData?.amountToPayHeader && (
+              <div className="badge text-dark fs-6">
+                Total Advance:{" "}
+                {(findObjectFromArray(
+                    currencies,
                     "code",
-                    formData.paymentMethod
-                  )?.type === "Mpesa"
-                }
-              >
-                <option defaultValue="KES"> Kenya Shillings </option>
-                {currencies.filter((c: Record<string, any>) => c.isGlobalCurrency).map((currency: Record<string, any>) => {
-                  return (
-                    <option value={currency.code} key={currency.code}>
-                      {currency.description}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-          </div>
-          {renderViewByTypes(formData?.paymentMethod)}
-          <div className="row">
-            {showAssociatedTravelRequestControl && (
-              <div className="col-md-6 mb-3">
-                <label htmlFor="reletedTravelRequest" className="form-label">
-                  Releted Travel Request
+                    formData?.currencyCode
+                )?.description as string) || "KES"}{" "}
+                {formData?.amountToPayHeader}
+              </div>
+          )}
+        </div>
+        <div className="card-body">
+          <form className="p-2 pt-3">
+            <div className="row">
+              <div className="col-md-4 mb-3">
+                <label htmlFor="advance_type" className="form-label">
+                  Advance Type
                 </label>
                 <select
-                  id="reletedTravelRequest"
-                  className="form-select"
-                  value={formData?.relatedDocNo}
-                  onChange={(e) => onFormChange("relatedDocNo", e.target.value)}
-                  disabled={
-                    !["Draft", undefined, null, ""].includes(
-                      formData?.imprestStatus
-                    )
-                  }
+                    id="advance_type"
+                    className="form-select"
+                    value={formData?.imprestType}
+                    onChange={(e) => onFormChange("imprestType", e.target.value)}
+                    disabled={
+                      !["Draft", undefined, null, ""].includes(
+                          formData?.imprestStatus
+                      )
+                    }
                 >
-                  <option defaultValue={""}>
-                    {" "}
-                    --Select associated Travel request--{" "}
-                  </option>
-                  {travelRequests.map((request: Record<string, any>) => {
+                  <option defaultValue={formData?.imprestType ?? ""}>{findObjectFromArray(imprestTypes, "code", formData?.imprestType)?.description as string ?? "--Select Advance Type--"}</option>
+
+                  {imprestTypes.map((type: Record<string, any>) => {
                     return (
-                      <option value={request.no} key={request.no}>
-                        {`${request.no} - ${request.purposeOfTravel}`}
-                      </option>
+                        <option value={type.code} key={type.code}>
+                          {type.description}
+                        </option>
                     );
                   })}
                 </select>
               </div>
-            )}
-
+              <div className="col-md-4 mb-3">
+                <label htmlFor="payment-method" className="form-label">
+                  Payment Method
+                </label>
+                <select
+                    id="payment-method"
+                    className="form-select"
+                    style={
+                      !["Draft", undefined, null, ""].includes(
+                          formData?.imprestStatus
+                      )
+                          ? {
+                            backgroundColor: "#f1f1f1",
+                            color: "#6b7280",
+                            cursor: "not-allowed",
+                          } // Light gray bg, dim text, not-allowed cursor
+                          : {}
+                    }
+                    value={formData?.paymentMethod}
+                    onChange={(e) => onFormChange("paymentMethod", e.target.value)}
+                    disabled={
+                      !["Draft", undefined, null, ""].includes(
+                          formData?.imprestStatus
+                      )
+                    }
+                >
+                  <option defaultValue={""}> -- Select payment method -- </option>
+                  {paymentMethods.map((method: Record<string, any>) => {
+                    return (
+                        <option value={method.code} key={method.code}>
+                          {method.description}
+                        </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div className="col-md-4 mb-3">
+                <label htmlFor="currency" className="form-label">
+                  Currency
+                </label>
+                <select
+                    id="currency"
+                    className="form-select"
+                    value={
+                      formData?.currencyCode
+                          ? formData?.currencyCode
+                          : formData?.currencyCode === " " ||
+                          formData?.currencyCode === ""
+                              ? "KES"
+                              : "KES"
+                    }
+                    onChange={(e) => onFormChange("currencyCode", e.target.value)}
+                    disabled={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        ) ||
+                        findObjectFromArray(
+                            paymentMethods,
+                            "code",
+                            formData.paymentMethod
+                        )?.type === "Mpesa"
+                    }
+                >
+                  <option defaultValue="KES"> Kenya Shillings </option>
+                  {currencies.filter((c: Record<string, any>) => c.isGlobalCurrency).map((currency: Record<string, any>) => {
+                    return (
+                        <option value={currency.code} key={currency.code}>
+                          {currency.description}
+                        </option>
+                    );
+                  })}
+                </select>
+              </div>
+            </div>
+            {renderViewByTypes(formData?.paymentMethod)}
             <div className="row">
-              <div className="col-md-4 mb-3">
-                <label htmlFor="operationCenter" className="form-label">
-                  OC/Section
-                </label>
-                <Select
-                  value={OC.find(option =>
-                    option.code === formData[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]
-                  )}
-                  onChange={(selectedOption) => {
-                    const selectedDimension = selectedOption; // react-select passes the full option object
-                    if (selectedDimension) {
-                      onFormChange("operationCenter", selectedDimension.code);
-                      onFormChange(
-                        `shortcutDimension${selectedDimension.globalDimensionNo}Code`,
-                        selectedDimension.code
-                      );
-                    }
-                  }}
-                  getOptionLabel={(option) => `${option.code}-${option.name}`}
-                  getOptionValue={(option) => option.code}
-                  options={OC}
-                  styles={{
-                    ...customSelectStyles,
-                    ...( !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                    ) ? readOnlyStyle : {}),
-                  }}
-                  isSearchable
-                  placeholder="Search and select OC/Section"
-                  isDisabled={
-                    !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                    )
-                  }
-                />
-
-                {/*    formatOptionLabel={(option) => (*/}
-                {/*    <div>*/}
-                {/*        <span className="fw-semibold">{option.value}</span>*/}
-                {/*        <span className="text-muted ms-2">{option.label.replace(`${option.value}-`, '')}</span>*/}
-                {/*    </div>*/}
-                {/*)}*/}
-              </div>
-
-              <div className="col-md-4 mb-3">
-                <label htmlFor="costCenter" className="form-label">
-                  Cost Center
-                </label>
-                <Select
-                  value={DEPARTMENTS.find(
-                    option => option.code === formData[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]
-                  )}
-                  onChange={(selectedOption) => {
-                    if (selectedOption) {
-                      onFormChange("costCenter", selectedOption.code);
-                      onFormChange(
-                        `shortcutDimension${selectedOption.globalDimensionNo}Code`,
-                        selectedOption.code
-                      );
-                    }
-                  }}
-                  getOptionLabel={(option) => `${option.code}-${option.name}`}
-                  getOptionValue={(option) => option.code}
-                  options={DEPARTMENTS}
-                  styles={{
-                    ...customSelectStyles,
-                    ...( !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                    ) ? readOnlyStyle : {}),
-                  }}
-                  isSearchable
-                  placeholder="Search and select  Cost Center"
-                  isDisabled={
-                    !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                    )
-                  }
-                />
-              </div>
-
-              <div className="col-md-4 mb-3">
-                <label htmlFor="project" className="form-label">
-                  Project
-                </label>
-                <Select
-                  value={PROJECT.find(
-                    option => option.code === formData[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]
-                  )}
-                  onChange={(selectedOption) => {
-                    if (selectedOption) {
-                      onFormChange("project", selectedOption.code);
-                      onFormChange(
-                        `shortcutDimension${selectedOption.globalDimensionNo}Code`,
-                        selectedOption.code
-                      );
-                    } else {
-                      // Handle clear/empty selection if needed
-                      onFormChange("project", "");
-                      onFormChange(
-                        `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`,
-                        ""
-                      );
-                    }
-                  }}
-                  getOptionLabel={(option) => `${option.code} ${option.name}`}
-                  getOptionValue={(option) => option.code}
-                  options={PROJECT}
-                  styles={{
-                    ...customSelectStyles,
-                    ...( !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                    ) ? readOnlyStyle : {}),
-                  }}
-                  isSearchable
-                  placeholder="Search and select project"
-                  isClearable // Allows clearing the selection
-                  isDisabled={
-                    !["Draft", undefined, null, ""].includes(
-                        formData?.imprestStatus
-                    )
-                  }
-                />
-              </div>
-            </div>
-            <div
-              className={
-                showAssociatedTravelRequestControl
-                  ? "col-md-6 mb-3"
-                  : "col-md-12 mb-3"
-              }
-            >
-              <label htmlFor="purpose" className="form-label">
-                Purpose
-              </label>
-              <input
-                type="text"
-                id="purpose"
-                className="form-control"
-                style={
-                  !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } : {}
-                }
-                placeholder="e.g. Fuel, petty cash..."
-                value={formData?.Purpose}
-                onChange={(e) => onFormChange("Purpose", e.target.value)}
-                disabled={
-                  !["Draft", undefined, null, ""].includes(
-                    formData?.imprestStatus
-                  )
-                }
-              />
-            </div>
-          </div>
-
-          <div className="row mt-4">
-            <div className="col-12 d-flex justify-content-end gap-3">
-              {buttonSet
-                .filter((btn: any) => {
-                  return btn.stepOne;
-                })
-                .map((button: any) => {
-                  return (
-                    <button
-                      key={button.id}
-                      type="button"
-                      className={button.classes}
-                      onClick={button.action}
+              {showAssociatedTravelRequestControl && (
+                  <div className="col-md-6 mb-3">
+                    <label htmlFor="reletedTravelRequest" className="form-label">
+                      Releted Travel Request
+                    </label>
+                    <select
+                        id="reletedTravelRequest"
+                        className="form-select"
+                        value={formData?.relatedDocNo}
+                        onChange={(e) => onFormChange("relatedDocNo", e.target.value)}
+                        disabled={
+                          !["Draft", undefined, null, ""].includes(
+                              formData?.imprestStatus
+                          )
+                        }
                     >
-                      {button.icon}
-                      {button.label}
-                    </button>
-                  );
-                })}
+                      <option defaultValue={""}>
+                        {" "}
+                        --Select associated Travel request--{" "}
+                      </option>
+                      {travelRequests.map((request: Record<string, any>) => {
+                        return (
+                            <option value={request.no} key={request.no}>
+                              {`${request.no} - ${request.purposeOfTravel}`}
+                            </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+              )}
+
+              <div className="row">
+                <div className="col-md-4 mb-3">
+                  <label htmlFor="operationCenter" className="form-label">
+                    OC/Section
+                  </label>
+                  <Select
+                      value={OC.find(option =>
+                          option.code === formData[`shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`]
+                      )}
+                      onChange={(selectedOption) => {
+                        const selectedDimension = selectedOption; // react-select passes the full option object
+                        if (selectedDimension) {
+                          onFormChange("operationCenter", selectedDimension.code);
+                          onFormChange(
+                              `shortcutDimension${selectedDimension.globalDimensionNo}Code`,
+                              selectedDimension.code
+                          );
+                        }
+                      }}
+                      getOptionLabel={(option) => `${option.code}-${option.name}`}
+                      getOptionValue={(option) => option.code}
+                      options={OC}
+                      styles={{
+                        ...customSelectStyles,
+                        ...( !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        ) ? readOnlyStyle : {}),
+                      }}
+                      isSearchable
+                      placeholder="Search and select OC/Section"
+                      isDisabled={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                      }
+                  />
+                </div>
+
+                <div className="col-md-4 mb-3">
+                  <label htmlFor="costCenter" className="form-label">
+                    Cost Center
+                  </label>
+                  <Select
+                      value={DEPARTMENTS.find(
+                          option => option.code === formData[`shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`]
+                      )}
+                      onChange={(selectedOption) => {
+                        if (selectedOption) {
+                          onFormChange("costCenter", selectedOption.code);
+                          onFormChange(
+                              `shortcutDimension${selectedOption.globalDimensionNo}Code`,
+                              selectedOption.code
+                          );
+                        }
+                      }}
+                      getOptionLabel={(option) => `${option.code}-${option.name}`}
+                      getOptionValue={(option) => option.code}
+                      options={DEPARTMENTS}
+                      styles={{
+                        ...customSelectStyles,
+                        ...( !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        ) ? readOnlyStyle : {}),
+                      }}
+                      isSearchable
+                      placeholder="Search and select  Cost Center"
+                      isDisabled={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                      }
+                  />
+                </div>
+
+                <div className="col-md-4 mb-3">
+                  <label htmlFor="project" className="form-label">
+                    Project
+                  </label>
+                  <Select
+                      value={PROJECT.find(
+                          option => option.code === formData[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]
+                      )}
+                      onChange={(selectedOption) => {
+                        if (selectedOption) {
+                          onFormChange("project", selectedOption.code);
+                          onFormChange(
+                              `shortcutDimension${selectedOption.globalDimensionNo}Code`,
+                              selectedOption.code
+                          );
+                        } else {
+                          // Handle clear/empty selection if needed
+                          onFormChange("project", "");
+                          onFormChange(
+                              `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`,
+                              ""
+                          );
+                        }
+                      }}
+                      getOptionLabel={(option) => `${option.code} ${option.name}`}
+                      getOptionValue={(option) => option.code}
+                      options={PROJECT}
+                      styles={{
+                        ...customSelectStyles,
+                        ...( !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        ) ? readOnlyStyle : {}),
+                      }}
+                      isSearchable
+                      placeholder="Search and select project"
+                      isClearable // Allows clearing the selection
+                      isDisabled={
+                        !["Draft", undefined, null, ""].includes(
+                            formData?.imprestStatus
+                        )
+                      }
+                  />
+                </div>
+              </div>
+              <div
+                  className={
+                    showAssociatedTravelRequestControl
+                        ? "col-md-6 mb-3"
+                        : "col-md-12 mb-3"
+                  }
+              >
+                <label htmlFor="purpose" className="form-label">
+                  Purpose
+                </label>
+                <input
+                    type="text"
+                    id="purpose"
+                    className="form-control"
+                    style={
+                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } : {}
+                    }
+                    placeholder="e.g. Fuel, petty cash..."
+                    value={formData?.Purpose}
+                    onChange={(e) => onFormChange("Purpose", e.target.value)}
+                    disabled={
+                      !["Draft", undefined, null, ""].includes(
+                          formData?.imprestStatus
+                      )
+                    }
+                />
+              </div>
             </div>
-          </div>
-        </form>
+
+            <div className="row mt-4">
+              <div className="col-12 d-flex justify-content-end gap-3">
+                {buttonSet
+                    .filter((btn: any) => {
+                      return btn.stepOne;
+                    })
+                    .map((button: any) => {
+                      return (
+                          <button
+                              key={button.id}
+                              type="button"
+                              className={button.classes}
+                              onClick={button.action}
+                          >
+                            {button.icon}
+                            {button.label}
+                          </button>
+                      );
+                    })}
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
   );
 }

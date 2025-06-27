@@ -879,7 +879,7 @@ export default function OperationalAdvanceForm({
         {
           id: "ggjifojoiejfefocnnei",
           action: async () => await handleSubmit(),
-          label: "Update Advance",
+          label: "Update and Submit for Approval",
           classes:
             "btn btn-outline-primary d-flex align-items-center gap-2 fw-semibold",
           icon: <RefreshCw size={16} />,

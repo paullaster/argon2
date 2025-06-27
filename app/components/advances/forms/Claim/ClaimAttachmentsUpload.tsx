@@ -49,6 +49,9 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
   const [hoveredFileId, setHoveredFileId] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [deletingFileId, setDeletingFileId] = useState<number | null>(null);
+  const [downloadingFileId, setDownloadingFileId] = useState<number | null>(
+    null
+  );
   const isEditable = canEdit && (!status || status.toLowerCase() === "open");
 
   // Upload helper
@@ -101,6 +104,7 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
             uploadedAt: f.createdAt || new Date().toISOString(),
             type: f.attachmentMimeType || "application/octet-stream",
             base64: f.attachment,
+            metadataOnly: false, // Full data loaded
           }))
         );
       }
@@ -108,6 +112,45 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
       toast.error("Failed to fetch attachments");
     }
   }, [claimNo, setUploadedFiles]);
+
+  // Lazy load individual file data
+  const loadFileData = async (file: any) => {
+    if (!file.metadataOnly || downloadingFileId === file.id) return;
+
+    setDownloadingFileId(file.id);
+    try {
+      const res = await getResource("cashManagementAttachment", {
+        params: {
+          filters: {
+            no: claimNo,
+            id: file.id,
+          },
+        },
+      });
+
+      if (!res?.error && res.value?.[0]) {
+        const fullFile = res.value[0];
+        // Update this specific file with full data
+        setUploadedFiles((prev) =>
+          prev.map((f) =>
+            f.id === file.id
+              ? {
+                  ...f,
+                  base64: fullFile.attachment,
+                  metadataOnly: false,
+                }
+              : f
+          )
+        );
+        return fullFile.attachment;
+      }
+    } catch (error) {
+      toast.error("Failed to load file data");
+    } finally {
+      setDownloadingFileId(null);
+    }
+    return null;
+  };
 
   // Automatically upload pending files when claimNo becomes available
   useEffect(() => {
@@ -149,6 +192,7 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
                 type: file.type,
                 base64,
                 pendingUpload: true,
+                metadataOnly: false,
               },
             ]);
             toast.info(`Saved "${file.name}" until claim is submitted.`);
@@ -170,7 +214,15 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
   });
 
   const handleDownload = async (file: any) => {
-    const byteString = atob(file.base64 || "");
+    let base64Data = file.base64;
+
+    // If file is metadata-only, load the full data first
+    if (file.metadataOnly) {
+      base64Data = await loadFileData(file);
+      if (!base64Data) return;
+    }
+
+    const byteString = atob(base64Data || "");
     const ab = new ArrayBuffer(byteString.length);
     const ia = new Uint8Array(ab);
     for (let i = 0; i < byteString.length; i++)
@@ -211,7 +263,6 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
       });
 
       if (!res?.error) {
-        setPendingFiles((prev: File[]) => [...prev, file]);
         toast.success("File deleted");
         fetchAttachments();
       } else {
@@ -338,6 +389,15 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
                       Pending
                     </span>
                   )}
+                  {file.metadataOnly && (
+                    <span
+                      className="badge bg-info text-white ms-1"
+                      style={{ fontSize: "9px" }}
+                      title="Click download to load full file"
+                    >
+                      Preview
+                    </span>
+                  )}
                 </div>
 
                 {/* Hover Actions */}
@@ -349,7 +409,10 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
                     <button
                       className="btn btn-sm p-0 text-primary border-0"
                       onClick={() => handleDownload(file)}
-                      title="Download"
+                      title={
+                        file.metadataOnly ? "Load and Download" : "Download"
+                      }
+                      disabled={downloadingFileId === file.id}
                       style={{
                         width: "18px",
                         height: "18px",
@@ -358,7 +421,11 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
                         justifyContent: "center",
                       }}
                     >
-                      <Download size={10} />
+                      {downloadingFileId === file.id ? (
+                        <Loader2 size={10} className="animate-spin" />
+                      ) : (
+                        <Download size={10} />
+                      )}
                     </button>
                     {isEditable && (
                       <button
@@ -407,6 +474,8 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
             <AlertCircle size={10} className="text-muted me-1" />
             <small className="text-muted" style={{ fontSize: "9px" }}>
               PDF, JPG, PNG • Max 5MB each
+              {uploadedFiles.some((f) => f.metadataOnly) &&
+                " • Some files load on demand"}
             </small>
           </div>
         </div>

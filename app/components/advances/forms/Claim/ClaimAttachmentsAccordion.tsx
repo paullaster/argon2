@@ -18,6 +18,7 @@ interface Props {
   setUploadedFiles: React.Dispatch<React.SetStateAction<any[]>>;
   onAttachmentCountChange?: (count: number) => void;
   loading?: boolean;
+  onAccordionOpen?: () => void; // New prop for lazy loading
 }
 
 // Helper function for status badge styling
@@ -50,9 +51,18 @@ export default function ClaimAttachmentsAccordion({
   setUploadedFiles,
   onAttachmentCountChange,
   loading = false,
+  onAccordionOpen,
 }: Props) {
   const hasAttachments = uploadedFiles.length > 0;
   const isCompleted = hasAttachments && !loading;
+  const hasMetadataOnly = uploadedFiles.some((file) => file.metadataOnly);
+
+  // Handle accordion toggle to trigger lazy loading
+  const handleAccordionToggle = (eventKey: string | null) => {
+    if (eventKey === "0" && onAccordionOpen && hasMetadataOnly) {
+      onAccordionOpen();
+    }
+  };
 
   return (
     <div className="mb-3">
@@ -224,12 +234,23 @@ export default function ClaimAttachmentsAccordion({
           color: #6c757d;
           border: 1px solid #adb5bd;
         }
+
+        .lazy-load-badge {
+          background: linear-gradient(135deg, #fff3e0 0%, #ffcc02 100%);
+          color: #f57c00;
+          font-size: 0.65rem;
+          font-weight: 600;
+          padding: 0.15rem 0.4rem;
+          border-radius: 8px;
+          margin-left: 0.5rem;
+        }
       `}</style>
 
       <Accordion
         defaultActiveKey="0"
         alwaysOpen
         className="beautiful-accordion"
+        onSelect={handleAccordionToggle}
       >
         <Accordion.Item eventKey="0">
           <Accordion.Header>
@@ -265,10 +286,16 @@ export default function ClaimAttachmentsAccordion({
                 )}
 
                 {hasAttachments && (
-                  <span className="attachment-count">
-                    {uploadedFiles.length} file
-                    {uploadedFiles.length !== 1 ? "s" : ""}
-                  </span>
+                  <>
+                    <span className="attachment-count">
+                      {uploadedFiles.length} file
+                      {uploadedFiles.length !== 1 ? "s" : ""}
+                    </span>
+                    {/* Show indicator if files are metadata-only */}
+                    {hasMetadataOnly && !loading && (
+                      <span className="lazy-load-badge">Click to load</span>
+                    )}
+                  </>
                 )}
 
                 {/* Claim Number and Status in Header - Simple display */}
@@ -305,6 +332,24 @@ export default function ClaimAttachmentsAccordion({
                     />
                     <span className="text-muted">Loading attachments...</span>
                   </div>
+                </div>
+              </div>
+            ) : hasMetadataOnly ? (
+              /* Show placeholder when only metadata is loaded */
+              <div className="text-center py-3">
+                <div className="d-flex flex-column align-items-center">
+                  <Paperclip size={24} className="text-muted mb-2" />
+                  <p className="text-muted mb-2">
+                    {uploadedFiles.length} attachment
+                    {uploadedFiles.length !== 1 ? "s" : ""} available
+                  </p>
+                  <button
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={onAccordionOpen}
+                  >
+                    <Loader2 size={14} className="me-1" />
+                    Load Attachments
+                  </button>
                 </div>
               </div>
             ) : (

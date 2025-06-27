@@ -1,10 +1,11 @@
 "use client";
 
 import FormInput from "@/app/components/inputs/FormInput";
-import React from "react";
+import React, {useEffect, useState} from "react";
 import FormSelect from "@/app/components/inputs/FormSelect";
 import {ArrowLeft, CircleCheckIcon, MessageCircle, User} from "lucide-react";
 import SimpleBar from "simplebar-react";
+import FormSwitch from "@/app/components/inputs/FormSwitch";
 
 export default function RequestFteForm() {
     const CONTRACT_TYPE_OPTIONS = [
@@ -20,19 +21,89 @@ export default function RequestFteForm() {
     ];
 
     const MONTH_OPTIONS = [
-        { code: "january", description: "January" },
-        { code: "february", description: "February" },
-        { code: "march", description: "March" },
-        { code: "april", description: "April" },
-        { code: "may", description: "May" },
-        { code: "june", description: "June" },
-        { code: "july", description: "July" },
-        { code: "august", description: "August" },
-        { code: "september", description: "September" },
-        { code: "october", description: "October" },
-        { code: "november", description: "November" },
-        { code: "december", description: "December" },
+        { position: 1, code: "january", description: "January" },
+        { position: 2, code: "february", description: "February" },
+        { position: 3, code: "march", description: "March" },
+        { position: 4, code: "april", description: "April" },
+        { position: 5, code: "may", description: "May" },
+        { position: 6, code: "june", description: "June" },
+        { position: 7, code: "july", description: "July" },
+        { position: 8, code: "august", description: "August" },
+        { position: 9, code: "september", description: "September" },
+        { position: 10, code: "october", description: "October" },
+        { position: 11, code: "november", description: "November" },
+        { position: 12, code: "december", description: "December" },
     ];
+
+    const ENTITY_OPTIONS = [
+        { code: "entity1", description: "Entity 1" },
+        { code: "entity2", description: "Entity 2" },
+    ]
+
+    const [formData, setFormData] = useState({
+        roleType: "",
+        positionName: "",
+        contractType: "",
+        startDate: "",
+        totalFTE: 0,
+        overFlowFte: 0,
+        duration: "",
+        entity: "",
+        isFteShared: false,
+    });
+
+    const handleFormChange = (field, value) => {
+        setFormData(prev => ({
+            ...prev,
+            [field]: value,
+        }));
+        console.log("Form Data Updated:", { ...formData, [field]: value });
+    };
+
+    const [overFlowFte, setOverFlowFte] = useState(0);
+
+    useEffect(() => {
+        const { startDate, duration } = formData;
+
+        if (!startDate) return;
+
+        const month = MONTH_OPTIONS.find(
+            (m) => m.code === startDate.toLowerCase()
+        );
+
+        if (!month) return;
+
+        let baseFTE = 0;
+        let overFlowFte = 0;
+
+        const startMonth = month.position;
+        const dur = parseInt(duration, 10);
+
+        if (!duration || isNaN(dur)) {
+            const monthsWorked = 12 - startMonth + 1;
+            baseFTE = monthsWorked / 12;
+        } else {
+            const monthsAvailableInYear = 12 - startMonth + 1;
+
+            if (dur > monthsAvailableInYear) {
+                const overflow = dur - monthsAvailableInYear;
+                overFlowFte = overflow / 12;
+                baseFTE = monthsAvailableInYear / 12;
+            } else {
+                baseFTE = dur / 12;
+            }
+        }
+
+        // Round to 1 decimal place
+        const roundedBaseFTE = Number(baseFTE.toFixed(1));
+        const roundedOverflowFte = Number(overFlowFte.toFixed(1));
+
+        setFormData((prev) => ({
+            ...prev,
+            totalFTE: roundedBaseFTE,
+            overFlowFte: roundedOverflowFte,
+        }));
+    }, [formData.startDate, formData.duration]);
 
     const handleSubmit = () => {
 
@@ -45,18 +116,18 @@ export default function RequestFteForm() {
                 <div className="col-md-9">
                     <form className="p-2 pt-3" onSubmit={handleSubmit}>
                         {/* Header Section */}
-                        <div className="row flex-grow-1">
-                            <div className="col-12 mb-3">
+                        <div className="row gx-2">
+                            <div className={`mb-3 ${formData.roleType === "consultant" ? "col-6" : "col-4"}`}>
                                 <FormSelect
                                     label="Type of Role"
-                                    value=""
-                                    onChange={() => {}}
+                                    value={formData.roleType}
+                                    onChange={(value) => handleFormChange("roleType", value)}
                                     options={ROLE_TYPE_OPTIONS}
                                     required
                                 />
                             </div>
 
-                            <div className="col-12 mb-3">
+                            <div className={`mb-3 ${formData.roleType === "consultant" ? "col-6" : "col-4"}`}>
                                 <FormInput
                                     label="Name Of Position"
                                     value=""
@@ -66,39 +137,124 @@ export default function RequestFteForm() {
                                 />
                             </div>
 
-                            <div className="col-12 mb-3">
-                                <FormSelect
-                                    label="Contract Type"
-                                    value=""
-                                    onChange={() => {}}
-                                    options={CONTRACT_TYPE_OPTIONS}
-                                    required
-                                />
-                            </div>
+                            { formData.roleType !== 'consultant' && (
+                                <div className="col-4 mb-3">
+                                    <FormSelect
+                                        label="Contract Type"
+                                        value={formData.contractType}
+                                        onChange={(value) => handleFormChange("contractType", value)}
+                                        options={CONTRACT_TYPE_OPTIONS}
+                                        required
+                                    />
+                                </div>
+                            )}
+                        </div>
 
-                            <div className="col-12 mb-3">
+                        <div className="row gx-2 flex-grow-1">
+                            <div className="col mb-3">
                                 <FormSelect
                                     label="Start Date"
-                                    value=""
-                                    onChange={() => {}}
+                                    value={formData.startDate}
+                                    onChange={(value) => handleFormChange("startDate", value)}
                                     options={MONTH_OPTIONS}
                                     required
                                     helperText="It takes an average of 3 months to fill a position."
                                 />
                             </div>
 
-                            <div className="col-12 mb-3">
+                            { (formData.roleType === 'consultant' || formData.roleType === 'temporary_hire' || formData.roleType === 'intern' ||
+                            (formData.roleType === 'full_time' && formData.contractType === 'fixed')) && (
+                            <div className="col mb-3">
+                                <FormInput
+                                    label="Duration"
+                                    value={formData.duration}
+                                    onChange={(value) => handleFormChange("duration", value)}
+                                    placeholder="Duration"
+                                    required
+                                    helperText="Type the duration in number format, e.g. 6"
+                                />
+                            </div>
+                            )}
+
+                            <div className="col mb-3">
                                 <FormInput
                                     label="Total FTE"
-                                    value="0.5"
-                                    onChange={() => {}}
+                                    value={formData.totalFTE}
+                                    onChange={(value) => handleFormChange("totalFTE", value)}
                                     placeholder="Calculated FTE"
                                     required
                                     disabled={true}
-                                    helperText="This field is auto calculated based on the number of months the FTE is required for."
+                                    helperText="This field is auto calculated based on the no. of months the FTE is required for."
+                                />
+
+                                {formData.overFlowFte > 0 && (
+                                    <small className="text-danger">
+                                        Overflow FTE for the next year: {formData.overFlowFte}
+                                    </small>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="row flex-grow-1">
+                            <div className="col-md-4 mb-3">
+                                <FormSwitch
+                                    label="Is FTE shared?"
+                                    id="urgent"
+                                    value={formData.isFteShared}
+                                    onChange={(value) => handleFormChange("isFteShared", value)}
                                 />
                             </div>
+                        </div>
 
+                        { formData.isFteShared && (
+                            <div>
+                                <div className="row gx-2">
+                                    <div className="col-6 mb-3">
+                                        <FormSelect
+                                            label="Entity"
+                                            value=""
+                                            onChange={() => {}}
+                                            options={ENTITY_OPTIONS}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="col-6 mb-3">
+                                        <FormInput
+                                            label="% Of Shared Cost"
+                                            value=""
+                                            onChange={() => {}}
+                                            placeholder="% Of Shared Cost"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="row gx-2 mb-3">
+                                    <div className="col-6">
+                                        <FormInput
+                                            label="Name of Contact"
+                                            value=""
+                                            onChange={() => {}}
+                                            placeholder="Name of Contact"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="col-6">
+                                        <FormInput
+                                            label="Email of Contact"
+                                            value=""
+                                            onChange={() => {}}
+                                            placeholder="Email of Contact"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="row flex-grow-1">
                             <div className="col-12">
                                 <div className="form-group">
                                     <label className="form-label" >

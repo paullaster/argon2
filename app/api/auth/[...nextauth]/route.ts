@@ -43,6 +43,7 @@ declare module "next-auth" {
     profile?: UserProfile | null;
     error?: string;
     needsProfileSetup?: boolean;
+    apiError?: boolean; // New flag to distinguish between API errors and no data
   }
 }
 
@@ -105,18 +106,41 @@ const handler = NextAuth({
           );
 
           const response = rawResponse as { value: any[] };
-          const userProfile = response.value[0];
-          userProfile.no = userProfile.referenceNo;
 
-          token.profile = isValidProfile(userProfile) ? userProfile : null;
-          token.needsProfileSetup = !token.profile;
+          // Check if API returned data
+          if (response.value && response.value.length > 0) {
+            const userProfile = response.value[0];
+            userProfile.no = userProfile.referenceNo;
+
+            if (isValidProfile(userProfile)) {
+              // User found and valid - no profile setup needed
+              token.profile = userProfile;
+              token.needsProfileSetup = false;
+              token.apiError = false;
+            } else {
+              // User found but invalid data - needs profile setup
+              token.profile = null;
+              token.needsProfileSetup = true;
+              token.apiError = false;
+            }
+          } else {
+            // API worked but no user data found - needs profile setup
+            token.profile = null;
+            token.needsProfileSetup = true;
+            token.apiError = false;
+          }
         } catch (error: any) {
           console.error("❌ Error fetching user profile:", {
             message: error?.message,
             stack: error?.stack,
             response: error?.response?.data,
           });
+
+          // API failed - this should trigger 500 page
           token.error = "Failed to fetch user profile. Please try again later.";
+          token.apiError = true;
+          token.profile = null;
+          token.needsProfileSetup = false;
         }
       }
 

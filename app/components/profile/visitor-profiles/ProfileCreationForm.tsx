@@ -53,7 +53,7 @@ export default function ProfileCreationForm({
   const countryOptions =
     countries?.map((country) => ({
       value: country.code,
-      label: country.displayName,
+      label: country.name,
     })) || [];
 
   const genderOptions =

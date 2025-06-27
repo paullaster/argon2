@@ -612,7 +612,6 @@ export default function RequestCards() {
           </div>
         </div>
 
-        {/* Requisitions Card */}
         <div className="col">
           <div className="card request-hover-card h-100 text-center d-flex flex-column p-2 bg-light-secondary">
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">

@@ -1,5 +1,5 @@
 import { Accordion } from "react-bootstrap";
-import { Loader2, FileText, CheckCircle, Settings } from "lucide-react";
+import { Loader2, CheckCircle, Settings } from "lucide-react";
 import ExpenseHeaderForm from "./ExpenseHeaderForm";
 
 export interface Option {
@@ -28,7 +28,6 @@ export default function ExpenseHeaderAccordion({
 }: Props) {
   // We'll need to track if form is completed - for now, assume completed if existingClaim exists
   const isCompleted = existingClaim?.cashType || false;
-  const hasExpenseType = existingClaim?.cashType;
 
   return (
     <div className="mb-3">
@@ -216,13 +215,6 @@ export default function ExpenseHeaderAccordion({
               <div className="d-flex align-items-center flex-grow-1">
                 <span className="me-2">Expense Details</span>
                 <span className="status-badge required">required *</span>
-
-                {hasExpenseType && (
-                  <span className="expense-type-badge">
-                    <FileText size={10} className="me-1" />
-                    {existingClaim.cashType}
-                  </span>
-                )}
               </div>
             </div>
           </Accordion.Header>

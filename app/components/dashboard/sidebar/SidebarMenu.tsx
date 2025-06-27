@@ -15,7 +15,6 @@ export default function SidebarMenu() {
   const { dispatcher } = actions;
 
   const profile = session?.user?.profile;
-  const isEmployee = profile?.type === "Employee";
   const normalizedType = normalizeDocType(profile?.type);
   const isExternalUser = ["visitor", "non resident"].includes(normalizedType);
 
@@ -24,6 +23,8 @@ export default function SidebarMenu() {
   const [selectedSection, setSelectedSection] = useState<string | null>(
     "dashboard"
   );
+
+  console.log(profile);
 
   const handleNav = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
@@ -44,32 +45,54 @@ export default function SidebarMenu() {
 
   useEffect(() => {
     const fetchApprovalCount = async () => {
-      if (!profile?.no || isExternalUser) return;
+      // Don't fetch if no profile reference number
+      if (!profile?.referenceNo) return;
+
       try {
         const res = await getResource("approvalEntries", {
-          params: { filters: { status: "Open", approverID: profile.no } },
+          params: {
+            filters: { status: "Open", approverID: profile.referenceNo },
+          },
         });
+        console.log("Approval response:", res);
+        console.log("Profile referenceNo:", profile.referenceNo);
+        console.log("Is external user:", isExternalUser);
+
         if (res.error) throw new Error(res.error.message);
         setApprovalCount(res.value.length);
       } catch (error: any) {
         console.error("Failed to fetch approval count:", error);
+        // Set count to 0 on error so badge doesn't show incorrect data
+        setApprovalCount(0);
       }
     };
-    fetchApprovalCount();
-  }, [profile?.no, isExternalUser]);
 
-  const menuSections = [
+    fetchApprovalCount();
+  }, [profile?.referenceNo, isExternalUser]);
+
+  type MenuSubItem = {
+    label: string;
+    href?: string;
+    badge?: {
+      text: string;
+      className: string;
+    };
+  };
+
+  type MenuSection = {
+    key: string;
+    label: string;
+    icon: string;
+    subItems: MenuSubItem[];
+  };
+
+  const allMenuSections: MenuSection[] = [
     {
       key: "my-services",
       label: "My Services",
       icon: "shopping-bag",
       subItems: [
         { href: "/dashboard/make-request", label: "My Requests" },
-        { href: "/dashboard/make-request/advances", label: "Salary Advances" },
-        {
-          href: "/dashboard/make-request/otherAdvances",
-          label: "Other Advances",
-        },
         { label: "Track My Requests & View Payment Status" },
         { label: "Employee Profile" },
         { label: "Appraisals" },
@@ -97,7 +120,6 @@ export default function SidebarMenu() {
       label: "Finance & Procurement",
       icon: "wallet",
       subItems: [
-        { href: "/dashboard/make-request/requisitions", label: "Requisition" },
         { label: "Procurement" },
         {
           label: "Budgeting" ,
@@ -138,6 +160,30 @@ export default function SidebarMenu() {
       ],
     },
   ];
+
+  const menuSections = allMenuSections
+    .filter((section) => {
+      if (isExternalUser) {
+        // External users can only see: hub-services, support-community, and tools-admin
+        return ["hub-services", "support-community", "tools-admin"].includes(
+          section.key
+        );
+      }
+      // Employees see all sections
+      return true;
+    })
+    .map((section) => {
+      // For external users, filter tools-admin to show only Approvals
+      if (isExternalUser && section.key === "tools-admin") {
+        return {
+          ...section,
+          subItems: section.subItems.filter(
+            (item) => item.label === "Approvals"
+          ),
+        };
+      }
+      return section;
+    });
 
   useEffect(() => {
     const match = menuSections.find((section) =>
@@ -189,86 +235,69 @@ export default function SidebarMenu() {
           <span>Dashboard</span>
         </a>
       </li>
-      {isExternalUser && (
-        <li className="nav-item">
-          <a
-            href="/dashboard/make-request/travel"
-            className={`nav-link ${
-              currentPath === "/dashboard/make-request/travel" ? "active" : ""
-            }`}
-            onClick={(e) => {
-              setSelectedSection("travel");
-              handleNav(e, "/dashboard/make-request/travel");
-            }}
-          >
-            <i className="iconoir-airplane menu-icon"></i>
-            <span>Travel Request</span>
-          </a>
-        </li>
-      )}
-      {isEmployee &&
-        menuSections.map(({ key, label, icon, subItems }) => {
-          const isOpen = openSection === key;
-          const isActive = selectedSection === key;
+      {/* Show menu sections for both employees and external users based on filtered results */}
+      {menuSections.map(({ key, label, icon, subItems }) => {
+        const isOpen = openSection === key;
+        const isActive = selectedSection === key;
 
-          return (
-            <li className="nav-item" key={key}>
-              <a
-                href={`#sidebar-${key}`}
-                className={`nav-link ${isActive ? "active" : ""}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  const willOpen = openSection !== key;
-                  setOpenSection(willOpen ? key : null);
-                  setSelectedSection(willOpen ? key : null);
-                }}
-                data-bs-toggle="collapse"
-                aria-expanded={isOpen}
-                aria-controls={`sidebar-${key}`}
-              >
-                <i className={`iconoir-${icon} menu-icon`}></i>
-                <span>{label}</span>
-              </a>
-              <div
-                className={`collapse ${isOpen ? "show" : ""}`}
-                id={`sidebar-${key}`}
-              >
-                <ul className="nav flex-column">
-                  {subItems.map((item, idx) => (
-                    <li className="nav-item" key={idx}>
-                      {item.href ? (
-                        <a
-                          href={item.href}
-                          className={`nav-link ${
-                            currentPath === item.href ? "active" : ""
-                          }`}
-                          onClick={(e) => {
-                            setSelectedSection(key);
-                            handleNav(e, item.href);
-                          }}
-                        >
-                          {item.label}
-                          {item.badge && (
-                            <span className={`badge ${item.badge.className}`}>
-                              {item.badge.text}
-                            </span>
-                          )}
-                        </a>
-                      ) : (
-                        <span
-                          className="nav-link text-muted"
-                          style={{ cursor: "not-allowed" }}
-                        >
-                          {item.label}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          );
-        })}
+        return (
+          <li className="nav-item" key={key}>
+            <a
+              href={`#sidebar-${key}`}
+              className={`nav-link ${isActive ? "active" : ""}`}
+              onClick={(e) => {
+                e.preventDefault();
+                const willOpen = openSection !== key;
+                setOpenSection(willOpen ? key : null);
+                setSelectedSection(willOpen ? key : null);
+              }}
+              data-bs-toggle="collapse"
+              aria-expanded={isOpen}
+              aria-controls={`sidebar-${key}`}
+            >
+              <i className={`iconoir-${icon} menu-icon`}></i>
+              <span>{label}</span>
+            </a>
+            <div
+              className={`collapse ${isOpen ? "show" : ""}`}
+              id={`sidebar-${key}`}
+            >
+              <ul className="nav flex-column">
+                {subItems.map((item, idx) => (
+                  <li className="nav-item" key={idx}>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        className={`nav-link ${
+                          currentPath === item.href ? "active" : ""
+                        }`}
+                        onClick={(e) => {
+                          setSelectedSection(key);
+                          handleNav(e, item.href);
+                        }}
+                      >
+                        {item.label}
+                        {item.badge && (
+                          <span className={`badge ${item.badge.className}`}>
+                            {item.badge.text}
+                          </span>
+                        )}
+                      </a>
+                    ) : (
+                      <span
+                        className="nav-link text-muted"
+                        style={{ cursor: "not-allowed" }}
+                      >
+                        {item.label}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        );
+      })}
       <li className="nav-item">
         <a
           href="#"

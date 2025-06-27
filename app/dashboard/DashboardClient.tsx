@@ -11,7 +11,6 @@ import Swal from "sweetalert2";
 import { signOut } from "next-auth/react";
 import "./DashboardClient.css";
 import { getResource } from "../../app/lib/api/http";
-import { toast } from "react-toastify";
 import { OnboardingRequest } from "../../app/types/profiles";
 
 export default function DashboardClient() {
@@ -27,6 +26,10 @@ export default function DashboardClient() {
     nationalId: session?.user?.profile?.identificationDocumentNo || "",
     mobilePhone: session?.user?.profile?.phoneNo || "",
   };
+
+  const isExternalUser = ["visitor", "non resident"].includes(
+    session?.user?.profile?.type?.toLowerCase?.() || ""
+  );
 
   useEffect(() => {
     if (session?.needsProfileSetup) {
@@ -49,7 +52,6 @@ export default function DashboardClient() {
         console.log("nonResidentOnboarding", res.value?.at(0));
       } catch (error) {
         console.error("Error fetching onboarding request:", error);
-        toast.error("Failed to load onboarding data");
       }
     };
 
@@ -74,6 +76,75 @@ export default function DashboardClient() {
     });
   };
 
+  if (isExternalUser) {
+    // External user layout - 2 cards in optimal layout
+    return (
+      <>
+        <div className="page-content">
+          <div className="container-fluid px-3">
+            {isFirstVisit && (
+              <div
+                className="alert alert-info alert-dismissible fade show mb-3"
+                role="alert"
+              >
+                <div className="d-flex align-items-center">
+                  <i className="iconoir-celebration me-2 fs-5"></i>
+                  <div>
+                    <strong>Welcome to your Portal!</strong>
+                    <p className="mb-0 small">
+                      Customize your experience using the settings panel. We've
+                      opened it for you to get started.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn-close"
+                  data-bs-dismiss="alert"
+                ></button>
+              </div>
+            )}
+
+            {onboardingRequest?.currentStage && (
+              <div className="alert alert-danger" role="alert">
+                You have an onboarding request, click{" "}
+                <a href="/dashboard/onboarding" className="text-danger ms-1">
+                  here to upload documents
+                </a>
+              </div>
+            )}
+
+            {/* External User Dashboard Layout */}
+            <div className="row my-2 justify-content-center">
+              {/* Quick Actions - Full width on mobile, half on larger screens */}
+              <div className="col-12 col-lg-6 mb-3">
+                <QuickActionsCard />
+              </div>
+
+              {/* Profile Card - Full width on mobile, half on larger screens */}
+              <div className="col-12 col-lg-6 mb-3">
+                <DashboardProfile />
+              </div>
+            </div>
+          </div>
+
+          <ProfileModal
+            show={showModal}
+            onClose={handleModalClose}
+            backdrop="static"
+            keyboard={false}
+            title={`${session?.user?.email}'s Profile Setup`}
+            size="lg"
+            closable={true}
+          >
+            <ProfileCreationForm onSuccess={() => setShowModal(false)} />
+          </ProfileModal>
+        </div>
+      </>
+    );
+  }
+
+  // Employee layout - 3 cards
   return (
     <>
       <div className="page-content">
@@ -110,14 +181,20 @@ export default function DashboardClient() {
             </div>
           )}
 
-          <div className="row my-2 justify-content-center gx-2 gx-md-2 gx-lg-2 gx-xl-3 extra-wide-gutter">
-            <div className="col-md-6 col-lg-4">
+          {/* Employee Dashboard Layout */}
+          <div className="row my-2 justify-content-center gx-2 gx-md-3">
+            {/* Advance Stats */}
+            <div className="col-12 col-md-6 col-lg-4 mb-3">
               <AdvanceStatsCard employee={employeeData} />
             </div>
-            <div className="col-md-6 col-lg-4">
+
+            {/* Quick Actions */}
+            <div className="col-12 col-md-6 col-lg-4 mb-3">
               <QuickActionsCard />
             </div>
-            <div className="col-md-6 col-lg-4">
+
+            {/* Profile */}
+            <div className="col-12 col-md-6 col-lg-4 mb-3">
               <DashboardProfile />
             </div>
           </div>

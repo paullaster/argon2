@@ -29,15 +29,15 @@ export default function SkeletonDataTable({
   loading = false,
 }: SkeletonDataTableProps) {
   const { data: session } = useSession();
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
 
   const filteredData = useMemo(() => {
     if (!searchTerm) return data;
 
     const lowercasedSearch = searchTerm.toLowerCase();
-    return data.filter(item =>
-      Object.values(item).some(
-        val => String(val).toLowerCase().includes(lowercasedSearch)
+    return data.filter((item) =>
+      Object.values(item).some((val) =>
+        String(val).toLowerCase().includes(lowercasedSearch)
       )
     );
   }, [data, searchTerm]);
@@ -97,7 +97,11 @@ export default function SkeletonDataTable({
           </div>
         </div>
 
-        <Button variant="secondary" onClick={handleExportCSV} disabled={loading}>
+        <Button
+          variant="secondary"
+          onClick={handleExportCSV}
+          disabled={loading}
+        >
           <Download size={16} className="me-1" /> Export CSV
         </Button>
       </div>
@@ -116,7 +120,6 @@ export default function SkeletonDataTable({
             responsive
             selectableRows
             persistTableHead
-            defaultSortFieldId={1}
           />
         </div>
       )}

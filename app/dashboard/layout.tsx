@@ -6,6 +6,7 @@ import { BreadcrumbProvider } from "../context/BreadcrumbContext";
 import ProtectedRoute from "../auth/ProtectedRoute";
 import { SidebarProvider } from "../context/SidebarContext";
 import { ThemeProvider } from "../context/ThemeContext";
+import FloatingQuickLinks from "../components/dashboard/FloatingQuickLinks";
 
 export default function DashboardLayout({
   children,
@@ -21,7 +22,10 @@ export default function DashboardLayout({
               <Sidebar />
               <div className="flex flex-col flex-1">
                 <Topbar />
-                <div className="page-wrapper relative">{children}</div>
+                <div className="page-wrapper relative">
+                  {children}
+                  <FloatingQuickLinks />
+                </div>
               </div>
             </div>
           </ProtectedRoute>

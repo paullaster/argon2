@@ -1,0 +1,720 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Swal from "sweetalert2";
+import Select from "react-select";
+import { useMySetups } from "@/app/context/SetupContext";
+import {
+  createResource,
+  patchResource,
+  deleteResource,
+} from "@/app/lib/api/http";
+import { Pencil, Trash, Plus, X, Check, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+interface ClaimLinesFormProps {
+  claimNo: string;
+  existingLines: any[];
+  loading: boolean;
+  refetchClaimData: () => void;
+  status?: string;
+  saveTemporaryLine?: (line: any) => void;
+  attachmentCount?: number;
+  expenseType: { label: string; value: string } | null;
+}
+
+export default function ClaimLinesForm({
+  claimNo,
+  existingLines,
+  loading,
+  refetchClaimData,
+  status,
+  saveTemporaryLine,
+  expenseType,
+}: ClaimLinesFormProps) {
+  const [expenseCode, setExpenseCode] = useState<string | null>(null);
+  const [amount, setAmount] = useState<number | string>("");
+  const [submitting, setSubmitting] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [editingLineId, setEditingLineId] = useState<string | null>(null);
+  const [deletingLineId, setDeletingLineId] = useState<string | null>(null);
+  const [refetching, setRefetching] = useState(false);
+  const isEditable = !status || status.toLowerCase() === "open";
+  const [expenseDate, setExpenseDate] = useState<string>("");
+
+  const { expenseCodes, fetchSetups } = useMySetups();
+  const setupsLoading = expenseCodes.length === 0;
+
+  function decodeDocumentType(value: string): string {
+    return value.replace(/_x0020_/g, " ");
+  }
+
+  useEffect(() => {
+    fetchSetups(["expenseCodes"]);
+  }, [fetchSetups]);
+  const filteredExpenseCodes = expenseCodes.filter((code) => {
+    if (!expenseType?.value) return false;
+    return code.imprestType === expenseType.value;
+  });
+
+  const handleSubmit = async (e?: React.FormEvent, editingLine?: any) => {
+    e?.preventDefault();
+
+    if (!expenseCode || !amount || !expenseDate) {
+      return Swal.fire("Missing Info", "Fill all required fields", "warning");
+    }
+    const selectedDate = new Date(expenseDate);
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
+
+    if (selectedDate > today) {
+      return Swal.fire(
+        "Invalid Date",
+        "Expense date cannot be in the future",
+        "warning"
+      );
+    }
+
+    setSubmitting(true);
+
+    try {
+      let res: any;
+      const basePayload = {
+        documentNo: claimNo,
+        expenseCode,
+        amount: Number(amount),
+        expenseDate: expenseDate,
+      };
+
+      if (editingLine?.lineNo) {
+        res = await patchResource("advanceClaimsLines", {
+          primaryKey: ["documentNo", "documentType", "lineNo"],
+          data: {
+            ...basePayload,
+            documentType: decodeDocumentType(editingLine.documentType),
+            lineNo: editingLine.lineNo,
+          },
+        });
+      } else {
+        if (!claimNo || claimNo.length < 4) {
+          saveTemporaryLine?.(basePayload);
+
+          toast.success("Expense category saved", {
+            position: "top-right",
+            autoClose: 2000,
+            hideProgressBar: true,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: false,
+            theme: "light",
+          });
+
+          resetForm();
+          return;
+        }
+
+        res = await createResource("advanceClaimsLines", { data: basePayload });
+      }
+
+      if (res?.error) throw new Error(res.error.message || "Unknown error");
+      const Toast = Swal.mixin({
+        toast: true,
+        position: "top-end",
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        didOpen: (toast) => {
+          toast.addEventListener("mouseenter", Swal.stopTimer);
+          toast.addEventListener("mouseleave", Swal.resumeTimer);
+        },
+      });
+
+      Toast.fire({
+        icon: "success",
+        title: editingLine
+          ? "Expense updated successfully"
+          : "Expense saved successfully",
+      });
+
+      resetForm();
+      setRefetching(true);
+      await refetchClaimData();
+      setRefetching(false);
+    } catch (err: any) {
+      Swal.fire("Error", err.message, "error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const resetForm = () => {
+    setExpenseCode(null);
+    setAmount("");
+    setExpenseDate("");
+    setShowAddForm(false);
+    setEditingLineId(null);
+  };
+
+  const startEdit = (line: any) => {
+    setExpenseCode(line.expenseCode || null);
+    setAmount(line.amount || "");
+    setExpenseDate(line.expenseDate || "");
+    setEditingLineId(line.lineNo);
+  };
+
+  const handleDelete = async (row: any) => {
+    const confirm = await Swal.fire({
+      title: "Delete Line?",
+      text: "Are you sure you want to delete this line?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete it!",
+    });
+
+    if (confirm.isConfirmed) {
+      setDeletingLineId(row.lineNo);
+      try {
+        const res = await deleteResource("advanceClaimsLines", {
+          primaryKey: ["documentNo", "documentType", "lineNo"],
+          data: {
+            documentNo: row.documentNo,
+            documentType: decodeDocumentType(row.documentType),
+            lineNo: row.lineNo,
+          },
+        });
+
+        if (res?.error) throw new Error(res.error.message || "Delete failed");
+
+        Swal.fire("Deleted!", "The line has been deleted.", "success");
+
+        // Add loading state for refetch
+        setRefetching(true);
+        await refetchClaimData();
+        setRefetching(false);
+      } catch (err: any) {
+        Swal.fire("Error", err.message, "error");
+      } finally {
+        setDeletingLineId(null);
+      }
+    }
+  };
+
+  const expenseOptions = filteredExpenseCodes.map((code) => ({
+    value: code.code,
+    label: code.description,
+  }));
+
+  const getExpenseCodeLabel = (code: string) => {
+    const found = expenseCodes.find((exp) => exp.code === code);
+    return found ? found.description : code;
+  };
+
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "";
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return dateString;
+    }
+  };
+
+  const totalAmount = existingLines.reduce(
+    (sum, line) => sum + (Number(line.amount) || 0),
+    0
+  );
+
+  // Don't show the form if no expense type is selected
+  if (!expenseType) {
+    return (
+      <div className="text-center py-4">
+        <div className="alert alert-info">
+          <h6 className="mb-2">Select Expense Type First</h6>
+          <p className="mb-0 small">
+            Please select an expense type in the Expense Details section above
+            to add expense categories.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Main loading state
+  if (loading) {
+    return (
+      <div className="text-center py-4">
+        <div className="d-flex flex-column align-items-center">
+          <Loader2 size={24} className="mb-2 text-primary animate-spin" />
+          <p className="mt-1 text-muted small mb-0">Loading claim lines...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-0">
+      {/* Expense Type Info */}
+      <div className="card bg-primary bg-opacity-10 border-primary border-opacity-25 mb-2">
+        <div className="card-body p-2">
+          <div className="d-flex align-items-center">
+            <small className="text-primary fw-medium">
+              Expense Type: <span className="fw-bold">{expenseType.label}</span>
+            </small>
+            <small className="text-muted ms-auto">
+              {filteredExpenseCodes.length} categories available
+            </small>
+          </div>
+        </div>
+      </div>
+
+      {/* Compact Summary with refetch loading overlay */}
+      <div className="card bg-light border-0 mb-2 position-relative">
+        {refetching && (
+          <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-75 rounded">
+            <Loader2 size={16} className="text-primary animate-spin" />
+          </div>
+        )}
+        <div className="card-body p-2">
+          <div className="d-flex justify-content-between align-items-center">
+            <small className="text-muted">
+              Items: <span className="fw-bold">{existingLines.length}</span>
+            </small>
+            <small className="text-muted">
+              Total:{" "}
+              <span className="fw-bold text-success">
+                {totalAmount.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </span>
+            </small>
+            {/* Small Add Button in top right corner */}
+            {isEditable && !showAddForm && (
+              <button
+                className="btn btn-outline-primary btn-sm py-1 px-2 ms-2"
+                onClick={() => setShowAddForm(true)}
+                disabled={setupsLoading || filteredExpenseCodes.length === 0}
+                style={{ fontSize: "12px" }}
+              >
+                {setupsLoading ? (
+                  <>
+                    <Loader2 size={12} className="me-1 animate-spin" />
+                    Loading...
+                  </>
+                ) : filteredExpenseCodes.length === 0 ? (
+                  <>No Categories</>
+                ) : (
+                  <>
+                    <Plus size={12} className="me-1" />
+                    Add
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Compact Add Form */}
+      {isEditable && showAddForm && (
+        <div className="mb-2">
+          <div className="card border-secondary">
+            <div className="card-header bg-secondary text-white py-1 px-2">
+              <div className="d-flex justify-content-between align-items-center">
+                <small className="fw-medium">Add Expense</small>
+                <button
+                  type="button"
+                  className="btn btn-sm p-0 text-white"
+                  onClick={resetForm}
+                  style={{ fontSize: "12px" }}
+                  disabled={submitting}
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            </div>
+            <div className="card-body p-2">
+              <form onSubmit={handleSubmit}>
+                <div className="row g-1">
+                  <div className="col-5">
+                    <label className="form-label mb-1 small">Category</label>
+                    <Select
+                      options={expenseOptions}
+                      value={expenseOptions.find(
+                        (opt) => opt.value === expenseCode
+                      )}
+                      onChange={(selected) =>
+                        setExpenseCode(selected?.value || null)
+                      }
+                      isClearable
+                      isSearchable
+                      isLoading={setupsLoading}
+                      isDisabled={submitting || setupsLoading}
+                      placeholder={
+                        setupsLoading ? "Loading..." : "Select category"
+                      }
+                      noOptionsMessage={() =>
+                        "No categories available for this expense type"
+                      }
+                      styles={{
+                        control: (provided, state) => ({
+                          ...provided,
+                          minHeight: "31px",
+                          height: "31px",
+                          fontSize: "14px",
+                          borderRadius: "0.375rem",
+                          borderColor: state.isFocused ? "#86b7fe" : "#ced4da",
+                          boxShadow: state.isFocused
+                            ? "0 0 0 0.25rem rgba(13, 110, 253, 0.25)"
+                            : "none",
+                          "&:hover": {
+                            borderColor: "#ced4da",
+                          },
+                          opacity: submitting || setupsLoading ? 0.6 : 1,
+                        }),
+                        valueContainer: (provided) => ({
+                          ...provided,
+                          height: "29px",
+                          padding: "0 8px",
+                        }),
+                        input: (provided) => ({
+                          ...provided,
+                          margin: "0px",
+                          padding: "0px",
+                        }),
+                        indicatorsContainer: (provided) => ({
+                          ...provided,
+                          height: "31px",
+                        }),
+                        indicatorSeparator: () => ({
+                          display: "none",
+                        }),
+                        dropdownIndicator: (provided) => ({
+                          ...provided,
+                          padding: "4px",
+                        }),
+                        clearIndicator: (provided) => ({
+                          ...provided,
+                          padding: "4px",
+                        }),
+                        menu: (provided) => ({
+                          ...provided,
+                          fontSize: "14px",
+                          zIndex: 9999,
+                        }),
+                        option: (provided) => ({
+                          ...provided,
+                          fontSize: "14px",
+                          padding: "8px 12px",
+                        }),
+                      }}
+                    />
+                  </div>
+                  <div className="col-3">
+                    <label className="form-label mb-1 small">Amount</label>
+                    <input
+                      type="number"
+                      className="form-control form-control-sm"
+                      required
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      placeholder="0.00"
+                      disabled={submitting}
+                      style={{ fontSize: "14px" }}
+                    />
+                  </div>
+                  <div className="col-3">
+                    <label className="form-label mb-1 small">
+                      Expense Date
+                    </label>
+                    <input
+                      type="date"
+                      className="form-control form-control-sm"
+                      value={expenseDate}
+                      onChange={(e) => setExpenseDate(e.target.value)}
+                      max={new Date().toISOString().split("T")[0]}
+                      required
+                      disabled={submitting}
+                      style={{ fontSize: "14px" }}
+                    />
+                  </div>
+                  <div className="col-1">
+                    <label className="form-label mb-1 small">&nbsp;</label>
+                    <button
+                      className="btn btn-success btn-sm w-100"
+                      type="submit"
+                      disabled={
+                        submitting ||
+                        setupsLoading ||
+                        !expenseCode ||
+                        !amount ||
+                        !expenseDate
+                      }
+                      style={{ fontSize: "12px", height: "31px" }}
+                    >
+                      {submitting ? (
+                        <Loader2 size={12} className="animate-spin" />
+                      ) : (
+                        <Check size={12} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Compact Lines List */}
+      <div>
+        {existingLines.length === 0 ? (
+          <div className="text-center py-2 text-muted">
+            <Plus size={20} className="mb-1 opacity-50" />
+            <p className="mb-0 small">No expenses added</p>
+          </div>
+        ) : (
+          <div className="d-flex flex-column gap-1">
+            {existingLines.map((line, index) => (
+              <div key={line.lineNo || index}>
+                {editingLineId === line.lineNo ? (
+                  <div className="card border-warning">
+                    <div className="card-header bg-secondary text-white py-1 px-2">
+                      <div className="d-flex justify-content-between align-items-center">
+                        <small className="fw-medium">Edit Expense</small>
+                        <button
+                          className="btn btn-sm p-0"
+                          onClick={resetForm}
+                          disabled={submitting}
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="card-body p-2">
+                      <form onSubmit={(e) => handleSubmit(e, line)}>
+                        <div className="row g-1">
+                          <div className="col-5">
+                            <label className="form-label mb-1 small">
+                              Category
+                            </label>
+                            <Select
+                              options={expenseOptions}
+                              value={expenseOptions.find(
+                                (opt) => opt.value === expenseCode
+                              )}
+                              onChange={(selected) =>
+                                setExpenseCode(selected?.value || null)
+                              }
+                              isClearable
+                              isSearchable
+                              isDisabled={submitting}
+                              placeholder="Select category"
+                              styles={{
+                                control: (provided, state) => ({
+                                  ...provided,
+                                  minHeight: "31px",
+                                  height: "31px",
+                                  fontSize: "14px",
+                                  borderRadius: "0.375rem",
+                                  borderColor: state.isFocused
+                                    ? "#86b7fe"
+                                    : "#ced4da",
+                                  boxShadow: state.isFocused
+                                    ? "0 0 0 0.25rem rgba(13, 110, 253, 0.25)"
+                                    : "none",
+                                  "&:hover": {
+                                    borderColor: "#ced4da",
+                                  },
+                                  opacity: submitting ? 0.6 : 1,
+                                }),
+                                valueContainer: (provided) => ({
+                                  ...provided,
+                                  height: "29px",
+                                  padding: "0 8px",
+                                }),
+                                input: (provided) => ({
+                                  ...provided,
+                                  margin: "0px",
+                                  padding: "0px",
+                                }),
+                                indicatorsContainer: (provided) => ({
+                                  ...provided,
+                                  height: "31px",
+                                }),
+                                indicatorSeparator: () => ({
+                                  display: "none",
+                                }),
+                                dropdownIndicator: (provided) => ({
+                                  ...provided,
+                                  padding: "4px",
+                                }),
+                                clearIndicator: (provided) => ({
+                                  ...provided,
+                                  padding: "4px",
+                                }),
+                                menu: (provided) => ({
+                                  ...provided,
+                                  fontSize: "14px",
+                                  zIndex: 9999,
+                                }),
+                                option: (provided) => ({
+                                  ...provided,
+                                  fontSize: "14px",
+                                  padding: "8px 12px",
+                                }),
+                              }}
+                            />
+                          </div>
+                          <div className="col-2">
+                            <label className="form-label mb-1 small">
+                              Amount
+                            </label>
+                            <input
+                              type="number"
+                              className="form-control form-control-sm"
+                              required
+                              value={amount}
+                              onChange={(e) => setAmount(e.target.value)}
+                              placeholder="0.00"
+                              disabled={submitting}
+                              style={{ fontSize: "14px" }}
+                            />
+                          </div>
+                          <div className="col-3">
+                            <label className="form-label mb-1 small">
+                              Expense Date
+                            </label>
+                            <input
+                              type="date"
+                              className="form-control form-control-sm"
+                              value={expenseDate}
+                              onChange={(e) => setExpenseDate(e.target.value)}
+                              max={new Date().toISOString().split("T")[0]}
+                              required
+                              disabled={submitting}
+                              style={{ fontSize: "14px" }}
+                            />
+                          </div>
+                          <div className="col-2">
+                            <label className="form-label mb-1 small">
+                              &nbsp;
+                            </label>
+                            <div className="d-flex gap-1">
+                              <button
+                                className="btn btn-warning btn-sm flex-fill"
+                                type="submit"
+                                disabled={
+                                  submitting ||
+                                  !expenseCode ||
+                                  !amount ||
+                                  !expenseDate
+                                }
+                                style={{ fontSize: "12px", height: "31px" }}
+                              >
+                                {submitting ? (
+                                  <Loader2 size={12} className="animate-spin" />
+                                ) : (
+                                  <Check size={12} />
+                                )}
+                              </button>
+                              <button
+                                className="btn btn-outline-secondary btn-sm"
+                                type="button"
+                                onClick={resetForm}
+                                disabled={submitting}
+                                style={{ fontSize: "12px", height: "31px" }}
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                ) : (
+                  // Compact Display Mode
+                  <div
+                    className={`card border-0 bg-light position-relative ${
+                      deletingLineId === line.lineNo ? "opacity-50" : ""
+                    }`}
+                  >
+                    {deletingLineId === line.lineNo && (
+                      <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-75 rounded">
+                        <Loader2
+                          size={16}
+                          className="text-danger animate-spin"
+                        />
+                      </div>
+                    )}
+                    <div className="card-body p-1">
+                      <div className="d-flex align-items-center justify-content-between">
+                        <div className="flex-grow-1 me-2">
+                          <div className="fw-medium text-primary small">
+                            {getExpenseCodeLabel(line.expenseCode)}
+                            {line.expenseDate && (
+                              <span
+                                className="text-muted ms-2"
+                                style={{ fontSize: "11px" }}
+                              >
+                                | Expense Date: {formatDate(line.expenseDate)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-end me-2">
+                          <div className="fw-bold small">
+                            {Number(line.amount).toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
+                          </div>
+                        </div>
+                        {isEditable && (
+                          <div className="d-flex gap-1">
+                            <button
+                              className="btn btn-sm btn-light text-primary border-0 p-1"
+                              onClick={() => startEdit(line)}
+                              title="Edit"
+                              disabled={
+                                deletingLineId === line.lineNo || submitting
+                              }
+                              style={{ width: "24px", height: "24px" }}
+                            >
+                              <Pencil size={12} />
+                            </button>
+                            <button
+                              className="btn btn-sm btn-light text-danger border-0 p-1"
+                              onClick={() => handleDelete(line)}
+                              title="Delete"
+                              disabled={
+                                deletingLineId === line.lineNo || submitting
+                              }
+                              style={{ width: "24px", height: "24px" }}
+                            >
+                              {deletingLineId === line.lineNo ? (
+                                <Loader2 size={12} className="animate-spin" />
+                              ) : (
+                                <Trash size={12} />
+                              )}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

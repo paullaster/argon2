@@ -68,7 +68,7 @@ export default function ExpenseHeaderForm({
         });
 
         console.log("💵 pettyCashTypes raw response:", res);
-        
+
         if (res?.value && Array.isArray(res.value)) {
           setPettyCashTypes(res.value);
           console.log("✅ Successfully loaded petty cash types:", res.value);
@@ -87,7 +87,6 @@ export default function ExpenseHeaderForm({
     fetchPettyCashTypes();
   }, []);
 
-  // Fetch dimensions from setup context
   useEffect(() => {
     const fetchSetupsWithRetry = async () => {
       try {
@@ -119,13 +118,11 @@ export default function ExpenseHeaderForm({
     fetchSetupsWithRetry();
   }, [fetchSetups, session?.user?.profile?.no, retryCount]);
 
-  // Reset retry count when dependencies change
   useEffect(() => {
     setRetryCount(0);
     setSetupsReady(false);
   }, [session?.user?.profile?.no]);
 
-  // Fetch travel requests
   useEffect(() => {
     const fetchReleasedTravelRequests = async () => {
       if (!profileNo) return;
@@ -158,7 +155,10 @@ export default function ExpenseHeaderForm({
           console.log("📭 No travel requests found");
         }
       } catch (error: any) {
-        console.error("❌ Failed to fetch released travel requests:", error.message);
+        console.error(
+          "❌ Failed to fetch released travel requests:",
+          error.message
+        );
         setTravelRequests([]);
       } finally {
         setLoadingTravel(false);
@@ -205,7 +205,10 @@ export default function ExpenseHeaderForm({
   ): Option | null => {
     const options = dimensionGroups[dimensionCode] || [];
     const found = options.find((opt) => opt.value === value) || null;
-    console.log(`🔍 Finding dimension option: ${dimensionCode}=${value}`, found);
+    console.log(
+      `🔍 Finding dimension option: ${dimensionCode}=${value}`,
+      found
+    );
     return found;
   };
 
@@ -246,7 +249,6 @@ export default function ExpenseHeaderForm({
         );
         setProject(foundProject);
       }
-
     } else if (!existingClaim && profile && dimensions.length > 0) {
       console.log("👤 Prefilling from profile defaults:", profile);
 
@@ -312,10 +314,10 @@ export default function ExpenseHeaderForm({
     setSetupsReady(false);
     setPettyCashTypes([]);
     setLoadingPettyCash(true);
-    
+
     // Refresh both data sources
     fetchSetups(["dimensions"]);
-    
+
     // Re-fetch petty cash types
     const refetchPettyCash = async () => {
       try {
@@ -335,7 +337,7 @@ export default function ExpenseHeaderForm({
         setLoadingPettyCash(false);
       }
     };
-    
+
     refetchPettyCash();
   };
 
@@ -370,12 +372,17 @@ export default function ExpenseHeaderForm({
             {!dimensions.length && "Loading dimensions... "}
           </small>
         </div>
-        
+
         {/* Status indicators */}
         <div className="mt-2 p-2 bg-light rounded small text-muted">
           <div>Session: {session?.user?.profile?.no ? "✓" : "⏳"}</div>
-          <div>Expense Types: {pettyCashTypes.length} {loadingPettyCash ? "⏳" : "✓"}</div>
-          <div>Dimensions: {dimensions.length} {!setupsReady ? "⏳" : "✓"}</div>
+          <div>
+            Expense Types: {pettyCashTypes.length}{" "}
+            {loadingPettyCash ? "⏳" : "✓"}
+          </div>
+          <div>
+            Dimensions: {dimensions.length} {!setupsReady ? "⏳" : "✓"}
+          </div>
         </div>
 
         {retryCount > 0 && (
@@ -525,24 +532,6 @@ export default function ExpenseHeaderForm({
       </div>
 
       <div className="row">
-        {/* Project */}
-        <div className="col-sm-6">
-          <label className="form-label">Project</label>
-          <Select
-            options={dimensionGroups["PROJECT"] || []}
-            value={project}
-            onChange={(selected) => {
-              console.log("📋 Project changed:", selected);
-              setProject(selected);
-            }}
-            placeholder="Select Project"
-            isSearchable
-            isDisabled={!isEditable}
-            styles={compactSelectStyles}
-            noOptionsMessage={() => "No projects available"}
-          />
-        </div>
-
         {/* Cost Center */}
         <div className="col-sm-6">
           <label className="form-label">Cost Center</label>
@@ -558,6 +547,23 @@ export default function ExpenseHeaderForm({
             isDisabled={!isEditable}
             styles={compactSelectStyles}
             noOptionsMessage={() => "No cost centers available"}
+          />
+        </div>
+        {/* Project */}
+        <div className="col-sm-6">
+          <label className="form-label">Project</label>
+          <Select
+            options={dimensionGroups["PROJECT"] || []}
+            value={project}
+            onChange={(selected) => {
+              console.log("📋 Project changed:", selected);
+              setProject(selected);
+            }}
+            placeholder="Select Project"
+            isSearchable
+            isDisabled={!isEditable}
+            styles={compactSelectStyles}
+            noOptionsMessage={() => "No projects available"}
           />
         </div>
       </div>

@@ -19,4 +19,5 @@ export interface AdvanceClaim {
   employeeName: string;
   applicationDate?: string;
   paymentMethod?: string;
+  posted: boolean;
 }

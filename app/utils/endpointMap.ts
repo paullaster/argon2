@@ -92,6 +92,7 @@ export const endpointMap = {
   cashClaimApprovals: "/ODataV4/CashManagement_SendPettyCashApprovalRequest",
   cancelCashClaimApprovals:
     "/ODataV4/CashManagement_CancelPettyCashApprovalRequest",
+  pettyCashTypes: "/api/KineticTechnology/CashMgt/v2.0/imprestTypeApi",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

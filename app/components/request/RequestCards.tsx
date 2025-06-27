@@ -1,7 +1,13 @@
 "use client";
 
 import { Wallet, Eye, PlusCircle, ChevronDown } from "lucide-react";
-import { useCallback, useEffect, useState, startTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  startTransition,
+  useRef,
+} from "react";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import "../dashboard/cards/Cards.css";
@@ -55,6 +61,11 @@ export default function RequestCards() {
   const [requestType, setRequestType] = useState<RequestType>(null);
   const [showAdvanceCounts, setShowAdvanceCounts] = useState(false);
   const [showClaimCounts, setShowClaimCounts] = useState(false);
+
+  // Refs for dropdown management
+  const viewDropdownRef = useRef<HTMLDivElement>(null);
+  const newDropdownRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const { data: session } = useSession();
   const { actions: loaderActions } = usePageLoader();
@@ -115,8 +126,43 @@ export default function RequestCards() {
   } = actions;
   const { isCollapsed } = useSidebarContext();
 
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+
+      // Close view dropdown if clicking outside
+      if (
+        viewDropdownRef.current &&
+        !viewDropdownRef.current.contains(target)
+      ) {
+        setShowViewDropdown(false);
+      }
+
+      // Close new dropdown if clicking outside
+      if (newDropdownRef.current && !newDropdownRef.current.contains(target)) {
+        setShowNewDropdown(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  // Close dropdowns when component unmounts or state changes
+  useEffect(() => {
+    return () => {
+      setShowViewDropdown(false);
+      setShowNewDropdown(false);
+    };
+  }, []);
+
   const handleNavigate = (e: React.MouseEvent, href: string) => {
     e.stopPropagation();
+    setShowViewDropdown(false);
+    setShowNewDropdown(false);
     dispatchLoader({
       type: "PATCH_LOADING_STATE",
       payload: {
@@ -143,6 +189,8 @@ export default function RequestCards() {
   const handleOpenModal = (type: RequestType) => {
     setRequestType(type);
     setShowModal(true);
+    setShowViewDropdown(false);
+    setShowNewDropdown(false);
   };
 
   const handleSetAdvanceType = async (event: React.MouseEvent) => {
@@ -151,10 +199,13 @@ export default function RequestCards() {
     const dataTypeParts = dataTypeMeta?.split(":") || [];
     const dataType = dataTypeParts[0] as AdvanceTypeKey;
     const query = dataTypeParts[1];
+
+    setShowNewDropdown(false);
+    setShowViewDropdown(false);
+
     switch (dataType) {
       case "Salary": {
         setAdvanceType(dataType);
-        setShowNewDropdown(false);
         handleOpenModal("Advance");
         break;
       }
@@ -162,7 +213,6 @@ export default function RequestCards() {
         DEFAULT_FORM_DATA["imprestType"] = query;
         await triggerImprestModal(DEFAULT_FORM_DATA as unknown as FormData);
         setAdvanceType(dataType);
-        setShowNewDropdown(false);
         handleOpenModal("Advance");
         break;
       }
@@ -211,6 +261,37 @@ export default function RequestCards() {
     })()
   );
 
+  const handleCardClick = (cardIndex: number) => {
+    // Close any open dropdowns first
+    setShowViewDropdown(false);
+    setShowNewDropdown(false);
+
+    // Toggle card selection
+    const newIndex = activeIndex === cardIndex ? null : cardIndex;
+    setActiveIndex(newIndex);
+
+    if (cardIndex === 0) {
+      setShowAdvanceCounts(newIndex === 0);
+    } else if (cardIndex === 2) {
+      setShowClaimCounts(newIndex === 2);
+    }
+  };
+
+  const handleDropdownToggle = (
+    e: React.MouseEvent,
+    dropdownType: "view" | "new"
+  ) => {
+    e.stopPropagation();
+
+    if (dropdownType === "view") {
+      setShowViewDropdown(!showViewDropdown);
+      setShowNewDropdown(false);
+    } else {
+      setShowNewDropdown(!showNewDropdown);
+      setShowViewDropdown(false);
+    }
+  };
+
   const fetchAdvances = useCallback(async () => {
     if (!session?.user?.profile?.no) return;
     setIsLoading(true);
@@ -219,19 +300,12 @@ export default function RequestCards() {
         `/api/bc/advances/salary/requests?employeeNo=${session.user.profile.no}`
       );
       const json = await res.json();
-
-      console.log("📦 Raw Response JSON:", json);
-
       const data = json?.data?.value || [];
-
-      console.log("📊 Extracted Advances Data:", data);
 
       const pending = data.filter(
         (a: any) => a.status === "Pending Approval"
       ).length;
       const released = data.filter((a: any) => a.status === "Released").length;
-
-      console.log("🔢 Counts — Pending:", pending, "Released:", released);
 
       setMetrics({ pending, released });
     } catch (err) {
@@ -316,28 +390,18 @@ export default function RequestCards() {
         {/* Advances Card */}
         <div className="col">
           <div
+            ref={cardRef}
             className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
               activeIndex === 0 ? "active" : ""
             }`}
-            onClick={(e) => {
-              const target = e.target as HTMLElement;
-              if (
-                !target.closest("a") &&
-                !target.closest("button") &&
-                !target.closest(".dropdown-menu")
-              ) {
-                const newIndex = activeIndex === 0 ? null : 0;
-                setActiveIndex(newIndex);
-                setShowAdvanceCounts(newIndex === 0);
-              }
-            }}
+            onClick={() => handleCardClick(0)}
             style={{ cursor: "pointer" }}
           >
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
               <div className="mb-2">
                 <Wallet className="text-primary card-icon" size={28} />
                 <h6 className="mt-2 fw-semibold small text-uppercase">
-                  Advances
+                  Advance
                 </h6>
               </div>
               <div className="row g-2 mb-2 w-100">
@@ -393,55 +457,11 @@ export default function RequestCards() {
             </div>
 
             <div className="card-footer border-0 bg-transparent d-flex justify-content-center gap-3 pb-3 pt-0 position-relative">
-              <div className="dropdown position-relative">
-                <button
-                  className="btn btn-sm btn-outline-info d-flex align-items-center gap-1 dropdown-toggle"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowViewDropdown(!showViewDropdown);
-                    setShowNewDropdown(false);
-                  }}
-                >
-                  <Eye size={16} /> View <ChevronDown size={14} />
-                </button>
-                {showViewDropdown && (
-                  <div
-                    className="dropdown-menu show shadow-sm"
-                    style={{
-                      top: "100%",
-                      left: 0,
-                      zIndex: 1000,
-                    }}
-                  >
-                    {advanceTypes.map((type, index) => {
-                      return (
-                        <button
-                          key={`view-${type.key}-${index}`}
-                          className="dropdown-item"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowViewDropdown(false);
-                            handleNavigate(
-                              e,
-                              `/dashboard/make-request/${type.route}?query=${type.query}`
-                            );
-                          }}
-                        >
-                          {type.title}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-              <div className="dropdown position-relative">
+              <div className="dropup position-relative" ref={newDropdownRef}>
                 <button
                   className="btn btn-sm btn-outline-success d-flex align-items-center gap-1 dropdown-toggle"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowNewDropdown(!showNewDropdown);
-                    setShowViewDropdown(false);
-                  }}
+                  onClick={(e) => handleDropdownToggle(e, "new")}
+                  type="button"
                 >
                   <PlusCircle size={16} /> New <ChevronDown size={14} />
                 </button>
@@ -449,9 +469,13 @@ export default function RequestCards() {
                   <div
                     className="dropdown-menu show shadow-sm"
                     style={{
-                      top: "100%",
+                      bottom: "100%",
                       left: 0,
-                      zIndex: 1000,
+                      top: "auto",
+                      zIndex: 9999,
+                      position: "absolute",
+                      minWidth: "150px",
+                      marginBottom: "4px",
                     }}
                   >
                     {advanceTypes.map((advance: AdvanceType, index) => {
@@ -462,8 +486,50 @@ export default function RequestCards() {
                           datatype={`${advance.key}:${advance.query}`}
                           onClick={handleSetAdvanceType}
                           disabled={advance.disabled}
+                          type="button"
                         >
                           {advance.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+              <div className="dropup position-relative" ref={viewDropdownRef}>
+                <button
+                  className="btn btn-sm btn-outline-info d-flex align-items-center gap-1 dropdown-toggle"
+                  onClick={(e) => handleDropdownToggle(e, "view")}
+                  type="button"
+                >
+                  <Eye size={16} /> View <ChevronDown size={14} />
+                </button>
+                {showViewDropdown && (
+                  <div
+                    className="dropdown-menu show shadow-sm"
+                    style={{
+                      bottom: "100%",
+                      left: 0,
+                      top: "auto",
+                      zIndex: 9999,
+                      position: "absolute",
+                      minWidth: "150px",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    {advanceTypes.map((type, index) => {
+                      return (
+                        <button
+                          key={`view-${type.key}-${index}`}
+                          className="dropdown-item"
+                          onClick={(e) => {
+                            handleNavigate(
+                              e,
+                              `/dashboard/make-request/${type.route}?query=${type.query}`
+                            );
+                          }}
+                          type="button"
+                        >
+                          {type.title}
                         </button>
                       );
                     })}
@@ -474,22 +540,14 @@ export default function RequestCards() {
           </div>
         </div>
 
-        {/* Travel Requests Card */}
-        <div className="col">
+        {/* Travel Requests Card - Commented Out */}
+
+        {/* <div className="col">
           <div
             className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
               activeIndex === 1 ? "active" : ""
             }`}
-            onClick={(e) => {
-              const target = e.target as HTMLElement;
-              if (
-                !target.closest("a") &&
-                !target.closest("button") &&
-                !target.closest(".dropdown-menu")
-              ) {
-                setActiveIndex(activeIndex === 1 ? null : 1);
-              }
-            }}
+            onClick={() => handleCardClick(1)}
             style={{ cursor: "pointer" }}
           >
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
@@ -504,12 +562,13 @@ export default function RequestCards() {
                 onClick={(e) =>
                   handleNavigate(e, "/dashboard/make-request/travel")
                 }
+                type="button"
               >
                 <Eye size={16} /> View
               </button>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Expense Claims Card */}
         <div className="col">
@@ -517,18 +576,7 @@ export default function RequestCards() {
             className={`card request-hover-card h-100 text-center d-flex flex-column p-2 position-relative ${
               activeIndex === 2 ? "active" : ""
             }`}
-            onClick={(e) => {
-              const target = e.target as HTMLElement;
-              if (
-                !target.closest("a") &&
-                !target.closest("button") &&
-                !target.closest(".dropdown-menu")
-              ) {
-                const newIndex = activeIndex === 2 ? null : 2;
-                setActiveIndex(newIndex);
-                setShowClaimCounts(newIndex === 2);
-              }
-            }}
+            onClick={() => handleCardClick(2)}
             style={{ cursor: "pointer" }}
           >
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
@@ -592,27 +640,31 @@ export default function RequestCards() {
 
             <div className="card-footer border-0 bg-transparent d-flex justify-content-center gap-3 pb-3 pt-0">
               <button
-                className="btn btn-sm btn-outline-info d-flex align-items-center gap-1"
-                onClick={(e) =>
-                  handleNavigate(e, "/dashboard/make-request/advanceClaims")
-                }
-              >
-                <Eye size={16} /> View
-              </button>
-              <button
                 className="btn btn-sm btn-outline-success d-flex align-items-center gap-1"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleOpenModal("ExpenseClaim");
                 }}
+                type="button"
               >
                 <PlusCircle size={16} /> New
+              </button>
+              <button
+                className="btn btn-sm btn-outline-info d-flex align-items-center gap-1"
+                onClick={(e) =>
+                  handleNavigate(e, "/dashboard/make-request/advanceClaims")
+                }
+                type="button"
+              >
+                <Eye size={16} /> View
               </button>
             </div>
           </div>
         </div>
 
-        <div className="col">
+        {/* Requisitions Card - Commented Out */}
+
+        {/* <div className="col">
           <div className="card request-hover-card h-100 text-center d-flex flex-column p-2 bg-light-secondary">
             <div className="card-body d-flex flex-column justify-content-center align-items-center py-3">
               <Wallet className="text-primary card-icon" size={28} />
@@ -624,6 +676,7 @@ export default function RequestCards() {
               <button
                 className="btn btn-sm btn-outline-info d-flex align-items-center gap-1"
                 onClick={() => handleOpenModal("Requisition")}
+                type="button"
               >
                 <PlusCircle size={16} /> New
               </button>
@@ -632,12 +685,13 @@ export default function RequestCards() {
                 onClick={(e) =>
                   handleNavigate(e, "/dashboard/make-request/requisitions")
                 }
+                type="button"
               >
                 <Eye size={16} /> View
               </button>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
 
       <CustomModal

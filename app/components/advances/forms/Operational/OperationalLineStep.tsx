@@ -242,8 +242,8 @@ export default function OperationalLineStep({
               </tbody>
             </table>
 
-              {expenses.filter(expense => expense.isCashBack).map((exp, idx) => (
-                  <div className="mt-3">
+              {expenses.filter(expense => expense.isCashBack).map((exp) => (
+                  <div key={exp.lineNo} className="mt-3">
                       <h5 className="mb-3">{exp.cashBackAmount < 0 ? "Expense Claim" : "Cashback Requests"}</h5>
                       {expenses
                           .filter(line => line.isCashBack)

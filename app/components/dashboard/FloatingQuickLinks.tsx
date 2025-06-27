@@ -43,69 +43,87 @@ const FloatingQuickLinks: React.FC = () => {
     profile?.type?.toLowerCase?.() || ""
   );
 
-  // Fetch approval count
   useEffect(() => {
     const fetchApprovalCount = async () => {
-      if (!profile?.no || isExternalUser) return;
+      // Don't fetch if no profile reference number
+      if (!profile?.no) return;
+
       try {
         const res = await getResource("approvalEntries", {
           params: { filters: { status: "Open", approverID: profile.no } },
         });
+        console.log("FloatingQuickLinks approval response:", res);
+        console.log("FloatingQuickLinks profile no:", profile.no);
+        console.log("FloatingQuickLinks is external user:", isExternalUser);
+
         if (res.error) throw new Error(res.error.message);
         setApprovalCount(res.value.length);
       } catch (error: any) {
         console.error("Failed to fetch approval count:", error);
+        // Set count to 0 on error so badge doesn't show incorrect data
+        setApprovalCount(0);
       }
     };
 
     fetchApprovalCount();
   }, [profile?.no, isExternalUser]);
 
-  const quickLinks: QuickLink[] = [
-    {
-      id: "salary-advance",
-      label: "Salary Advances",
-      icon: <Wallet size={14} />,
-      href: "/dashboard/make-request/advances",
-      color: "success",
-    },
-    {
-      id: "admin-travel",
-      label: "Admin & Travel",
-      icon: <Plane size={14} />,
-      href: "/dashboard/make-request/travel",
-      color: "warning",
-    },
-    {
-      id: "operational-advance",
-      label: "Operational Advances",
-      icon: <CreditCard size={14} />,
-      href: "/dashboard/make-request/otherAdvances?query=OPERATIONAL ADVANCE",
-      color: "info",
-    },
-    {
-      id: "travel-advance",
-      label: "Travel Advances",
-      icon: <DollarSign size={14} />,
-      href: "/dashboard/make-request/otherAdvances?query=TRAVEL",
-      color: "primary",
-    },
-    {
-      id: "requisitions",
-      label: "Requisitions",
-      icon: <FileText size={14} />,
-      href: "/dashboard/make-request/requisitions",
-      color: "danger",
-    },
-    {
-      id: "approvals",
-      label: "Approvals",
-      icon: <ClipboardCheck size={14} />,
-      href: "/dashboard/approvals",
-      badge: approvalCount,
-      color: "dark",
-    },
-  ];
+  const quickLinks: QuickLink[] = isExternalUser
+    ? [
+        {
+          id: "approvals",
+          label: "Approvals",
+          icon: <ClipboardCheck size={14} />,
+          href: "/dashboard/approvals",
+          badge: approvalCount,
+          color: "dark",
+        },
+      ]
+    : [
+        {
+          id: "salary-advance",
+          label: "Salary Advances",
+          icon: <Wallet size={14} />,
+          href: "/dashboard/make-request/advances",
+          color: "success",
+        },
+        {
+          id: "admin-travel",
+          label: "Admin & Travel",
+          icon: <Plane size={14} />,
+          href: "/dashboard/make-request/travel",
+          color: "warning",
+        },
+        {
+          id: "operational-advance",
+          label: "Operational Advances",
+          icon: <CreditCard size={14} />,
+          href: "/dashboard/make-request/otherAdvances?query=OPERATIONAL ADVANCE",
+          color: "info",
+        },
+        {
+          id: "travel-advance",
+          label: "Travel Advances",
+          icon: <DollarSign size={14} />,
+          href: "/dashboard/make-request/otherAdvances?query=TRAVEL",
+          color: "primary",
+        },
+        {
+          id: "requisitions",
+          label: "Requisitions",
+          icon: <FileText size={14} />,
+          href: "/dashboard/make-request/requisitions",
+          color: "danger",
+        },
+        {
+          id: "approvals",
+          label: "Approvals",
+          icon: <ClipboardCheck size={14} />,
+          href: "/dashboard/approvals",
+          badge: approvalCount,
+          color: "dark",
+        },
+      ];
 
   useEffect(() => {
     const handleScroll = () => {

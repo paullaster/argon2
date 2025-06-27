@@ -71,7 +71,7 @@ export default function PersonalInfoCard() {
             {profile?.countryCode && profile.countryCode !== "N/A" && (
               <li className="mt-2">
                 <Globe className="me-2 text-secondary" size={20} />
-                <b>Country</b> : {profile.countryCode}
+                <b>Country</b> : {profile.display}
               </li>
             )}
           </ul>

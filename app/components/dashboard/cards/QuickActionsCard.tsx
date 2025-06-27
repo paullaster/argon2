@@ -3,7 +3,6 @@
 import React, { useEffect, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
 import { usePageLoader } from "../../../context/PageLoaderContext";
-import { useSidebarContext } from "../../../context/SidebarContext";
 import { useSession } from "next-auth/react";
 import { getResource } from "../../../lib/api/http";
 import { useThemeContext } from "@/app/context/ThemeContext";
@@ -13,7 +12,6 @@ export default function QuickActionsCard() {
   const router = useRouter();
   const { actions } = usePageLoader();
   const { dispatcher } = actions;
-  const { isCollapsed } = useSidebarContext();
   const { data: session } = useSession();
   const { theme } = useThemeContext();
 

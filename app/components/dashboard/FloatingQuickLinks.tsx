@@ -6,7 +6,6 @@ import {
   Plus,
   X,
   DollarSign,
-  Plane,
   ClipboardCheck,
   Wallet,
   CreditCard,
@@ -88,13 +87,6 @@ const FloatingQuickLinks: React.FC = () => {
           color: "success",
         },
         {
-          id: "admin-travel",
-          label: "Admin & Travel",
-          icon: <Plane size={14} />,
-          href: "/dashboard/make-request/travel",
-          color: "warning",
-        },
-        {
           id: "operational-advance",
           label: "Operational Advances",
           icon: <CreditCard size={14} />,
@@ -110,9 +102,9 @@ const FloatingQuickLinks: React.FC = () => {
         },
         {
           id: "requisitions",
-          label: "Requisitions",
+          label: "Expense Claims",
           icon: <FileText size={14} />,
-          href: "/dashboard/make-request/requisitions",
+          href: "/dashboard/make-request/advanceClaims",
           color: "danger",
         },
         {

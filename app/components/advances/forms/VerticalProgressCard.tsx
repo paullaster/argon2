@@ -36,8 +36,8 @@ export default function VerticalProgressCard({
 
   useEffect(() => {
     setApplicationDate(
-      advance?.createAt
-        ? dayjs(advance.createAt).format("D MMM YYYY, hh:mm A")
+      advance?.createdAt
+        ? dayjs(advance.createdAt).format("D MMM YYYY, hh:mm A")
         : dayjs().format("D MMM YYYY, hh:mm A")
     );
   }, [advance]);

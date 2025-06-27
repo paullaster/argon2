@@ -1011,7 +1011,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
 
                 {expenses.filter(line => line.isCashBack).length > 0 ? (
                     <>
-                      <h5 className="mb-3">{claimOverspent ? 'Expense Claim' : 'Cashback requests'}</h5>
+                      <h5 className="mb-3">{claimOverspent === 'Yes' ? "Expense Claim" : "Cashback Requests"}</h5>
                       {expenses
                           .filter(line => line.isCashBack)
                           .map((exp, idx) => (

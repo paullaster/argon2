@@ -30,7 +30,7 @@ export default function ApprovalsClient() {
 
       const res = await getResource("approvalEntries", {
         params: {
-          $filter: `approverID eq '${employee?.user?.profile?.no}' and status ne 'Canceled'`,
+          $filter: `approverID eq '${employee?.user?.profile?.no}' and status ne 'Canceled' and status ne 'Created'`,
         },
       });
 

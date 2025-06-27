@@ -15,7 +15,6 @@ export default function SidebarMenu() {
   const { dispatcher } = actions;
 
   const profile = session?.user?.profile;
-  const isEmployee = profile?.type === "Employee";
   const normalizedType = normalizeDocType(profile?.type);
   const isExternalUser = ["visitor", "non resident"].includes(normalizedType);
 

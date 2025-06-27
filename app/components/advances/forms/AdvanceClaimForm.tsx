@@ -39,6 +39,7 @@ export default function AdvanceClaimForm({
   const [linesLoading, setLinesLoading] = useState(false);
   const [attachmentsLoading, setAttachmentsLoading] = useState(false);
   const [initialDataLoading, setInitialDataLoading] = useState(false);
+  const [attachmentsLoaded, setAttachmentsLoaded] = useState(false); // Track if attachments have been loaded
   const [claimHeader, setClaimHeader] = useState<AdvanceClaim | null>(
     existingClaim || null
   );
@@ -120,6 +121,41 @@ export default function AdvanceClaimForm({
     }
   };
 
+  // Optimized attachment fetching - only get metadata first
+  const fetchAttachmentMetadata = async (claimNo: string) => {
+    if (!claimNo) return { count: 0, files: [] };
+
+    try {
+      // First, get just the count and basic metadata (without base64 data)
+      const res = await getResource("cashManagementAttachment", {
+        params: {
+          filters: { no: claimNo },
+          $select:
+            "id,fileName,createdAt,attachmentMimeType,tableID,no,documentType,lineNo", // Exclude attachment field
+        },
+      });
+
+      if (!res?.error) {
+        const files = (res.value || []).map((f: any) => ({
+          ...f,
+          id: f.id,
+          name: f.fileName,
+          uploadedAt: f.createdAt || new Date().toISOString(),
+          type: f.attachmentMimeType || "application/octet-stream",
+          base64: null, // Don't load base64 initially
+          metadataOnly: true, // Flag to indicate this is metadata only
+        }));
+
+        return { count: files.length, files };
+      }
+    } catch (error) {
+      console.error("Failed to fetch attachment metadata:", error);
+    }
+
+    return { count: 0, files: [] };
+  };
+
+  // Full attachment fetching (with base64) - called lazily
   const fetchAttachments = async (claimNo: string) => {
     if (!claimNo) return;
 
@@ -138,14 +174,24 @@ export default function AdvanceClaimForm({
             uploadedAt: f.createdAt || new Date().toISOString(),
             type: f.attachmentMimeType || "application/octet-stream",
             base64: f.attachment,
+            metadataOnly: false,
           }))
         );
         setAttachmentCount(res.value?.length || 0);
+        setAttachmentsLoaded(true);
       }
-    } catch {
-      console.error("Failed to fetch attachments");
+    } catch (error) {
+      console.error("Failed to fetch attachments:", error);
     } finally {
       setAttachmentsLoading(false);
+    }
+  };
+
+  // Lazy load attachments when the accordion is first opened
+  const handleAttachmentsAccordionOpen = () => {
+    const claimNo = claimHeader?.no || existingClaim?.no;
+    if (claimNo && !attachmentsLoaded && !attachmentsLoading) {
+      fetchAttachments(claimNo);
     }
   };
 
@@ -315,7 +361,18 @@ export default function AdvanceClaimForm({
       }
 
       setClaimLines(linesRes?.value || []);
-      await fetchAttachments(claimNo);
+
+      // Only fetch full attachments if they were already loaded
+      if (attachmentsLoaded) {
+        await fetchAttachments(claimNo);
+      } else {
+        // Just update the metadata/count
+        const { count, files } = await fetchAttachmentMetadata(claimNo);
+        setAttachmentCount(count);
+        if (files.length > 0) {
+          setUploadedFiles(files);
+        }
+      }
     } catch (err: any) {
       Swal.fire("Error", err.message, "error");
     } finally {
@@ -323,6 +380,7 @@ export default function AdvanceClaimForm({
     }
   };
 
+  // Optimized initial data loading
   useEffect(() => {
     const loadInitialData = async () => {
       if (!existingClaim?.no) return;
@@ -330,15 +388,15 @@ export default function AdvanceClaimForm({
       try {
         setInitialDataLoading(true);
         setLinesLoading(true);
-        setAttachmentsLoading(true);
 
-        const [linesRes] = await Promise.all([
+        // Load claim lines and attachment metadata in parallel (but not full attachments)
+        const [linesRes, attachmentMetadata] = await Promise.all([
           getResource("advanceClaimsLines", {
             params: {
               $filter: `documentNo eq '${existingClaim.no}'`,
             },
           }),
-          fetchAttachments(existingClaim.no),
+          fetchAttachmentMetadata(existingClaim.no), // Only metadata, not full attachments
         ]);
 
         if (linesRes.error) {
@@ -346,6 +404,12 @@ export default function AdvanceClaimForm({
         }
 
         setClaimLines(linesRes.value || []);
+
+        // Set attachment count and basic info without loading full data
+        setAttachmentCount(attachmentMetadata.count);
+        if (attachmentMetadata.files.length > 0) {
+          setUploadedFiles(attachmentMetadata.files);
+        }
       } catch (err: any) {
         Swal.fire("Error", err.message, "error");
       } finally {
@@ -452,6 +516,7 @@ export default function AdvanceClaimForm({
   const isEditable = !currentStatus || currentStatus === "open";
   const isEditingExistingClaim =
     existingClaim && existingClaim.status?.toLowerCase() === "open";
+
   if (initialDataLoading && existingClaim) {
     return (
       <div
@@ -477,7 +542,9 @@ export default function AdvanceClaimForm({
                   <div style={{ marginTop: "-3rem" }}>
                     <ClaimAttachmentsAccordion
                       claimNo={claimHeader?.no || existingClaim?.no || ""}
-                      status={claimHeader?.status || ""}
+                      status={
+                        claimHeader?.status || existingClaim?.status || ""
+                      }
                       canEdit={isEditable}
                       uploadedFiles={uploadedFiles}
                       setUploadedFiles={setUploadedFiles}
@@ -485,6 +552,7 @@ export default function AdvanceClaimForm({
                         setAttachmentCount(count)
                       }
                       loading={attachmentsLoading}
+                      onAccordionOpen={handleAttachmentsAccordionOpen} // Add this prop
                     />
                     <>
                       <ExpenseHeaderAccordion

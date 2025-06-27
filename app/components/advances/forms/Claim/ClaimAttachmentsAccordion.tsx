@@ -1,7 +1,13 @@
 "use client";
 
 import { Accordion } from "react-bootstrap";
-import { Loader2, Paperclip, CheckCircle, AlertTriangle } from "lucide-react";
+import {
+  Loader2,
+  Paperclip,
+  CheckCircle,
+  AlertTriangle,
+  Hash,
+} from "lucide-react";
 import ClaimAttachmentsUpload from "./ClaimAttachmentsUpload";
 
 interface Props {
@@ -12,6 +18,28 @@ interface Props {
   setUploadedFiles: React.Dispatch<React.SetStateAction<any[]>>;
   onAttachmentCountChange?: (count: number) => void;
   loading?: boolean;
+}
+
+// Helper function for status badge styling
+function getStatusBadgeClass(status?: string): string {
+  if (!status) return "bg-secondary";
+
+  const statusLower = status.toLowerCase();
+
+  switch (statusLower) {
+    case "open":
+      return "bg-primary";
+    case "pending approval":
+      return "bg-warning text-dark";
+    case "approved":
+      return "bg-success";
+    case "rejected":
+      return "bg-danger";
+    case "paid":
+      return "bg-info";
+    default:
+      return "bg-secondary";
+  }
 }
 
 export default function ClaimAttachmentsAccordion({
@@ -152,6 +180,17 @@ export default function ClaimAttachmentsAccordion({
           box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
         }
 
+        .claim-number-badge {
+          background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+          color: white;
+          font-size: 0.75rem;
+          font-weight: 600;
+          padding: 0.25rem 0.5rem;
+          border-radius: 12px;
+          margin-left: 0.5rem;
+          box-shadow: 0 2px 4px rgba(108, 117, 125, 0.3);
+        }
+
         .loading-shimmer {
           background: linear-gradient(
             90deg,
@@ -219,13 +258,34 @@ export default function ClaimAttachmentsAccordion({
 
               <div className="d-flex align-items-center flex-grow-1">
                 <span className="me-2">Expense Receipts</span>
-                <span className="status-badge mandatory">mandatory *</span>
+
+                {/* Only show mandatory badge if no claim number */}
+                {!claimNo && (
+                  <span className="status-badge mandatory">mandatory *</span>
+                )}
 
                 {hasAttachments && (
                   <span className="attachment-count">
                     {uploadedFiles.length} file
                     {uploadedFiles.length !== 1 ? "s" : ""}
                   </span>
+                )}
+
+                {/* Claim Number and Status in Header - Simple display */}
+                {claimNo && (
+                  <div className="ms-auto d-flex align-items-center">
+                    <span className="claim-number-badge">
+                      <Hash size={10} className="me-1" />
+                      {claimNo}
+                    </span>
+                    {status && (
+                      <span
+                        className={`badge ms-2 ${getStatusBadgeClass(status)}`}
+                      >
+                        {status}
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             </div>

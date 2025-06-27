@@ -1,6 +1,7 @@
 import { Advance, AdvanceTypeKey } from "../../types/advance";
 import { formatDateToLcateDateString } from "../../utils/dateFormats";
 import { findObjectFromArray, formatCurrency } from "../../utils/helpers";
+import {ApprovalEntry} from "@/app/types/approvalEntry";
 
 interface ColumnOptions {
   currentTab?: string;
@@ -153,15 +154,17 @@ export const GetColumnByType = (
   const otherColumns = [
     {
       name: "Advance No",
-      sortable: true,
+      selector: (row: Advance) => row.no,
       cell: (row: Advance) => (
-        <span
-          className="text-blue text-decoration-underline cursor-pointer"
-          onClick={() => cb(row)}
-        >
+          <span
+              className="text-blue text-decoration-underline cursor-pointer"
+              onClick={() => cb(row)}
+          >
           {row.no}
         </span>
       ),
+      sortable: true,
+      style: { minWidth: "150px" },
     },
     {
       name: "Type",

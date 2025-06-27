@@ -1,10 +1,11 @@
 "use client";
 
-import { Trash2, Plus, ArrowUp } from "lucide-react";
+import {Trash2, Plus, ArrowUp, DollarSign} from "lucide-react";
 import { ExpenseItem } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
+import React from "react";
 
 interface OperationalLineStepProps {
   expenses: ExpenseItem[];
@@ -240,6 +241,57 @@ export default function OperationalLineStep({
               ))}
               </tbody>
             </table>
+
+              {expenses.filter(expense => expense.isCashBack).map((exp, idx) => (
+                  <div className="mt-3">
+                      <h5 className="mb-3">{exp.cashBackAmount < 0 ? "Expense Claim" : "Cashback Requests"}</h5>
+                      {expenses
+                          .filter(line => line.isCashBack)
+                          .map((exp, idx) => (
+                              <div key={exp.lineNo} className="border-0 border-bottom">
+                                  <div className="" id={`heading-${idx}`}>
+                                      <div className="accordion-button collapsed bg-white text-black fw-medium py-2 px-3 border-0 shadow-none">
+                                          <div className="d-flex align-items-center justify-content-between w-100 me-2">
+                                              <div className="d-flex align-items-center flex-grow-1">
+                                                  <div className="bg-danger rounded-circle p-1 me-2">
+                                                      <DollarSign size={12} className="text-white" />
+                                                  </div>
+                                                  <div className="me-3">
+                                                      <div className="fw-bold text-black small">
+                                                          {exp.description || exp.expenseCode}
+                                                      </div>
+                                                      <small className="text-black-50">
+                                                          Line #{exp.lineNo}
+                                                      </small>
+                                                  </div>
+                                              </div>
+                                              <div className="d-flex align-items-center gap-3 flex-shrink-0">
+                                                  <div className="text-center">
+                                                      <div className="small text-black-50">Payment Reference</div>
+                                                      <div className="fw-medium small text-black">
+                                                          {exp.paymentReference}
+                                                      </div>
+                                                  </div>
+                                                  <div className="text-center">
+                                                      <div className="small text-black-50">Payment Method</div>
+                                                      <div className="fw-medium small text-black">
+                                                          {exp.paymentMethod}
+                                                      </div>
+                                                  </div>
+                                                  <div className="text-center">
+                                                      <div className="small text-black-50">Amount</div>
+                                                      <span className="badge bg-danger text-white small">
+                  KES {exp.cashBackAmount?.toLocaleString()}
+                </span>
+                                                  </div>
+                                              </div>
+                                          </div>
+                                      </div>
+                                  </div>
+                              </div>
+                          ))}
+                  </div>
+              ))}
           </div>
         </div>
 

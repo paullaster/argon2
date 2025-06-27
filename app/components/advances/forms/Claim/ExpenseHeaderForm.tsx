@@ -58,7 +58,6 @@ export default function ExpenseHeaderForm({
     const fetchPettyCashTypes = async () => {
       setLoadingPettyCash(true);
       try {
-        console.log("🚀 Fetching pettyCashTypes...");
         const res = await getResource("pettyCashTypes", {
           params: {
             filters: {
@@ -67,11 +66,8 @@ export default function ExpenseHeaderForm({
           },
         });
 
-        console.log("💵 pettyCashTypes raw response:", res);
-
         if (res?.value && Array.isArray(res.value)) {
           setPettyCashTypes(res.value);
-          console.log("✅ Successfully loaded petty cash types:", res.value);
         } else {
           console.warn("⚠️ Invalid response structure:", res);
           setPettyCashTypes([]);
@@ -93,13 +89,10 @@ export default function ExpenseHeaderForm({
         if (!session?.user?.profile?.no) {
           return;
         }
-
-        console.log("🔄 Fetching dimensions setup...");
         await fetchSetups(["dimensions"]);
 
         if (dimensions.length > 0) {
           setSetupsReady(true);
-          console.log("✅ Dimensions loaded successfully:", dimensions.length);
         } else if (retryCount < MAX_RETRIES) {
           setTimeout(() => {
             setRetryCount((prev) => prev + 1);
@@ -129,7 +122,6 @@ export default function ExpenseHeaderForm({
       setLoadingTravel(true);
 
       try {
-        console.log("🚀 Fetching travel requests for:", profileNo);
         const res = await getResource("travelRequests", {
           params: {
             filters: {
@@ -149,10 +141,8 @@ export default function ExpenseHeaderForm({
             } (${item.departureDate} to ${item.returnDate})`,
           }));
           setTravelRequests(mappedOptions);
-          console.log("✅ Travel requests loaded:", mappedOptions.length);
         } else {
           setTravelRequests([]);
-          console.log("📭 No travel requests found");
         }
       } catch (error: any) {
         console.error(
@@ -179,22 +169,17 @@ export default function ExpenseHeaderForm({
         label: `${dim.code} - ${dim.name}`,
       });
     });
-    console.log("📊 Dimension groups:", grouped);
     return grouped;
   }, [dimensions]);
 
   // Create expense type options from petty cash types
   const expenseTypeOptions = useMemo(() => {
-    console.log("🔍 Processing petty cash types:", pettyCashTypes);
-
     const options = pettyCashTypes
       .filter((t) => !t.blockApplication) // Only exclude blocked types
       .map((t) => ({
         value: t.code,
         label: t.description?.replace(/advance/i, "").trim() || t.code,
       }));
-
-    console.log("✅ Final expense type options:", options);
     return options;
   }, [pettyCashTypes]);
 
@@ -205,24 +190,15 @@ export default function ExpenseHeaderForm({
   ): Option | null => {
     const options = dimensionGroups[dimensionCode] || [];
     const found = options.find((opt) => opt.value === value) || null;
-    console.log(
-      `🔍 Finding dimension option: ${dimensionCode}=${value}`,
-      found
-    );
     return found;
   };
 
-  // Prefill data from existing claim or profile defaults
   useEffect(() => {
     if (existingClaim && dimensions.length > 0 && pettyCashTypes.length > 0) {
-      console.log("📋 Prefilling from existing claim:", existingClaim);
-
-      // Prefill from existing claim data
       if (existingClaim.cashType) {
         const foundExpenseType = expenseTypeOptions.find(
           (opt) => opt.value === existingClaim.cashType
         );
-        console.log("💼 Setting expense type:", foundExpenseType);
         setExpenseType(foundExpenseType || null);
       }
 
@@ -250,9 +226,6 @@ export default function ExpenseHeaderForm({
         setProject(foundProject);
       }
     } else if (!existingClaim && profile && dimensions.length > 0) {
-      console.log("👤 Prefilling from profile defaults:", profile);
-
-      // Prefill from profile defaults for new claims
       if (profile.shortcutDimension1Code) {
         const defaultOC = findDimensionOption(
           "OC",
@@ -296,7 +269,6 @@ export default function ExpenseHeaderForm({
         operationCenter,
         project,
       };
-      console.log("📤 Triggering onChange:", data);
       onChange(data);
     }
   }, [
@@ -349,17 +321,6 @@ export default function ExpenseHeaderForm({
     !session?.user?.profile?.no ||
     !dimensions.length ||
     !pettyCashTypes.length;
-
-  console.log("🔍 Data loading status:", {
-    loading,
-    loadingPettyCash,
-    setupsReady,
-    hasSession: !!session?.user?.profile?.no,
-    dimensionsCount: dimensions.length,
-    pettyCashTypesCount: pettyCashTypes.length,
-    isDataLoading,
-  });
-
   if (isDataLoading) {
     return (
       <div className="text-center py-3">
@@ -457,12 +418,6 @@ export default function ExpenseHeaderForm({
     }),
   };
 
-  console.log("✅ Rendering form with data:", {
-    expenseTypeOptionsCount: expenseTypeOptions.length,
-    dimensionGroupKeys: Object.keys(dimensionGroups),
-    selectedExpenseType: expenseType?.label,
-  });
-
   return (
     <div className="compact-expense-form">
       <style jsx>{`
@@ -492,10 +447,8 @@ export default function ExpenseHeaderForm({
             options={expenseTypeOptions}
             value={expenseType}
             onChange={(selected) => {
-              console.log("💼 Expense type changed:", selected);
               setExpenseType(selected);
               if (selected?.value !== "TRAVEL") {
-                console.log("🚫 Clearing travel request (not travel expense)");
                 setTravelRequest(null);
               }
             }}
@@ -519,7 +472,6 @@ export default function ExpenseHeaderForm({
             options={dimensionGroups["OC"] || []}
             value={operationCenter}
             onChange={(selected) => {
-              console.log("🏢 Operation center changed:", selected);
               setOperationCenter(selected);
             }}
             placeholder="Select Operation Center"
@@ -539,7 +491,6 @@ export default function ExpenseHeaderForm({
             options={dimensionGroups["DEPARTMENTS"] || []}
             value={costCenter}
             onChange={(selected) => {
-              console.log("💰 Cost center changed:", selected);
               setCostCenter(selected);
             }}
             placeholder="Select Cost Center"
@@ -556,7 +507,6 @@ export default function ExpenseHeaderForm({
             options={dimensionGroups["PROJECT"] || []}
             value={project}
             onChange={(selected) => {
-              console.log("📋 Project changed:", selected);
               setProject(selected);
             }}
             placeholder="Select Project"
@@ -588,7 +538,6 @@ export default function ExpenseHeaderForm({
                 options={travelRequests}
                 value={travelRequest}
                 onChange={(selected) => {
-                  console.log("✈️ Travel request changed:", selected);
                   setTravelRequest(selected);
                 }}
                 placeholder="Select Released Travel Request"

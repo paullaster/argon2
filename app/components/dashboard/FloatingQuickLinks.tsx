@@ -51,9 +51,6 @@ const FloatingQuickLinks: React.FC = () => {
         const res = await getResource("approvalEntries", {
           params: { filters: { status: "Open", approverID: profile.no } },
         });
-        console.log("FloatingQuickLinks approval response:", res);
-        console.log("FloatingQuickLinks profile no:", profile.no);
-        console.log("FloatingQuickLinks is external user:", isExternalUser);
 
         if (res.error) throw new Error(res.error.message);
         setApprovalCount(res.value.length);

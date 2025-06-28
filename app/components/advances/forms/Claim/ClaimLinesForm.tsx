@@ -125,30 +125,36 @@ export default function ClaimLinesForm({
         });
       } else {
         // Adding new line
-        if (!claimNo || claimNo.length < 4) {
+        // FIXED: Check if we have a valid claim number (not temporary/new claim)
+        if (!claimNo || claimNo === "" || !existingLines.length) {
           // Save as temporary line if no claim number yet
           const tempLine = {
             ...basePayload,
-            lineNo: `temp_${Date.now()}`, // Add temporary ID for tracking
+            documentNo: claimNo || "temp", // Use temp if no claimNo
+            lineNo: `temp_${Date.now()}`,
             isTemporary: true,
           };
 
           saveTemporaryLine?.(tempLine);
 
-          toast.success("Expense category saved", {
-            position: "top-right",
-            autoClose: 2000,
-            hideProgressBar: true,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: false,
-            theme: "light",
-          });
+          toast.success(
+            "Expense category saved (will be submitted with claim)",
+            {
+              position: "top-right",
+              autoClose: 3000,
+              hideProgressBar: true,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: false,
+              theme: "light",
+            }
+          );
 
           resetForm();
           return;
         }
 
+        // Save directly to API if we have a valid claim number
         res = await createResource("advanceClaimsLines", { data: basePayload });
       }
 

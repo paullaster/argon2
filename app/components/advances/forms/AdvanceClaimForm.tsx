@@ -39,7 +39,7 @@ export default function AdvanceClaimForm({
   const [linesLoading, setLinesLoading] = useState(false);
   const [attachmentsLoading, setAttachmentsLoading] = useState(false);
   const [initialDataLoading, setInitialDataLoading] = useState(false);
-  const [attachmentsLoaded, setAttachmentsLoaded] = useState(false); // Track if attachments have been loaded
+  const [attachmentsLoaded, setAttachmentsLoaded] = useState(false);
   const [claimHeader, setClaimHeader] = useState<AdvanceClaim | null>(
     existingClaim || null
   );
@@ -53,6 +53,7 @@ export default function AdvanceClaimForm({
     banks,
     bankBranches,
     cashHours: cashHourOptions,
+    employeeBanks,
     fetchSetups,
   } = useMySetups();
 
@@ -63,8 +64,10 @@ export default function AdvanceClaimForm({
   const [swiftCode, setSwiftCode] = useState("");
   const [collectionDate, setCollectionDate] = useState("");
   const [cashHour, setCashHour] = useState("");
+  const [isBankPrefilled, setIsBankPrefilled] = useState(false);
+  const [isEmployeeBanksLoading, setIsEmployeeBanksLoading] = useState(false);
+
   const selectedMethod = paymentMethods.find((pm) => pm.code === paymentMethod);
-  const [filteredEmployeeBanks, setFilteredEmployeeBanks] = useState<any[]>([]);
   const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
   const [temporaryLines, setTemporaryLines] = useState<any[]>([]);
   const [attachmentCount, setAttachmentCount] = useState(0);
@@ -98,6 +101,17 @@ export default function AdvanceClaimForm({
     () => bankBranches.filter((b: Record<string, any>) => b.mainBank === bank),
     [bankBranches, bank]
   );
+
+  // Filter currencies to exclude EURO PAY (same as salary advance form)
+  const displayedCurrencies = useMemo(() => {
+    return [
+      { code: "KES", description: "Kenyan Shilling" },
+      ...currencies.filter(
+        (c: Record<string, any>) => c.code !== "KES" && c.code !== "EURO PAY"
+      ),
+    ];
+  }, [currencies]);
+
   const shouldShowClaimLines = expenseHeaderData.expenseType !== null;
   const shouldShowPaymentOptions = expenseHeaderData.expenseType !== null;
 
@@ -126,12 +140,11 @@ export default function AdvanceClaimForm({
     if (!claimNo) return { count: 0, files: [] };
 
     try {
-      // First, get just the count and basic metadata (without base64 data)
       const res = await getResource("cashManagementAttachment", {
         params: {
           filters: { no: claimNo },
           $select:
-            "id,fileName,createdAt,attachmentMimeType,tableID,no,documentType,lineNo", // Exclude attachment field
+            "id,fileName,createdAt,attachmentMimeType,tableID,no,documentType,lineNo",
         },
       });
 
@@ -142,8 +155,8 @@ export default function AdvanceClaimForm({
           name: f.fileName,
           uploadedAt: f.createdAt || new Date().toISOString(),
           type: f.attachmentMimeType || "application/octet-stream",
-          base64: null, // Don't load base64 initially
-          metadataOnly: true, // Flag to indicate this is metadata only
+          base64: null,
+          metadataOnly: true,
         }));
 
         return { count: files.length, files };
@@ -202,6 +215,8 @@ export default function AdvanceClaimForm({
 
     try {
       const currentStatus = (claimHeader?.status || "").toLowerCase();
+
+      // Cancel approval if already sent
       if (currentStatus === "pending approval") {
         const cancel = await codeUnit("cancelCashClaimApprovals", {
           data: { headerNo: claimHeader?.no },
@@ -218,10 +233,26 @@ export default function AdvanceClaimForm({
           "Approval request has been withdrawn",
           "success"
         );
-
         return;
       }
-      const baseData = {
+
+      // Prevent submitting if no lines exist
+      const hasLines =
+        (claimHeader?.no && claimLines.length > 0) ||
+        (!claimHeader?.no && temporaryLines.length > 0);
+
+      if (!hasLines) {
+        Swal.fire(
+          "Missing Data",
+          "Add at least one expense category before submitting.",
+          "warning"
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      // Construct header payload
+      const baseData: any = {
         employeeNo: profile.no ?? "",
         employeeName: profile.fullName ?? "",
         shortcutDimension1Code: expenseHeaderData.operationCenter?.value || "",
@@ -262,6 +293,7 @@ export default function AdvanceClaimForm({
         });
       }
 
+      // Submit or update claim header
       let res;
       let claimNo = claimHeader?.no;
 
@@ -286,20 +318,49 @@ export default function AdvanceClaimForm({
 
       claimNo = res.no;
       setClaimHeader((prev) => ({ ...prev, ...res }));
+
+      // Upload attachments
       await uploadPendingAttachments(claimNo);
+
+      // Save temporary lines if any
       if (temporaryLines.length > 0) {
+        console.log("🔄 Saving temporary lines...", temporaryLines);
         for (const line of temporaryLines) {
-          const lineRes = await createResource("advanceClaimsLines", {
-            data: {
-              ...line,
+          try {
+            const lineData = {
               documentNo: claimNo,
-            },
-          });
-          console.log(lineRes);
+              expenseCode: line.expenseCode,
+              amount: line.amount,
+              expenseDate: line.expenseDate,
+            };
+
+            const lineRes = await createResource("advanceClaimsLines", {
+              data: lineData,
+            });
+
+            if (lineRes?.error) {
+              console.error("❌ Failed to save line:", lineRes.error);
+              throw new Error(
+                lineRes.error.message || "Failed to save expense line"
+              );
+            }
+
+            console.log("✅ Saved line:", lineRes);
+          } catch (lineError: any) {
+            console.error("❌ Error saving line:", lineError);
+            throw new Error(
+              `Failed to save expense line: ${lineError.message}`
+            );
+          }
         }
+
         setTemporaryLines([]);
+        console.log("✅ All temporary lines saved successfully");
       }
+
+      // Submit for approval
       await new Promise((resolve) => setTimeout(resolve, 500));
+
       const approve = await codeUnit("cashClaimApprovals", {
         data: { headerNo: claimNo },
       });
@@ -307,6 +368,7 @@ export default function AdvanceClaimForm({
       if (approve?.error || approve?.success === false) {
         throw new Error(approve?.error?.message || "Approval failed");
       }
+
       await refetchClaimData();
       refetch();
 
@@ -317,26 +379,6 @@ export default function AdvanceClaimForm({
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchEmployeeBanks();
-  }, [currencyCode, profile?.no]);
-
-  const fetchEmployeeBanks = async () => {
-    if (!profile?.no) return;
-
-    const currency = currencyCode === "KES" ? "" : currencyCode;
-
-    const res = await getResource("employeeBanks", {
-      params: {
-        $filter: `employee eq '${profile.no}' and currency eq '${currency}'`,
-      },
-    });
-
-    if (!res.error) {
-      setFilteredEmployeeBanks(res.value || []);
     }
   };
 
@@ -380,6 +422,50 @@ export default function AdvanceClaimForm({
     }
   };
 
+  // Initialize form data from existing claim
+  useEffect(() => {
+    if (existingClaim) {
+      setCurrencyCode(existingClaim.currencyCode || "KES");
+      setPaymentMethod(existingClaim.paymentMethod || "");
+
+      // Set bank details from existing claim
+      setBank(existingClaim.bankCode || "");
+      setAccountNo(existingClaim.collectingAccountNo || "");
+      setBranch(existingClaim.bankBranchCode || "");
+      setChequeName(existingClaim.collectingAccountName || "");
+      setSwiftCode(existingClaim.swiftCode || "");
+
+      // Set other payment details
+      if (existingClaim.phoneNo) {
+        const cleanPhone = existingClaim.phoneNo.startsWith("+254")
+          ? existingClaim.phoneNo.slice(4)
+          : existingClaim.phoneNo;
+        setPhone(cleanPhone);
+      }
+
+      if (existingClaim.idPassportNumber) {
+        setIdNumber(existingClaim.idPassportNumber);
+      }
+
+      if (existingClaim.collectionDate) {
+        setCollectionDate(existingClaim.collectionDate);
+      }
+
+      if (existingClaim.cashHours) {
+        setCashHour(existingClaim.cashHours);
+      }
+
+      // Mark bank as prefilled if we have bank data from existing claim
+      if (existingClaim.bankCode) {
+        setIsBankPrefilled(true);
+      }
+    } else if (currencyCode === null && paymentMethod === null) {
+      setCurrencyCode("KES");
+      const defaultPayment = paymentMethods.find((pm) => pm.type === "Mpesa");
+      setPaymentMethod(defaultPayment?.code || "");
+    }
+  }, [existingClaim, paymentMethods]);
+
   // Optimized initial data loading
   useEffect(() => {
     const loadInitialData = async () => {
@@ -389,14 +475,13 @@ export default function AdvanceClaimForm({
         setInitialDataLoading(true);
         setLinesLoading(true);
 
-        // Load claim lines and attachment metadata in parallel (but not full attachments)
         const [linesRes, attachmentMetadata] = await Promise.all([
           getResource("advanceClaimsLines", {
             params: {
               $filter: `documentNo eq '${existingClaim.no}'`,
             },
           }),
-          fetchAttachmentMetadata(existingClaim.no), // Only metadata, not full attachments
+          fetchAttachmentMetadata(existingClaim.no),
         ]);
 
         if (linesRes.error) {
@@ -405,7 +490,6 @@ export default function AdvanceClaimForm({
 
         setClaimLines(linesRes.value || []);
 
-        // Set attachment count and basic info without loading full data
         setAttachmentCount(attachmentMetadata.count);
         if (attachmentMetadata.files.length > 0) {
           setUploadedFiles(attachmentMetadata.files);
@@ -428,17 +512,84 @@ export default function AdvanceClaimForm({
       "banks",
       "bankBranches",
       "cashHours",
-      {
-        employeeBanks: {
-          filters: {
-            employee: profile?.no,
-            currency: currencyCode === "KES" ? "" : currencyCode,
-          },
-        },
-      },
     ]);
-  }, [fetchSetups, profile?.no, currencyCode]);
+  }, [fetchSetups, profile?.no]);
 
+  // Clear bank details when currency changes for new forms (same as salary advance)
+  useEffect(() => {
+    if (existingClaim?.no) return; // Don't clear for existing claims
+
+    setAccountNo("");
+    setBank("");
+    setBranch("");
+    setChequeName("");
+    setSwiftCode("");
+  }, [currencyCode, existingClaim]);
+
+  // Reset bank prefill flag when currency or payment method changes
+  useEffect(() => {
+    if (!existingClaim) {
+      setIsBankPrefilled(false);
+    }
+  }, [currencyCode, paymentMethod, existingClaim]);
+
+  // Fetch employee banks based on currency (same logic as salary advance)
+  useEffect(() => {
+    if (!profile?.no || !currencyCode) return;
+
+    const fetchFilteredEmployeeBanks = async () => {
+      try {
+        setIsEmployeeBanksLoading(true);
+
+        if (currencyCode === "EUR") {
+          // Fetch both EUR and EURO PAY banks for EUR currency
+          const eurPromise = fetchSetups([
+            {
+              employeeBanks: {
+                filters: {
+                  employee: profile.no,
+                  currency: "EUR",
+                },
+              },
+            },
+          ]);
+
+          const euroPayPromise = fetchSetups([
+            {
+              employeeBanks: {
+                filters: {
+                  employee: profile.no,
+                  currency: "EURO PAY",
+                },
+              },
+            },
+          ]);
+
+          await Promise.all([eurPromise, euroPayPromise]);
+        } else {
+          const currencyFilter = currencyCode === "KES" ? "" : currencyCode;
+          await fetchSetups([
+            {
+              employeeBanks: {
+                filters: {
+                  employee: profile.no,
+                  currency: currencyFilter,
+                },
+              },
+            },
+          ]);
+        }
+      } catch (err) {
+        console.error("❌ Failed to refetch employee banks:", err);
+      } finally {
+        setIsEmployeeBanksLoading(false);
+      }
+    };
+
+    fetchFilteredEmployeeBanks();
+  }, [currencyCode, profile?.no, fetchSetups]);
+
+  // Filter for payment methods based on currency
   useEffect(() => {
     const isKES = currencyCode === "KES";
     const allowCash =
@@ -457,7 +608,14 @@ export default function AdvanceClaimForm({
     if (!isCurrentMethodValid) {
       setPaymentMethod(validMethods[0]?.code || "");
     }
-  }, [currencyCode, paymentMethods]);
+  }, [currencyCode, paymentMethods, paymentMethod]);
+
+  // Force KES for MPESA
+  useEffect(() => {
+    if (paymentMethod === "MPESA" && currencyCode !== "KES") {
+      setCurrencyCode("KES");
+    }
+  }, [paymentMethod, currencyCode]);
 
   useEffect(() => {
     const selected = paymentMethods.find((pm) => pm.code === paymentMethod);
@@ -471,42 +629,66 @@ export default function AdvanceClaimForm({
     }
   }, [currencyCode, paymentMethod, paymentMethods]);
 
+  // Bank prefill logic (same as salary advance)
   useEffect(() => {
-    if (existingClaim) {
-      setCurrencyCode(existingClaim.currencyCode || "KES");
-      setPaymentMethod(existingClaim.paymentMethod || "");
-    } else if (currencyCode === null && paymentMethod === null) {
-      setCurrencyCode("KES");
-      const defaultPayment = paymentMethods.find((pm) => pm.type === "Mpesa");
-      setPaymentMethod(defaultPayment?.code || "");
+    const isBankType = selectedMethod?.type?.toLowerCase().includes("bank");
+    if (!isBankType) {
+      console.log("ℹ️ Skipping prefill because selected method is not bank.");
+      return;
     }
-  }, [existingClaim, paymentMethods]);
+    if (existingClaim?.no && (bank || accountNo)) {
+      console.log("ℹ️ Skipping prefill because we have saved bank data.");
+      return;
+    }
 
-  useEffect(() => {
-    const isBankPayment = selectedMethod?.type?.toLowerCase().includes("bank");
+    // Client-side filtering for EUR currencies (same as salary advance)
+    let filteredEmployeeBanks = employeeBanks;
 
-    if (!isBankPayment) return;
-
-    const currencyFilter = currencyCode === "KES" ? "" : currencyCode;
-
-    const matchingBank = filteredEmployeeBanks.find(
-      (b: any) => (b.currency || "") === currencyFilter
-    );
-
-    if (matchingBank) {
-      setAccountNo(matchingBank.accountNo ?? "");
-      setBank(matchingBank.bankCode ?? "");
-      setBranch(matchingBank.bankBranch ?? "");
-      setChequeName(matchingBank.name ?? "");
-      setSwiftCode(matchingBank.swiftCode ?? "");
+    if (currencyCode === "EUR") {
+      filteredEmployeeBanks = employeeBanks.filter(
+        (b: Record<string, any>) =>
+          b.currency === "EUR" ||
+          b.currency === "EURO PAY" ||
+          (b.currency || "").toUpperCase().includes("EUR")
+      );
+    } else if (currencyCode === "KES") {
+      filteredEmployeeBanks = employeeBanks.filter(
+        (b: Record<string, any>) => !b.currency || b.currency === ""
+      );
     } else {
-      setAccountNo("");
-      setBank("");
-      setBranch("");
-      setChequeName("");
-      setSwiftCode("");
+      filteredEmployeeBanks = employeeBanks.filter(
+        (b: Record<string, any>) => b.currency === currencyCode
+      );
     }
-  }, [filteredEmployeeBanks, currencyCode, selectedMethod]);
+
+    const matchingBank = filteredEmployeeBanks[0]; // Get first matching bank
+
+    if (matchingBank && !isBankPrefilled) {
+      setAccountNo(matchingBank.accountNo || "");
+      setBank(matchingBank.bankCode || "");
+      setBranch(matchingBank.bankBranch || "");
+      setChequeName(matchingBank.name || "");
+      setSwiftCode(matchingBank.swiftCode || "");
+      setIsBankPrefilled(true);
+    }
+  }, [
+    employeeBanks,
+    currencyCode,
+    paymentMethod,
+    selectedMethod,
+    isBankPrefilled,
+    isEmployeeBanksLoading,
+    existingClaim,
+    bank,
+    accountNo,
+  ]);
+
+  // Handle manual bank change - clear dependent fields
+  const handleManualBankChange = () => {
+    setIsBankPrefilled(true);
+    setBranch("");
+    setAccountNo("");
+  };
 
   const currentStatus = (
     claimHeader?.status ||
@@ -552,7 +734,7 @@ export default function AdvanceClaimForm({
                         setAttachmentCount(count)
                       }
                       loading={attachmentsLoading}
-                      onAccordionOpen={handleAttachmentsAccordionOpen} // Add this prop
+                      onAccordionOpen={handleAttachmentsAccordionOpen}
                     />
                     <>
                       <ExpenseHeaderAccordion
@@ -585,7 +767,7 @@ export default function AdvanceClaimForm({
                           setCurrencyCode={setCurrencyCode}
                           paymentMethod={paymentMethod}
                           setPaymentMethod={setPaymentMethod}
-                          currencies={currencies}
+                          currencies={displayedCurrencies}
                           paymentMethods={paymentMethods}
                           selectedMethod={selectedMethod}
                           isEditable={isEditable}
@@ -611,6 +793,7 @@ export default function AdvanceClaimForm({
                           setCashHour={setCashHour}
                           cashHourOptions={cashHourOptions}
                           loading={initialDataLoading}
+                          onManualBankChange={handleManualBankChange}
                         />
                       )}
 

@@ -43,6 +43,7 @@ interface PaymentOptionsAccordionProps {
   cashHourOptions: any[];
   status?: string;
   loading?: boolean;
+  onManualBankChange?: () => void;
 }
 
 export default function PaymentOptionsAccordion(

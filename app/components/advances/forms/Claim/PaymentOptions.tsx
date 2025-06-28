@@ -37,6 +37,7 @@ export default function PaymentOptions({
   cashHourOptions,
   status,
   loading,
+  onManualBankChange,
 }: {
   currencyCode: string;
   setCurrencyCode: (value: string) => void;
@@ -69,6 +70,7 @@ export default function PaymentOptions({
   cashHourOptions: any[];
   status?: string;
   loading?: boolean;
+  onManualBankChange?: () => void;
 }) {
   // Check if critical data is still loading
   const isDataLoading = loading || !currencies.length || !paymentMethods.length;
@@ -161,6 +163,8 @@ export default function PaymentOptions({
           banks={banks}
           filteredBranches={filteredBranches}
           isViewMode={!isEditable}
+          status={status}
+          onManualBankChange={onManualBankChange}
         />
       )}
 

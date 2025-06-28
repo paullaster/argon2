@@ -3,7 +3,7 @@
 import React from "react";
 import { Save, Trash2 } from "lucide-react";
 import { useAdvance } from "../../../context/AdvanceContext";
-import { findObjectFromArray, safeTypechecker } from "../../../utils/helpers";
+import { safeTypechecker } from "../../../utils/helpers";
 
 interface Props {
   saveAccountingLine?: (

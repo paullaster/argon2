@@ -333,6 +333,8 @@ export const AdvanceContextProvider = ({
         "dimensions",
         "currencies",
         "cashHours",
+        "banks",
+        "bankBranches",
         {
           paymentMethods: {
             filters: {

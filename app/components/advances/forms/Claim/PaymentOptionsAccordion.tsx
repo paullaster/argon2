@@ -44,7 +44,6 @@ interface PaymentOptionsAccordionProps {
   status?: string;
   loading?: boolean;
   onManualBankChange?: () => void;
-  // NEW: API completion tracking props
   currenciesApiCompleted?: boolean;
   paymentMethodsApiCompleted?: boolean;
   banksApiCompleted?: boolean;
@@ -59,7 +58,6 @@ export default function PaymentOptionsAccordion(
     selectedMethod,
     currencyCode,
     paymentMethod,
-    // NEW: Destructure API completion states
     currenciesApiCompleted = false,
     paymentMethodsApiCompleted = false,
     banksApiCompleted = false,
@@ -67,13 +65,9 @@ export default function PaymentOptionsAccordion(
   } = props;
 
   const hasPaymentMethod = paymentMethod && currencyCode;
-
-  // UPDATED: Check if critical APIs have completed instead of just data presence
   const criticalApisCompleted =
     currenciesApiCompleted && paymentMethodsApiCompleted;
   const isCompleted = hasPaymentMethod && criticalApisCompleted && !loading;
-
-  // Get payment method icon
   const getPaymentIcon = () => {
     if (!selectedMethod) return <CreditCard size={14} />;
 

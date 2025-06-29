@@ -16,7 +16,6 @@ export default function PaymentOptions({
   setPhone,
   idNumber,
   setIdNumber,
-  // Bank props
   accountNo,
   setAccountNo,
   bank,
@@ -169,12 +168,15 @@ export default function PaymentOptions({
             {paymentMethods
               .filter((pm: any) => {
                 const isKES = currencyCode === "KES";
-                const allowCash =
-                  currencyCode === "KES" ||
-                  currencyCode === "EUR" ||
-                  currencyCode === "";
+                const isUSD = currencyCode === "USD";
+                const isEUR = currencyCode === "EUR";
+                const isEmpty = currencyCode === "";
                 if (pm.type === "Mpesa" && !isKES) return false;
-                if (pm.type === "Cash" && !allowCash) return false;
+                if (pm.type === "Cash" && !isKES && !isEUR && !isEmpty)
+                  return false;
+                if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash"))
+                  return false;
+
                 return true;
               })
               .map((pm: any) => (

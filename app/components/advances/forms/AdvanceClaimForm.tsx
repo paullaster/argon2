@@ -285,7 +285,6 @@ export default function AdvanceClaimForm({
 
       const baseData: any = {
         employeeNo: profile.no ?? "",
-        employeeName: profile.fullName ?? "",
         shortcutDimension1Code: expenseHeaderData.operationCenter?.value || "",
         shortcutDimension2Code: expenseHeaderData.costCenter?.value || "",
         shortcutDimension3Code: profile.shortcutDimension3Code ?? "",
@@ -695,7 +694,6 @@ export default function AdvanceClaimForm({
       }
     }
   }, [currencyCode, paymentMethods, paymentMethod, paymentMethodsApiCompleted]);
-
 
   useEffect(() => {
     if (currencyCode === "USD" && paymentMethod) {

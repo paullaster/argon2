@@ -47,6 +47,15 @@ export default function AdvanceClaimForm({
   const [currencyCode, setCurrencyCode] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
 
+  // Loading states for critical data with API completion tracking
+  const [paymentDataLoading, setPaymentDataLoading] = useState(false);
+  const [currenciesApiCompleted, setCurrenciesApiCompleted] = useState(false);
+  const [paymentMethodsApiCompleted, setPaymentMethodsApiCompleted] =
+    useState(false);
+  const [banksApiCompleted, setBanksApiCompleted] = useState(false);
+  const [employeeBanksApiCompleted, setEmployeeBanksApiCompleted] =
+    useState(false);
+
   const {
     paymentMethods,
     currencies,
@@ -102,18 +111,29 @@ export default function AdvanceClaimForm({
     [bankBranches, bank]
   );
 
-  // Filter currencies to exclude EURO PAY (same as salary advance form)
+  // Always include KES as default currency - filter out EURO PAY
   const displayedCurrencies = useMemo(() => {
-    return [
-      { code: "KES", description: "Kenyan Shilling" },
-      ...currencies.filter(
-        (c: Record<string, any>) => c.code !== "KES" && c.code !== "EURO PAY"
-      ),
-    ];
-  }, [currencies]);
+    const baseKES = { code: "KES", description: "Kenyan Shilling" };
+
+    if (!currenciesApiCompleted) {
+      // While loading, just show KES
+      return [baseKES];
+    }
+
+    // After API completes, show KES + other currencies (excluding EURO PAY)
+    const otherCurrencies = currencies.filter(
+      (c: Record<string, any>) => c.code !== "KES" && c.code !== "EURO PAY"
+    );
+
+    return [baseKES, ...otherCurrencies];
+  }, [currencies, currenciesApiCompleted]);
 
   const shouldShowClaimLines = expenseHeaderData.expenseType !== null;
   const shouldShowPaymentOptions = expenseHeaderData.expenseType !== null;
+
+  // Check if critical payment data API calls have completed (regardless of results)
+  const criticalApisCompleted =
+    currenciesApiCompleted && paymentMethodsApiCompleted;
 
   const uploadPendingAttachments = async (claimNo: string) => {
     if (!uploadedFiles || uploadedFiles.length === 0) return;
@@ -324,7 +344,6 @@ export default function AdvanceClaimForm({
 
       // Save temporary lines if any
       if (temporaryLines.length > 0) {
-        console.log("🔄 Saving temporary lines...", temporaryLines);
         for (const line of temporaryLines) {
           try {
             const lineData = {
@@ -339,15 +358,11 @@ export default function AdvanceClaimForm({
             });
 
             if (lineRes?.error) {
-              console.error("❌ Failed to save line:", lineRes.error);
               throw new Error(
                 lineRes.error.message || "Failed to save expense line"
               );
             }
-
-            console.log("✅ Saved line:", lineRes);
           } catch (lineError: any) {
-            console.error("❌ Error saving line:", lineError);
             throw new Error(
               `Failed to save expense line: ${lineError.message}`
             );
@@ -355,7 +370,6 @@ export default function AdvanceClaimForm({
         }
 
         setTemporaryLines([]);
-        console.log("✅ All temporary lines saved successfully");
       }
 
       // Submit for approval
@@ -375,7 +389,6 @@ export default function AdvanceClaimForm({
       await Swal.fire("Submitted", "Claim sent for approval", "success");
       onSuccess?.();
     } catch (err: any) {
-      console.error("❌ Submission Error:", err);
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
@@ -459,12 +472,19 @@ export default function AdvanceClaimForm({
       if (existingClaim.bankCode) {
         setIsBankPrefilled(true);
       }
-    } else if (currencyCode === null && paymentMethod === null) {
+    } else if (!currencyCode) {
+      // Set KES as default for new claims
       setCurrencyCode("KES");
-      const defaultPayment = paymentMethods.find((pm) => pm.type === "Mpesa");
-      setPaymentMethod(defaultPayment?.code || "");
     }
-  }, [existingClaim, paymentMethods]);
+  }, [existingClaim, currencyCode]);
+
+  // Set default payment method when payment methods are loaded
+  useEffect(() => {
+    if (!paymentMethod && paymentMethods.length > 0 && !existingClaim) {
+      const defaultPayment = paymentMethods.find((pm) => pm.type === "Mpesa");
+      setPaymentMethod(defaultPayment?.code || paymentMethods[0]?.code || "");
+    }
+  }, [paymentMethods, paymentMethod, existingClaim]);
 
   // Optimized initial data loading
   useEffect(() => {
@@ -505,17 +525,60 @@ export default function AdvanceClaimForm({
     loadInitialData();
   }, [existingClaim?.no]);
 
+  // OPTIMIZED: Load critical payment data first, then remaining data
   useEffect(() => {
-    fetchSetups([
-      "currencies",
-      { paymentMethods: { filters: { isAdvance: true } } },
-      "banks",
-      "bankBranches",
-      "cashHours",
-    ]);
+    const loadCriticalSetups = async () => {
+      if (!profile?.no) return;
+
+      try {
+        setPaymentDataLoading(true);
+
+        // Load currencies first (always complete, even if empty)
+        try {
+          await fetchSetups(["currencies"]);
+          setCurrenciesApiCompleted(true);
+        } catch {
+          setCurrenciesApiCompleted(true); // Mark as completed even if failed
+        }
+
+        // Load payment methods (always complete, even if empty)
+        try {
+          await fetchSetups([
+            { paymentMethods: { filters: { isAdvance: true } } },
+          ]);
+          setPaymentMethodsApiCompleted(true);
+        } catch {
+          setPaymentMethodsApiCompleted(true); // Mark as completed even if failed
+        }
+
+        // Load remaining data in background (non-blocking)
+        setTimeout(async () => {
+          try {
+            await fetchSetups(["banks"]);
+            setBanksApiCompleted(true);
+          } catch {
+            setBanksApiCompleted(true);
+          }
+
+          try {
+            await fetchSetups(["bankBranches", "cashHours"]);
+          } catch {
+            // Silent fail for non-critical data
+          }
+        }, 100);
+      } catch {
+        // Mark APIs as completed even on error to prevent infinite loading
+        setCurrenciesApiCompleted(true);
+        setPaymentMethodsApiCompleted(true);
+      } finally {
+        setPaymentDataLoading(false);
+      }
+    };
+
+    loadCriticalSetups();
   }, [fetchSetups, profile?.no]);
 
-  // Clear bank details when currency changes for new forms (same as salary advance)
+  // Clear bank details when currency changes for new forms
   useEffect(() => {
     if (existingClaim?.no) return; // Don't clear for existing claims
 
@@ -533,9 +596,9 @@ export default function AdvanceClaimForm({
     }
   }, [currencyCode, paymentMethod, existingClaim]);
 
-  // Fetch employee banks based on currency (same logic as salary advance)
+  // Fetch employee banks based on currency
   useEffect(() => {
-    if (!profile?.no || !currencyCode) return;
+    if (!profile?.no || !currencyCode || !banksApiCompleted) return;
 
     const fetchFilteredEmployeeBanks = async () => {
       try {
@@ -579,18 +642,21 @@ export default function AdvanceClaimForm({
             },
           ]);
         }
-      } catch (err) {
-        console.error("❌ Failed to refetch employee banks:", err);
+        setEmployeeBanksApiCompleted(true);
+      } catch {
+        setEmployeeBanksApiCompleted(true); // Mark as completed even if failed
       } finally {
         setIsEmployeeBanksLoading(false);
       }
     };
 
     fetchFilteredEmployeeBanks();
-  }, [currencyCode, profile?.no, fetchSetups]);
+  }, [currencyCode, profile?.no, fetchSetups, banksApiCompleted]);
 
   // Filter for payment methods based on currency
   useEffect(() => {
+    if (!paymentMethodsApiCompleted) return;
+
     const isKES = currencyCode === "KES";
     const allowCash =
       currencyCode === "KES" || currencyCode === "EUR" || currencyCode === "";
@@ -605,10 +671,10 @@ export default function AdvanceClaimForm({
       (pm) => pm.code === paymentMethod
     );
 
-    if (!isCurrentMethodValid) {
+    if (!isCurrentMethodValid && validMethods.length > 0) {
       setPaymentMethod(validMethods[0]?.code || "");
     }
-  }, [currencyCode, paymentMethods, paymentMethod]);
+  }, [currencyCode, paymentMethods, paymentMethod, paymentMethodsApiCompleted]);
 
   // Force KES for MPESA
   useEffect(() => {
@@ -629,11 +695,10 @@ export default function AdvanceClaimForm({
     }
   }, [currencyCode, paymentMethod, paymentMethods]);
 
-  // Bank prefill logic (same as salary advance)
+  // Bank prefill logic
   useEffect(() => {
     const isBankType = selectedMethod?.type?.toLowerCase().includes("bank");
-    if (!isBankType) {
-      console.log("ℹ️ Skipping prefill because selected method is not bank.");
+    if (!isBankType || !employeeBanksApiCompleted) {
       return;
     }
     if (existingClaim?.no && (bank || accountNo)) {
@@ -641,7 +706,7 @@ export default function AdvanceClaimForm({
       return;
     }
 
-    // Client-side filtering for EUR currencies (same as salary advance)
+    // Client-side filtering for EUR currencies
     let filteredEmployeeBanks = employeeBanks;
 
     if (currencyCode === "EUR") {
@@ -681,6 +746,7 @@ export default function AdvanceClaimForm({
     existingClaim,
     bank,
     accountNo,
+    employeeBanksApiCompleted,
   ]);
 
   // Handle manual bank change - clear dependent fields
@@ -792,8 +858,14 @@ export default function AdvanceClaimForm({
                           cashHour={cashHour}
                           setCashHour={setCashHour}
                           cashHourOptions={cashHourOptions}
-                          loading={initialDataLoading}
+                          loading={paymentDataLoading || !criticalApisCompleted}
                           onManualBankChange={handleManualBankChange}
+                          currenciesApiCompleted={currenciesApiCompleted}
+                          paymentMethodsApiCompleted={
+                            paymentMethodsApiCompleted
+                          }
+                          banksApiCompleted={banksApiCompleted}
+                          employeeBanksApiCompleted={employeeBanksApiCompleted}
                         />
                       )}
 

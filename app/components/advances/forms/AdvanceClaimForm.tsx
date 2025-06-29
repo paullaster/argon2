@@ -43,11 +43,11 @@ export default function AdvanceClaimForm({
   const [claimHeader, setClaimHeader] = useState<AdvanceClaim | null>(
     existingClaim || null
   );
+  const [forceUpdateKey, setForceUpdateKey] = useState(0);
 
   const [currencyCode, setCurrencyCode] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
 
-  // Loading states for critical data with API completion tracking
   const [paymentDataLoading, setPaymentDataLoading] = useState(false);
   const [currenciesApiCompleted, setCurrenciesApiCompleted] = useState(false);
   const [paymentMethodsApiCompleted, setPaymentMethodsApiCompleted] =
@@ -111,16 +111,13 @@ export default function AdvanceClaimForm({
     [bankBranches, bank]
   );
 
-  // Always include KES as default currency - filter out EURO PAY
   const displayedCurrencies = useMemo(() => {
     const baseKES = { code: "KES", description: "Kenyan Shilling" };
 
     if (!currenciesApiCompleted) {
-      // While loading, just show KES
       return [baseKES];
     }
 
-    // After API completes, show KES + other currencies (excluding EURO PAY)
     const otherCurrencies = currencies.filter(
       (c: Record<string, any>) => c.code !== "KES" && c.code !== "EURO PAY"
     );
@@ -131,9 +128,14 @@ export default function AdvanceClaimForm({
   const shouldShowClaimLines = expenseHeaderData.expenseType !== null;
   const shouldShowPaymentOptions = expenseHeaderData.expenseType !== null;
 
-  // Check if critical payment data API calls have completed (regardless of results)
   const criticalApisCompleted =
     currenciesApiCompleted && paymentMethodsApiCompleted;
+
+  const displayedLines = useMemo(() => {
+    const hasClaimNo = claimHeader?.no || existingClaim?.no;
+    const result = hasClaimNo ? claimLines : temporaryLines;
+    return result;
+  }, [claimHeader?.no, existingClaim?.no, claimLines, temporaryLines]);
 
   const uploadPendingAttachments = async (claimNo: string) => {
     if (!uploadedFiles || uploadedFiles.length === 0) return;
@@ -155,7 +157,6 @@ export default function AdvanceClaimForm({
     }
   };
 
-  // Optimized attachment fetching - only get metadata first
   const fetchAttachmentMetadata = async (claimNo: string) => {
     if (!claimNo) return { count: 0, files: [] };
 
@@ -188,7 +189,6 @@ export default function AdvanceClaimForm({
     return { count: 0, files: [] };
   };
 
-  // Full attachment fetching (with base64) - called lazily
   const fetchAttachments = async (claimNo: string) => {
     if (!claimNo) return;
 
@@ -220,7 +220,6 @@ export default function AdvanceClaimForm({
     }
   };
 
-  // Lazy load attachments when the accordion is first opened
   const handleAttachmentsAccordionOpen = () => {
     const claimNo = claimHeader?.no || existingClaim?.no;
     if (claimNo && !attachmentsLoaded && !attachmentsLoading) {
@@ -233,10 +232,12 @@ export default function AdvanceClaimForm({
     if (!profile) return;
     setSubmitting(true);
 
+    let claimNo = claimHeader?.no;
+    let headerWasCreated = false;
+
     try {
       const currentStatus = (claimHeader?.status || "").toLowerCase();
 
-      // Cancel approval if already sent
       if (currentStatus === "pending approval") {
         const cancel = await codeUnit("cancelCashClaimApprovals", {
           data: { headerNo: claimHeader?.no },
@@ -256,7 +257,6 @@ export default function AdvanceClaimForm({
         return;
       }
 
-      // Prevent submitting if no lines exist
       const hasLines =
         (claimHeader?.no && claimLines.length > 0) ||
         (!claimHeader?.no && temporaryLines.length > 0);
@@ -271,7 +271,18 @@ export default function AdvanceClaimForm({
         return;
       }
 
-      // Construct header payload
+      const totalAttachments =
+        attachmentCount + uploadedFiles.filter((f) => f.pendingUpload).length;
+      if (totalAttachments === 0) {
+        Swal.fire(
+          "Missing Attachments",
+          "Please attach at least one document before submitting your claim.",
+          "warning"
+        );
+        setSubmitting(false);
+        return;
+      }
+
       const baseData: any = {
         employeeNo: profile.no ?? "",
         employeeName: profile.fullName ?? "",
@@ -313,9 +324,7 @@ export default function AdvanceClaimForm({
         });
       }
 
-      // Submit or update claim header
       let res;
-      let claimNo = claimHeader?.no;
 
       if (isEditingExistingClaim && claimHeader?.documentType) {
         res = await patchResource("advanceClaims", {
@@ -337,13 +346,15 @@ export default function AdvanceClaimForm({
       }
 
       claimNo = res.no;
+      headerWasCreated = true;
       setClaimHeader((prev) => ({ ...prev, ...res }));
 
-      // Upload attachments
       await uploadPendingAttachments(claimNo);
 
-      // Save temporary lines if any
       if (temporaryLines.length > 0) {
+        let allLinesSaved = true;
+        const savedLines = [];
+
         for (const line of temporaryLines) {
           try {
             const lineData = {
@@ -358,21 +369,25 @@ export default function AdvanceClaimForm({
             });
 
             if (lineRes?.error) {
+              allLinesSaved = false;
               throw new Error(
                 lineRes.error.message || "Failed to save expense line"
               );
             }
+            savedLines.push(lineRes);
           } catch (lineError: any) {
+            allLinesSaved = false;
             throw new Error(
               `Failed to save expense line: ${lineError.message}`
             );
           }
         }
 
-        setTemporaryLines([]);
+        if (allLinesSaved) {
+          setTemporaryLines([]);
+        }
       }
 
-      // Submit for approval
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       const approve = await codeUnit("cashClaimApprovals", {
@@ -389,6 +404,21 @@ export default function AdvanceClaimForm({
       await Swal.fire("Submitted", "Claim sent for approval", "success");
       onSuccess?.();
     } catch (err: any) {
+      if (claimNo) {
+        try {
+          setLinesLoading(true);
+          await refetchDataWithClaimNo(claimNo);
+          setLinesLoading(false);
+
+          if (headerWasCreated) {
+            refetch();
+          }
+        } catch (refetchError) {
+          console.error("❌ Failed to refetch data after error:", refetchError);
+          setLinesLoading(false);
+        }
+      }
+
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
@@ -398,10 +428,11 @@ export default function AdvanceClaimForm({
   const refetchClaimData = async () => {
     const claimNo = claimHeader?.no || existingClaim?.no;
     if (!claimNo) return;
+    return refetchDataWithClaimNo(claimNo);
+  };
 
+  const refetchDataWithClaimNo = async (claimNo: string) => {
     try {
-      setLinesLoading(true);
-
       const [claimRes, linesRes] = await Promise.all([
         getResource("advanceClaims", {
           params: { $filter: `no eq '${claimNo}'` },
@@ -412,16 +443,17 @@ export default function AdvanceClaimForm({
       ]);
 
       if (claimRes?.value?.[0]) {
-        setClaimHeader(claimRes.value[0]);
+        const updatedHeader = claimRes.value[0];
+        setClaimHeader(updatedHeader);
       }
 
-      setClaimLines(linesRes?.value || []);
+      const freshLines = linesRes?.value || [];
+      setClaimLines([...freshLines]);
+      setForceUpdateKey((prev) => prev + 1);
 
-      // Only fetch full attachments if they were already loaded
       if (attachmentsLoaded) {
         await fetchAttachments(claimNo);
       } else {
-        // Just update the metadata/count
         const { count, files } = await fetchAttachmentMetadata(claimNo);
         setAttachmentCount(count);
         if (files.length > 0) {
@@ -429,26 +461,22 @@ export default function AdvanceClaimForm({
         }
       }
     } catch (err: any) {
-      Swal.fire("Error", err.message, "error");
-    } finally {
-      setLinesLoading(false);
+      console.error("❌ Failed to refetch claim data:", err);
+      Swal.fire("Error", `Failed to refresh data: ${err.message}`, "error");
     }
   };
 
-  // Initialize form data from existing claim
   useEffect(() => {
     if (existingClaim) {
       setCurrencyCode(existingClaim.currencyCode || "KES");
       setPaymentMethod(existingClaim.paymentMethod || "");
 
-      // Set bank details from existing claim
       setBank(existingClaim.bankCode || "");
       setAccountNo(existingClaim.collectingAccountNo || "");
       setBranch(existingClaim.bankBranchCode || "");
       setChequeName(existingClaim.collectingAccountName || "");
       setSwiftCode(existingClaim.swiftCode || "");
 
-      // Set other payment details
       if (existingClaim.phoneNo) {
         const cleanPhone = existingClaim.phoneNo.startsWith("+254")
           ? existingClaim.phoneNo.slice(4)
@@ -468,17 +496,14 @@ export default function AdvanceClaimForm({
         setCashHour(existingClaim.cashHours);
       }
 
-      // Mark bank as prefilled if we have bank data from existing claim
       if (existingClaim.bankCode) {
         setIsBankPrefilled(true);
       }
     } else if (!currencyCode) {
-      // Set KES as default for new claims
       setCurrencyCode("KES");
     }
   }, [existingClaim, currencyCode]);
 
-  // Set default payment method when payment methods are loaded
   useEffect(() => {
     if (!paymentMethod && paymentMethods.length > 0 && !existingClaim) {
       const defaultPayment = paymentMethods.find((pm) => pm.type === "Mpesa");
@@ -486,7 +511,6 @@ export default function AdvanceClaimForm({
     }
   }, [paymentMethods, paymentMethod, existingClaim]);
 
-  // Optimized initial data loading
   useEffect(() => {
     const loadInitialData = async () => {
       if (!existingClaim?.no) return;
@@ -525,7 +549,6 @@ export default function AdvanceClaimForm({
     loadInitialData();
   }, [existingClaim?.no]);
 
-  // OPTIMIZED: Load critical payment data first, then remaining data
   useEffect(() => {
     const loadCriticalSetups = async () => {
       if (!profile?.no) return;
@@ -533,25 +556,22 @@ export default function AdvanceClaimForm({
       try {
         setPaymentDataLoading(true);
 
-        // Load currencies first (always complete, even if empty)
         try {
           await fetchSetups(["currencies"]);
           setCurrenciesApiCompleted(true);
         } catch {
-          setCurrenciesApiCompleted(true); // Mark as completed even if failed
+          setCurrenciesApiCompleted(true);
         }
 
-        // Load payment methods (always complete, even if empty)
         try {
           await fetchSetups([
             { paymentMethods: { filters: { isAdvance: true } } },
           ]);
           setPaymentMethodsApiCompleted(true);
         } catch {
-          setPaymentMethodsApiCompleted(true); // Mark as completed even if failed
+          setPaymentMethodsApiCompleted(true);
         }
 
-        // Load remaining data in background (non-blocking)
         setTimeout(async () => {
           try {
             await fetchSetups(["banks"]);
@@ -562,12 +582,9 @@ export default function AdvanceClaimForm({
 
           try {
             await fetchSetups(["bankBranches", "cashHours"]);
-          } catch {
-            // Silent fail for non-critical data
-          }
+          } catch {}
         }, 100);
       } catch {
-        // Mark APIs as completed even on error to prevent infinite loading
         setCurrenciesApiCompleted(true);
         setPaymentMethodsApiCompleted(true);
       } finally {
@@ -578,9 +595,8 @@ export default function AdvanceClaimForm({
     loadCriticalSetups();
   }, [fetchSetups, profile?.no]);
 
-  // Clear bank details when currency changes for new forms
   useEffect(() => {
-    if (existingClaim?.no) return; // Don't clear for existing claims
+    if (existingClaim?.no) return;
 
     setAccountNo("");
     setBank("");
@@ -589,14 +605,12 @@ export default function AdvanceClaimForm({
     setSwiftCode("");
   }, [currencyCode, existingClaim]);
 
-  // Reset bank prefill flag when currency or payment method changes
   useEffect(() => {
     if (!existingClaim) {
       setIsBankPrefilled(false);
     }
   }, [currencyCode, paymentMethod, existingClaim]);
 
-  // Fetch employee banks based on currency
   useEffect(() => {
     if (!profile?.no || !currencyCode || !banksApiCompleted) return;
 
@@ -605,7 +619,6 @@ export default function AdvanceClaimForm({
         setIsEmployeeBanksLoading(true);
 
         if (currencyCode === "EUR") {
-          // Fetch both EUR and EURO PAY banks for EUR currency
           const eurPromise = fetchSetups([
             {
               employeeBanks: {
@@ -644,7 +657,7 @@ export default function AdvanceClaimForm({
         }
         setEmployeeBanksApiCompleted(true);
       } catch {
-        setEmployeeBanksApiCompleted(true); // Mark as completed even if failed
+        setEmployeeBanksApiCompleted(true);
       } finally {
         setIsEmployeeBanksLoading(false);
       }
@@ -653,7 +666,6 @@ export default function AdvanceClaimForm({
     fetchFilteredEmployeeBanks();
   }, [currencyCode, profile?.no, fetchSetups, banksApiCompleted]);
 
-  // Filter for payment methods based on currency
   useEffect(() => {
     if (!paymentMethodsApiCompleted) return;
 
@@ -676,7 +688,6 @@ export default function AdvanceClaimForm({
     }
   }, [currencyCode, paymentMethods, paymentMethod, paymentMethodsApiCompleted]);
 
-  // Force KES for MPESA
   useEffect(() => {
     if (paymentMethod === "MPESA" && currencyCode !== "KES") {
       setCurrencyCode("KES");
@@ -695,18 +706,15 @@ export default function AdvanceClaimForm({
     }
   }, [currencyCode, paymentMethod, paymentMethods]);
 
-  // Bank prefill logic
   useEffect(() => {
     const isBankType = selectedMethod?.type?.toLowerCase().includes("bank");
     if (!isBankType || !employeeBanksApiCompleted) {
       return;
     }
     if (existingClaim?.no && (bank || accountNo)) {
-      console.log("ℹ️ Skipping prefill because we have saved bank data.");
       return;
     }
 
-    // Client-side filtering for EUR currencies
     let filteredEmployeeBanks = employeeBanks;
 
     if (currencyCode === "EUR") {
@@ -726,7 +734,7 @@ export default function AdvanceClaimForm({
       );
     }
 
-    const matchingBank = filteredEmployeeBanks[0]; // Get first matching bank
+    const matchingBank = filteredEmployeeBanks[0];
 
     if (matchingBank && !isBankPrefilled) {
       setAccountNo(matchingBank.accountNo || "");
@@ -749,7 +757,6 @@ export default function AdvanceClaimForm({
     employeeBanksApiCompleted,
   ]);
 
-  // Handle manual bank change - clear dependent fields
   const handleManualBankChange = () => {
     setIsBankPrefilled(true);
     setBranch("");
@@ -811,12 +818,9 @@ export default function AdvanceClaimForm({
                       />
                       {shouldShowClaimLines && (
                         <ClaimLinesAccordion
+                          key={`claim-lines-${forceUpdateKey}`}
                           claimNo={claimHeader?.no || existingClaim?.no || ""}
-                          existingLines={
-                            claimHeader?.no || existingClaim?.no
-                              ? claimLines
-                              : temporaryLines
-                          }
+                          existingLines={displayedLines}
                           loading={linesLoading}
                           refetchClaimData={refetchClaimData}
                           status={claimHeader?.status || existingClaim?.status}

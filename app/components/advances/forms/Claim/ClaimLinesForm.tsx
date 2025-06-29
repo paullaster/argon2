@@ -59,7 +59,7 @@ export default function ClaimLinesForm({
     return code.imprestType === expenseType.value;
   });
 
-  // Enhanced reset function that properly clears all form state
+  // Enhanced reset function that only clears form state (not temporary lines)
   const resetForm = () => {
     setExpenseCode(null);
     setAmount("");
@@ -68,11 +68,11 @@ export default function ClaimLinesForm({
     setEditingLineId(null);
   };
 
-  // Enhanced error handling with proper form reset
+  // Modified error handling - only reset form, don't clear temporary lines
   const handleError = (error: any, context: string) => {
     console.error(`❌ ${context}:`, error);
 
-    // Always reset form on error to prevent state issues
+    // Only reset form fields, keep temporary lines intact
     resetForm();
 
     // Show user-friendly error message
@@ -125,12 +125,17 @@ export default function ClaimLinesForm({
         });
       } else {
         // Adding new line
-        // FIXED: Check if we have a valid claim number (not temporary/new claim)
-        if (!claimNo || claimNo === "" || !existingLines.length) {
-          // Save as temporary line if no claim number yet
+        // IMPROVED: Better logic for determining if we should save as temporary
+        const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
+        const hasExistingClaimData = existingLines.some(
+          (line) => !line.isTemporary
+        );
+
+        if (!hasValidClaimNo || !hasExistingClaimData) {
+          // Save as temporary line if no valid claim number or no existing database lines
           const tempLine = {
             ...basePayload,
-            documentNo: claimNo || "temp", // Use temp if no claimNo
+            documentNo: claimNo || "temp",
             lineNo: `temp_${Date.now()}`,
             isTemporary: true,
           };
@@ -150,11 +155,12 @@ export default function ClaimLinesForm({
             }
           );
 
+          // Only reset form after successful temporary save
           resetForm();
           return;
         }
 
-        // Save directly to API if we have a valid claim number
+        // Save directly to API if we have a valid claim number and existing data
         res = await createResource("advanceClaimsLines", { data: basePayload });
       }
 
@@ -183,12 +189,28 @@ export default function ClaimLinesForm({
           : "Expense saved successfully",
       });
 
-      // Reset form and refresh data
+      // Reset form and refresh data only on successful API save
       resetForm();
       setRefetching(true);
       await refetchClaimData();
       setRefetching(false);
     } catch (err: any) {
+      // IMPROVED: Always refetch data after error if we have a valid claim number
+      // This ensures UI shows current database state
+      const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
+      if (hasValidClaimNo) {
+        try {
+          console.log("🔄 Refetching data after line submission error...");
+          setRefetching(true);
+          await refetchClaimData();
+          setRefetching(false);
+        } catch (refetchError) {
+          console.error("❌ Failed to refetch after error:", refetchError);
+          setRefetching(false);
+        }
+      }
+
+      // Use modified error handler that preserves temporary lines
       handleError(err, "Expense submission");
     } finally {
       setSubmitting(false);
@@ -236,7 +258,28 @@ export default function ClaimLinesForm({
       await refetchClaimData();
       setRefetching(false);
     } catch (err: any) {
-      handleError(err, "Expense deletion");
+      // IMPROVED: Always refetch data after delete error
+      const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
+      if (hasValidClaimNo) {
+        try {
+          console.log("🔄 Refetching data after delete error...");
+          setRefetching(true);
+          await refetchClaimData();
+          setRefetching(false);
+        } catch (refetchError) {
+          console.error(
+            "❌ Failed to refetch after delete error:",
+            refetchError
+          );
+          setRefetching(false);
+        }
+      }
+
+      // Show error to user
+      console.error("❌ Expense deletion:", err);
+      const errorMessage =
+        err?.message || err || "Failed to delete expense line";
+      Swal.fire("Error", errorMessage, "error");
     } finally {
       setDeletingLineId(null);
     }
@@ -404,7 +447,7 @@ export default function ClaimLinesForm({
                       noOptionsMessage={() =>
                         "No categories available for this expense type"
                       }
-                      key={`add-form-${showAddForm}`} // Force re-render when form opens
+                      key={`add-form-${showAddForm}`}
                       styles={{
                         control: (provided, state) => ({
                           ...provided,
@@ -559,7 +602,7 @@ export default function ClaimLinesForm({
                               isSearchable
                               isDisabled={submitting}
                               placeholder="Select category"
-                              key={`edit-form-${editingLineId}`} // Force re-render when editing
+                              key={`edit-form-${editingLineId}`}
                               styles={{
                                 control: (provided, state) => ({
                                   ...provided,

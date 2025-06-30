@@ -10,7 +10,6 @@ import { formatDate } from "@/app/utils/dateFormats";
 import { Tabs, Tab } from "react-bootstrap";
 import { PlusCircle } from "lucide-react";
 import CustomModal from "@/app/components/modals/CustomModal";
-import {Advance} from "@/app/types/advance";
 
 interface ApprovalDataTableProps {
   data: ApprovalEntry[];

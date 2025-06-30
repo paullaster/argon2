@@ -335,6 +335,7 @@ export const AdvanceContextProvider = ({
         "cashHours",
         "banks",
         "bankBranches",
+        "travelPurpose",
         {
           paymentMethods: {
             filters: {

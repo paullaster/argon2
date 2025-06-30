@@ -10,7 +10,6 @@ import Swal from "sweetalert2";
 import { AdvanceClaim } from "@/app/types/advanceClaim";
 import "./Claim/AdvanceClaimForm.css";
 import ApprovalProgressCard from "./ApprovalProgressCard";
-import { useMySetups } from "@/app/context/SetupContext";
 import ClaimFormActions from "./Claim/ClaimFormActions";
 import ExpenseHeaderAccordion from "./Claim/ExpenseHeaderAccordion";
 import ClaimLinesAccordion from "./Claim/ClaimLinesAccordion";
@@ -54,12 +53,10 @@ export default function AdvanceClaimForm({
     useState(false);
   const [banksApiCompleted, setBanksApiCompleted] = useState(false);
 
-  const {
-    banks,
-    bankBranches,
-    cashHours: cashHourOptions,
-    fetchSetups,
-  } = useMySetups();
+  // Local state for banks, branches, and cash hours instead of using context
+  const [localBanks, setLocalBanks] = useState<any[]>([]);
+  const [localBankBranches, setLocalBankBranches] = useState<any[]>([]);
+  const [localCashHours, setLocalCashHours] = useState<any[]>([]);
 
   const [accountNo, setAccountNo] = useState("");
   const [bank, setBank] = useState("");
@@ -71,7 +68,7 @@ export default function AdvanceClaimForm({
   const [isBankPrefilled, setIsBankPrefilled] = useState(false);
   const [isEmployeeBanksLoading, setIsEmployeeBanksLoading] = useState(false);
   const [localCurrencies, setLocalCurrencies] = useState<any[]>([]);
-  const [localPaymentMethods, setLocalPaymentMethods] = useState<any[]>([]); // Local state for employee banks
+  const [localPaymentMethods, setLocalPaymentMethods] = useState<any[]>([]);
 
   const selectedMethod = localPaymentMethods.find(
     (pm) => pm.code === paymentMethod
@@ -106,8 +103,9 @@ export default function AdvanceClaimForm({
   }
 
   const filteredBranches = useMemo(
-    () => bankBranches.filter((b: Record<string, any>) => b.mainBank === bank),
-    [bankBranches, bank]
+    () =>
+      localBankBranches.filter((b: Record<string, any>) => b.mainBank === bank),
+    [localBankBranches, bank]
   );
 
   const displayedCurrencies = useMemo(() => {
@@ -307,9 +305,10 @@ export default function AdvanceClaimForm({
           collectingAccountNo: accountNo,
           bankCode: bank,
           bankBranchCode: branch,
-          bankName: banks.find((b: any) => b.no === bank)?.name || "",
+          bankName: localBanks.find((b: any) => b.no === bank)?.name || "",
           bankBranchName:
-            bankBranches.find((b: any) => b.branchNo === branch)?.name || "",
+            localBankBranches.find((b: any) => b.branchNo === branch)?.name ||
+            "",
           collectingAccountName: chequeName,
           swiftCode,
         });
@@ -601,29 +600,57 @@ export default function AdvanceClaimForm({
           setPaymentMethodsApiCompleted(true);
         }
 
-        // Load other setups with delay
-        setTimeout(async () => {
-          try {
-            await fetchSetups(["banks"]);
-            setBanksApiCompleted(true);
-          } catch {
-            setBanksApiCompleted(true);
-          }
+        // Fetch banks using getResource
+        try {
+          const banksRes = await getResource("banks", {
+            params: {},
+          });
 
-          try {
-            await fetchSetups(["bankBranches", "cashHours"]);
-          } catch {}
-        }, 100);
+          if (banksRes.value) {
+            setLocalBanks(banksRes.value);
+          }
+          setBanksApiCompleted(true);
+        } catch (error) {
+          console.error("Error fetching banks:", error);
+          setBanksApiCompleted(true);
+        }
+
+        // Fetch bank branches using getResource
+        try {
+          const branchesRes = await getResource("bankBranches", {
+            params: {},
+          });
+
+          if (branchesRes.value) {
+            setLocalBankBranches(branchesRes.value);
+          }
+        } catch (error) {
+          console.error("Error fetching bank branches:", error);
+        }
+
+        // Fetch cash hours using getResource
+        try {
+          const cashHoursRes = await getResource("cashHours", {
+            params: {},
+          });
+
+          if (cashHoursRes.value) {
+            setLocalCashHours(cashHoursRes.value);
+          }
+        } catch (error) {
+          console.error("Error fetching cash hours:", error);
+        }
       } catch {
         setCurrenciesApiCompleted(true);
         setPaymentMethodsApiCompleted(true);
+        setBanksApiCompleted(true);
       } finally {
         setPaymentDataLoading(false);
       }
     };
 
     loadCriticalSetups();
-  }, [fetchSetups, profile?.no]);
+  }, [profile?.no]);
 
   // Reset bank fields when currency changes (for new claims only)
   useEffect(() => {
@@ -961,13 +988,13 @@ export default function AdvanceClaimForm({
                           setChequeName={setChequeName}
                           swiftCode={swiftCode}
                           setSwiftCode={setSwiftCode}
-                          banks={banks}
+                          banks={localBanks}
                           filteredBranches={filteredBranches}
                           collectionDate={collectionDate}
                           setCollectionDate={setCollectionDate}
                           cashHour={cashHour}
                           setCashHour={setCashHour}
-                          cashHourOptions={cashHourOptions}
+                          cashHourOptions={localCashHours}
                           loading={paymentDataLoading || !criticalApisCompleted}
                           onManualBankChange={handleManualBankChange}
                           currenciesApiCompleted={currenciesApiCompleted}

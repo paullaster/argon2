@@ -22,6 +22,8 @@ export default function DashboardClient() {
   const [onboardingRequest, setOnboardingRequest] =
     useState<OnboardingRequest | null>(null);
 
+  const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
+
   const employeeData = {
     number: session?.user?.profile?.no || "",
     nationalId: session?.user?.profile?.identificationDocumentNo || "",
@@ -60,6 +62,29 @@ export default function DashboardClient() {
       fetchOnboardingRequest();
     }
   }, [session, employeeData.number]);
+
+  useEffect(() => {
+    const fetchImprestTypes = async () => {
+      try {
+        const res = await getResource("pettyCashTypes", {
+          params: {
+            filters: {
+              documentType: "Imprest",
+            },
+          },
+        });
+
+        if (res?.value) {
+          setPettyCashTypes(res.value);
+          console.log("📦 ImprestTypes:", res.value);
+        }
+      } catch (error) {
+        console.error("Failed to fetch Imprest types:", error);
+      }
+    };
+
+    fetchImprestTypes();
+  }, []);
 
   const handleModalClose = () => {
     Swal.fire({

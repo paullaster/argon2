@@ -280,17 +280,14 @@ export default function ExpenseHeaderForm({
     onChange,
   ]);
 
-  // Manual refresh function
   const handleManualRefresh = () => {
     setRetryCount(0);
     setSetupsReady(false);
     setPettyCashTypes([]);
     setLoadingPettyCash(true);
 
-    // Refresh both data sources
     fetchSetups(["dimensions"]);
 
-    // Re-fetch petty cash types
     const refetchPettyCash = async () => {
       try {
         const res = await getResource("pettyCashTypes", {

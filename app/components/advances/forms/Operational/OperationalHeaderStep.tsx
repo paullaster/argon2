@@ -176,7 +176,13 @@ export default function OperationalHeaderStep({
                   </label>
 
                   <Select
-                      value={bankBranches.find((b) => b.branchNo === formData?.bankBranchCode) || null}
+                      value={
+                          (bankBranches ?? []).find(
+                              (b) =>
+                                  b?.branchNo === formData?.bankBranchCode &&
+                                  b?.mainBank === formData?.bankCode
+                          ) ?? null
+                      }
                       onChange={(selected) => {
                         onFormChange("bankBranchCode", selected?.branchNo || "");
                       }}

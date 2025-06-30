@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { useBreadcrumb } from "../../../context/BreadcrumbContext";
 import SummaryCards from "../../../components/cards/SummaryCards";
 import dynamic from "next/dynamic";
@@ -26,7 +27,8 @@ const ReusableSalaryAdvanceTabs = dynamic(
 );
 
 export default function AdvancesClient() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const router = useRouter();
   const [advanceData, setAdvanceData] = useState<Advance[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedAdvance, setSelectedAdvance] = useState<Advance | null>(null);
@@ -38,6 +40,15 @@ export default function AdvancesClient() {
   const { payrollPeriods, fetchSetups } = useMySetups();
   const [cutoffPassed, setCutoffPassed] = useState(false);
   const tableRef = useRef<HTMLDivElement>(null);
+
+  const userType = session?.user?.profile?.type?.toLowerCase?.();
+  const isVisitor = userType === "visitor";
+
+  useEffect(() => {
+    if (status === "authenticated" && isVisitor) {
+      router.replace("/dashboard");
+    }
+  }, [status, isVisitor, router]);
 
   useEffect(() => {
     const fetchAndCheckCutoff = async () => {
@@ -69,10 +80,9 @@ export default function AdvancesClient() {
       );
       const json = await res.json();
 
-      const newAdvance = json["data"]?.["value"] || []; // ✅ Corrected path
+      const newAdvance = json["data"]?.["value"] || [];
       console.log("Fetched data: advance client", newAdvance);
 
-      // Group and reverse by status
       const open = newAdvance.filter(
         (entry: Advance) => entry.status === "Open"
       );
@@ -188,8 +198,10 @@ export default function AdvancesClient() {
   };
 
   useEffect(() => {
-    fetchAdvances();
-  }, [fetchAdvances]);
+    if (!isVisitor) {
+      fetchAdvances();
+    }
+  }, [fetchAdvances, isVisitor]);
 
   useEffect(() => {
     const saved = localStorage.getItem("advancePlacement") as
@@ -247,6 +259,8 @@ export default function AdvancesClient() {
     />
   );
 
+  if (status === "loading" || isVisitor) return null;
+
   return (
     <div className="page-content dashboard-container p-3">
       {(placement === "top" || placement === "bottom") && (
@@ -268,9 +282,7 @@ export default function AdvancesClient() {
                   initialTab={activeStatusTab}
                   refetch={fetchAdvances}
                   selectedAdvance={selectedAdvance}
-                  setSelectedRowHandler={(advance: Advance) =>
-                    handleSetSelectedRow(advance)
-                  }
+                  setSelectedRowHandler={handleSetSelectedRow}
                 />
               </div>
             </div>
@@ -288,16 +300,15 @@ export default function AdvancesClient() {
                   initialTab={activeStatusTab}
                   refetch={fetchAdvances}
                   selectedAdvance={selectedAdvance}
-                  setSelectedRowHandler={(advance: Advance) =>
-                    handleSetSelectedRow(advance)
-                  }
+                  setSelectedRowHandler={handleSetSelectedRow}
                 />
               </div>
             </div>
             <div className="col-lg-3">{renderSummary()}</div>
           </>
         )}
-        {placement === "top" || placement === "bottom" ? (
+
+        {(placement === "top" || placement === "bottom") && (
           <div className="col-12" ref={tableRef}>
             <div className="card h-100 p-2">
               <ReusableSalaryAdvanceTabs
@@ -307,14 +318,13 @@ export default function AdvancesClient() {
                 initialTab={activeStatusTab}
                 refetch={fetchAdvances}
                 selectedAdvance={selectedAdvance}
-                setSelectedRowHandler={(advance: Advance) =>
-                  handleSetSelectedRow(advance)
-                }
+                setSelectedRowHandler={handleSetSelectedRow}
               />
             </div>
           </div>
-        ) : null}
+        )}
       </div>
+
       <CustomModal
         show={showModal}
         onClose={handleCloseModal}

@@ -976,6 +976,9 @@ export default function AdvanceClaimForm({
                           }
                           banksApiCompleted={banksApiCompleted}
                           employeeBanksApiCompleted={!isEmployeeBanksLoading}
+                          status={
+                            claimHeader?.status || existingClaim?.status || ""
+                          }
                         />
                       )}
 

@@ -62,23 +62,12 @@ export default function SalaryAdvanceFields({
       return true;
     });
 
-    console.log("Selected currency:", selectedCurrency);
-    console.log("Current payment method:", paymentMethod);
-    console.log(
-      "Valid methods for currency:",
-      validPaymentMethods.map((p) => p.code)
-    );
-
     const currentStillValid = validPaymentMethods.some(
       (pm) => pm.code === paymentMethod
     );
 
     if (!currentStillValid && validPaymentMethods.length > 0) {
       setPaymentMethod(validPaymentMethods[0].code);
-      console.log(
-        "⚠️ Resetting payment method to",
-        validPaymentMethods[0].code
-      );
     } else {
       console.log("✅ Retaining payment method:", paymentMethod);
     }
@@ -187,6 +176,15 @@ export default function SalaryAdvanceFields({
             </option>
           ))}
         </select>
+
+        {paymentMethods
+          .find((pm) => pm.code === paymentMethod)
+          ?.type?.toLowerCase?.()
+          .includes("bank") && (
+          <div className="mt-1 small text-warning">
+            ⚠ Note: Only one bank payment request will be processed per month.
+          </div>
+        )}
       </div>
     </div>
   );

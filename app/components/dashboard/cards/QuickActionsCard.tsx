@@ -8,7 +8,7 @@ import { getResource } from "../../../lib/api/http";
 import { useThemeContext } from "@/app/context/ThemeContext";
 import "./Cards.css";
 
-export default function QuickActionsCard() {
+export default function QuickActionsCard({imprestTypes}:{imprestTypes}) {
   const router = useRouter();
   const { actions } = usePageLoader();
   const { dispatcher } = actions;
@@ -42,44 +42,39 @@ export default function QuickActionsCard() {
   }, [profile?.no, isExternalUser]);
 
   const quickActions = isExternalUser
-    ? [
+      ? [
         {
           href: "/dashboard/approvals",
           icon: "iconoir-clipboard-check",
           title: "Approvals",
           bgColor:
-            theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
+              theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
           badge: approvalCount,
         },
       ]
-    : [
+      : [
         {
           href: "/dashboard/make-request/advances",
           icon: "iconoir-wallet",
           title: "Salary Advance",
           bgColor: "bg-success text-white",
         },
-        {
-          href: "/dashboard/make-request/otherAdvances?query=OPERATIONAL ADVANCE",
-          icon: "iconoir-cash",
-          title: "Operational Advance",
-          bgColor: "bg-info text-white",
-        },
-        {
-          href: "/dashboard/make-request/otherAdvances?query=TRAVEL",
-          icon: "iconoir-money-square",
-          title: "Travel Advance",
-          bgColor: "bg-primary text-white",
-        },
+        ...(imprestTypes || []).map((type, idx) => ({
+          href: `/dashboard/make-request/otherAdvances?query=${type?.code}`,
+          icon: idx % 2 === 0 ? "iconoir-cash" : "iconoir-money-square", // alternate icons
+          title: type?.description || "--",
+          bgColor: idx % 2 === 0 ? "bg-info text-white" : "bg-primary text-white", // alternate colors
+        })),
         {
           href: "/dashboard/approvals",
           icon: "iconoir-clipboard-check",
           title: "Approvals",
           bgColor:
-            theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
+              theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
           badge: approvalCount,
         },
       ];
+
 
   const handleNavigate = (href: string) => {
     dispatcher({

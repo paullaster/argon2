@@ -62,12 +62,14 @@ export default function PaymentOptionsAccordion(
     paymentMethodsApiCompleted = false,
     banksApiCompleted = false,
     employeeBanksApiCompleted = false,
+    status, // Destructure status from props
   } = props;
 
   const hasPaymentMethod = paymentMethod && currencyCode;
   const criticalApisCompleted =
     currenciesApiCompleted && paymentMethodsApiCompleted;
   const isCompleted = hasPaymentMethod && criticalApisCompleted && !loading;
+
   const getPaymentIcon = () => {
     if (!selectedMethod) return <CreditCard size={14} />;
 
@@ -396,7 +398,7 @@ export default function PaymentOptionsAccordion(
           </Accordion.Header>
 
           <Accordion.Body>
-            {/* UPDATED: Show loading only if critical APIs haven't completed */}
+
             {loading || !criticalApisCompleted ? (
               <div className="text-center py-3">
                 <div
@@ -419,13 +421,13 @@ export default function PaymentOptionsAccordion(
                 </div>
               </div>
             ) : (
-              // UPDATED: Pass all props including API completion states
               <PaymentOptions
                 {...props}
                 currenciesApiCompleted={currenciesApiCompleted}
                 paymentMethodsApiCompleted={paymentMethodsApiCompleted}
                 banksApiCompleted={banksApiCompleted}
                 employeeBanksApiCompleted={employeeBanksApiCompleted}
+                status={status}
               />
             )}
           </Accordion.Body>

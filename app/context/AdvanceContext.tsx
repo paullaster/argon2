@@ -397,7 +397,13 @@ export const AdvanceContextProvider = ({
 
   const fetchImprestsPendingSettlement = useCallback(async () => {
     try {
-      const imprestTypes = await getResource(`imprestTypes`, {});
+      const imprestTypes = await getResource(`imprestTypes`, {
+        params: {
+          filters: {
+            documentType: "Imprest",
+          },
+        },
+      });
 
       if (imprestTypes.value && Array.isArray(imprestTypes.value)) {
         // Safe search with null checks

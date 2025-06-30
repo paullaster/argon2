@@ -835,6 +835,7 @@ export default function OperationalAdvanceForm({
     }
   };
   const handleSettlementButton = () => {
+    closeModalHandler()
     openSettlmentModalFactory(formData, "isSettlement");
   };
   const getConditionButtons = (condtion: any) => {

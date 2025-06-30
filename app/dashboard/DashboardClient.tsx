@@ -12,7 +12,7 @@ import { signOut } from "next-auth/react";
 import "./DashboardClient.css";
 import { getResource } from "../../app/lib/api/http";
 import { OnboardingRequest } from "../../app/types/profiles";
-
+import QuickStatsCard from "../components/dashboard/cards/QuickStatsCard";
 
 export default function DashboardClient() {
   const { data: session } = useSession();
@@ -179,10 +179,10 @@ export default function DashboardClient() {
               <AdvanceStatsCard employee={employeeData} />
             </div>
             <div className="col-12 col-md-6 col-lg-4 mb-3">
-              <QuickActionsCard />
+              <QuickStatsCard />
             </div>
             <div className="col-12 col-md-6 col-lg-4 mb-3">
-              <DashboardProfile />
+              <QuickActionsCard />
             </div>
           </div>
         </div>

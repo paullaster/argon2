@@ -527,6 +527,7 @@ export default function OperationalAdvanceForm({
         },
       });
       await handleSubmittingAdvanceLine(lineValidation, res as FormData);
+
       await handleSendForApproval(res?.no);
       // Swal.fire(
       //   "Success",
@@ -802,6 +803,8 @@ export default function OperationalAdvanceForm({
       }
     } catch (error: any) {
       Swal.fire("Error", error.message, "error");
+    } finally {
+      closeModalHandler();
     }
   };
 

@@ -454,7 +454,7 @@ export default function OperationalHeaderStep({
                     }
                 >
                   <option defaultValue="KES"> Kenya Shillings </option>
-                  {currencies.filter((c: Record<string, any>) => c.isGlobalCurrency).map((currency: Record<string, any>) => {
+                  {currencies.filter((c: Record<string, any>) => !c.isPayrollCurrency).map((currency: Record<string, any>) => {
                     return (
                         <option value={currency.code} key={currency.code}>
                           {currency.description}

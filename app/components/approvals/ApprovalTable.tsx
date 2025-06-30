@@ -10,6 +10,7 @@ import { formatDate } from "@/app/utils/dateFormats";
 import { Tabs, Tab } from "react-bootstrap";
 import { PlusCircle } from "lucide-react";
 import CustomModal from "@/app/components/modals/CustomModal";
+import {Advance} from "@/app/types/advance";
 
 interface ApprovalDataTableProps {
   data: ApprovalEntry[];
@@ -143,6 +144,14 @@ export default function ApprovalDataTable({
     {
       name: "Document No",
       selector: (row: ApprovalEntry) => row.documentNo,
+      cell: (row: ApprovalEntry) => (
+          <span
+              className="text-blue text-decoration-underline cursor-pointer"
+              onClick={() => handleShowDetails(row)}
+          >
+          {row.documentNo}
+        </span>
+      ),
       sortable: true,
       style: { minWidth: "150px" },
     },

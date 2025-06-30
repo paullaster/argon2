@@ -12,6 +12,7 @@ import { signOut } from "next-auth/react";
 import "./DashboardClient.css";
 import { getResource } from "../../app/lib/api/http";
 import { OnboardingRequest } from "../../app/types/profiles";
+import QuickStatsCard from "../components/dashboard/cards/QuickStatsCard";
 
 export default function DashboardClient() {
   const { data: session } = useSession();
@@ -77,7 +78,6 @@ export default function DashboardClient() {
   };
 
   if (isExternalUser) {
-    // External user layout - 2 cards in optimal layout
     return (
       <>
         <div className="page-content">
@@ -113,15 +113,10 @@ export default function DashboardClient() {
                 </a>
               </div>
             )}
-
-            {/* External User Dashboard Layout */}
             <div className="row my-2 justify-content-center">
-              {/* Quick Actions - Full width on mobile, half on larger screens */}
               <div className="col-12 col-lg-6 mb-3">
                 <QuickActionsCard />
               </div>
-
-              {/* Profile Card - Full width on mobile, half on larger screens */}
               <div className="col-12 col-lg-6 mb-3">
                 <DashboardProfile />
               </div>
@@ -144,7 +139,6 @@ export default function DashboardClient() {
     );
   }
 
-  // Employee layout - 3 cards
   return (
     <>
       <div className="page-content">
@@ -180,22 +174,15 @@ export default function DashboardClient() {
               </a>
             </div>
           )}
-
-          {/* Employee Dashboard Layout */}
           <div className="row my-2 justify-content-center gx-2 gx-md-3">
-            {/* Advance Stats */}
             <div className="col-12 col-md-6 col-lg-4 mb-3">
               <AdvanceStatsCard employee={employeeData} />
             </div>
-
-            {/* Quick Actions */}
+            <div className="col-12 col-md-6 col-lg-4 mb-3">
+              <QuickStatsCard />
+            </div>
             <div className="col-12 col-md-6 col-lg-4 mb-3">
               <QuickActionsCard />
-            </div>
-
-            {/* Profile */}
-            <div className="col-12 col-md-6 col-lg-4 mb-3">
-              <DashboardProfile />
             </div>
           </div>
         </div>

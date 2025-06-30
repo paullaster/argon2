@@ -33,6 +33,9 @@ export default function ApprovalProgressCard({
   const [approvalEntries, setApprovalEntries] = useState<ApprovalEntry[]>([]);
   const [isLoadingApprovals, setIsLoadingApprovals] = useState(false);
 
+  // Check if this is a new application (no documentNo)
+  const isNew = !documentNo;
+
   const formattedDate = applicationDate
     ? dayjs(applicationDate).format("D MMM YYYY, hh:mm A")
     : dayjs().format("D MMM YYYY, hh:mm A");
@@ -225,7 +228,9 @@ export default function ApprovalProgressCard({
         <div className="bg-primary-subtle p-2 border-dashed border-primary rounded mt-3">
           <span className="text-primary fw-semibold">Note:</span>
           <div className="text-primary mt-1">
-            This request was created on {formattedDate}.
+            {isNew
+              ? "Remember to Save and Submit your request once filled."
+              : `This request was created on ${formattedDate}.`}
           </div>
         </div>
       </div>

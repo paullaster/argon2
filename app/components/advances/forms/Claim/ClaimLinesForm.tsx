@@ -56,10 +56,10 @@ export default function ClaimLinesForm({
 
   const filteredExpenseCodes = expenseCodes.filter((code) => {
     if (!expenseType?.value) return false;
-    return code.imprestType === expenseType.value;
+    return code.imprestType === expenseType.value && code.isClaim === true;
   });
 
-  // Enhanced reset function that properly clears all form state
+  // Enhanced reset function that only clears form state (not temporary lines)
   const resetForm = () => {
     setExpenseCode(null);
     setAmount("");
@@ -68,11 +68,11 @@ export default function ClaimLinesForm({
     setEditingLineId(null);
   };
 
-  // Enhanced error handling with proper form reset
+  // Modified error handling - only reset form, don't clear temporary lines
   const handleError = (error: any, context: string) => {
     console.error(`❌ ${context}:`, error);
 
-    // Always reset form on error to prevent state issues
+    // Only reset form fields, keep temporary lines intact
     resetForm();
 
     // Show user-friendly error message
@@ -125,30 +125,42 @@ export default function ClaimLinesForm({
         });
       } else {
         // Adding new line
-        if (!claimNo || claimNo.length < 4) {
-          // Save as temporary line if no claim number yet
+        // IMPROVED: Better logic for determining if we should save as temporary
+        const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
+        const hasExistingClaimData = existingLines.some(
+          (line) => !line.isTemporary
+        );
+
+        if (!hasValidClaimNo || !hasExistingClaimData) {
+          // Save as temporary line if no valid claim number or no existing database lines
           const tempLine = {
             ...basePayload,
-            lineNo: `temp_${Date.now()}`, // Add temporary ID for tracking
+            documentNo: claimNo || "temp",
+            lineNo: `temp_${Date.now()}`,
             isTemporary: true,
           };
 
           saveTemporaryLine?.(tempLine);
 
-          toast.success("Expense category saved", {
-            position: "top-right",
-            autoClose: 2000,
-            hideProgressBar: true,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: false,
-            theme: "light",
-          });
+          toast.success(
+            "Expense category saved (will be submitted with claim)",
+            {
+              position: "top-right",
+              autoClose: 3000,
+              hideProgressBar: true,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: false,
+              theme: "light",
+            }
+          );
 
+          // Only reset form after successful temporary save
           resetForm();
           return;
         }
 
+        // Save directly to API if we have a valid claim number and existing data
         res = await createResource("advanceClaimsLines", { data: basePayload });
       }
 
@@ -177,12 +189,28 @@ export default function ClaimLinesForm({
           : "Expense saved successfully",
       });
 
-      // Reset form and refresh data
+      // Reset form and refresh data only on successful API save
       resetForm();
       setRefetching(true);
       await refetchClaimData();
       setRefetching(false);
     } catch (err: any) {
+      // IMPROVED: Always refetch data after error if we have a valid claim number
+      // This ensures UI shows current database state
+      const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
+      if (hasValidClaimNo) {
+        try {
+          console.log("🔄 Refetching data after line submission error...");
+          setRefetching(true);
+          await refetchClaimData();
+          setRefetching(false);
+        } catch (refetchError) {
+          console.error("❌ Failed to refetch after error:", refetchError);
+          setRefetching(false);
+        }
+      }
+
+      // Use modified error handler that preserves temporary lines
       handleError(err, "Expense submission");
     } finally {
       setSubmitting(false);
@@ -230,7 +258,28 @@ export default function ClaimLinesForm({
       await refetchClaimData();
       setRefetching(false);
     } catch (err: any) {
-      handleError(err, "Expense deletion");
+      // IMPROVED: Always refetch data after delete error
+      const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
+      if (hasValidClaimNo) {
+        try {
+          console.log("🔄 Refetching data after delete error...");
+          setRefetching(true);
+          await refetchClaimData();
+          setRefetching(false);
+        } catch (refetchError) {
+          console.error(
+            "❌ Failed to refetch after delete error:",
+            refetchError
+          );
+          setRefetching(false);
+        }
+      }
+
+      // Show error to user
+      console.error("❌ Expense deletion:", err);
+      const errorMessage =
+        err?.message || err || "Failed to delete expense line";
+      Swal.fire("Error", errorMessage, "error");
     } finally {
       setDeletingLineId(null);
     }
@@ -398,7 +447,7 @@ export default function ClaimLinesForm({
                       noOptionsMessage={() =>
                         "No categories available for this expense type"
                       }
-                      key={`add-form-${showAddForm}`} // Force re-render when form opens
+                      key={`add-form-${showAddForm}`}
                       styles={{
                         control: (provided, state) => ({
                           ...provided,
@@ -484,7 +533,7 @@ export default function ClaimLinesForm({
                   <div className="col-1">
                     <label className="form-label mb-1 small">&nbsp;</label>
                     <button
-                      className="btn btn-success btn-sm w-100"
+                      className="btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
                       type="submit"
                       disabled={
                         submitting ||
@@ -498,7 +547,10 @@ export default function ClaimLinesForm({
                       {submitting ? (
                         <Loader2 size={12} className="animate-spin" />
                       ) : (
-                        <Check size={12} />
+                        <>
+                          <Check size={12} />
+                          Save
+                        </>
                       )}
                     </button>
                   </div>
@@ -553,7 +605,7 @@ export default function ClaimLinesForm({
                               isSearchable
                               isDisabled={submitting}
                               placeholder="Select category"
-                              key={`edit-form-${editingLineId}`} // Force re-render when editing
+                              key={`edit-form-${editingLineId}`}
                               styles={{
                                 control: (provided, state) => ({
                                   ...provided,

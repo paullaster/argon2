@@ -2,27 +2,17 @@
 
 import React, { useState, useEffect, startTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import {
-  Plus,
-  X,
-  DollarSign,
-  ClipboardCheck,
-  Wallet,
-  CreditCard,
-  FileText,
-} from "lucide-react";
 import { useSession } from "next-auth/react";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
 import { getResource } from "@/app/lib/api/http";
-import "./FloatingQuickLinks.css";
 
 interface QuickLink {
   id: string;
   label: string;
-  icon: React.ReactElement;
+  icon: string; // iconoir class names
   href: string;
   badge?: number;
-  color: string;
+  bgColor: string;
 }
 
 const FloatingQuickLinks: React.FC = () => {
@@ -32,10 +22,9 @@ const FloatingQuickLinks: React.FC = () => {
   const { dispatcher } = actions;
   const { data: session } = useSession();
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const [approvalCount, setApprovalCount] = useState(0);
+
+  const [isHovered, setIsHovered] = useState(false);
 
   const profile = session?.user?.profile;
   const isExternalUser = ["visitor", "non resident"].includes(
@@ -44,9 +33,7 @@ const FloatingQuickLinks: React.FC = () => {
 
   useEffect(() => {
     const fetchApprovalCount = async () => {
-      // Don't fetch if no profile reference number
       if (!profile?.no) return;
-
       try {
         const res = await getResource("approvalEntries", {
           params: { filters: { status: "Open", approverID: profile.no } },
@@ -56,7 +43,6 @@ const FloatingQuickLinks: React.FC = () => {
         setApprovalCount(res.value.length);
       } catch (error: any) {
         console.error("Failed to fetch approval count:", error);
-        // Set count to 0 on error so badge doesn't show incorrect data
         setApprovalCount(0);
       }
     };
@@ -69,68 +55,56 @@ const FloatingQuickLinks: React.FC = () => {
         {
           id: "approvals",
           label: "Approvals",
-          icon: <ClipboardCheck size={14} />,
+          icon: "iconoir-clipboard-check",
           href: "/dashboard/approvals",
           badge: approvalCount,
-          color: "dark",
+          bgColor: "bg-warning",
         },
       ]
     : [
         {
           id: "salary-advance",
           label: "Salary Advances",
-          icon: <Wallet size={14} />,
+          icon: "iconoir-wallet",
           href: "/dashboard/make-request/advances",
-          color: "success",
+          bgColor: "bg-success",
         },
         {
           id: "operational-advance",
           label: "Operational Advances",
-          icon: <CreditCard size={14} />,
+          icon: "iconoir-cash",
           href: "/dashboard/make-request/otherAdvances?query=OPERATIONAL ADVANCE",
-          color: "info",
+          bgColor: "bg-info",
         },
         {
           id: "travel-advance",
           label: "Travel Advances",
-          icon: <DollarSign size={14} />,
+          icon: "iconoir-money-square",
           href: "/dashboard/make-request/otherAdvances?query=TRAVEL",
-          color: "primary",
+          bgColor: "bg-primary",
         },
         {
-          id: "requisitions",
+          id: "expense-claims",
           label: "Expense Claims",
-          icon: <FileText size={14} />,
+          icon: "iconoir-coins",
           href: "/dashboard/make-request/advanceClaims",
-          color: "danger",
+          bgColor: "bg-danger",
         },
         {
           id: "approvals",
           label: "Approvals",
-          icon: <ClipboardCheck size={14} />,
+          icon: "iconoir-clipboard-check",
           href: "/dashboard/approvals",
           badge: approvalCount,
-          color: "dark",
+          bgColor: "bg-dark",
         },
       ];
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      setIsVisible(currentScrollY < lastScrollY || currentScrollY < 100);
-      setLastScrollY(currentScrollY);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
-
-  const toggleMenu = () => setIsOpen(!isOpen);
-  const closeMenu = () => setIsOpen(false);
-
   const handleNav = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
-    closeMenu();
+
+    // Close the menu immediately when a link is clicked
+    setIsHovered(false);
 
     if (href !== currentPath && !loading) {
       dispatcher({
@@ -148,68 +122,165 @@ const FloatingQuickLinks: React.FC = () => {
     }
   };
 
-  const getColorClasses = (link: QuickLink) => {
-    // If the link has notifications (badge > 0), use red background
-    if (link.badge && link.badge > 0) {
-      return { bg: "bg-danger", text: "text-white" };
-    }
-
-    // Default background for all links without notifications
-    return { bg: "bg-light", text: "text-dark" };
-  };
-
   return (
     <>
-      {isOpen && <div className="floating-backdrop" onClick={closeMenu} />}
+      {/* Backdrop */}
+      <div className={`floating-backdrop ${isHovered ? "show" : ""}`} />
 
-      <div className={`floating-container ${isVisible ? "show" : "hide"}`}>
-        <div className={`quick-links-wrapper ${isOpen ? "open" : "closed"}`}>
-          <div className="quick-links-list">
-            {quickLinks.map((link, index) => {
-              const colors = getColorClasses(link);
-              return (
-                <div
-                  className="quick-link"
-                  key={link.id}
-                  style={{ animationDelay: `${index * 80}ms` }}
-                >
-                  <a
-                    href={link.href}
-                    className={`quick-link-btn btn ${colors.bg} ${colors.text}`}
-                    onClick={(e) => handleNav(e, link.href)}
-                  >
-                    <div className="icon-wrapper">{link.icon}</div>
-                    <span>{link.label}</span>
-                    {link.badge && link.badge > 0 && (
-                      <span className="badge-indicator">{link.badge}</span>
-                    )}
-                  </a>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+      <style jsx>{`
+        /* Backdrop */
+        .floating-backdrop {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background-color: rgba(0, 0, 0, 0.5);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          z-index: 9998;
+          opacity: 0;
+          visibility: hidden;
+          transition: all 0.3s ease;
+        }
 
-        {/* Main FAB */}
-        <div className="fab-wrapper">
-          <button
-            className={`fab-button ${isOpen ? "fab-open" : "fab-closed"}`}
-            onClick={toggleMenu}
-            aria-label={
-              isOpen ? "Close Quick Links Menu" : "Open Quick Links Menu"
-            }
-            title="Quick Links"
-          >
-            <div className="fab-icon">
-              {isOpen ? (
-                <X size={24} color="white" strokeWidth={2.5} />
-              ) : (
-                <Plus size={24} color="white" strokeWidth={2.5} />
+        .floating-backdrop.show {
+          opacity: 1;
+          visibility: visible;
+        }
+
+        /* Floating container styles */
+        .floating-container {
+          position: fixed;
+          bottom: 35px;
+          right: 25px;
+          z-index: 9999;
+        }
+
+        .floating-button {
+          width: 60px;
+          height: 60px;
+          background-color: rgba(236, 35, 43, 1);
+          color: white;
+          border-radius: 50%;
+          text-align: center;
+          line-height: 60px;
+          font-size: 30px;
+          box-shadow: 0 10px 25px -5px rgba(236, 35, 43, 1);
+          cursor: pointer;
+          border: none;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .element-container {
+          position: absolute;
+          bottom: 70px;
+          right: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          opacity: 0;
+          visibility: hidden;
+          transition: all 0.3s ease;
+        }
+
+        .floating-container:hover .element-container,
+        .floating-container.show .element-container {
+          opacity: 1;
+          visibility: visible;
+        }
+
+        .float-element {
+          display: flex;
+          align-items: center;
+          padding: 0 15px;
+          height: 50px;
+          margin-bottom: 10px;
+          border-radius: 25px;
+          color: white;
+          text-align: center;
+          box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+          text-decoration: none;
+          white-space: nowrap;
+          position: relative;
+          transition: transform 0.2s ease;
+        }
+
+        .float-element:hover {
+          transform: translateX(-5px);
+          text-decoration: none;
+          color: white;
+        }
+
+        .float-element i {
+          font-size: 20px;
+          margin-right: 10px;
+        }
+
+        .float-text {
+          font-size: 14px;
+          font-family: Arial, sans-serif;
+        }
+
+        .badge-notification {
+          position: absolute;
+          top: -5px;
+          right: -5px;
+          background-color: #dc3545;
+          color: white;
+          border-radius: 50%;
+          width: 20px;
+          height: 20px;
+          font-size: 11px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+        }
+
+        .bg-primary {
+          background-color: #4285f4 !important;
+        }
+        .bg-success {
+          background-color: #34a853 !important;
+        }
+        .bg-warning {
+          background-color: #fbbc05 !important;
+        }
+        .bg-info {
+          background-color: #17a2b8 !important;
+        }
+        .bg-danger {
+          background-color: #dc3545 !important;
+        }
+        .bg-dark {
+          background-color: #343a40 !important;
+        }
+      `}</style>
+
+      <div
+        className={`floating-container ${isHovered ? "show" : ""}`}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <div className="floating-button">+</div>
+        <div className="element-container">
+          {quickLinks.map((link) => (
+            <a
+              key={link.id}
+              href={link.href}
+              className={`float-element ${link.bgColor}`}
+              onClick={(e) => handleNav(e, link.href)}
+            >
+              <i className={link.icon}></i>
+              <span className="float-text">{link.label}</span>
+              {link.badge && link.badge > 0 && (
+                <span className="badge-notification">{link.badge}</span>
               )}
-            </div>
-          </button>
-
-          {!isOpen && <div className="pulse-ring" />}
+            </a>
+          ))}
         </div>
       </div>
     </>

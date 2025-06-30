@@ -3,7 +3,7 @@
 import React from "react";
 import { Save, Trash2 } from "lucide-react";
 import { useAdvance } from "../../../context/AdvanceContext";
-import { findObjectFromArray, safeTypechecker } from "../../../utils/helpers";
+import { safeTypechecker } from "../../../utils/helpers";
 
 interface Props {
   saveAccountingLine?: (
@@ -88,20 +88,14 @@ export default function AccountingExpenseDetailsForm({
                 <input
                   type="number"
                   className="form-control"
-                  value={
-                    findObjectFromArray(
-                      selectedAdvanceLineForViewAccountingDetails,
-                      "entryNo",
-                      exp.entryNo
-                    )?.amount as string
-                  }
+                  value={exp.amount}
                   onChange={(e) =>
                     handleChange(
                       idx,
                       "amount",
                       e.target.value === ""
                         ? undefined
-                        : parseFloat(e.target.value)
+                        : Number(e.target.value)
                     )
                   }
                   placeholder="Enter amount"

@@ -39,7 +39,6 @@ import {
 import { useAdvance } from "../../../context/AdvanceContext";
 import { ArrowDown, Check, RefreshCw, Undo2, XCircle } from "lucide-react";
 import { usePageLoader } from "../../../context/PageLoaderContext";
-import { useRouter } from 'next/navigation'
 
 interface ValidateLine {
   expenseRequestOption?: Array<Record<string, any>>;
@@ -68,7 +67,6 @@ export default function OperationalAdvanceForm({
   const { actions: loaderActions } = usePageLoader();
   const { dispatcher: loaderDispatcher } = loaderActions;
   const { data } = useSession();
-  const route = useRouter();
 
   function isValidStatus(status: any): status is SalaryAdvanceData["status"] {
     return [
@@ -799,7 +797,6 @@ export default function OperationalAdvanceForm({
           if (result.isConfirmed) {
             // await postResourceAction(no);
             closeModalHandler();
-            route.push('/dashboard/make-request/otherAdvances');
           }
         });
       }
@@ -838,6 +835,7 @@ export default function OperationalAdvanceForm({
     }
   };
   const handleSettlementButton = () => {
+    closeModalHandler()
     openSettlmentModalFactory(formData, "isSettlement");
   };
   const getConditionButtons = (condtion: any) => {

@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { Loader2, AlertCircle, Info } from "lucide-react";
 import MpesaDetails from "../components/MpesaDetails";
 import BankDetails from "../components/BankDetails";
 import CashDetails from "../components/CashDetails";
@@ -16,7 +16,6 @@ export default function PaymentOptions({
   setPhone,
   idNumber,
   setIdNumber,
-  // Bank props
   accountNo,
   setAccountNo,
   bank,
@@ -37,6 +36,12 @@ export default function PaymentOptions({
   cashHourOptions,
   status,
   loading,
+  onManualBankChange,
+  // API completion states
+  currenciesApiCompleted = false,
+  paymentMethodsApiCompleted = false,
+  banksApiCompleted = false,
+  employeeBanksApiCompleted = false,
 }: {
   currencyCode: string;
   setCurrencyCode: (value: string) => void;
@@ -69,11 +74,16 @@ export default function PaymentOptions({
   cashHourOptions: any[];
   status?: string;
   loading?: boolean;
+  onManualBankChange?: () => void;
+  currenciesApiCompleted?: boolean;
+  paymentMethodsApiCompleted?: boolean;
+  banksApiCompleted?: boolean;
+  employeeBanksApiCompleted?: boolean;
 }) {
-  // Check if critical data is still loading
-  const isDataLoading = loading || !currencies.length || !paymentMethods.length;
+  const isStillLoading =
+    loading || !currenciesApiCompleted || !paymentMethodsApiCompleted;
 
-  if (isDataLoading) {
+  if (isStillLoading) {
     return (
       <div className="text-center py-3">
         <Loader2 size={20} className="text-primary animate-spin mb-2" />
@@ -81,6 +91,35 @@ export default function PaymentOptions({
       </div>
     );
   }
+
+  const EmptyStateAlert = ({
+    title,
+    message,
+    type = "info",
+  }: {
+    title: string;
+    message: string;
+    type?: "info" | "warning";
+  }) => (
+    <div
+      className={`alert alert-${
+        type === "warning" ? "warning" : "info"
+      } py-2 px-3 mb-2`}
+    >
+      <div className="d-flex align-items-center">
+        {type === "warning" ? (
+          <AlertCircle size={16} className="me-2 text-warning" />
+        ) : (
+          <Info size={16} className="me-2 text-info" />
+        )}
+        <div>
+          <small className="fw-medium">{title}</small>
+          <br />
+          <small className="text-muted">{message}</small>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div>
@@ -97,14 +136,23 @@ export default function PaymentOptions({
             <option value="">-- Select Currency --</option>
             <option value="KES">Kenyan Shilling</option>
             {currencies
-              .filter((c: any) => !c.isGlobalCurrency && c.code !== "KES")
+              .filter((c: any) => c.code !== "KES")
               .map((c: any) => (
                 <option key={c.code} value={c.code}>
                   {c.description}
                 </option>
               ))}
           </select>
+
+          {/* Show info if no additional currencies available */}
+          {currenciesApiCompleted && currencies.length === 0 && (
+            <EmptyStateAlert
+              title="Limited Currency Options"
+              message="Only Kenyan Shilling (KES) is currently available."
+            />
+          )}
         </div>
+
         <div className="col-md-6">
           <label className="form-label fw-medium">Payment Method *</label>
           <select
@@ -118,12 +166,15 @@ export default function PaymentOptions({
             {paymentMethods
               .filter((pm: any) => {
                 const isKES = currencyCode === "KES";
-                const allowCash =
-                  currencyCode === "KES" ||
-                  currencyCode === "EUR" ||
-                  currencyCode === "";
+                const isUSD = currencyCode === "USD";
+                const isEUR = currencyCode === "EUR";
+                const isEmpty = currencyCode === "";
                 if (pm.type === "Mpesa" && !isKES) return false;
-                if (pm.type === "Cash" && !allowCash) return false;
+                if (pm.type === "Cash" && !isKES && !isEUR && !isEmpty)
+                  return false;
+                if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash"))
+                  return false;
+
                 return true;
               })
               .map((pm: any) => (
@@ -132,9 +183,21 @@ export default function PaymentOptions({
                 </option>
               ))}
           </select>
+
+          {/* Show warning if no payment methods available */}
+          {paymentMethodsApiCompleted && paymentMethods.length === 0 && (
+            <div className="my-3">
+              <EmptyStateAlert
+                title="No Payment Methods"
+                message="No payment methods are currently configured. Please contact system administrator."
+                type="warning"
+              />
+            </div>
+          )}
         </div>
       </div>
 
+      {/* Show payment method details even if some secondary data is still loading */}
       {selectedMethod?.type === "Mpesa" && (
         <MpesaDetails
           phone={phone}
@@ -146,34 +209,75 @@ export default function PaymentOptions({
       )}
 
       {selectedMethod?.type?.includes("Bank") && (
-        <BankDetails
-          accountNo={accountNo}
-          setAccountNo={setAccountNo}
-          bank={bank}
-          setBank={setBank}
-          branch={branch}
-          setBranch={setBranch}
-          chequeName={chequeName}
-          setChequeName={setChequeName}
-          swiftCode={swiftCode}
-          setSwiftCode={setSwiftCode}
-          paymentMethod={paymentMethod}
-          banks={banks}
-          filteredBranches={filteredBranches}
-          isViewMode={!isEditable}
-        />
+        <div>
+          <BankDetails
+            accountNo={accountNo}
+            setAccountNo={setAccountNo}
+            bank={bank}
+            setBank={setBank}
+            branch={branch}
+            setBranch={setBranch}
+            chequeName={chequeName}
+            setChequeName={setChequeName}
+            swiftCode={swiftCode}
+            setSwiftCode={setSwiftCode}
+            paymentMethod={paymentMethod}
+            banks={banks}
+            filteredBranches={filteredBranches}
+            isViewMode={!isEditable}
+            status={status}
+            onManualBankChange={onManualBankChange}
+          />
+
+          {/* Show info about bank loading state */}
+          {!banksApiCompleted && (
+            <div className="text-center py-2">
+              <Loader2 size={16} className="text-primary animate-spin me-2" />
+              <small className="text-muted">Loading bank options...</small>
+            </div>
+          )}
+
+          {/* Show empty state for banks if API completed but no data */}
+          {banksApiCompleted && banks.length === 0 && (
+            <EmptyStateAlert
+              title="No Banks Available"
+              message="No banks are currently configured in the system. You may need to enter bank details manually."
+              type="warning"
+            />
+          )}
+
+          {/* Show employee bank loading state */}
+          {selectedMethod?.type?.includes("Bank") &&
+            !employeeBanksApiCompleted && (
+              <div className="text-center py-2">
+                <Loader2 size={16} className="text-primary animate-spin me-2" />
+                <small className="text-muted">
+                  Loading your saved bank details...
+                </small>
+              </div>
+            )}
+        </div>
       )}
 
       {selectedMethod?.type === "Cash" && (
-        <CashDetails
-          collectionDate={collectionDate}
-          setCollectionDate={setCollectionDate}
-          cashHour={cashHour}
-          setCashHour={setCashHour}
-          cashHourOptions={cashHourOptions}
-          isViewMode={!isEditable}
-          status={status}
-        />
+        <div>
+          <CashDetails
+            collectionDate={collectionDate}
+            setCollectionDate={setCollectionDate}
+            cashHour={cashHour}
+            setCashHour={setCashHour}
+            cashHourOptions={cashHourOptions}
+            isViewMode={!isEditable}
+            status={status}
+          />
+          {cashHourOptions.length === 0 && (
+            <EmptyStateAlert
+              title="No Collection Hours"
+              message="No cash collection hours are configured. Please contact administration."
+              type="warning"
+            />
+          )}
+        </div>
       )}
     </div>
   );

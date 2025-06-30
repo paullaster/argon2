@@ -39,17 +39,22 @@ export default function AdvanceClaimForm({
   const [linesLoading, setLinesLoading] = useState(false);
   const [attachmentsLoading, setAttachmentsLoading] = useState(false);
   const [initialDataLoading, setInitialDataLoading] = useState(false);
-  const [attachmentsLoaded, setAttachmentsLoaded] = useState(false); // Track if attachments have been loaded
+  const [attachmentsLoaded, setAttachmentsLoaded] = useState(false);
   const [claimHeader, setClaimHeader] = useState<AdvanceClaim | null>(
     existingClaim || null
   );
+  const [forceUpdateKey, setForceUpdateKey] = useState(0);
 
   const [currencyCode, setCurrencyCode] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
 
+  const [paymentDataLoading, setPaymentDataLoading] = useState(false);
+  const [currenciesApiCompleted, setCurrenciesApiCompleted] = useState(false);
+  const [paymentMethodsApiCompleted, setPaymentMethodsApiCompleted] =
+    useState(false);
+  const [banksApiCompleted, setBanksApiCompleted] = useState(false);
+
   const {
-    paymentMethods,
-    currencies,
     banks,
     bankBranches,
     cashHours: cashHourOptions,
@@ -63,8 +68,14 @@ export default function AdvanceClaimForm({
   const [swiftCode, setSwiftCode] = useState("");
   const [collectionDate, setCollectionDate] = useState("");
   const [cashHour, setCashHour] = useState("");
-  const selectedMethod = paymentMethods.find((pm) => pm.code === paymentMethod);
-  const [filteredEmployeeBanks, setFilteredEmployeeBanks] = useState<any[]>([]);
+  const [isBankPrefilled, setIsBankPrefilled] = useState(false);
+  const [isEmployeeBanksLoading, setIsEmployeeBanksLoading] = useState(false);
+  const [localCurrencies, setLocalCurrencies] = useState<any[]>([]);
+  const [localPaymentMethods, setLocalPaymentMethods] = useState<any[]>([]); // Local state for employee banks
+
+  const selectedMethod = localPaymentMethods.find(
+    (pm) => pm.code === paymentMethod
+  );
   const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
   const [temporaryLines, setTemporaryLines] = useState<any[]>([]);
   const [attachmentCount, setAttachmentCount] = useState(0);
@@ -98,8 +109,32 @@ export default function AdvanceClaimForm({
     () => bankBranches.filter((b: Record<string, any>) => b.mainBank === bank),
     [bankBranches, bank]
   );
+
+  const displayedCurrencies = useMemo(() => {
+    const baseKES = { code: "KES", description: "Kenyan Shilling" };
+
+    if (!currenciesApiCompleted) {
+      return [baseKES];
+    }
+    const otherCurrencies = localCurrencies.filter(
+      (c: Record<string, any>) => c.code !== "KES"
+    );
+    const finalCurrencies = [baseKES, ...otherCurrencies];
+
+    return finalCurrencies;
+  }, [localCurrencies, currenciesApiCompleted]);
+
   const shouldShowClaimLines = expenseHeaderData.expenseType !== null;
   const shouldShowPaymentOptions = expenseHeaderData.expenseType !== null;
+
+  const criticalApisCompleted =
+    currenciesApiCompleted && paymentMethodsApiCompleted;
+
+  const displayedLines = useMemo(() => {
+    const hasClaimNo = claimHeader?.no || existingClaim?.no;
+    const result = hasClaimNo ? claimLines : temporaryLines;
+    return result;
+  }, [claimHeader?.no, existingClaim?.no, claimLines, temporaryLines]);
 
   const uploadPendingAttachments = async (claimNo: string) => {
     if (!uploadedFiles || uploadedFiles.length === 0) return;
@@ -121,17 +156,15 @@ export default function AdvanceClaimForm({
     }
   };
 
-  // Optimized attachment fetching - only get metadata first
   const fetchAttachmentMetadata = async (claimNo: string) => {
     if (!claimNo) return { count: 0, files: [] };
 
     try {
-      // First, get just the count and basic metadata (without base64 data)
       const res = await getResource("cashManagementAttachment", {
         params: {
           filters: { no: claimNo },
           $select:
-            "id,fileName,createdAt,attachmentMimeType,tableID,no,documentType,lineNo", // Exclude attachment field
+            "id,fileName,createdAt,attachmentMimeType,tableID,no,documentType,lineNo",
         },
       });
 
@@ -142,8 +175,8 @@ export default function AdvanceClaimForm({
           name: f.fileName,
           uploadedAt: f.createdAt || new Date().toISOString(),
           type: f.attachmentMimeType || "application/octet-stream",
-          base64: null, // Don't load base64 initially
-          metadataOnly: true, // Flag to indicate this is metadata only
+          base64: null,
+          metadataOnly: true,
         }));
 
         return { count: files.length, files };
@@ -155,7 +188,6 @@ export default function AdvanceClaimForm({
     return { count: 0, files: [] };
   };
 
-  // Full attachment fetching (with base64) - called lazily
   const fetchAttachments = async (claimNo: string) => {
     if (!claimNo) return;
 
@@ -187,7 +219,6 @@ export default function AdvanceClaimForm({
     }
   };
 
-  // Lazy load attachments when the accordion is first opened
   const handleAttachmentsAccordionOpen = () => {
     const claimNo = claimHeader?.no || existingClaim?.no;
     if (claimNo && !attachmentsLoaded && !attachmentsLoading) {
@@ -200,8 +231,12 @@ export default function AdvanceClaimForm({
     if (!profile) return;
     setSubmitting(true);
 
+    let claimNo = claimHeader?.no;
+    let headerWasCreated = false;
+
     try {
       const currentStatus = (claimHeader?.status || "").toLowerCase();
+
       if (currentStatus === "pending approval") {
         const cancel = await codeUnit("cancelCashClaimApprovals", {
           data: { headerNo: claimHeader?.no },
@@ -218,12 +253,37 @@ export default function AdvanceClaimForm({
           "Approval request has been withdrawn",
           "success"
         );
-
         return;
       }
-      const baseData = {
+
+      const hasLines =
+        (claimHeader?.no && claimLines.length > 0) ||
+        (!claimHeader?.no && temporaryLines.length > 0);
+
+      if (!hasLines) {
+        Swal.fire(
+          "Missing Data",
+          "Add at least one expense category before submitting.",
+          "warning"
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      const totalAttachments =
+        attachmentCount + uploadedFiles.filter((f) => f.pendingUpload).length;
+      if (totalAttachments === 0) {
+        Swal.fire(
+          "Missing Attachments",
+          "Please attach at least one document before submitting your claim.",
+          "warning"
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      const baseData: any = {
         employeeNo: profile.no ?? "",
-        employeeName: profile.fullName ?? "",
         shortcutDimension1Code: expenseHeaderData.operationCenter?.value || "",
         shortcutDimension2Code: expenseHeaderData.costCenter?.value || "",
         shortcutDimension3Code: profile.shortcutDimension3Code ?? "",
@@ -263,7 +323,6 @@ export default function AdvanceClaimForm({
       }
 
       let res;
-      let claimNo = claimHeader?.no;
 
       if (isEditingExistingClaim && claimHeader?.documentType) {
         res = await patchResource("advanceClaims", {
@@ -285,21 +344,50 @@ export default function AdvanceClaimForm({
       }
 
       claimNo = res.no;
+      headerWasCreated = true;
       setClaimHeader((prev) => ({ ...prev, ...res }));
+
       await uploadPendingAttachments(claimNo);
+
       if (temporaryLines.length > 0) {
+        let allLinesSaved = true;
+        const savedLines = [];
+
         for (const line of temporaryLines) {
-          const lineRes = await createResource("advanceClaimsLines", {
-            data: {
-              ...line,
+          try {
+            const lineData = {
               documentNo: claimNo,
-            },
-          });
-          console.log(lineRes);
+              expenseCode: line.expenseCode,
+              amount: line.amount,
+              expenseDate: line.expenseDate,
+            };
+
+            const lineRes = await createResource("advanceClaimsLines", {
+              data: lineData,
+            });
+
+            if (lineRes?.error) {
+              allLinesSaved = false;
+              throw new Error(
+                lineRes.error.message || "Failed to save expense line"
+              );
+            }
+            savedLines.push(lineRes);
+          } catch (lineError: any) {
+            allLinesSaved = false;
+            throw new Error(
+              `Failed to save expense line: ${lineError.message}`
+            );
+          }
         }
-        setTemporaryLines([]);
+
+        if (allLinesSaved) {
+          setTemporaryLines([]);
+        }
       }
+
       await new Promise((resolve) => setTimeout(resolve, 500));
+
       const approve = await codeUnit("cashClaimApprovals", {
         data: { headerNo: claimNo },
       });
@@ -307,46 +395,42 @@ export default function AdvanceClaimForm({
       if (approve?.error || approve?.success === false) {
         throw new Error(approve?.error?.message || "Approval failed");
       }
+
       await refetchClaimData();
       refetch();
 
       await Swal.fire("Submitted", "Claim sent for approval", "success");
       onSuccess?.();
     } catch (err: any) {
-      console.error("❌ Submission Error:", err);
+      if (claimNo) {
+        try {
+          setLinesLoading(true);
+          await refetchDataWithClaimNo(claimNo);
+          setLinesLoading(false);
+
+          if (headerWasCreated) {
+            refetch();
+          }
+        } catch (refetchError) {
+          console.error("❌ Failed to refetch data after error:", refetchError);
+          setLinesLoading(false);
+        }
+      }
+
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
     }
   };
 
-  useEffect(() => {
-    fetchEmployeeBanks();
-  }, [currencyCode, profile?.no]);
-
-  const fetchEmployeeBanks = async () => {
-    if (!profile?.no) return;
-
-    const currency = currencyCode === "KES" ? "" : currencyCode;
-
-    const res = await getResource("employeeBanks", {
-      params: {
-        $filter: `employee eq '${profile.no}' and currency eq '${currency}'`,
-      },
-    });
-
-    if (!res.error) {
-      setFilteredEmployeeBanks(res.value || []);
-    }
-  };
-
   const refetchClaimData = async () => {
     const claimNo = claimHeader?.no || existingClaim?.no;
     if (!claimNo) return;
+    return refetchDataWithClaimNo(claimNo);
+  };
 
+  const refetchDataWithClaimNo = async (claimNo: string) => {
     try {
-      setLinesLoading(true);
-
       const [claimRes, linesRes] = await Promise.all([
         getResource("advanceClaims", {
           params: { $filter: `no eq '${claimNo}'` },
@@ -357,16 +441,17 @@ export default function AdvanceClaimForm({
       ]);
 
       if (claimRes?.value?.[0]) {
-        setClaimHeader(claimRes.value[0]);
+        const updatedHeader = claimRes.value[0];
+        setClaimHeader(updatedHeader);
       }
 
-      setClaimLines(linesRes?.value || []);
+      const freshLines = linesRes?.value || [];
+      setClaimLines([...freshLines]);
+      setForceUpdateKey((prev) => prev + 1);
 
-      // Only fetch full attachments if they were already loaded
       if (attachmentsLoaded) {
         await fetchAttachments(claimNo);
       } else {
-        // Just update the metadata/count
         const { count, files } = await fetchAttachmentMetadata(claimNo);
         setAttachmentCount(count);
         if (files.length > 0) {
@@ -374,13 +459,63 @@ export default function AdvanceClaimForm({
         }
       }
     } catch (err: any) {
-      Swal.fire("Error", err.message, "error");
-    } finally {
-      setLinesLoading(false);
+      console.error("❌ Failed to refetch claim data:", err);
+      Swal.fire("Error", `Failed to refresh data: ${err.message}`, "error");
     }
   };
 
-  // Optimized initial data loading
+  // Initialize from existing claim
+  useEffect(() => {
+    if (existingClaim) {
+      setCurrencyCode(existingClaim.currencyCode || "KES");
+      setPaymentMethod(existingClaim.paymentMethod || "");
+
+      setBank(existingClaim.bankCode || "");
+      setAccountNo(existingClaim.collectingAccountNo || "");
+      setBranch(existingClaim.bankBranchCode || "");
+      setChequeName(existingClaim.collectingAccountName || "");
+      setSwiftCode(existingClaim.swiftCode || "");
+
+      if (existingClaim.phoneNo) {
+        const cleanPhone = existingClaim.phoneNo.startsWith("+254")
+          ? existingClaim.phoneNo.slice(4)
+          : existingClaim.phoneNo;
+        setPhone(cleanPhone);
+      }
+
+      if (existingClaim.idPassportNumber) {
+        setIdNumber(existingClaim.idPassportNumber);
+      }
+
+      if (existingClaim.collectionDate) {
+        setCollectionDate(existingClaim.collectionDate);
+      }
+
+      if (existingClaim.cashHours) {
+        setCashHour(existingClaim.cashHours);
+      }
+
+      if (existingClaim.bankCode) {
+        setIsBankPrefilled(true);
+      }
+    } else if (!currencyCode) {
+      setCurrencyCode("KES");
+    }
+  }, [existingClaim, currencyCode]);
+
+  // Set default payment method
+  useEffect(() => {
+    if (!paymentMethod && localPaymentMethods.length > 0 && !existingClaim) {
+      const defaultPayment = localPaymentMethods.find(
+        (pm) => pm.type === "Mpesa"
+      );
+      setPaymentMethod(
+        defaultPayment?.code || localPaymentMethods[0]?.code || ""
+      );
+    }
+  }, [localPaymentMethods, paymentMethod, existingClaim]);
+
+  // Load initial claim data
   useEffect(() => {
     const loadInitialData = async () => {
       if (!existingClaim?.no) return;
@@ -389,14 +524,13 @@ export default function AdvanceClaimForm({
         setInitialDataLoading(true);
         setLinesLoading(true);
 
-        // Load claim lines and attachment metadata in parallel (but not full attachments)
         const [linesRes, attachmentMetadata] = await Promise.all([
           getResource("advanceClaimsLines", {
             params: {
               $filter: `documentNo eq '${existingClaim.no}'`,
             },
           }),
-          fetchAttachmentMetadata(existingClaim.no), // Only metadata, not full attachments
+          fetchAttachmentMetadata(existingClaim.no),
         ]);
 
         if (linesRes.error) {
@@ -405,7 +539,6 @@ export default function AdvanceClaimForm({
 
         setClaimLines(linesRes.value || []);
 
-        // Set attachment count and basic info without loading full data
         setAttachmentCount(attachmentMetadata.count);
         if (attachmentMetadata.files.length > 0) {
           setUploadedFiles(attachmentMetadata.files);
@@ -421,32 +554,253 @@ export default function AdvanceClaimForm({
     loadInitialData();
   }, [existingClaim?.no]);
 
-  useEffect(() => {
-    fetchSetups([
-      "currencies",
-      { paymentMethods: { filters: { isAdvance: true } } },
-      "banks",
-      "bankBranches",
-      "cashHours",
-      {
-        employeeBanks: {
-          filters: {
-            employee: profile?.no,
-            currency: currencyCode === "KES" ? "" : currencyCode,
-          },
-        },
-      },
-    ]);
-  }, [fetchSetups, profile?.no, currencyCode]);
+  const [localEmployeeBanks, setLocalEmployeeBanks] = useState<any[]>([]);
 
+  // Load critical setups using getResource directly
   useEffect(() => {
+    const loadCriticalSetups = async () => {
+      if (!profile?.no) return;
+
+      try {
+        setPaymentDataLoading(true);
+
+        // Fetch currencies and filter manually
+        try {
+          const currenciesRes = await getResource("currencies", {
+            params: {},
+          });
+
+          if (currenciesRes.value) {
+            // Filter OUT currencies where isPayrollCurrency is true
+            const filteredCurrencies = currenciesRes.value.filter(
+              (currency: any) => currency.isPayrollCurrency !== true
+            );
+            setLocalCurrencies(filteredCurrencies);
+          }
+          setCurrenciesApiCompleted(true);
+        } catch (error) {
+          console.error("Error fetching currencies:", error);
+          setCurrenciesApiCompleted(true);
+        }
+
+        // Fetch payment methods and filter manually
+        try {
+          const paymentMethodsRes = await getResource("paymentMethods", {
+            params: {},
+          });
+
+          if (paymentMethodsRes.value) {
+            // Filter for methods where isAdvance OR isImprest is true
+            const filteredMethods = paymentMethodsRes.value.filter(
+              (pm: any) => pm.isAdvance === true || pm.isImprest === true
+            );
+            setLocalPaymentMethods(filteredMethods);
+          }
+          setPaymentMethodsApiCompleted(true);
+        } catch {
+          setPaymentMethodsApiCompleted(true);
+        }
+
+        // Load other setups with delay
+        setTimeout(async () => {
+          try {
+            await fetchSetups(["banks"]);
+            setBanksApiCompleted(true);
+          } catch {
+            setBanksApiCompleted(true);
+          }
+
+          try {
+            await fetchSetups(["bankBranches", "cashHours"]);
+          } catch {}
+        }, 100);
+      } catch {
+        setCurrenciesApiCompleted(true);
+        setPaymentMethodsApiCompleted(true);
+      } finally {
+        setPaymentDataLoading(false);
+      }
+    };
+
+    loadCriticalSetups();
+  }, [fetchSetups, profile?.no]);
+
+  // Reset bank fields when currency changes (for new claims only)
+  useEffect(() => {
+    if (!existingClaim?.no && currencyCode) {
+      setAccountNo("");
+      setBank("");
+      setBranch("");
+      setChequeName("");
+      setSwiftCode("");
+      setIsBankPrefilled(false);
+    }
+  }, [currencyCode, existingClaim?.no]);
+
+  // Reset bank prefill flag when currency or payment method changes (for new claims)
+  useEffect(() => {
+    if (!existingClaim?.no) {
+      setIsBankPrefilled(false);
+    }
+  }, [currencyCode, paymentMethod, existingClaim?.no]);
+
+  // Fetch employee banks using getResource directly (when currency OR payment method changes to bank)
+  useEffect(() => {
+    if (!profile?.no || !currencyCode) {
+      return;
+    }
+
+    const currentSelectedMethod = localPaymentMethods.find(
+      (pm) => pm.code === paymentMethod
+    );
+    const isBankType = currentSelectedMethod?.type
+      ?.toLowerCase()
+      .includes("bank");
+
+    if (!isBankType && paymentMethod) {
+      return;
+    }
+
+    const fetchEmployeeBanks = async () => {
+      try {
+        setIsEmployeeBanksLoading(true);
+
+        if (currencyCode === "EUR") {
+          const eurRes = await getResource("employeeBanks", {
+            params: {
+              filters: {
+                employee: profile.no,
+                currency: "EUR",
+              },
+            },
+          });
+
+          const euroPayRes = await getResource("employeeBanks", {
+            params: {
+              filters: {
+                employee: profile.no,
+                currency: "EURO PAY",
+              },
+            },
+          });
+
+          const combinedBanks = [
+            ...(eurRes.value || []),
+            ...(euroPayRes.value || []),
+          ];
+
+          setLocalEmployeeBanks(combinedBanks);
+        } else {
+          const currencyFilter = currencyCode === "KES" ? "" : currencyCode;
+
+          const res = await getResource("employeeBanks", {
+            params: {
+              filters: {
+                employee: profile.no,
+                currency: currencyFilter,
+              },
+            },
+          });
+
+          setLocalEmployeeBanks(res.value || []);
+
+          if (res.error) {
+            console.error("Employee banks fetch error:", res.error);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch employee banks:", error);
+      } finally {
+        setIsEmployeeBanksLoading(false);
+      }
+    };
+
+    fetchEmployeeBanks();
+  }, [currencyCode, profile?.no, paymentMethod, localPaymentMethods]);
+
+  // Debug employee banks when they change
+  useEffect(() => {
+    if (!isEmployeeBanksLoading && currencyCode) {
+      // Debug logs removed - employee banks loaded successfully
+    }
+  }, [localEmployeeBanks, isEmployeeBanksLoading, currencyCode]);
+
+  // Bank prefill logic (runs after employee banks are fetched)
+  useEffect(() => {
+    const currentSelectedMethod = localPaymentMethods.find(
+      (pm) => pm.code === paymentMethod
+    );
+    const isBankType = currentSelectedMethod?.type
+      ?.toLowerCase()
+      .includes("bank");
+
+    if (!isBankType) {
+      return;
+    }
+
+    if (existingClaim?.no && (bank || accountNo)) {
+      return;
+    }
+
+    if (isEmployeeBanksLoading || localEmployeeBanks.length === 0) {
+      return;
+    }
+
+    let filteredEmployeeBanks = localEmployeeBanks;
+
+    if (currencyCode === "EUR") {
+      filteredEmployeeBanks = localEmployeeBanks.filter(
+        (b: Record<string, any>) =>
+          b.currency === "EUR" ||
+          b.currency === "EURO PAY" ||
+          (b.currency || "").toUpperCase().includes("EUR")
+      );
+    } else if (currencyCode === "KES") {
+      filteredEmployeeBanks = localEmployeeBanks.filter(
+        (b: Record<string, any>) => !b.currency || b.currency === ""
+      );
+    } else {
+      filteredEmployeeBanks = localEmployeeBanks.filter(
+        (b: Record<string, any>) => b.currency === currencyCode
+      );
+    }
+
+    const matchingBank = filteredEmployeeBanks[0];
+
+    if (matchingBank && !isBankPrefilled) {
+      setAccountNo(matchingBank.accountNo || "");
+      setBank(matchingBank.bankCode || "");
+      setBranch(matchingBank.bankBranch || "");
+      setChequeName(matchingBank.name || "");
+      setSwiftCode(matchingBank.swiftCode || "");
+      setIsBankPrefilled(true);
+    }
+  }, [
+    localEmployeeBanks,
+    currencyCode,
+    paymentMethod,
+    localPaymentMethods,
+    isBankPrefilled,
+    isEmployeeBanksLoading,
+    existingClaim?.no,
+    bank,
+    accountNo,
+  ]);
+
+  // Payment method validation effects
+  useEffect(() => {
+    if (!paymentMethodsApiCompleted) return;
+
     const isKES = currencyCode === "KES";
-    const allowCash =
-      currencyCode === "KES" || currencyCode === "EUR" || currencyCode === "";
+    const isUSD = currencyCode === "USD";
+    const isEUR = currencyCode === "EUR";
+    const isEmpty = currencyCode === "";
 
-    const validMethods = paymentMethods.filter((pm) => {
+    const validMethods = localPaymentMethods.filter((pm) => {
       if (pm.type === "Mpesa" && !isKES) return false;
-      if (pm.type === "Cash" && !allowCash) return false;
+      if (pm.type === "Cash" && !isKES && !isEUR && !isEmpty) return false;
+      if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash")) return false;
+
       return true;
     });
 
@@ -454,59 +808,66 @@ export default function AdvanceClaimForm({
       (pm) => pm.code === paymentMethod
     );
 
-    if (!isCurrentMethodValid) {
-      setPaymentMethod(validMethods[0]?.code || "");
+    if (!isCurrentMethodValid && validMethods.length > 0) {
+      if (isUSD) {
+        const bankMethod = validMethods.find((pm) => pm.type?.includes("Bank"));
+        setPaymentMethod(bankMethod?.code || validMethods[0]?.code || "");
+      } else {
+        setPaymentMethod(validMethods[0]?.code || "");
+      }
     }
-  }, [currencyCode, paymentMethods]);
+  }, [
+    currencyCode,
+    localPaymentMethods,
+    paymentMethod,
+    paymentMethodsApiCompleted,
+  ]);
 
   useEffect(() => {
-    const selected = paymentMethods.find((pm) => pm.code === paymentMethod);
+    if (currencyCode === "USD" && paymentMethod) {
+      const selectedMethodData = localPaymentMethods.find(
+        (pm) => pm.code === paymentMethod
+      );
+      if (
+        selectedMethodData &&
+        (selectedMethodData.type === "Mpesa" ||
+          selectedMethodData.type === "Cash")
+      ) {
+        const bankMethod = localPaymentMethods.find((pm) =>
+          pm.type?.includes("Bank")
+        );
+        if (bankMethod) {
+          setPaymentMethod(bankMethod.code);
+        }
+      }
+    }
+  }, [currencyCode, paymentMethod, localPaymentMethods]);
+
+  useEffect(() => {
+    if (paymentMethod === "MPESA" && currencyCode !== "KES") {
+      setCurrencyCode("KES");
+    }
+  }, [paymentMethod, currencyCode]);
+
+  useEffect(() => {
+    const selected = localPaymentMethods.find(
+      (pm) => pm.code === paymentMethod
+    );
     const isKES = currencyCode === "KES";
 
     if (!isKES && selected?.type === "Mpesa") {
-      const fallback = paymentMethods.find((pm) => pm.type !== "Mpesa");
+      const fallback = localPaymentMethods.find((pm) => pm.type !== "Mpesa");
       if (fallback) {
         setPaymentMethod(fallback.code);
       }
     }
-  }, [currencyCode, paymentMethod, paymentMethods]);
+  }, [currencyCode, paymentMethod, localPaymentMethods]);
 
-  useEffect(() => {
-    if (existingClaim) {
-      setCurrencyCode(existingClaim.currencyCode || "KES");
-      setPaymentMethod(existingClaim.paymentMethod || "");
-    } else if (currencyCode === null && paymentMethod === null) {
-      setCurrencyCode("KES");
-      const defaultPayment = paymentMethods.find((pm) => pm.type === "Mpesa");
-      setPaymentMethod(defaultPayment?.code || "");
-    }
-  }, [existingClaim, paymentMethods]);
-
-  useEffect(() => {
-    const isBankPayment = selectedMethod?.type?.toLowerCase().includes("bank");
-
-    if (!isBankPayment) return;
-
-    const currencyFilter = currencyCode === "KES" ? "" : currencyCode;
-
-    const matchingBank = filteredEmployeeBanks.find(
-      (b: any) => (b.currency || "") === currencyFilter
-    );
-
-    if (matchingBank) {
-      setAccountNo(matchingBank.accountNo ?? "");
-      setBank(matchingBank.bankCode ?? "");
-      setBranch(matchingBank.bankBranch ?? "");
-      setChequeName(matchingBank.name ?? "");
-      setSwiftCode(matchingBank.swiftCode ?? "");
-    } else {
-      setAccountNo("");
-      setBank("");
-      setBranch("");
-      setChequeName("");
-      setSwiftCode("");
-    }
-  }, [filteredEmployeeBanks, currencyCode, selectedMethod]);
+  const handleManualBankChange = () => {
+    setIsBankPrefilled(true);
+    setBranch("");
+    setAccountNo("");
+  };
 
   const currentStatus = (
     claimHeader?.status ||
@@ -552,7 +913,7 @@ export default function AdvanceClaimForm({
                         setAttachmentCount(count)
                       }
                       loading={attachmentsLoading}
-                      onAccordionOpen={handleAttachmentsAccordionOpen} // Add this prop
+                      onAccordionOpen={handleAttachmentsAccordionOpen}
                     />
                     <>
                       <ExpenseHeaderAccordion
@@ -563,12 +924,9 @@ export default function AdvanceClaimForm({
                       />
                       {shouldShowClaimLines && (
                         <ClaimLinesAccordion
+                          key={`claim-lines-${forceUpdateKey}`}
                           claimNo={claimHeader?.no || existingClaim?.no || ""}
-                          existingLines={
-                            claimHeader?.no || existingClaim?.no
-                              ? claimLines
-                              : temporaryLines
-                          }
+                          existingLines={displayedLines}
                           loading={linesLoading}
                           refetchClaimData={refetchClaimData}
                           status={claimHeader?.status || existingClaim?.status}
@@ -585,8 +943,8 @@ export default function AdvanceClaimForm({
                           setCurrencyCode={setCurrencyCode}
                           paymentMethod={paymentMethod}
                           setPaymentMethod={setPaymentMethod}
-                          currencies={currencies}
-                          paymentMethods={paymentMethods}
+                          currencies={displayedCurrencies}
+                          paymentMethods={localPaymentMethods}
                           selectedMethod={selectedMethod}
                           isEditable={isEditable}
                           phone={phone}
@@ -610,7 +968,14 @@ export default function AdvanceClaimForm({
                           cashHour={cashHour}
                           setCashHour={setCashHour}
                           cashHourOptions={cashHourOptions}
-                          loading={initialDataLoading}
+                          loading={paymentDataLoading || !criticalApisCompleted}
+                          onManualBankChange={handleManualBankChange}
+                          currenciesApiCompleted={currenciesApiCompleted}
+                          paymentMethodsApiCompleted={
+                            paymentMethodsApiCompleted
+                          }
+                          banksApiCompleted={banksApiCompleted}
+                          employeeBanksApiCompleted={!isEmployeeBanksLoading}
                         />
                       )}
 

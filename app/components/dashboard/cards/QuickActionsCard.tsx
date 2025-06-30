@@ -56,19 +56,19 @@ export default function QuickActionsCard() {
         {
           href: "/dashboard/make-request/advances",
           icon: "iconoir-wallet",
-          title: "Salary Advances",
+          title: "Salary Advance",
           bgColor: "bg-success text-white",
         },
         {
           href: "/dashboard/make-request/otherAdvances?query=OPERATIONAL ADVANCE",
           icon: "iconoir-cash",
-          title: "Operational Advances",
+          title: "Operational Advance",
           bgColor: "bg-info text-white",
         },
         {
           href: "/dashboard/make-request/otherAdvances?query=TRAVEL",
           icon: "iconoir-money-square",
-          title: "Travel Advances",
+          title: "Travel Advance",
           bgColor: "bg-primary text-white",
         },
         {

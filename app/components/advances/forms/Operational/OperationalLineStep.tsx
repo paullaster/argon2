@@ -33,10 +33,11 @@ export default function OperationalLineStep({
                                                 currency,
                                                 advanceTpe,
                                             }: OperationalLineStepProps) {
-    const { expenseCodes, currencies, missionTypes, countries } = useMySetups();
+    const { expenseCodes, currencies, missionTypes, countries, imprestTypes } = useMySetups();
     const { formData, isNew } = useAdvance();
     const showMileageColumn = expenses.some((e) => e.category === "Transport");
-    const isTravel = advanceTpe === "TRAVEL";
+    const isTravel = imprestTypes.find(type => type.code === advanceTpe)?.isTravel ?? false;
+
 
     const selectedCurrency = findObjectFromArray(currencies, "code", currency)?.description as string;
 
@@ -293,8 +294,8 @@ export default function OperationalLineStep({
                                                         <div className="text-center">
                                                             <div className="small text-black-50">Amount</div>
                                                             <span className="badge bg-danger text-white small">
-                                KES {exp.cashBackAmount?.toLocaleString()}
-                              </span>
+                                                                {exp.currencyCode === "" ? "KES" : exp.currencyCode} {exp.cashBackAmount?.toLocaleString()}
+                                                            </span>
                                                         </div>
                                                     </div>
                                                 </div>

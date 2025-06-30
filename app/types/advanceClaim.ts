@@ -20,4 +20,19 @@ export interface AdvanceClaim {
   applicationDate?: string;
   paymentMethod?: string;
   posted: boolean;
+
+  // Bank details
+  bankCode?: string;
+  collectingAccountNo?: string;
+  bankBranchCode?: string;
+  collectingAccountName?: string;
+  swiftCode?: string;
+
+  // Mpesa details
+  phoneNo?: string;
+  idPassportNumber?: string;
+
+  // Cash details
+  collectionDate?: string;
+  cashHours?: string;
 }

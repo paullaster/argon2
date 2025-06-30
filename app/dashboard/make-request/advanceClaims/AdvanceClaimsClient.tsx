@@ -19,6 +19,7 @@ import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 import { AdvanceClaim } from "@/app/types/advanceClaim";
 import CustomModal from "@/app/components/modals/CustomModal";
 import AdvanceClaimForm from "@/app/components/advances/forms/AdvanceClaimForm";
+import { useRouter } from "next/navigation";
 
 const AdvanceClaimsTable = dynamic(
   () => import("@/app/components/advances/AdvanceClaimsTable"),
@@ -26,13 +27,23 @@ const AdvanceClaimsTable = dynamic(
 );
 
 export default function AdvanceClaimsClient() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const router = useRouter();
   const [claims, setClaims] = useState<AdvanceClaim[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeStatusTab, setActiveStatusTab] = useState("Open");
   const [showModal, setShowModal] = useState(false);
   const tableRef = useRef<HTMLDivElement>(null);
   const { setBreadcrumb } = useBreadcrumb();
+
+  const userType = session?.user?.profile?.type?.toLowerCase?.();
+  const isVisitor = userType === "visitor";
+
+  useEffect(() => {
+    if (status === "authenticated" && isVisitor) {
+      router.replace("/dashboard");
+    }
+  }, [status, isVisitor, router]);
 
   const fetchClaims = useCallback(async () => {
     try {
@@ -52,8 +63,10 @@ export default function AdvanceClaimsClient() {
   }, [session?.user?.profile?.no]);
 
   useEffect(() => {
-    fetchClaims();
-  }, [fetchClaims]);
+    if (!isVisitor) {
+      fetchClaims();
+    }
+  }, [fetchClaims, isVisitor]);
 
   useEffect(() => {
     setBreadcrumb([
@@ -129,6 +142,8 @@ export default function AdvanceClaimsClient() {
     ],
     [openCount, pendingCount, approvedCount, totalCount]
   );
+
+  if (status === "loading" || isVisitor) return null;
 
   return (
     <div className="page-content dashboard-container p-3">

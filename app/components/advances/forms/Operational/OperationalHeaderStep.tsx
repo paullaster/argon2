@@ -40,7 +40,8 @@ export default function OperationalHeaderStep({
     PROJECT,
     DEPARTMENTS,
     OC,
-    cashHours
+    cashHours,
+    travelPurpose,
   } = useMySetups();
 
   const { isNew, showAssociatedTravelRequestControl } = useAdvance();
@@ -176,7 +177,13 @@ export default function OperationalHeaderStep({
                   </label>
 
                   <Select
-                      value={bankBranches.find((b) => b.branchNo === formData?.bankBranchCode) || null}
+                      value={
+                          (bankBranches ?? []).find(
+                              (b) =>
+                                  b?.branchNo === formData?.bankBranchCode &&
+                                  b?.mainBank === formData?.bankCode
+                          ) ?? null
+                      }
                       onChange={(selected) => {
                         onFormChange("bankBranchCode", selected?.branchNo || "");
                       }}
@@ -447,7 +454,7 @@ export default function OperationalHeaderStep({
                     }
                 >
                   <option defaultValue="KES"> Kenya Shillings </option>
-                  {currencies.filter((c: Record<string, any>) => c.isGlobalCurrency).map((currency: Record<string, any>) => {
+                  {currencies.filter((c: Record<string, any>) => !c.isPayrollCurrency).map((currency: Record<string, any>) => {
                     return (
                         <option value={currency.code} key={currency.code}>
                           {currency.description}
@@ -608,34 +615,67 @@ export default function OperationalHeaderStep({
                   />
                 </div>
               </div>
-              <div
-                  className={
-                    showAssociatedTravelRequestControl
-                        ? "col-md-6 mb-3"
-                        : "col-md-12 mb-3"
-                  }
-              >
-                <label htmlFor="purpose" className="form-label">
-                  Purpose
-                </label>
-                <input
-                    type="text"
-                    id="purpose"
-                    className="form-control"
-                    style={
-                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } : {}
+                <div
+                    className={
+                        showAssociatedTravelRequestControl
+                            ? "col-md-6 mb-3"
+                            : "col-md-12 mb-3"
                     }
-                    placeholder="e.g. Fuel, petty cash..."
-                    value={formData?.Purpose}
-                    onChange={(e) => onFormChange("Purpose", e.target.value)}
-                    disabled={
-                      !["Draft", undefined, null, ""].includes(
-                          formData?.imprestStatus
-                      )
-                    }
-                />
-              </div>
+                >
+                    <label htmlFor="purpose" className="form-label">
+                        Purpose
+                    </label>
+
+                    {imprestTypes.some(type => type.isTravel && type.code === formData.imprestType) ? (
+                        <select
+                            id="travel-purpose"
+                            className="form-select"
+                            style={
+                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                    ? {
+                                        backgroundColor: "#f1f1f1",
+                                        color: "#6b7280",
+                                        cursor: "not-allowed",
+                                    }
+                                    : {}
+                            }
+                            value={formData?.Purpose}
+                            onChange={(e) => onFormChange("Purpose", e.target.value)}
+                            disabled={
+                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                            }
+                            required
+                        >
+                            <option value="">Select travel purpose</option>
+                            {travelPurpose.map((item) => (
+                                <option key={item.entryNo} value={item.description}>
+                                    {item.description}
+                                </option>
+                            ))}
+                        </select>
+                    ) : (
+                        <input
+                            type="text"
+                            id="purpose"
+                            className="form-control"
+                            style={
+                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                    ? {
+                                        backgroundColor: "#f1f1f1",
+                                        color: "#6b7280",
+                                        cursor: "not-allowed",
+                                    }
+                                    : {}
+                            }
+                            placeholder="e.g. Fuel, petty cash..."
+                            value={formData?.Purpose}
+                            onChange={(e) => onFormChange("Purpose", e.target.value)}
+                            disabled={
+                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                            }
+                        />
+                    )}
+                </div>
             </div>
 
             <div className="row mt-4">

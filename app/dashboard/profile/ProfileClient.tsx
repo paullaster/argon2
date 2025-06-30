@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useBreadcrumb } from "../../context/BreadcrumbContext";
-import { useSession } from "next-auth/react";
+// import { useSession } from "next-auth/react";
 // import ProfileSummaryCard from "../../components/profile/ProfileSummaryCard";
 import PersonalInfoCard from "../../components/profile/PersonalInfoCard";
 import ProfileTabs from "../../components/profile/ProfileTabs";
-import { getResource } from "../../lib/api/http";
-import { toast } from "react-toastify";
+// import { getResource } from "../../lib/api/http";
+// import { toast } from "react-toastify";
 
 interface Dependant {
   name: string;
@@ -19,13 +19,13 @@ interface Dependant {
 
 export default function ProfileClient() {
   const { setBreadcrumb } = useBreadcrumb();
-  const { data: session, status } = useSession();
+  // const { data: session, status } = useSession();
   const [dependants, setDependants] = useState<Dependant[]>([]);
   // const [travelRequests, setTravelRequests] = useState<any[]>([]);
 
-  const profile = session?.user?.profile;
-  const profileNo = profile?.no || "";
-  const profileType = profile?.type || "";
+  // const profile = session?.user?.profile;
+  // const profileNo = profile?.no || "";
+  // const profileType = profile?.type || "";
 
   useEffect(() => {
     setBreadcrumb([

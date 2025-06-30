@@ -669,6 +669,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
         },
       });
       Swal.fire("Error!", error?.message, "error");
+    } finally {
+
     }
   };
 

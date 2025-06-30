@@ -56,7 +56,7 @@ export default function ClaimLinesForm({
 
   const filteredExpenseCodes = expenseCodes.filter((code) => {
     if (!expenseType?.value) return false;
-    return code.imprestType === expenseType.value;
+    return code.imprestType === expenseType.value && code.isClaim === true;
   });
 
   // Enhanced reset function that only clears form state (not temporary lines)
@@ -533,7 +533,7 @@ export default function ClaimLinesForm({
                   <div className="col-1">
                     <label className="form-label mb-1 small">&nbsp;</label>
                     <button
-                      className="btn btn-success btn-sm w-100"
+                      className="btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
                       type="submit"
                       disabled={
                         submitting ||
@@ -547,7 +547,10 @@ export default function ClaimLinesForm({
                       {submitting ? (
                         <Loader2 size={12} className="animate-spin" />
                       ) : (
-                        <Check size={12} />
+                        <>
+                          <Check size={12} />
+                          Save
+                        </>
                       )}
                     </button>
                   </div>

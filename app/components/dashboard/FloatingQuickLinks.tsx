@@ -2,15 +2,6 @@
 
 import React, { useState, useEffect, startTransition } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import {
-  Plus,
-  X,
-  DollarSign,
-  ClipboardCheck,
-  Wallet,
-  CreditCard,
-  FileText,
-} from "lucide-react";
 import { useSession } from "next-auth/react";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
 import { getResource } from "@/app/lib/api/http";
@@ -19,10 +10,10 @@ import "./FloatingQuickLinks.css";
 interface QuickLink {
   id: string;
   label: string;
-  icon: React.ReactElement;
+  icon: string;
   href: string;
   badge?: number;
-  color: string;
+  bgColor: string;
 }
 
 const FloatingQuickLinks: React.FC = () => {
@@ -32,10 +23,9 @@ const FloatingQuickLinks: React.FC = () => {
   const { dispatcher } = actions;
   const { data: session } = useSession();
 
-  const [isOpen, setIsOpen] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
   const [approvalCount, setApprovalCount] = useState(0);
+
+  const [isHovered, setIsHovered] = useState(false);
 
   const profile = session?.user?.profile;
   const isExternalUser = ["visitor", "non resident"].includes(
@@ -66,68 +56,53 @@ const FloatingQuickLinks: React.FC = () => {
         {
           id: "approvals",
           label: "Approvals",
-          icon: <ClipboardCheck size={14} />,
+          icon: "iconoir-clipboard-check",
           href: "/dashboard/approvals",
           badge: approvalCount,
-          color: "dark",
+          bgColor: "bg-warning",
         },
       ]
     : [
         {
           id: "salary-advance",
           label: "Salary Advances",
-          icon: <Wallet size={14} />,
+          icon: "iconoir-wallet",
           href: "/dashboard/make-request/advances",
-          color: "success",
+          bgColor: "bg-success",
         },
         {
           id: "operational-advance",
           label: "Operational Advances",
-          icon: <CreditCard size={14} />,
+          icon: "iconoir-cash",
           href: "/dashboard/make-request/otherAdvances?query=OPERATIONAL ADVANCE",
-          color: "info",
+          bgColor: "bg-info",
         },
         {
           id: "travel-advance",
           label: "Travel Advances",
-          icon: <DollarSign size={14} />,
+          icon: "iconoir-money-square",
           href: "/dashboard/make-request/otherAdvances?query=TRAVEL",
-          color: "primary",
+          bgColor: "bg-primary",
         },
         {
-          id: "requisitions",
+          id: "expense-claims",
           label: "Expense Claims",
-          icon: <FileText size={14} />,
+          icon: "iconoir-coins",
           href: "/dashboard/make-request/advanceClaims",
-          color: "danger",
+          bgColor: "bg-danger",
         },
         {
           id: "approvals",
           label: "Approvals",
-          icon: <ClipboardCheck size={14} />,
+          icon: "iconoir-clipboard-check",
           href: "/dashboard/approvals",
           badge: approvalCount,
-          color: "dark",
+          bgColor: "bg-dark",
         },
       ];
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      setIsVisible(currentScrollY < lastScrollY || currentScrollY < 100);
-      setLastScrollY(currentScrollY);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [lastScrollY]);
-
-  const toggleMenu = () => setIsOpen(!isOpen);
-  const closeMenu = () => setIsOpen(false);
-
   const handleNav = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
-    closeMenu();
 
     if (href !== currentPath && !loading) {
       dispatcher({
@@ -145,68 +120,31 @@ const FloatingQuickLinks: React.FC = () => {
     }
   };
 
-  const getColorClasses = (link: QuickLink) => {
-    // If the link has notifications (badge > 0), use red background
-    if (link.badge && link.badge > 0) {
-      return { bg: "bg-danger", text: "text-white" };
-    }
-
-    // Default background for all links without notifications
-    return { bg: "bg-light", text: "text-dark" };
-  };
-
   return (
     <>
-      {isOpen && <div className="floating-backdrop" onClick={closeMenu} />}
+      <div className={`floating-backdrop ${isHovered ? "show" : ""}`} />
 
-      <div className={`floating-container ${isVisible ? "show" : "hide"}`}>
-        <div className={`quick-links-wrapper ${isOpen ? "open" : "closed"}`}>
-          <div className="quick-links-list">
-            {quickLinks.map((link, index) => {
-              const colors = getColorClasses(link);
-              return (
-                <div
-                  className="quick-link"
-                  key={link.id}
-                  style={{ animationDelay: `${index * 80}ms` }}
-                >
-                  <a
-                    href={link.href}
-                    className={`quick-link-btn btn ${colors.bg} ${colors.text}`}
-                    onClick={(e) => handleNav(e, link.href)}
-                  >
-                    <div className="icon-wrapper">{link.icon}</div>
-                    <span>{link.label}</span>
-                    {link.badge && link.badge > 0 && (
-                      <span className="badge-indicator">{link.badge}</span>
-                    )}
-                  </a>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Main FAB */}
-        <div className="fab-wrapper">
-          <button
-            className={`fab-button ${isOpen ? "fab-open" : "fab-closed"}`}
-            onClick={toggleMenu}
-            aria-label={
-              isOpen ? "Close Quick Links Menu" : "Open Quick Links Menu"
-            }
-            title="Quick Links"
-          >
-            <div className="fab-icon">
-              {isOpen ? (
-                <X size={24} color="white" strokeWidth={2.5} />
-              ) : (
-                <Plus size={24} color="white" strokeWidth={2.5} />
+      <div
+        className={`floating-container ${isHovered ? "show" : ""}`}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
+        <div className="floating-button">+</div>
+        <div className="element-container">
+          {quickLinks.map((link) => (
+            <a
+              key={link.id}
+              href={link.href}
+              className={`float-element ${link.bgColor}`}
+              onClick={(e) => handleNav(e, link.href)}
+            >
+              <i className={link.icon}></i>
+              <span className="float-text">{link.label}</span>
+              {link.badge && link.badge > 0 && (
+                <span className="badge-notification">{link.badge}</span>
               )}
-            </div>
-          </button>
-
-          {!isOpen && <div className="pulse-ring" />}
+            </a>
+          ))}
         </div>
       </div>
     </>

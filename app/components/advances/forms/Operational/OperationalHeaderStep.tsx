@@ -381,7 +381,7 @@ export default function OperationalHeaderStep({
                 >
                   {/*<option defaultValue={formData?.imprestType ?? ""}>{findObjectFromArray(imprestTypes, "code", formData?.imprestType)?.description as string ?? "--Select Advance Type--"}</option>*/}
 
-                  {imprestTypes.map((type: Record<string, any>) => {
+                  {imprestTypes.filter(type => type.documentType === "Imprest").map((type: Record<string, any>) => {
                     return (
                         <option value={type.code} key={type.code}>
                           {type.description}

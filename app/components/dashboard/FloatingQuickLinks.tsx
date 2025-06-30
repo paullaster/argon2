@@ -44,9 +44,7 @@ const FloatingQuickLinks: React.FC = () => {
 
   useEffect(() => {
     const fetchApprovalCount = async () => {
-      // Don't fetch if no profile reference number
       if (!profile?.no) return;
-
       try {
         const res = await getResource("approvalEntries", {
           params: { filters: { status: "Open", approverID: profile.no } },
@@ -56,7 +54,6 @@ const FloatingQuickLinks: React.FC = () => {
         setApprovalCount(res.value.length);
       } catch (error: any) {
         console.error("Failed to fetch approval count:", error);
-        // Set count to 0 on error so badge doesn't show incorrect data
         setApprovalCount(0);
       }
     };

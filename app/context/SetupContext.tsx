@@ -42,6 +42,7 @@ const state = {
   payrollPeriods: [],
   purposeOfTravel: [],
   countries: [],
+  countriesRegions: [],
   cities: [],
   modeOfTransport: [],
   perDiemAllotments: [],

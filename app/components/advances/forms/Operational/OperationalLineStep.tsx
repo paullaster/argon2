@@ -33,7 +33,7 @@ export default function OperationalLineStep({
                                                 currency,
                                                 advanceTpe,
                                             }: OperationalLineStepProps) {
-    const { expenseCodes, currencies, missionTypes, countries, imprestTypes } = useMySetups();
+    const { expenseCodes, currencies, missionTypes, countriesRegions, imprestTypes } = useMySetups();
     const { formData, isNew } = useAdvance();
     const showMileageColumn = expenses.some((e) => e.category === "Transport");
     const isTravel = imprestTypes.find(type => type.code === advanceTpe)?.isTravel ?? false;
@@ -217,7 +217,7 @@ export default function OperationalLineStep({
                                                     }
                                                 >
                                                     <option value="">-- Select Country --</option>
-                                                    {countries.map((country) => (
+                                                    {countriesRegions.map((country) => (
                                                         <option key={country.code} value={country.code}>
                                                             {country.name}
                                                         </option>

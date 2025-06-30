@@ -22,6 +22,8 @@ export default function DashboardClient() {
   const [onboardingRequest, setOnboardingRequest] =
     useState<OnboardingRequest | null>(null);
 
+  const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
+
   const employeeData = {
     number: session?.user?.profile?.no || "",
     nationalId: session?.user?.profile?.identificationDocumentNo || "",
@@ -60,6 +62,29 @@ export default function DashboardClient() {
       fetchOnboardingRequest();
     }
   }, [session, employeeData.number]);
+
+  useEffect(() => {
+    const fetchImprestTypes = async () => {
+      try {
+        const res = await getResource("pettyCashTypes", {
+          params: {
+            filters: {
+              documentType: "Imprest",
+            },
+          },
+        });
+
+        if (res?.value) {
+          setPettyCashTypes(res.value);
+          console.log("📦 ImprestTypes:", res.value);
+        }
+      } catch (error) {
+        console.error("Failed to fetch Imprest types:", error);
+      }
+    };
+
+    fetchImprestTypes();
+  }, []);
 
   const handleModalClose = () => {
     Swal.fire({
@@ -115,7 +140,7 @@ export default function DashboardClient() {
             )}
             <div className="row my-2 justify-content-center">
               <div className="col-12 col-lg-6 mb-3">
-                <QuickActionsCard />
+                <QuickActionsCard imprestTypes={pettyCashTypes}/>
               </div>
               <div className="col-12 col-lg-6 mb-3">
                 <DashboardProfile />
@@ -182,7 +207,7 @@ export default function DashboardClient() {
               <QuickStatsCard />
             </div>
             <div className="col-12 col-md-6 col-lg-4 mb-3">
-              <QuickActionsCard />
+              <QuickActionsCard imprestTypes={pettyCashTypes}/>
             </div>
           </div>
         </div>

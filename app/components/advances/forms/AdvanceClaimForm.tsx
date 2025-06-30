@@ -317,7 +317,7 @@ export default function AdvanceClaimForm({
 
       if (selectedType === "Cash") {
         Object.assign(baseData, {
-          collectionDate,
+          cashCollectionDate: collectionDate,
           cashHours: cashHour,
         });
       }
@@ -976,6 +976,9 @@ export default function AdvanceClaimForm({
                           }
                           banksApiCompleted={banksApiCompleted}
                           employeeBanksApiCompleted={!isEmployeeBanksLoading}
+                          status={
+                            claimHeader?.status || existingClaim?.status || ""
+                          }
                         />
                       )}
 

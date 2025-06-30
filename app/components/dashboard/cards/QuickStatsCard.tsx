@@ -151,55 +151,50 @@ export default function QuickStatsCard() {
     bgColor: string,
     textColor: string
   ) => (
-    <div>
-      <div
-        className="d-flex align-items-center justify-content-between p-2 mb-2 rounded-3"
-        style={{
-          backgroundColor: `${bgColor}15`,
-          border: `1px solid ${bgColor}30`,
-        }}
-      >
-        <div className="d-flex align-items-center">
+    <div
+      className="d-flex align-items-center justify-content-between p-2 mb-2 rounded-3"
+      style={{
+        backgroundColor: `${bgColor}15`,
+        border: `1px solid ${bgColor}30`,
+      }}
+    >
+      <div className="d-flex align-items-center">
+        <div
+          className="d-flex align-items-center justify-content-center me-3 rounded-circle"
+          style={{
+            width: "32px",
+            height: "32px",
+            backgroundColor: bgColor,
+            color: "white",
+          }}
+        >
+          {icon}
+        </div>
+        <div>
           <div
-            className="d-flex align-items-center justify-content-center me-3 rounded-circle"
-            style={{
-              width: "32px",
-              height: "32px",
-              backgroundColor: bgColor,
-              color: "white",
-            }}
+            className={`fw-semibold mb-1 ${textColor}`}
+            style={{ fontSize: "0.8rem" }}
           >
-            {icon}
+            {label}
           </div>
-          <div>
-            <div
-              className={`fw-semibold mb-1 ${textColor}`}
-              style={{ fontSize: "0.8rem" }}
-            >
-              {label}
+          <div className="d-flex gap-3" style={{ fontSize: "0.7rem" }}>
+            <div className="d-flex align-items-center">
+              <Clock size={10} className="text-warning me-1" />
+              <span className="text-warning fw-bold">{pending}</span>
             </div>
-            <div className="d-flex gap-3" style={{ fontSize: "0.7rem" }}>
-              <div className="d-flex align-items-center">
-                <Clock size={10} className="text-warning me-1" />
-                <span className="text-warning fw-bold">{pending}</span>
-              </div>
-              <div className="d-flex align-items-center">
-                <CheckCircle size={10} className="text-success me-1" />
-                <span className="text-success fw-bold">{approved}</span>
-              </div>
+            <div className="d-flex align-items-center">
+              <CheckCircle size={10} className="text-success me-1" />
+              <span className="text-success fw-bold">{approved}</span>
             </div>
           </div>
         </div>
-        <div className="text-end">
-          <div
-            className={`fw-bold ${textColor}`}
-            style={{ fontSize: "1.1rem" }}
-          >
-            {total}
-          </div>
-          <div className="text-muted" style={{ fontSize: "0.65rem" }}>
-            total
-          </div>
+      </div>
+      <div className="text-end">
+        <div className={`fw-bold ${textColor}`} style={{ fontSize: "1.1rem" }}>
+          {total}
+        </div>
+        <div className="text-muted" style={{ fontSize: "0.65rem" }}>
+          total
         </div>
       </div>
     </div>
@@ -213,10 +208,7 @@ export default function QuickStatsCard() {
     stats.expenseClaims.approved +
     stats.operationalAdvances.approved +
     stats.travelAdvances.approved;
-  const totalAll =
-    stats.expenseClaims.total +
-    stats.operationalAdvances.total +
-    stats.travelAdvances.total;
+  const totalAll = totalPending + totalApproved;
 
   return (
     <div
@@ -253,7 +245,7 @@ export default function QuickStatsCard() {
               "Expense Claims",
               stats.expenseClaims.pending,
               stats.expenseClaims.approved,
-              stats.expenseClaims.total,
+              stats.expenseClaims.pending + stats.expenseClaims.approved,
               "#f59e0b",
               "text-warning"
             )}
@@ -263,7 +255,8 @@ export default function QuickStatsCard() {
               "Operational",
               stats.operationalAdvances.pending,
               stats.operationalAdvances.approved,
-              stats.operationalAdvances.total,
+              stats.operationalAdvances.pending +
+                stats.operationalAdvances.approved,
               "#3b82f6",
               "text-primary"
             )}
@@ -273,7 +266,7 @@ export default function QuickStatsCard() {
               "Travel Advances",
               stats.travelAdvances.pending,
               stats.travelAdvances.approved,
-              stats.travelAdvances.total,
+              stats.travelAdvances.pending + stats.travelAdvances.approved,
               "#10b981",
               "text-success"
             )}

@@ -140,7 +140,7 @@ export default function DashboardClient() {
             )}
             <div className="row my-2 justify-content-center">
               <div className="col-12 col-lg-6 mb-3">
-                <QuickActionsCard />
+                <QuickActionsCard imprestTypes={pettyCashTypes}/>
               </div>
               <div className="col-12 col-lg-6 mb-3">
                 <DashboardProfile />
@@ -207,7 +207,7 @@ export default function DashboardClient() {
               <QuickStatsCard />
             </div>
             <div className="col-12 col-md-6 col-lg-4 mb-3">
-              <QuickActionsCard />
+              <QuickActionsCard imprestTypes={pettyCashTypes}/>
             </div>
           </div>
         </div>

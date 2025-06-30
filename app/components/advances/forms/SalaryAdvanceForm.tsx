@@ -20,7 +20,6 @@ import { Advance, SalaryAdvanceData } from "../../../types/advance";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
 import VerticalProgressCard from "./VerticalProgressCard";
-import CashDetails from "./components/CashDetails";
 
 const SkeletonLoader = ({
   height = "38px",
@@ -100,12 +99,9 @@ export default function SalaryAdvanceForm({
     advanceNo
   );
   const [cutoffPassed, setCutoffPassed] = useState(false);
-  const [collectionDate, setCollectionDate] = useState("");
-  const [cashHour, setCashHour] = useState("");
   const [isBankPrefilled, setIsBankPrefilled] = useState(false);
   const [isEmployeeBanksLoading, setIsEmployeeBanksLoading] = useState(false);
 
-  // Refs for tracking initialization
   const didInitializeFromAdvance = useRef(false);
   const didSetDefaults = useRef(false);
   const lastAdvanceNo = useRef<string | undefined>(undefined);
@@ -122,7 +118,6 @@ export default function SalaryAdvanceForm({
     bankBranches,
     payrollPeriods,
     employeeBanks,
-    cashHours: cashHourOptions,
     fetchSetups,
   } = useMySetups();
 
@@ -143,30 +138,6 @@ export default function SalaryAdvanceForm({
     ];
   }, [currencies]);
 
-  // Debug logging for advance data
-  useEffect(() => {
-    if (advance) {
-      console.log("🔍 Advance object received:", {
-        no: advance.no,
-        currencyCode: advance.currencyCode,
-        currencyCodeType: typeof advance.currencyCode,
-        paymentMethod: advance.paymentMethod,
-        fullAdvance: advance,
-      });
-    }
-  }, [advance]);
-
-  // Debug logging for currency changes
-  useEffect(() => {
-    console.log("💰 Currency state changed:", {
-      currency,
-      advanceCurrencyCode,
-      advance: !!advance,
-      didInitializeFromAdvance: didInitializeFromAdvance.current,
-    });
-  }, [currency, advanceCurrencyCode, advance]);
-
-  // Load initial setups
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -175,7 +146,6 @@ export default function SalaryAdvanceForm({
           "currencies",
           { paymentMethods: { filters: { isAdvance: true } } },
           { payrollPeriods: { filters: { current: true } } },
-          "cashHours",
         ]);
         fetchSetups([
           "banks",
@@ -197,9 +167,7 @@ export default function SalaryAdvanceForm({
     loadData();
   }, [fetchSetups, employeeNo, advanceBankCode]);
 
-  // Initialize form data from advance (PRIORITY EFFECT)
   useEffect(() => {
-    // Reset initialization flag when advance changes
     if (lastAdvanceNo.current !== advanceNo) {
       didInitializeFromAdvance.current = false;
       lastAdvanceNo.current = advanceNo;
@@ -212,35 +180,23 @@ export default function SalaryAdvanceForm({
       !didInitializeFromAdvance.current;
 
     if (shouldInitializeFromAdvance) {
-      console.log("🔄 Initializing form from advance data:", advance);
-
-      // Set advance amount
       setAdvanceAmount(advanceApplicationAmount?.toString() || "");
 
-      // Set currency - CRITICAL FIX: Handle empty string as KES
       const displayCurrency =
         !advanceCurrencyCode || advanceCurrencyCode === ""
           ? "KES"
           : advanceCurrencyCode;
-
-      console.log("🔄 Setting currency from advance:", {
-        advanceCurrencyCode,
-        displayCurrency,
-      });
       setCurrency(displayCurrency);
 
-      // Set payment method
       if (advancePaymentMethod && advancePaymentMethod.trim() !== "") {
         setPaymentMethod(advancePaymentMethod);
       }
 
-      // Set bank details
       setBank(advanceBankCode || "");
       setAccountNo(advanceAccountNo || "");
       setChequeName(advanceChequeName || "");
       setSwiftCode(advanceSwiftCode || "");
 
-      // Set branch with delay to ensure bankBranches are loaded
       if (advanceEmployeeBranchCode && bankBranches.length > 0) {
         const validBranch = bankBranches.find(
           (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
@@ -249,16 +205,12 @@ export default function SalaryAdvanceForm({
           setBranch(validBranch.branchNo);
         }
       }
-
-      // Set phone number
       if (advanceMobilePhoneNo) {
         const cleanPhone = advanceMobilePhoneNo.startsWith("+254")
           ? advanceMobilePhoneNo.slice(4)
           : advanceMobilePhoneNo;
         setPhone(cleanPhone);
       }
-
-      // Set ID number
       if (advanceIdNo) {
         setIdNumber(advanceIdNo);
       }
@@ -268,7 +220,6 @@ export default function SalaryAdvanceForm({
       }
 
       didInitializeFromAdvance.current = true;
-      console.log("✅ Form initialized from advance data");
     }
   }, [
     advance,
@@ -289,19 +240,16 @@ export default function SalaryAdvanceForm({
     bankBranches,
   ]);
 
-  // Set defaults for new forms ONLY (lower priority)
   useEffect(() => {
     const shouldSetDefaults =
       !advance &&
       !didSetDefaults.current &&
       currencies.length > 0 &&
       paymentMethods.length > 0 &&
-      !didInitializeFromAdvance.current; // Don't set defaults if we're editing
+      !didInitializeFromAdvance.current;
 
     if (shouldSetDefaults) {
-      console.log("🔄 Setting default values for new form");
       setCurrency("KES");
-
       const mpesaMethod = paymentMethods.find((pm: any) => pm.type === "Mpesa");
       if (mpesaMethod?.code) {
         setPaymentMethod(mpesaMethod.code);
@@ -311,7 +259,6 @@ export default function SalaryAdvanceForm({
     }
   }, [advance, currencies.length, paymentMethods.length]);
 
-  // Handle branch setting with delay for existing advances
   useEffect(() => {
     if (
       advance &&
@@ -323,7 +270,6 @@ export default function SalaryAdvanceForm({
         (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
       );
       if (validBranch) {
-        console.log("🔄 Setting branch from advance:", validBranch.branchNo);
         setBranch(validBranch.branchNo);
       }
     }
@@ -353,10 +299,9 @@ export default function SalaryAdvanceForm({
     }
   }, [payrollPeriods, advance]);
 
-  // Clear bank details when currency changes for new forms
   useEffect(() => {
-    if (advanceNo) return; // Don't clear for existing advances
-    if (didInitializeFromAdvance.current) return; // Don't clear during initialization
+    if (advanceNo) return;
+    if (didInitializeFromAdvance.current) return;
 
     setAccountNo("");
     setBank("");
@@ -365,14 +310,12 @@ export default function SalaryAdvanceForm({
     setSwiftCode("");
   }, [currency, advanceNo]);
 
-  // Reset bank prefill flag when currency or payment method changes
   useEffect(() => {
     if (!didInitializeFromAdvance.current) {
       setIsBankPrefilled(false);
     }
   }, [currency, paymentMethod]);
 
-  // Bank prefill logic
   useEffect(() => {
     const isBankType = selectedPaymentMethod?.type
       ?.toLowerCase()
@@ -385,8 +328,6 @@ export default function SalaryAdvanceForm({
       console.log("ℹ️ Skipping prefill because we have saved bank data.");
       return;
     }
-
-    // Client-side filtering for EUR currencies
     let filteredEmployeeBanks = employeeBanks;
 
     if (currency === "EUR") {
@@ -406,7 +347,7 @@ export default function SalaryAdvanceForm({
       );
     }
 
-    const matchingBank = filteredEmployeeBanks[0]; // Get first matching bank
+    const matchingBank = filteredEmployeeBanks[0]; 
 
     if (matchingBank && !isBankPrefilled) {
       setAccountNo(matchingBank.accountNo || "");
@@ -428,7 +369,6 @@ export default function SalaryAdvanceForm({
     accountNo,
   ]);
 
-  // Fetch employee banks based on currency
   useEffect(() => {
     if (!employeeNo || !currency) return;
 
@@ -483,14 +423,12 @@ export default function SalaryAdvanceForm({
     fetchFilteredEmployeeBanks();
   }, [currency, employeeNo, fetchSetups]);
 
-  // Debug employee banks
   useEffect(() => {
     if (!isEmployeeBanksLoading && currency) {
       console.log(`📦 Employee banks for ${currency}:`, employeeBanks);
     }
   }, [employeeBanks, isEmployeeBanksLoading, currency]);
 
-  // Fetch advance limit
   useEffect(() => {
     if (!advanceAmount) {
       setAdvanceLimit(null);
@@ -523,16 +461,14 @@ export default function SalaryAdvanceForm({
     return () => clearTimeout(id);
   }, [advanceAmount, employeeNo, currency]);
 
-  // Force KES for MPESA
   useEffect(() => {
     if (paymentMethod === "MPESA" && currency !== "KES") {
       setCurrency("KES");
     }
   }, [paymentMethod, currency]);
 
-  // Set phone and ID from session for new forms
   useEffect(() => {
-    if (advance) return; // Only for new forms
+    if (advance) return;
 
     if (!phone && session?.user?.profile?.phoneNo) {
       const cleanEmpPhone = session.user.profile.phoneNo.startsWith("+254")
@@ -607,15 +543,11 @@ export default function SalaryAdvanceForm({
             .startingDate,
         };
 
-        console.log("📦 Final payload currency:", payload.currencyCode);
-
         if (paymentMethod === "MPESA") {
           payload.mobilePhoneNo = `+254${phone}`;
           payload.identificationDocumentNo = idNumber;
-        } else if (paymentMethod === "CASH") {
-          payload.collectionDate = collectionDate;
-          payload.cashHours = cashHour;
         } else {
+          // Bank payment method
           payload.accountNo = accountNo;
           payload.bankCode = bank;
           payload.employeeBranchCode = branch;
@@ -752,8 +684,6 @@ export default function SalaryAdvanceForm({
       phone,
       payrollPeriods,
       swiftCode,
-      collectionDate,
-      cashHour,
       advanceApplicationDate,
       setSelectedRowHandler,
       advanceStatus,
@@ -839,15 +769,6 @@ export default function SalaryAdvanceForm({
                     isViewMode={effectiveViewMode}
                     status={advance?.status || ""}
                     onManualBankChange={handleManualBankChange}
-                  />
-                ) : selectedPaymentMethod?.type === "Cash" ? (
-                  <CashDetails
-                    collectionDate={collectionDate}
-                    setCollectionDate={setCollectionDate}
-                    cashHour={cashHour}
-                    setCashHour={setCashHour}
-                    cashHourOptions={cashHourOptions}
-                    isViewMode={effectiveViewMode}
                   />
                 ) : null}
               </>

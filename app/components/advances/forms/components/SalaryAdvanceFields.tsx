@@ -121,10 +121,11 @@ export default function SalaryAdvanceFields({
               </option>
             ))}
         </select>
-        {currency === "EUR" && (
+
+        {["EUR", "USD"].includes(currency) && (
           <div className="mt-1 small text-warning">
-            ⚠ Note: EUR Conversion rate at deduction may vary from disbursement
-            rate.
+            ⚠ Note: {currency} conversion rate at deduction may vary from
+            disbursement rate.
           </div>
         )}
       </div>

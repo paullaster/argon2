@@ -80,7 +80,6 @@ export default function PaymentOptions({
   banksApiCompleted?: boolean;
   employeeBanksApiCompleted?: boolean;
 }) {
-  // Show loading only if APIs haven't completed yet
   const isStillLoading =
     loading || !currenciesApiCompleted || !paymentMethodsApiCompleted;
 
@@ -93,7 +92,6 @@ export default function PaymentOptions({
     );
   }
 
-  // Show empty state messages for specific data
   const EmptyStateAlert = ({
     title,
     message,
@@ -138,7 +136,7 @@ export default function PaymentOptions({
             <option value="">-- Select Currency --</option>
             <option value="KES">Kenyan Shilling</option>
             {currencies
-              .filter((c: any) => !c.isGlobalCurrency && c.code !== "KES")
+              .filter((c: any) => c.code !== "KES")
               .map((c: any) => (
                 <option key={c.code} value={c.code}>
                   {c.description}
@@ -272,8 +270,6 @@ export default function PaymentOptions({
             isViewMode={!isEditable}
             status={status}
           />
-
-          {/* Show empty state for cash hours if no options available */}
           {cashHourOptions.length === 0 && (
             <EmptyStateAlert
               title="No Collection Hours"

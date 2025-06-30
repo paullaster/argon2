@@ -144,7 +144,6 @@ export default function PaymentOptions({
               ))}
           </select>
 
-          {/* Show info if no additional currencies available */}
           {currenciesApiCompleted && currencies.length === 0 && (
             <EmptyStateAlert
               title="Limited Currency Options"
@@ -228,16 +227,12 @@ export default function PaymentOptions({
             status={status}
             onManualBankChange={onManualBankChange}
           />
-
-          {/* Show info about bank loading state */}
           {!banksApiCompleted && (
             <div className="text-center py-2">
               <Loader2 size={16} className="text-primary animate-spin me-2" />
               <small className="text-muted">Loading bank options...</small>
             </div>
           )}
-
-          {/* Show empty state for banks if API completed but no data */}
           {banksApiCompleted && banks.length === 0 && (
             <EmptyStateAlert
               title="No Banks Available"

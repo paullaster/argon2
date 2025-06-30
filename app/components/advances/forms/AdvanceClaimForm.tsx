@@ -317,7 +317,7 @@ export default function AdvanceClaimForm({
 
       if (selectedType === "Cash") {
         Object.assign(baseData, {
-          collectionDate,
+          cashCollectionDate: collectionDate,
           cashHours: cashHour,
         });
       }

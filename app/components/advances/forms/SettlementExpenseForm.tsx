@@ -134,7 +134,7 @@ export default function SettlementExpenseForm({
                                   Amount
                                 </div>
                                 <span className="badge bg-danger text-white small">
-                                  KES {exp.amountToPay?.toLocaleString()}
+                                  {exp.currencyCode	 === "" ? "KES" : exp.currencyCode	} {exp.amountToPay?.toLocaleString()}
                                 </span>
                               </div>
                               <div className="text-center">
@@ -142,7 +142,7 @@ export default function SettlementExpenseForm({
                                   Surrendered
                                 </div>
                                 <div className="fw-medium small text-black">
-                                  KES{" "}
+                                  {exp.currencyCode === "" ? "KES " : exp.currencyCode}
                                   {exp?.accountedAmount?.toLocaleString() ||
                                     "0"}
                                 </div>

@@ -293,8 +293,8 @@ export default function OperationalLineStep({
                                                         <div className="text-center">
                                                             <div className="small text-black-50">Amount</div>
                                                             <span className="badge bg-danger text-white small">
-                                KES {exp.cashBackAmount?.toLocaleString()}
-                              </span>
+                                                                {exp.currencyCode === "" ? "KES" : exp.currencyCode} {exp.cashBackAmount?.toLocaleString()}
+                                                            </span>
                                                         </div>
                                                     </div>
                                                 </div>

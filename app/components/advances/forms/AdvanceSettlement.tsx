@@ -571,7 +571,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
 
       await postRequest()
 
-      Swal.fire("Success", "Cashback submitted successfully", "success")
+      Swal.fire("Success", claimOverspent === "Yes" ? "Claim submitted successfully" : "Cashback submitted successfully", "success")
     } catch (e) {
       Swal.fire("Error", e.message, "error")
     } finally {
@@ -669,6 +669,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
         },
       });
       Swal.fire("Error!", error?.message, "error");
+    } finally {
+
     }
   };
 

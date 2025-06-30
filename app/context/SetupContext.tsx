@@ -50,6 +50,7 @@ const state = {
   userProfiles: [],
   missionTypes: [],
   cashHours: [],
+  travelPurpose: [],
 };
 
 type MySetupsState = typeof state;

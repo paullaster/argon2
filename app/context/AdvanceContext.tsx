@@ -329,7 +329,7 @@ export const AdvanceContextProvider = ({
     await fetchSetups(
       [
         "missionTypes",
-        "countries",
+        "countriesRegions",
         "dimensions",
         "currencies",
         "cashHours",

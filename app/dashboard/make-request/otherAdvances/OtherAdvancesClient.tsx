@@ -374,7 +374,7 @@ export default function OtherAdvancesClient() {
         <CustomModal
           show={showModal}
           onClose={handleCloseModal}
-          title="Request Advance"
+          title={formData?.no ? `Advance ${formData?.no}` : "Request Advance"}
           size="xxl"
           titleIcon={<Wallet size={18} className="text-white" />}
         >

@@ -48,9 +48,10 @@ export default function BreadcrumbNav() {
   useEffect(() => {
     const fetchQuote = async () => {
       try {
-        const res = await fetch("/api/quote");
-        const data = await res.json();
-        setQuote({ content: data.content, author: data.author });
+        console.log("implement quotes");
+        // const res = await fetch("/api/quote");
+        // const data = await res.json();
+        // setQuote({ content: data.content, author: data.author });
       } catch (err) {
         console.error("❌ Failed to fetch quote:", err);
         setQuote({

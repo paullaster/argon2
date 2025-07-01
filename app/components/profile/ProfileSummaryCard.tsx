@@ -45,7 +45,6 @@ export default function ProfileSummaryCard({
         <div className="card shadow">
           <div className="card-body">
             <div className="row align-items-center">
-              {/* Profile Info */}
               <div className="col-lg-4 mb-3 mb-lg-0">
                 <div className="d-flex align-items-center gap-3">
                   <div className="position-relative">

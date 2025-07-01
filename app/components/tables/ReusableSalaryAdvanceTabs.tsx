@@ -10,6 +10,7 @@ import { GetColumnByType } from "../advances/AdvanceTableColumns";
 import { useAdvance } from "../../context/AdvanceContext";
 import { useMySetups } from "../../context/SetupContext";
 import { decodeValue, suggestImprestType } from "../../utils/helpers";
+import { useSidebarContext } from "../../context/SidebarContext";
 
 interface Props {
   data: Advance[];
@@ -73,14 +74,14 @@ const TYPE_ICONS: Record<AdvanceTypeKey, any> = {
 };
 
 export default function ReusableSalaryAdvanceTabs({
-                                                    data,
-                                                    selectedAdvance,
-                                                    loading,
-                                                    initialTab,
-                                                    refetch,
-                                                    setSelectedRowHandler,
-                                                  }: Props) {
-  const [activeTab, setActiveTab] = useState("open");
+  data,
+  selectedAdvance,
+  loading,
+  initialTab,
+  refetch,
+  setSelectedRowHandler,
+}: Props) {
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
   const didSetInitialTab = useRef(false);
   const path = usePathname();
   const { actions } = useAdvance();
@@ -93,6 +94,8 @@ export default function ReusableSalaryAdvanceTabs({
   const searchPlaceHolder = isOtherAdvances
     ? "Search advances..."
     : "Search salary advances...";
+
+  const { isCollapsed } = useSidebarContext();
 
   const getTypeIcon = useCallback(
     (type: string, ...args: any) => {
@@ -121,39 +124,58 @@ export default function ReusableSalaryAdvanceTabs({
         currencies,
         imprestTypes,
         getTypeIcon,
+        isCollapsed,
       }),
-    [advanceSet, setSelectedRowHandler, activeTab, getTypeIcon, imprestTypes, currencies]
+    [
+      advanceSet,
+      setSelectedRowHandler,
+      activeTab,
+      getTypeIcon,
+      imprestTypes,
+      currencies,
+      isCollapsed,
+    ]
   );
 
   const filteredByStatus = useMemo(() => {
-    const advanceByStatus = Map.groupBy(data, ({ status }) => status);
     const disbursed = data.filter((item) => item.disbursed === true);
 
     if (!isOtherAdvances) {
+      const advanceByStatus = Map.groupBy(data, ({ status }) => status);
+
+      const released = (advanceByStatus.get("Released") || []).filter(
+        (item) => !item.disbursed
+      );
+
       return {
         open: advanceByStatus.get("Open") || [],
         pending: advanceByStatus.get("Pending Approval") || [],
-        released: advanceByStatus.get("Released") || [],
+        released,
         settled: advanceByStatus.get("Settled") || [],
         rejected: advanceByStatus.get("Rejected") || [],
         surrenderRejected: advanceByStatus.get("Surrender Rejected") || [],
         issued: advanceByStatus.get("Issued") || [],
-        pendingVerification: advanceByStatus.get("Pending_x0020_Liquidation") || [],
+        pendingVerification:
+          advanceByStatus.get("Pending_x0020_Liquidation") || [],
         surrendered: advanceByStatus.get("Surrendered") || [],
         disbursed,
       };
     }
 
-    const advancesByImprestStatus = Map.groupBy(data, ({ imprestStatus }) => decodeValue(imprestStatus));
-    console.log(advancesByImprestStatus)
+    const advancesByImprestStatus = Map.groupBy(data, ({ imprestStatus }) =>
+      decodeValue(imprestStatus)
+    );
+
     return {
       open: advancesByImprestStatus.get("Draft") || [],
       pending: advancesByImprestStatus.get("Pending") || [],
       settled: advancesByImprestStatus.get("Settled") || [],
       rejected: advancesByImprestStatus.get("Rejected") || [],
-      surrenderRejected: advancesByImprestStatus.get("Surrender Rejected") || [],
+      surrenderRejected:
+        advancesByImprestStatus.get("Surrender Rejected") || [],
       issued: advancesByImprestStatus.get("Issued") || [],
-      pendingVerification: advancesByImprestStatus.get("Pending Liquidation") || [],
+      pendingVerification:
+        advancesByImprestStatus.get("Pending Liquidation") || [],
       surrendered: advancesByImprestStatus.get("Accounted") || [],
       released: [
         ...(advancesByImprestStatus.get("Approved") || []),
@@ -185,7 +207,11 @@ export default function ReusableSalaryAdvanceTabs({
   }, [filteredByStatus, dispatcher]);
 
   useEffect(() => {
-    if (!didSetInitialTab.current && initialTab && VALID_INITIAL_TABS.includes(initialTab)) {
+    if (
+      !didSetInitialTab.current &&
+      initialTab &&
+      VALID_INITIAL_TABS.includes(initialTab)
+    ) {
       setActiveTab(initialTab);
       didSetInitialTab.current = true;
     }

@@ -41,6 +41,9 @@ export interface ExpenseItem {
   operationCenter?: string;
   costCenter: string;
   project: string;
+  Quantity: number;
+  missionType: string;
+  missionCountry: string;
   [key: string]: any;
 }
 
@@ -54,11 +57,14 @@ export interface FormData {
   cashHours: string;
   idPassportNumber: string;
   accountNo: string;
-  bankNo: string;
-  branch: string;
+  bankCode: string;
+  bankBranchCode: string;
   swiftCode: string;
   phoneNo: string;
-  accountName: string;
+  collectingAccountName: string;
+  operationCenter?: string;
+  costCenter: string;
+  project: string;
   no?: string;
   [key: string]: any;
 }

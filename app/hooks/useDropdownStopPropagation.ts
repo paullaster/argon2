@@ -1,4 +1,3 @@
-// src/app/hooks/useDropdownStopPropagation.ts
 "use client";
 
 import { useEffect } from "react";

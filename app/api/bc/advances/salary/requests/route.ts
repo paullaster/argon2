@@ -42,7 +42,6 @@ export async function GET(req: Request) {
           "no,employeeName,applicationDate,preferredDisbursementDate,advanceType,status,applicationAmount,currencyCode,bankCode,accountNo,mobilePhoneNo,identificationDocumentNo,employeeBankName,employeeBranchCode,employeeBranchName,chequeName,swiftCode,paymentMethod,disbursed",
       }
     )) as { value: AdvanceEntry[] };
-
     const sorted = [...response.value].sort(
       (a, b) =>
         new Date(b.applicationDate).getTime() -

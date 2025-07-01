@@ -45,29 +45,52 @@ export default function SalaryAdvanceFields({
   const handleCurrencyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedCurrency = e.target.value;
     setCurrency(selectedCurrency);
-    setPaymentMethod("");
+
+    if (!paymentMethods.length) {
+      console.log("⏳ paymentMethods not loaded yet – skipping update");
+      return;
+    }
+
+    const allowCash =
+      selectedCurrency === "KES" ||
+      selectedCurrency === "EUR" ||
+      selectedCurrency === "";
+
+    const validPaymentMethods = paymentMethods.filter((pm) => {
+      if (pm.type === "Mpesa" && selectedCurrency !== "KES") return false;
+      if (pm.type === "Cash" && !allowCash) return false;
+      return true;
+    });
+
+    const currentStillValid = validPaymentMethods.some(
+      (pm) => pm.code === paymentMethod
+    );
+
+    if (!currentStillValid && validPaymentMethods.length > 0) {
+      setPaymentMethod(validPaymentMethods[0].code);
+    } else {
+      console.log("✅ Retaining payment method:", paymentMethod);
+    }
   };
 
   const filteredPaymentMethods = useMemo(() => {
     if (!currencyChosen) return [];
-    if (currency === "KES") {
-      return paymentMethods;
-    }
+
     const allowCash =
       currency === "KES" || currency === "EUR" || currency === "";
 
     return paymentMethods.filter((pm) => {
-      if (pm.code === "MPESA" && currency !== "KES") return false;
-      if (pm.code === "CASH" && !allowCash) return false;
+      if (pm.type === "Mpesa" && currency !== "KES") return false;
+      if (pm.type === "Cash" && !allowCash) return false;
       return true;
     });
   }, [currency, currencyChosen, paymentMethods]);
 
   return (
     <div className="row">
-      <div className="col-md-4 mb-3">
+      <div className="col-12 col-md-6 col-lg-4 mb-3">
         <label htmlFor="currency" className="form-label">
-          Currency
+          Currency <span className="text-danger">*</span>
         </label>
         <select
           id="currency"
@@ -79,17 +102,26 @@ export default function SalaryAdvanceFields({
           style={readOnlyStyle}
         >
           <option value="">-- Select Currency --</option>
-          {currencies.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c.description}
-            </option>
-          ))}
+          {currencies
+            .filter((currencies) => !currencies.isPayrollCurrency)
+            .map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.description}
+              </option>
+            ))}
         </select>
+
+        {["EUR", "USD"].includes(currency) && (
+          <div className="mt-1 small text-warning">
+            ⚠ Note: {currency} conversion rate at deduction may vary from
+            disbursement rate.
+          </div>
+        )}
       </div>
 
-      <div className="col-md-4 mb-3">
+      <div className="col-12 col-md-6 col-lg-4 mb-3">
         <label htmlFor="AdvanceAmount" className="form-label">
-          Advance Amount
+          Advance Amount <span className="text-danger">*</span>
         </label>
         <input
           id="AdvanceAmount"
@@ -124,9 +156,9 @@ export default function SalaryAdvanceFields({
         )}
       </div>
 
-      <div className="col-md-4 mb-3">
+      <div className="col-12 col-md-6 col-lg-4 mb-3">
         <label htmlFor="payment-method" className="form-label">
-          Payment Method
+          Payment Method <span className="text-danger">*</span>
         </label>
         <select
           id="payment-method"
@@ -144,6 +176,15 @@ export default function SalaryAdvanceFields({
             </option>
           ))}
         </select>
+
+        {paymentMethods
+          .find((pm) => pm.code === paymentMethod)
+          ?.type?.toLowerCase?.()
+          .includes("bank") && (
+          <div className="mt-1 small text-warning">
+            ⚠ Note: Only one bank payment request will be processed per month.
+          </div>
+        )}
       </div>
     </div>
   );

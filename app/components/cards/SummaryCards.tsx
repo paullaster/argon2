@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "../dashboard/cards/Cards.css";
 import CustomModal from "../modals/CustomModal";
+import "../../dashboard/DashboardClient.css"
 
 type CardMetric = {
   title: string;
@@ -84,7 +85,7 @@ export default function SummaryCards({
             {actionButton && <div>{actionButton}</div>}
           </div>
 
-          <div className="row g-1">
+          <div className="row g-1 extra-wide-gutter">
             {cards.map((card, index) => (
               <div key={index} className={colClass}>
                 <div

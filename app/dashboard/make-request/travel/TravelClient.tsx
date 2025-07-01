@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useBreadcrumb } from "../../../context/BreadcrumbContext";
-import { Wallet, Bell, Coins, BarChart } from "lucide-react";
+import { Wallet, FileClock, ClipboardList, BadgeCheck, Layers3 } from "lucide-react";
 import SummaryCards from "../../../components/cards/SummaryCards";
 import TabbedTravelRequests from "../../../components/travel/TabbedTravelRequests";
 import TravelRequestWizard from "../../../components/travel/TravelRequestWizard";
@@ -10,6 +10,7 @@ import CustomModal from "../../../components/modals/CustomModal";
 import { useSession } from "next-auth/react";
 import { getResource } from "../../../lib/api/http";
 import { toast } from "react-toastify";
+import { decodeValue, formatNumber } from "@/app/utils/helpers";
 
 export default function TravelClient() {
   const { setBreadcrumb } = useBreadcrumb();
@@ -105,41 +106,58 @@ export default function TravelClient() {
     ]);
   }, [setBreadcrumb]);
 
-  const cards = [
-    {
-      title: "Unsettled",
-      value: "KES 52,400",
-      description: "Unsettled Amount",
-      icon: <Wallet size={28} />,
-      bgColorClass: "bg-light-warning",
-      textColorClass: "text-warning",
-      onClick: () => {}, // You can add modal trigger logic later
-    },
-    {
-      title: "Open Travel Requests",
-      value: "1 Pending",
-      description: "Open Approvals",
-      icon: <Bell size={28} />,
-      bgColorClass: "bg-light-success",
-      textColorClass: "text-success",
-    },
-    {
-      title: "Pending Requests",
-      value: "4",
-      description: "Requests Pending Approval",
-      icon: <Coins size={28} />,
-      bgColorClass: "bg-light-info",
-      textColorClass: "text-info",
-    },
-    {
-      title: "Total",
-      value: 13,
-      description: "Total Requests",
-      icon: <BarChart size={28} />,
-      bgColorClass: "bg-light-warning",
-      textColorClass: "text-warning",
-    },
-  ];
+  const openRequestsCounts = useMemo(() => {
+    return travelRequests.filter(request => request.approvalStatus === 'Open').length;
+  }, [travelRequests]);
+
+  const pendingRequestsCounts = useMemo(() => {
+    return travelRequests.filter(request => decodeValue(request.approvalStatus) === 'Pending Approval').length;
+  }, [travelRequests]);
+
+  const releasedRequestsCounts = useMemo(() => {
+    return travelRequests.filter(request => request.approvalStatus === 'Released').length;
+  }, [travelRequests]);
+
+  const totalRequests = useMemo(() => {
+    return travelRequests.length;
+  }, [travelRequests]);
+
+  const cards = useMemo(() => {
+    return [
+      {
+        title: "Open Requests",
+        value: `${formatNumber(openRequestsCounts)} Open`,
+        description: "Open Requests",
+        icon: <FileClock size={28} />,
+        bgColorClass: "bg-light-info",
+        textColorClass: "text-info",
+      },
+      {
+        title: "Pending Requests",
+        value: `${formatNumber(pendingRequestsCounts)} Pending`,
+        description: "Pending Requests",
+        icon: <ClipboardList size={28} />,
+        bgColorClass: "bg-light-warning",
+        textColorClass: "text-warning",
+      },
+      {
+        title: "Released Requests",
+        value: `${formatNumber(releasedRequestsCounts)} Released`,
+        description: "Released Requests",
+        icon: <BadgeCheck size={28} />,
+        bgColorClass: "bg-light-success",
+        textColorClass: "text-success",
+      },
+      {
+        title: "Total Requests",
+        value: `${formatNumber(totalRequests)} Total`,
+        description: "Total Requests",
+        icon: <Layers3 size={28} />,
+        bgColorClass: "bg-light-warning",
+        textColorClass: "text-secondary",
+      },
+    ]
+  }, [openRequestsCounts, pendingRequestsCounts, releasedRequestsCounts, totalRequests]);
 
   const newTravelButton = isEmployee ? (
     <button

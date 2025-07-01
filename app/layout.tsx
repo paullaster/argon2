@@ -8,6 +8,9 @@ import "../styles/icons.min.css";
 import "../styles/app.min.css";
 import { PageLoaderProvider } from "./context/PageLoaderContext";
 import PageLoader from "./components/loaders/PageLoader";
+import { ToastContainer } from "react-toastify";
+import "react-tooltip/dist/react-tooltip.css";
+import ClientLayout from "./ClientLayout";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,12 +44,15 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <SessionProvider>
-          {" "}
           <MySetupsProvider>
             <BootstrapClient />
             <PageLoaderProvider>
-              <PageLoader />
-              {children}
+              <ClientLayout>
+                {" "}
+                <PageLoader />
+                <ToastContainer position="top-right" autoClose={3000} />
+                {children}
+              </ClientLayout>
             </PageLoaderProvider>
           </MySetupsProvider>
         </SessionProvider>

@@ -54,7 +54,7 @@ export default function SanitizedDataTable({
   };
 
   return (
-    <div className="container mt-1">
+    <div className="container-fluid mt-1">
       {title && <h5 className="fw-bold mb-3">{title}</h5>}
 
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">

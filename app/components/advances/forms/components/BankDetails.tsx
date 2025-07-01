@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
+import Select from "react-select";
 
 interface BankDetailsProps {
   accountNo: string;
@@ -19,6 +20,7 @@ interface BankDetailsProps {
   isLoading?: boolean;
   isViewMode?: boolean;
   status?: string;
+  onManualBankChange?: () => void;
 }
 
 export default function BankDetails({
@@ -38,7 +40,12 @@ export default function BankDetails({
   isLoading = false,
   isViewMode = false,
   status = "",
+  onManualBankChange,
 }: BankDetailsProps) {
+  useEffect(() => {
+    console.log("📍 [BankDetails] branch prop updated:", branch);
+  }, [branch]);
+
   const isRTGS = paymentMethod === "RTGS";
   const isEFT = paymentMethod === "EFT";
   const isCHEQUE = paymentMethod === "CHEQUE";
@@ -52,33 +59,29 @@ export default function BankDetails({
       ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
       : {};
 
+  const defaultBankOption = { value: "", label: "-- Select Bank --" };
+  const defaultBranchOption = { value: "", label: "-- Select Branch --" };
+
+  const bankOptions = [
+    defaultBankOption,
+    ...banks.map((b) => ({
+      value: b.no,
+      label: `${b.no} — ${b.name}`,
+    })),
+  ];
+
+  const branchOptions = [
+    defaultBranchOption,
+    ...filteredBranches.map((b) => ({
+      value: b.branchNo,
+      label: `${b.branchNo} — ${b.name}`,
+    })),
+  ];
+
   return (
     <div className="fade-in">
       <div className="row">
-        <div className="col-md-6 mb-3">
-          <label htmlFor="account-no" className="form-label">
-            Account No. {isRequired && <span className="text-danger">*</span>}
-          </label>
-          {isLoading ? (
-            <div
-              className="skeleton-box"
-              style={{ height: "38px", borderRadius: "0.375rem" }}
-            />
-          ) : (
-            <input
-              id="account-no"
-              type="text"
-              className="form-control"
-              value={accountNo}
-              onChange={(e) => setAccountNo(e.target.value)}
-              required={isRequired}
-              disabled={isDisabled}
-              style={readOnlyStyle}
-            />
-          )}
-        </div>
-
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="bank" className="form-label">
             Select Bank {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -88,28 +91,25 @@ export default function BankDetails({
               style={{ height: "38px", borderRadius: "0.375rem" }}
             />
           ) : (
-            <select
+            <Select
               id="bank"
-              className="form-select"
-              value={bank}
-              onChange={(e) => setBank(e.target.value)}
-              required={isRequired}
-              disabled={isDisabled}
-              style={readOnlyStyle}
-            >
-              <option value="">Select Bank</option>
-              {banks.map((b) => (
-                <option key={b.no} value={b.no}>
-                  {b.no} — {b.name}
-                </option>
-              ))}
-            </select>
+              options={bankOptions}
+              value={
+                bankOptions.find((b) => b.value === bank) || defaultBankOption
+              }
+              onChange={(option) => {
+                setBank(option?.value || "");
+                onManualBankChange?.();
+              }}
+              isDisabled={isDisabled}
+              isClearable
+              placeholder="Select Bank"
+              styles={{ control: (base) => ({ ...base, ...readOnlyStyle }) }}
+            />
           )}
         </div>
-      </div>
 
-      <div className="row">
-        <div className="col-md-6 mb-3">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="branch" className="form-label">
             Select Branch {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -119,26 +119,24 @@ export default function BankDetails({
               style={{ height: "38px", borderRadius: "0.375rem" }}
             />
           ) : (
-            <select
+            <Select
               id="branch"
-              className="form-select"
-              value={branch}
-              onChange={(e) => setBranch(e.target.value)}
-              required={isRequired}
-              disabled={!bank || isDisabled}
-              style={readOnlyStyle}
-            >
-              <option value="">Select Branch</option>
-              {filteredBranches.map((bb) => (
-                <option key={bb.branchNo} value={bb.branchNo}>
-                  {bb.branchNo} — {bb.name}
-                </option>
-              ))}
-            </select>
+              options={branchOptions}
+              value={
+                branch ? branchOptions.find((b) => b.value === branch) : null
+              }
+              onChange={(option) => setBranch(option?.value || "")}
+              isDisabled={!bank || isDisabled}
+              isClearable
+              placeholder="-- Select Branch --"
+              styles={{ control: (base) => ({ ...base, ...readOnlyStyle }) }}
+            />
           )}
         </div>
+      </div>
 
-        <div className="col-md-6 mb-3">
+      <div className="row">
+        <div className="col-12 col-md-6 mb-3">
           <label htmlFor="account-name" className="form-label">
             Account Name {isRequired && <span className="text-danger">*</span>}
           </label>
@@ -154,6 +152,29 @@ export default function BankDetails({
               className="form-control"
               value={chequeName}
               onChange={(e) => setChequeName(e.target.value)}
+              required={isRequired}
+              disabled={isDisabled}
+              style={readOnlyStyle}
+            />
+          )}
+        </div>
+
+        <div className="col-12 col-md-6 mb-3">
+          <label htmlFor="account-no" className="form-label">
+            Account No. {isRequired && <span className="text-danger">*</span>}
+          </label>
+          {isLoading ? (
+            <div
+              className="skeleton-box"
+              style={{ height: "38px", borderRadius: "0.375rem" }}
+            />
+          ) : (
+            <input
+              id="account-no"
+              type="text"
+              className="form-control"
+              value={accountNo}
+              onChange={(e) => setAccountNo(e.target.value)}
               required={isRequired}
               disabled={isDisabled}
               style={readOnlyStyle}

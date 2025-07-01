@@ -4,6 +4,7 @@ import AzureAD from "next-auth/providers/azure-ad";
 
 interface UserProfile {
   no: string;
+  referenceNo: string;
   type: string;
   firstName: string;
   middleName: string;
@@ -42,6 +43,7 @@ declare module "next-auth" {
     profile?: UserProfile | null;
     error?: string;
     needsProfileSetup?: boolean;
+    apiError?: boolean;
   }
 }
 
@@ -65,7 +67,7 @@ const handler = NextAuth({
     }),
   ],
   session: {
-    maxAge: 24 * 60 * 60, // 1 day
+    maxAge: 24 * 60 * 60, 
   },
   callbacks: {
     async session({ session, token }) {
@@ -89,12 +91,12 @@ const handler = NextAuth({
           preferred_username?: string;
         };
 
-        try {
-          const email =
-            azureProfile?.email?.toLowerCase() ||
-            azureProfile?.preferred_username?.toLowerCase() ||
-            "";
+        const email =
+          azureProfile?.email?.toLowerCase() ||
+          azureProfile?.preferred_username?.toLowerCase() ||
+          "";
 
+        try {
           const rawResponse = await transport.get(
             "/api/kinetics/enigma/v1.0/userProfiles",
             {
@@ -103,19 +105,25 @@ const handler = NextAuth({
             }
           );
 
-          if (
-            !rawResponse ||
-            typeof rawResponse !== "object" ||
-            !Array.isArray((rawResponse as any).value)
-          ) {
-            throw new Error("Unexpected response structure or API failure.");
-          }
-
           const response = rawResponse as { value: any[] };
-          const userProfile = response.value[0];
+          if (response.value && response.value.length > 0) {
+            const userProfile = response.value[0];
+            userProfile.no = userProfile.referenceNo;
 
-          token.profile = isValidProfile(userProfile) ? userProfile : null;
-          token.needsProfileSetup = !token.profile;
+            if (isValidProfile(userProfile)) {
+              token.profile = userProfile;
+              token.needsProfileSetup = false;
+              token.apiError = false;
+            } else {
+              token.profile = null;
+              token.needsProfileSetup = true;
+              token.apiError = false;
+            }
+          } else {
+            token.profile = null;
+            token.needsProfileSetup = true;
+            token.apiError = false;
+          }
         } catch (error: any) {
           console.error("❌ Error fetching user profile:", {
             message: error?.message,
@@ -123,6 +131,9 @@ const handler = NextAuth({
             response: error?.response?.data,
           });
           token.error = "Failed to fetch user profile. Please try again later.";
+          token.apiError = true;
+          token.profile = null;
+          token.needsProfileSetup = false;
         }
       }
 

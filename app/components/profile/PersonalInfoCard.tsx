@@ -9,6 +9,7 @@ import {
   IdCard,
   MapPin,
   Globe,
+  User,
 } from "lucide-react";
 import { formatDate } from "../../utils/dateFormats";
 
@@ -27,7 +28,13 @@ export default function PersonalInfoCard() {
             {profile?.dateOfBirth && profile.dateOfBirth !== "N/A" && (
               <li className="mt-2">
                 <Cake className="me-2 text-secondary" size={20} />
-                <b>Birth Date</b> : {formatDate(profile.dateOfBirth) || 'N/A'}
+                <b>Birth Date</b> : {formatDate(profile.dateOfBirth) || "N/A"}
+              </li>
+            )}
+            {profile?.genderOption && profile.genderOption !== "N/A" && (
+              <li className="mt-2">
+                <User className="me-2 text-secondary" size={20} />
+                <b>Gender</b> : {profile.genderOption || "N/A"}
               </li>
             )}
             {profile?.type && (
@@ -64,7 +71,7 @@ export default function PersonalInfoCard() {
             {profile?.countryCode && profile.countryCode !== "N/A" && (
               <li className="mt-2">
                 <Globe className="me-2 text-secondary" size={20} />
-                <b>Country</b> : {profile.countryCode}
+                <b>Country</b> : {profile.display}
               </li>
             )}
           </ul>

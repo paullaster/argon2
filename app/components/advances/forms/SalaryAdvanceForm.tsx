@@ -20,7 +20,6 @@ import { Advance, SalaryAdvanceData } from "../../../types/advance";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
 import VerticalProgressCard from "./VerticalProgressCard";
-import CashDetails from "./components/CashDetails";
 
 const SkeletonLoader = ({
   height = "38px",
@@ -57,7 +56,7 @@ const LoadingOverlay = () => (
 interface SalaryAdvanceFormProps {
   advance?: SalaryAdvanceData | null;
   isViewMode?: boolean;
-  onSuccess?: (updatedStatus?: string) => void;
+  onSuccess?: (updatedStatus?: string, shouldClose?: boolean) => void;
   setSelectedRowHandler?: (advance: Advance) => void;
 }
 
@@ -79,13 +78,13 @@ export default function SalaryAdvanceForm({
   const advanceIdNo = advance?.identificationDocumentNo;
   const advanceEmployeeBranchCode = advance?.employeeBranchCode;
   const advanceApplicationDate = advance?.applicationDate;
+
   const [advanceAmount, setAdvanceAmount] = useState("");
   const [advanceLimit, setAdvanceLimit] = useState<number | null | undefined>(
     null
   );
-  const [currency, setCurrency] = useState("KES");
-  const [paymentMethod, setPaymentMethod] = useState("MPESA");
-
+  const [currency, setCurrency] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
   const [accountNo, setAccountNo] = useState("");
   const [bank, setBank] = useState("");
   const [branch, setBranch] = useState("");
@@ -100,14 +99,17 @@ export default function SalaryAdvanceForm({
     advanceNo
   );
   const [cutoffPassed, setCutoffPassed] = useState(false);
-  const didInitDefaults = useRef(false);
-  const didSetInitialAmount = useRef(false);
+  const [isBankPrefilled, setIsBankPrefilled] = useState(false);
+  const [isEmployeeBanksLoading, setIsEmployeeBanksLoading] = useState(false);
+
+  const didInitializeFromAdvance = useRef(false);
+  const didSetDefaults = useRef(false);
+  const lastAdvanceNo = useRef<string | undefined>(undefined);
 
   const { data: session } = useSession();
   const employeeNo = session?.user?.profile?.no;
   const advanceStatus = advance?.status || "Open";
-  const [collectionDate, setCollectionDate] = useState("");
-  const [cashHours, setCashHours] = useState("");
+  const effectiveViewMode = isViewMode || cutoffPassed;
 
   const {
     currencies,
@@ -124,18 +126,17 @@ export default function SalaryAdvanceForm({
     [bankBranches, bank]
   );
 
-  useEffect(() => {
-    if (
-      !advanceCurrencyCode &&
-      !didInitDefaults.current &&
-      currencies.length &&
-      paymentMethods.length
-    ) {
-      setCurrency("KES");
-      setPaymentMethod("MPESA");
-      didInitDefaults.current = true;
-    }
-  }, [advanceCurrencyCode, currencies.length, paymentMethods.length]);
+  const selectedPaymentMethod = useMemo(() => {
+    if (!paymentMethods.length) return null;
+    return paymentMethods.find((pm) => pm.code === paymentMethod) || null;
+  }, [paymentMethods, paymentMethod]);
+
+  const displayedCurrencies = useMemo(() => {
+    return [
+      { code: "KES", description: "Kenyan Shilling" },
+      ...currencies.filter((c: Record<string, any>) => c.code !== "KES"),
+    ];
+  }, [currencies]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -153,12 +154,10 @@ export default function SalaryAdvanceForm({
             employeeBanks: {
               filters: {
                 employee: employeeNo,
-                ...(advanceBankCode
-                  ? { bankCode: advanceBankCode }
-                  : { default: true }),
+                ...(advanceBankCode ? { bankCode: advanceBankCode } : {}),
               },
             },
-          } as any,
+          },
         ]).then(() => {});
       } finally {
         setIsLoading(false);
@@ -168,13 +167,115 @@ export default function SalaryAdvanceForm({
     loadData();
   }, [fetchSetups, employeeNo, advanceBankCode]);
 
-  const displayedCurrencies = useMemo(() => {
-    return [
-      { code: "KES", description: "Kenyan Shilling" },
-      ...currencies.filter((c: Record<string, any>) => c.code !== "KES"),
-    ];
-  }, [currencies]);
+  useEffect(() => {
+    if (lastAdvanceNo.current !== advanceNo) {
+      didInitializeFromAdvance.current = false;
+      lastAdvanceNo.current = advanceNo;
+    }
 
+    const shouldInitializeFromAdvance =
+      advance &&
+      currencies.length > 0 &&
+      paymentMethods.length > 0 &&
+      !didInitializeFromAdvance.current;
+
+    if (shouldInitializeFromAdvance) {
+      setAdvanceAmount(advanceApplicationAmount?.toString() || "");
+
+      const displayCurrency =
+        !advanceCurrencyCode || advanceCurrencyCode === ""
+          ? "KES"
+          : advanceCurrencyCode;
+      setCurrency(displayCurrency);
+
+      if (advancePaymentMethod && advancePaymentMethod.trim() !== "") {
+        setPaymentMethod(advancePaymentMethod);
+      }
+
+      setBank(advanceBankCode || "");
+      setAccountNo(advanceAccountNo || "");
+      setChequeName(advanceChequeName || "");
+      setSwiftCode(advanceSwiftCode || "");
+
+      if (advanceEmployeeBranchCode && bankBranches.length > 0) {
+        const validBranch = bankBranches.find(
+          (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
+        );
+        if (validBranch) {
+          setBranch(validBranch.branchNo);
+        }
+      }
+      if (advanceMobilePhoneNo) {
+        const cleanPhone = advanceMobilePhoneNo.startsWith("+254")
+          ? advanceMobilePhoneNo.slice(4)
+          : advanceMobilePhoneNo;
+        setPhone(cleanPhone);
+      }
+      if (advanceIdNo) {
+        setIdNumber(advanceIdNo);
+      }
+
+      if (advanceBankCode) {
+        setIsBankPrefilled(true);
+      }
+
+      didInitializeFromAdvance.current = true;
+    }
+  }, [
+    advance,
+    currencies.length,
+    paymentMethods.length,
+    bankBranches.length,
+    advanceNo,
+    advanceApplicationAmount,
+    advancePaymentMethod,
+    advanceCurrencyCode,
+    advanceAccountNo,
+    advanceBankCode,
+    advanceChequeName,
+    advanceSwiftCode,
+    advanceMobilePhoneNo,
+    advanceIdNo,
+    advanceEmployeeBranchCode,
+    bankBranches,
+  ]);
+
+  useEffect(() => {
+    const shouldSetDefaults =
+      !advance &&
+      !didSetDefaults.current &&
+      currencies.length > 0 &&
+      paymentMethods.length > 0 &&
+      !didInitializeFromAdvance.current;
+
+    if (shouldSetDefaults) {
+      setCurrency("KES");
+      const mpesaMethod = paymentMethods.find((pm: any) => pm.type === "Mpesa");
+      if (mpesaMethod?.code) {
+        setPaymentMethod(mpesaMethod.code);
+      }
+
+      didSetDefaults.current = true;
+    }
+  }, [advance, currencies.length, paymentMethods.length]);
+
+  useEffect(() => {
+    if (
+      advance &&
+      advanceEmployeeBranchCode &&
+      bankBranches.length > 0 &&
+      !branch
+    ) {
+      const validBranch = bankBranches.find(
+        (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
+      );
+      if (validBranch) {
+        setBranch(validBranch.branchNo);
+      }
+    }
+  }, [advance, advanceEmployeeBranchCode, bankBranches.length, branch]);
+
+  // Check payroll cutoff
   useEffect(() => {
     if (payrollPeriods.length > 0) {
       const period: Record<string, any> = payrollPeriods[0];
@@ -189,7 +290,7 @@ export default function SalaryAdvanceForm({
             advance?.status !== "Released"
           ) {
             setCutoffPassed(true);
-            toast.error("The advance application deadline has passed.");
+            toast.error("Salary advance deadline has passed.");
           }
         }
       } else {
@@ -199,83 +300,134 @@ export default function SalaryAdvanceForm({
   }, [payrollPeriods, advance]);
 
   useEffect(() => {
-    if (currencies.length && paymentMethods.length && bankBranches.length) {
-      if (!didSetInitialAmount.current) {
-        setAdvanceAmount(advanceApplicationAmount?.toString() || "");
-        didSetInitialAmount.current = true;
-      }
+    if (advanceNo) return;
+    if (didInitializeFromAdvance.current) return;
 
-      if (advanceCurrencyCode) {
-        setCurrency(advanceCurrencyCode);
-        setPaymentMethod(
-          advanceCurrencyCode === "KES" || advanceCurrencyCode === ""
-            ? "MPESA"
-            : advancePaymentMethod || "RTGS"
-        );
-      } else {
-        setCurrency("KES");
-        setPaymentMethod("MPESA");
-      }
-      setAccountNo(advanceAccountNo || "");
-      setBank(advanceBankCode || "");
-      setChequeName(advanceChequeName || "");
-      setSwiftCode(advanceSwiftCode || "");
-      if (advanceMobilePhoneNo) {
-        const cleanPhone = advanceMobilePhoneNo.startsWith("+254")
-          ? advanceMobilePhoneNo.slice(4)
-          : advanceMobilePhoneNo;
-        setPhone(cleanPhone);
-      }
-
-      if (advanceIdNo) {
-        setIdNumber(advanceIdNo);
-      }
-
-      const validBranch = (bankBranches as { branchNo: string }[]).find(
-        (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
-      ) as Record<string, any> | undefined;
-
-      if (validBranch) {
-        setBranch(validBranch.branchNo);
-      }
-    }
-  }, [
-    currencies.length,
-    paymentMethods.length,
-    bankBranches,
-    advanceApplicationAmount,
-    advancePaymentMethod,
-    advanceCurrencyCode,
-    advanceAccountNo,
-    advanceBankCode,
-    advanceChequeName,
-    advanceSwiftCode,
-    advanceMobilePhoneNo,
-    advanceIdNo,
-    advanceEmployeeBranchCode,
-  ]);
+    setAccountNo("");
+    setBank("");
+    setBranch("");
+    setChequeName("");
+    setSwiftCode("");
+  }, [currency, advanceNo]);
 
   useEffect(() => {
-    if (currency && currency !== "KES") {
-      if (paymentMethod === "MPESA" || paymentMethod === "") {
-        setPaymentMethod("RTGS");
-      }
-    } else if (currency === "KES" && paymentMethod === "") {
-      setPaymentMethod("MPESA");
+    if (!didInitializeFromAdvance.current) {
+      setIsBankPrefilled(false);
     }
   }, [currency, paymentMethod]);
 
   useEffect(() => {
-    if (!advanceNo && employeeBanks?.length > 0) {
-      const eb = employeeBanks[0] as Record<string, any>;
-      if (eb.accountNo) setAccountNo(eb.accountNo);
-      if (eb.bankCode) setBank(eb.bankCode);
-      if (eb.bankBranch) setBranch(eb.bankBranch);
-      if (eb.currency) setCurrency(eb.currency);
-      if (eb.name) setChequeName(eb.name);
-      if (eb.swiftCode) setSwiftCode(eb.swiftCode);
+    const isBankType = selectedPaymentMethod?.type
+      ?.toLowerCase()
+      .includes("bank");
+    if (!isBankType) {
+      console.log("ℹ️ Skipping prefill because selected method is not bank.");
+      return;
     }
-  }, [advanceNo, employeeBanks]);
+    if (advanceNo && (bank || accountNo)) {
+      console.log("ℹ️ Skipping prefill because we have saved bank data.");
+      return;
+    }
+    let filteredEmployeeBanks = employeeBanks;
+
+    if (currency === "EUR") {
+      filteredEmployeeBanks = employeeBanks.filter(
+        (b: Record<string, any>) =>
+          b.currency === "EUR" ||
+          b.currency === "EURO PAY" ||
+          (b.currency || "").toUpperCase().includes("EUR")
+      );
+    } else if (currency === "KES") {
+      filteredEmployeeBanks = employeeBanks.filter(
+        (b: Record<string, any>) => !b.currency || b.currency === ""
+      );
+    } else {
+      filteredEmployeeBanks = employeeBanks.filter(
+        (b: Record<string, any>) => b.currency === currency
+      );
+    }
+
+    const matchingBank = filteredEmployeeBanks[0]; 
+
+    if (matchingBank && !isBankPrefilled) {
+      setAccountNo(matchingBank.accountNo || "");
+      setBank(matchingBank.bankCode || "");
+      setBranch(matchingBank.bankBranch || "");
+      setChequeName(matchingBank.name || "");
+      setSwiftCode(matchingBank.swiftCode || "");
+      setIsBankPrefilled(true);
+    }
+  }, [
+    employeeBanks,
+    currency,
+    paymentMethod,
+    selectedPaymentMethod,
+    isBankPrefilled,
+    isEmployeeBanksLoading,
+    advanceNo,
+    bank,
+    accountNo,
+  ]);
+
+  useEffect(() => {
+    if (!employeeNo || !currency) return;
+
+    const fetchFilteredEmployeeBanks = async () => {
+      try {
+        setIsEmployeeBanksLoading(true);
+
+        if (currency === "EUR") {
+          const eurPromise = fetchSetups([
+            {
+              employeeBanks: {
+                filters: {
+                  employee: employeeNo,
+                  currency: "EUR",
+                },
+              },
+            },
+          ]);
+
+          const euroPayPromise = fetchSetups([
+            {
+              employeeBanks: {
+                filters: {
+                  employee: employeeNo,
+                  currency: "EURO PAY",
+                },
+              },
+            },
+          ]);
+
+          await Promise.all([eurPromise, euroPayPromise]);
+        } else {
+          const currencyFilter = currency === "KES" ? "" : currency;
+          await fetchSetups([
+            {
+              employeeBanks: {
+                filters: {
+                  employee: employeeNo,
+                  currency: currencyFilter,
+                },
+              },
+            },
+          ]);
+        }
+      } catch (err) {
+        console.error("❌ Failed to refetch employee banks:", err);
+      } finally {
+        setIsEmployeeBanksLoading(false);
+      }
+    };
+
+    fetchFilteredEmployeeBanks();
+  }, [currency, employeeNo, fetchSetups]);
+
+  useEffect(() => {
+    if (!isEmployeeBanksLoading && currency) {
+      console.log(`📦 Employee banks for ${currency}:`, employeeBanks);
+    }
+  }, [employeeBanks, isEmployeeBanksLoading, currency]);
 
   useEffect(() => {
     if (!advanceAmount) {
@@ -310,39 +462,35 @@ export default function SalaryAdvanceForm({
   }, [advanceAmount, employeeNo, currency]);
 
   useEffect(() => {
-    if (paymentMethod === "MPESA") {
+    if (paymentMethod === "MPESA" && currency !== "KES") {
       setCurrency("KES");
     }
-  }, [paymentMethod]);
-  useEffect(() => {
-    if (filteredBranches.length && !advanceNo && !branch) {
-      setBranch((filteredBranches[0] as Record<string, any>).branchNo);
-    }
-  }, [filteredBranches, branch, advanceNo]);
+  }, [paymentMethod, currency]);
 
   useEffect(() => {
-    if (advanceMobilePhoneNo) {
-      const cleanPhone = advanceMobilePhoneNo.startsWith("+254")
-        ? advanceMobilePhoneNo.slice(4)
-        : advanceMobilePhoneNo;
-      setPhone(cleanPhone);
-    } else if (!advance && session?.user?.profile?.phoneNo) {
+    if (advance) return;
+
+    if (!phone && session?.user?.profile?.phoneNo) {
       const cleanEmpPhone = session.user.profile.phoneNo.startsWith("+254")
         ? session.user.profile.phoneNo.slice(4)
         : session.user.profile.phoneNo;
       setPhone(cleanEmpPhone);
     }
 
-    if (advanceIdNo) {
-      setIdNumber(advanceIdNo);
-    } else if (!advance && session?.user?.profile?.identificationDocumentNo) {
+    if (!idNumber && session?.user?.profile?.identificationDocumentNo) {
       setIdNumber(session.user.profile.identificationDocumentNo);
     }
-  }, [advanceMobilePhoneNo, advanceIdNo, advance, session]);
+  }, [advance, session, phone, idNumber]);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
+
+      console.log("📤 Submitting with currency:", {
+        displayCurrency: currency,
+        apiCurrency: currency === "KES" ? "" : currency,
+        advanceCurrencyCode,
+      });
 
       if (cutoffPassed) {
         Swal.fire("Error", "The advance cutoff date has passed.", "error");
@@ -398,10 +546,8 @@ export default function SalaryAdvanceForm({
         if (paymentMethod === "MPESA") {
           payload.mobilePhoneNo = `+254${phone}`;
           payload.identificationDocumentNo = idNumber;
-        } else if (paymentMethod === "CASH") {
-          payload.collectionDate = collectionDate;
-          payload.cashHours = cashHours;
         } else {
+          // Bank payment method
           payload.accountNo = accountNo;
           payload.bankCode = bank;
           payload.employeeBranchCode = branch;
@@ -426,7 +572,6 @@ export default function SalaryAdvanceForm({
         if (isEdit) {
           payload.no = advanceNo;
         }
-
         const res = await fetch(endpoint, {
           method,
           headers: { "Content-Type": "application/json" },
@@ -445,7 +590,7 @@ export default function SalaryAdvanceForm({
         }
 
         if (!isEdit) {
-          setSelectedRowHandler(response.data);
+          setSelectedRowHandler?.(response.data);
         }
 
         const newAdvanceNo =
@@ -459,15 +604,6 @@ export default function SalaryAdvanceForm({
         }
 
         setSavedAdvanceNo(newAdvanceNo);
-
-        Swal.fire(
-          "Success",
-          isEdit
-            ? `Salary advance #${newAdvanceNo} updated successfully!`
-            : `Salary advance #${newAdvanceNo} created successfully!`,
-          "success"
-        );
-
         try {
           const approvalRes = await fetch(
             "/api/bc/advances/salary/sendApproval",
@@ -491,14 +627,14 @@ export default function SalaryAdvanceForm({
               approvalJson?.error?.details?.[0]?.message ||
               "Approval failed.";
             Swal.fire("Warning", approvalError, "warning");
-            onSuccess?.(advanceStatus);
+            onSuccess?.(advanceStatus, false);
           } else {
             Swal.fire(
               "Success",
               "Advance submitted for approval successfully.",
               "success"
             );
-            onSuccess?.(advanceStatus);
+            onSuccess?.("Pending Approval", true);
           }
         } catch (approvalError: any) {
           Swal.fire(
@@ -506,7 +642,7 @@ export default function SalaryAdvanceForm({
             approvalError.message || "Saved but failed to submit for approval.",
             "warning"
           );
-          onSuccess?.(advanceStatus);
+          onSuccess?.(advanceStatus, true);
         }
       } catch (error: any) {
         let message = "An unexpected error occurred.";
@@ -548,18 +684,23 @@ export default function SalaryAdvanceForm({
       phone,
       payrollPeriods,
       swiftCode,
-      collectionDate,
-      cashHours,
       advanceApplicationDate,
       setSelectedRowHandler,
       advanceStatus,
+      advanceCurrencyCode,
     ]
   );
+
+  const handleManualBankChange = () => {
+    setIsBankPrefilled(true);
+    setBranch("");
+    setAccountNo("");
+  };
 
   return (
     <>
       <div className="row">
-        <div className="col-md-8">
+        <div className="col-12 col-lg-8 col-xl-8 col-xxl-8">
           <ToastContainer position="top-right" autoClose={5000} />
           <form className="p-2 pt-3" onSubmit={handleSubmit}>
             {cutoffPassed && (
@@ -596,23 +737,21 @@ export default function SalaryAdvanceForm({
                   paymentMethods={paymentMethods}
                   advanceLimit={advanceLimit}
                   isLimitLoading={isLimitLoading}
-                  isViewMode={isViewMode}
+                  isViewMode={effectiveViewMode}
                   status={advance?.status || ""}
                 />
 
-                {paymentMethod === "MPESA" ? (
+                {selectedPaymentMethod?.type === "Mpesa" ? (
                   <MpesaDetails
                     phone={phone}
                     setPhone={setPhone}
                     idNumber={idNumber}
                     setIdNumber={setIdNumber}
-                    isViewMode={isViewMode}
+                    isViewMode={effectiveViewMode}
                     required={currency === "KES" && paymentMethod === "MPESA"}
                     status={advance?.status || ""}
                   />
-                ) : paymentMethod === "CHEQUE" ||
-                  paymentMethod === "RTGS" ||
-                  paymentMethod === "EFT" ? (
+                ) : selectedPaymentMethod?.type?.includes("Bank") ? (
                   <BankDetails
                     accountNo={accountNo}
                     setAccountNo={setAccountNo}
@@ -627,16 +766,9 @@ export default function SalaryAdvanceForm({
                     paymentMethod={paymentMethod}
                     banks={banks}
                     filteredBranches={filteredBranches}
-                    isViewMode={isViewMode}
+                    isViewMode={effectiveViewMode}
                     status={advance?.status || ""}
-                  />
-                ) : paymentMethod === "CASH" ? (
-                  <CashDetails
-                    collectionDate={collectionDate}
-                    setCollectionDate={setCollectionDate}
-                    cashHours={cashHours}
-                    setCashHours={setCashHours}
-                    isViewMode={isViewMode}
+                    onManualBankChange={handleManualBankChange}
                   />
                 ) : null}
               </>
@@ -644,7 +776,7 @@ export default function SalaryAdvanceForm({
             <ActionButtons
               isSubmitting={isSubmitting}
               isLoading={isLoading}
-              isViewMode={isViewMode}
+              isViewMode={effectiveViewMode}
               cutoffPassed={cutoffPassed}
               limitExceeded={
                 typeof advanceLimit === "number" &&
@@ -657,7 +789,7 @@ export default function SalaryAdvanceForm({
             />
           </form>
         </div>
-        <div className="col-md-4">
+        <div className="col-12 col-lg-4 col-xl-4 col-xxl-4">
           <VerticalProgressCard advance={advance ? advance : null} />
         </div>
       </div>

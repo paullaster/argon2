@@ -3,57 +3,63 @@
 import React from "react";
 
 interface Props {
-  collectionDate: string;
+  cashCollectionDate: string;
   setCollectionDate: (v: string) => void;
-  cashHours: string;
-  setCashHours: (v: string) => void;
+  cashHour: string;
+  setCashHour: (v: string) => void;
+  cashHourOptions: { name: string }[];
   isViewMode: boolean;
   status?: string;
 }
 
 export default function CashDetails({
-  collectionDate,
+  cashCollectionDate,
   setCollectionDate,
-  cashHours,
-  setCashHours,
+  cashHour,
+  setCashHour,
   isViewMode,
+  cashHourOptions,
   status = "",
 }: Props) {
-  const isDisabled =
-    isViewMode || status === "Pending Approval" || status === "Released";
 
-  const readOnlyStyle =
-    !["Open", ""].includes(status) || isDisabled
-      ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
-      : {};
+  const normalizedStatus = status.toLowerCase();
+  const isDisabled = isViewMode || (normalizedStatus !== "open" && normalizedStatus !== "");
+
+  const readOnlyStyle = isDisabled
+    ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
+    : {};
 
   return (
     <div className="row">
-      <div className="col-md-6 mb-3">
+      <div className="col-12 col-md-6 mb-3">
         <label className="form-label">Collection Date</label>
         <input
           type="date"
           className="form-control"
-          value={collectionDate}
+          value={cashCollectionDate}
           onChange={(e) => setCollectionDate(e.target.value)}
           disabled={isDisabled}
           style={readOnlyStyle}
           required
         />
       </div>
-      <div className="col-md-6 mb-3">
+      <div className="col-12 col-md-6 mb-3">
         <label className="form-label">Collection Time</label>
         <select
           id="cash-hours"
           className="form-select"
-          value={cashHours}
-          onChange={(e) => setCashHours(e.target.value)}
+          value={cashHour}
+          onChange={(e) => setCashHour(e.target.value)}
           disabled={isDisabled}
           style={readOnlyStyle}
           required
         >
-          <option value="Morning">Morning (8:00 AM - 12:00 PM)</option>
-          <option value="Afternoon">Afternoon (1:00 PM - 5:00 PM)</option>
+          <option value="">-- Select Collection Time --</option>
+          {cashHourOptions.map((option, i) => (
+            <option key={i} value={option.name}>
+              {option.name}
+            </option>
+          ))}
         </select>
       </div>
     </div>

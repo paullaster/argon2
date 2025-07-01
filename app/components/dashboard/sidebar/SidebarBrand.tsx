@@ -18,11 +18,7 @@ export default function SidebarBrand() {
         setTheme(themeAttr);
       }
     };
-
-    // Initial check
     updateState();
-
-    // Observe changes to data attributes
     const sidebarObserver = new MutationObserver(updateState);
     sidebarObserver.observe(document.body, {
       attributes: true,
@@ -42,8 +38,6 @@ export default function SidebarBrand() {
       clearInterval(themeInterval);
     };
   }, [theme]);
-
-  // Handler for close button (mobile)
   const handleCloseSidebar = () => {
     document.body.setAttribute("data-sidebar-size", "collapsed");
     document.body.classList.remove("startbar-enable");
@@ -65,25 +59,23 @@ export default function SidebarBrand() {
         <span className={isCollapsed ? "d-none" : ""}>
           {theme === "light" ? (
             <Image
-              src="/assets/images/logo-light.svg"
+              src="/assets/images/logo2.png"
               alt="logo-light"
               width={140}
-              height={40}
+              height={50}
               className="logo-lg"
             />
           ) : (
             <Image
-              src="/assets/images/logo-dark.svg"
+              src="/assets/images/logo1.png"
               alt="logo-dark"
               width={140}
-              height={40}
+              height={50}
               className="logo-lg"
             />
           )}
         </span>
       </a>
-
-      {/* Mobile Close Button */}
       <button
         onClick={handleCloseSidebar}
         className="btn btn-link d-xl-none ms-auto p-0"

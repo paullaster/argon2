@@ -1,282 +1,338 @@
 "use client";
 
-import React from "react";
-import { Trash2, Plus, ArrowUp } from "lucide-react";
+import {Trash2, Plus, ArrowUp, DollarSign} from "lucide-react";
 import { ExpenseItem } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
+import React from "react";
 
 interface OperationalLineStepProps {
-  expenses: ExpenseItem[];
-  buttonsArray: any;
-  onExpenseChange: <K extends keyof ExpenseItem>(
-    index: number,
-    field: K,
-    value: ExpenseItem[K]
-  ) => void;
-  onFileChange: (index: number, file: File | null) => void;
-  onRemoveExpense: (index: number) => void;
-  onAddExpense: () => void;
-  onCancel: () => void;
-  currency: string;
+    expenses: ExpenseItem[];
+    buttonsArray: (status: string) => any[];
+    onExpenseChange: <K extends keyof ExpenseItem>(
+        index: number,
+        field: K,
+        value: ExpenseItem[K]
+    ) => void;
+    onFileChange: (index: number, file: File | null) => void;
+    onRemoveExpense: (index: number) => void;
+    onAddExpense: () => void;
+    onCancel: () => void;
+    currency: string;
+    advanceTpe: string;
 }
 
 export default function OperationalLineStep({
-  expenses,
-  buttonsArray,
-  onExpenseChange,
-  onRemoveExpense,
-  onAddExpense,
-  onCancel,
-  currency,
-}: OperationalLineStepProps) {
-  const { expenseCodes, currencies, PROJECT, DEPARTMENTS, OC } = useMySetups();
-  const { formData, isNew, } = useAdvance();
-  const showMileageColumn = expenses.some((e) => e.category === "Transport");
+                                                expenses,
+                                                buttonsArray,
+                                                onExpenseChange,
+                                                onRemoveExpense,
+                                                onAddExpense,
+                                                onCancel,
+                                                currency,
+                                                advanceTpe,
+                                            }: OperationalLineStepProps) {
+    const { expenseCodes, currencies, missionTypes, countriesRegions, imprestTypes } = useMySetups();
+    const { formData, isNew } = useAdvance();
+    const showMileageColumn = expenses.some((e) => e.category === "Transport");
+    const isTravel = imprestTypes.find(type => type.code === advanceTpe)?.isTravel ?? false;
 
-  const selectedCurrency = findObjectFromArray(currencies, "code", currency)
-    ?.description as string;
 
-  const creatLine = (status: string) => {
-    switch (status) {
-      case 'Open': {
+    const selectedCurrency = findObjectFromArray(currencies, "code", currency)?.description as string;
+
+    // Get all selected expense codes from other expense lines
+    const getSelectedExpenseCodes = (currentIndex: number) => {
+        return expenses
+            .filter((_, idx) => idx !== currentIndex) // Exclude current line
+            .map(exp => exp.expenseCode)
+            .filter(code => code); // Filter out empty/null/undefined
+    };
+
+    const createAddExpenseButton = () => {
+        const isDisabled = !['Draft', undefined, null, ""].includes(formData?.imprestStatus);
+
         return (
-          <button
-            type="button"
-            className="btn btn-success d-flex align-items-center gap-1"
-            onClick={onAddExpense}
-          >
-            <Plus size={16} />
-            Add Expense Line
-          </button >
-        )
-      }
-      case 'default': {
-        return (
-          <button
-            type="button"
-            className="btn btn-success d-flex align-items-center gap-1"
-            onClick={onAddExpense}
-          >
-            <Plus size={16} />
-            Add Expense Line
-          </button >
-        )
-      }
-    }
-  }
-  const buttonSet = buttonsArray(
-    isNew ? 'isNew'
-      : formData?.imprestStatus === 'Issued' ? 'Issued'
-        : formData?.status === 'Open' || formData?.status === 'Pending Approval'
-          ? formData?.status : 'default'
-  );
-  return (
-    <>
-      <div className="card mb-4">
-        <div
-          className="card-header bg-light d-flex justify-content-between align-items-center"
-          style={{ background: "#f43434" }}
-        >
-          <h5 className="mb-0 text-dark">Step 2: Expense Details</h5>
-          {
-            creatLine(formData?.status || 'default')
-          }
-        </div>
-        <div className="card-body">
-          <table className="table table-bordered mb-0 align-middle">
-            <thead className="table-light">
-              <tr>
-                <th>Category</th>
-                <th>Amount ({selectedCurrency})</th>
-                {showMileageColumn && <th>Mileage</th>}
-                <th>Operation Center</th>
-                <th>Cost Center</th>
-                <th>Project</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {expenses.map((exp, idx) => (
-                <tr key={`${idx}-${exp.expenseCode}`}>
-                  <td>
-                    <select
-                      className="form-select"
-                      value={exp.expenseCode}
-                      onChange={(e) => {
-                        onExpenseChange(idx, "expenseCode", e.target.value);
-                      }}
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                    >
-                      <option defaultValue={""}>
-                        -- Select Category --
-                      </option>
-                      {expenseCodes.map((expenseCode: Record<string, any>) => {
-                        return (
-                          <option
-                            key={expenseCode.code}
-                            value={expenseCode.code}
-                          >
-                            {" "}
-                            {expenseCode.description}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      type="number"
-                      className="form-control"
-                      value={isNaN(exp.unitCost) ? "" : exp.unitCost}
-                      onChange={(e) =>
-                        onExpenseChange(idx, "unitCost", Number(e.target.value))
-                      }
-                      placeholder="Enter Amount"
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                      style={
-                        !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' } // Light gray bg, dim text, not-allowed cursor
-                          : {}
-                      }
-                    />
-                  </td>
-                  {showMileageColumn && (
-                    <td>
-                      <input
-                        type="text"
-                        className="form-control"
-                        value={exp.mileage}
-                        onChange={(e) =>
-                          onExpenseChange(idx, "mileage", e.target.value)
-                        }
-                        placeholder="Mileage"
-                        disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                      />
-                    </td>
-                  )}
-                  <td>
-                    <select
-                      className="form-select"
-                      value={
-                        exp[
-                        `shortcutDimension${OC?.[0]?.["globalDimensionNo"]}Code`
-                        ]
-                      }
-                      onChange={(e) =>
-                        onExpenseChange(idx, "operationCenter", e.target.value)
-                      }
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                    >
-                      <option defaultValue={""}>
-                        -- Select Operation Center --
-                      </option>
-                      {OC.map((oc: Record<string, any>) => {
-                        return (
-                          <option value={oc.code} key={oc.code}>
-                            {" "}
-                            {`${oc.code}-${oc.name}`}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      className="form-select"
-                      value={
-                        exp[
-                        `shortcutDimension${DEPARTMENTS?.[0]?.["globalDimensionNo"]}Code`
-                        ]
-                      }
-                      onChange={(e) =>
-                        onExpenseChange(idx, "costCenter", e.target.value)
-                      }
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                    >
-                      <option defaultValue={""}>
-                        -- Select Cost Center --
-                      </option>
-                      {DEPARTMENTS.map((department: Record<string, any>) => {
-                        return (
-                          <option value={department.code} key={department.code}>
-                            {" "}
-                            {`${department.code}-${department.name}`}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
-                  <td>
-                    <select
-                      className="form-select"
-                      value={
-                        exp[
-                        `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`
-                        ]
-                      }
-                      onChange={(e) =>
-                        onExpenseChange(idx, "project", e.target.value)
-                      }
-                      disabled={!['Draft', undefined, null, 'Open', ''].includes(formData?.imprestStatus || formData?.status)}
-                    >
-                      <option defaultValue={""}>-- Select Project --</option>
-                      {PROJECT.map((project: Record<string, any>) => {
-                        return (
-                          <option value={project.code} key={project.code}>
-                            {`${project.code}-${project.name}`}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </td>
-                  <td className="text-center d-flex gap-1 justify-content-center">
-                    {['Draft', undefined, null, ""].includes(formData?.imprestStatus) && (
-                      <button
+            <button
+                type="button"
+                className="btn btn-success d-flex align-items-center gap-1"
+                onClick={onAddExpense}
+                disabled={isDisabled}
+            >
+                <Plus size={16} />
+                Add Expense Line
+            </button>
+        );
+    };
+
+    const buttonSet = buttonsArray(
+        isNew ? 'isNew'
+            : formData?.imprestStatus === 'Issued' ? 'Issued'
+                : formData?.status === 'Open' || formData?.status === 'Pending Approval'
+                    ? formData?.status
+                    : 'default'
+    );
+
+    const isEditable = ['Draft', undefined, null, ""].includes(formData?.imprestStatus);
+
+    return (
+        <>
+            <div className="card mb-4">
+                <div className="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 className="mb-0 text-dark">Step 2: Expense Details</h5>
+                    {createAddExpenseButton()}
+                </div>
+                <div className="card-body">
+                    <table className="table table-bordered mb-0 align-middle">
+                        <thead className="table-light">
+                        <tr>
+                            <th>Category</th>
+                            <th>Amount ({formData.currencyCode === "KES" || formData.currencyCode === "Kenya Shillings" ? 'KES' : formData.currencyCode})</th>
+                            {showMileageColumn && <th>Mileage</th>}
+                            {isTravel && (
+                                <>
+                                    <th>Mission Type</th>
+                                    <th>Country</th>
+                                    <th>Number of Days</th>
+                                </>
+                            )}
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {expenses.filter(expense => !expense.isCashBack).map((exp, idx) => {
+                            // Get selected expense codes from other lines
+                            const selectedExpenseCodes = getSelectedExpenseCodes(idx);
+
+                            // Filter available expense codes
+                            const availableExpenseCodes = (formData.currencyCode === "KES" || formData.currencyCode === "Kenya Shillings")
+                                ? expenseCodes.filter(item =>
+                                    !item.isSecurityMoney &&
+                                    (!selectedExpenseCodes.includes(item.code) || // Not selected in other lines
+                                        item.code === exp.expenseCode || item.allowMultipleSelection // Or is the current selection
+                                    ))
+                                : expenseCodes.filter(item =>
+                                    (!selectedExpenseCodes.includes(item.code)) ||
+                                    item.code === exp.expenseCode || item.allowMultipleSelection
+                                );
+
+                            return (
+                                <tr key={`${idx}-${exp.expenseCode}`}>
+                                    <td>
+                                        <select
+                                            className="form-select"
+                                            value={exp.expenseCode}
+                                            onChange={(e) => onExpenseChange(idx, "expenseCode", e.target.value)}
+                                            disabled={!isEditable}
+                                        >
+                                            <option value="">-- Select Category --</option>
+                                            {availableExpenseCodes.map((expenseCode) => (
+                                                <option key={expenseCode.code} value={expenseCode.code}>
+                                                    {expenseCode.description}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </td>
+                                    <td>
+                                        {(() => {
+                                            const expenseItem = expenseCodes.find(item => item.code === exp.expenseCode);
+                                            const maxAmount = expenseItem?.maximumAmount;
+                                            const isDisabled = !isEditable || exp.expenseCode === "PERDIEM";
+                                            const disabledStyle = isDisabled
+                                                ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                                : {};
+
+                                            const commonProps = {
+                                                className: "form-control",
+                                                value: isNaN(exp.unitCost) ? "" : exp.unitCost,
+                                                placeholder: maxAmount ? `(max ${maxAmount} ${selectedCurrency})` : "Enter Amount",
+                                                disabled: isDisabled,
+                                                style: disabledStyle,
+                                                onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                                                    const value = Number(e.target.value);
+                                                    if (e.target.value === "") {
+                                                        onExpenseChange(idx, "unitCost", Number(e.target.value));
+                                                    }
+                                                    else if (!isNaN(value)) {
+                                                        if (maxAmount && value > maxAmount) {
+                                                            onExpenseChange(idx, "unitCost", maxAmount);
+                                                        } else {
+                                                            onExpenseChange(idx, "unitCost", value);
+                                                        }
+                                                    }
+                                                }
+                                            };
+
+                                            return (
+                                                <input
+                                                    {...commonProps}
+                                                />
+                                            );
+                                        })()}
+                                    </td>
+                                    {showMileageColumn && (
+                                        <td>
+                                            <input
+                                                type="text"
+                                                className="form-control"
+                                                value={exp.mileage}
+                                                onChange={(e) => onExpenseChange(idx, "mileage", e.target.value)}
+                                                placeholder="Mileage"
+                                                disabled={!isEditable}
+                                            />
+                                        </td>
+                                    )}
+                                    {isTravel && (
+                                        <>
+                                            <td>
+                                                <select
+                                                    className="form-select"
+                                                    value={exp.missionType}
+                                                    onChange={(e) => onExpenseChange(idx, "missionType", e.target.value)}
+                                                    disabled={!isEditable || exp.expenseCode !== "PERDIEM"}
+                                                    style={
+                                                        !isEditable || exp.expenseCode !== "PERDIEM"
+                                                            ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                                            : {}
+                                                    }
+                                                >
+                                                    <option value="">-- Select Mission Type --</option>
+                                                    {missionTypes.map((mission) => (
+                                                        <option key={mission.code} value={mission.code}>
+                                                            {mission.description}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <select
+                                                    className="form-select"
+                                                    value={exp.missionCountry}
+                                                    onChange={(e) => onExpenseChange(idx, "missionCountry", e.target.value)}
+                                                    disabled={!isEditable || exp.expenseCode !== "PERDIEM"}
+                                                    style={
+                                                        !isEditable || exp.expenseCode !== "PERDIEM"
+                                                            ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                                            : {}
+                                                    }
+                                                >
+                                                    <option value="">-- Select Country --</option>
+                                                    {countriesRegions.map((country) => (
+                                                        <option key={country.code} value={country.code}>
+                                                            {country.name}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <input
+                                                    className="form-control"
+                                                    value={exp.Quantity}
+                                                    onChange={(e) => onExpenseChange(idx, "Quantity", Number(e.target.value))}
+                                                    placeholder="Days"
+                                                    disabled={
+                                                        !isEditable ||
+                                                        (expenseCodes?.find(item => item.code === exp?.expenseCode)?.isSecurityMoney ?? false)
+                                                    }
+                                                />
+                                            </td>
+                                        </>
+                                    )}
+                                    <td className="text-center d-flex gap-1 justify-content-center">
+                                        {isEditable && (
+                                            <button
+                                                type="button"
+                                                className="btn btn-sm btn-outline-danger"
+                                                onClick={() => onRemoveExpense(idx)}
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        )}
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                        </tbody>
+                    </table>
+
+                    {expenses.filter(expense => expense.isCashBack).map((exp) => (
+                        <div key={exp.lineNo} className="mt-3">
+                            <h5 className="mb-3">{exp.cashBackAmount < 0 ? "Expense Claim" : "Cashback Requests"}</h5>
+                            {expenses
+                                .filter(line => line.isCashBack)
+                                .map((exp, idx) => (
+                                    <div key={exp.lineNo} className="border-0 border-bottom">
+                                        <div className="" id={`heading-${idx}`}>
+                                            <div className="accordion-button collapsed bg-white text-black fw-medium py-2 px-3 border-0 shadow-none">
+                                                <div className="d-flex align-items-center justify-content-between w-100 me-2">
+                                                    <div className="d-flex align-items-center flex-grow-1">
+                                                        <div className="bg-danger rounded-circle p-1 me-2">
+                                                            <DollarSign size={12} className="text-white" />
+                                                        </div>
+                                                        <div className="me-3">
+                                                            <div className="fw-bold text-black small">
+                                                                {exp.description || exp.expenseCode}
+                                                            </div>
+                                                            <small className="text-black-50">
+                                                                Line #{exp.lineNo}
+                                                            </small>
+                                                        </div>
+                                                    </div>
+                                                    <div className="d-flex align-items-center gap-3 flex-shrink-0">
+                                                        <div className="text-center">
+                                                            <div className="small text-black-50">Payment Reference</div>
+                                                            <div className="fw-medium small text-black">
+                                                                {exp.paymentReference}
+                                                            </div>
+                                                        </div>
+                                                        <div className="text-center">
+                                                            <div className="small text-black-50">Payment Method</div>
+                                                            <div className="fw-medium small text-black">
+                                                                {exp.paymentMethod}
+                                                            </div>
+                                                        </div>
+                                                        <div className="text-center">
+                                                            <div className="small text-black-50">Amount</div>
+                                                            <span className="badge bg-danger text-white small">
+                                                                {exp.currencyCode === "" ? "KES" : exp.currencyCode} {exp.cashBackAmount?.toLocaleString()}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            <div className="row mb-4">
+                <div className="d-flex gap-2">
+                    <button
                         type="button"
-                        className="btn btn-sm btn-outline-danger"
-                        onClick={() => onRemoveExpense(idx)}
-                        disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="row mb-4">
-        <div className="d-flex gap-2">
-          <button
-            type="button"
-            className="btn btn-outline-secondary  d-flex align-items-center gap-2"
-            onClick={onCancel}
-          >
-            <ArrowUp size={16} />
-            Previous Step
-          </button>
-          {
-            buttonSet.filter((btn: any) => btn.stepTwo).map((button: any) => {
-              return (
-                <button
-                  key={button.id}
-                  type="button"
-                  className={button.classes}
-                  onClick={button.action}
-                >
-                  {button.icon}
-                  {button.label}
-                </button>
-              )
-            })
-          }
-        </div>
-      </div>
-    </>
-  );
+                        className="btn btn-outline-secondary d-flex align-items-center gap-2"
+                        onClick={onCancel}
+                    >
+                        <ArrowUp size={16} />
+                        Previous Step
+                    </button>
+                    {buttonSet
+                        .filter((btn) => btn.stepTwo)
+                        .map((button) => (
+                            <button
+                                key={button.id}
+                                type="button"
+                                className={button.classes}
+                                onClick={button.action}
+                            >
+                                {button.icon}
+                                {button.label}
+                            </button>
+                        ))}
+                </div>
+            </div>
+        </>
+    );
 }

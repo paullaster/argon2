@@ -75,8 +75,11 @@ export default function DashboardClient() {
         });
 
         if (res?.value) {
-          setPettyCashTypes(res.value);
-          console.log("📦 ImprestTypes:", res.value);
+          const filtered = res.value.filter(
+            (item: any) => item.code !== "SECURITY MONEY"
+          );
+          setPettyCashTypes(filtered);
+          console.log("📦 Filtered ImprestTypes:", filtered);
         }
       } catch (error) {
         console.error("Failed to fetch Imprest types:", error);
@@ -140,7 +143,7 @@ export default function DashboardClient() {
             )}
             <div className="row my-2 justify-content-center">
               <div className="col-12 col-lg-6 mb-3">
-                <QuickActionsCard imprestTypes={pettyCashTypes}/>
+                <QuickActionsCard imprestTypes={pettyCashTypes} />
               </div>
               <div className="col-12 col-lg-6 mb-3">
                 <DashboardProfile />
@@ -207,7 +210,7 @@ export default function DashboardClient() {
               <QuickStatsCard />
             </div>
             <div className="col-12 col-md-6 col-lg-4 mb-3">
-              <QuickActionsCard imprestTypes={pettyCashTypes}/>
+              <QuickActionsCard imprestTypes={pettyCashTypes} />
             </div>
           </div>
         </div>

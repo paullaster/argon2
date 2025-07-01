@@ -63,7 +63,7 @@ export default function AdvanceClaimForm({
   const [branch, setBranch] = useState("");
   const [chequeName, setChequeName] = useState("");
   const [swiftCode, setSwiftCode] = useState("");
-  const [collectionDate, setCollectionDate] = useState("");
+  const [cashCollectionDate, setCollectionDate] = useState("");
   const [cashHour, setCashHour] = useState("");
   const [isBankPrefilled, setIsBankPrefilled] = useState(false);
   const [isEmployeeBanksLoading, setIsEmployeeBanksLoading] = useState(false);
@@ -316,7 +316,7 @@ export default function AdvanceClaimForm({
 
       if (selectedType === "Cash") {
         Object.assign(baseData, {
-          cashCollectionDate: collectionDate,
+          cashCollectionDate: cashCollectionDate,
           cashHours: cashHour,
         });
       }
@@ -486,8 +486,8 @@ export default function AdvanceClaimForm({
         setIdNumber(existingClaim.idPassportNumber);
       }
 
-      if (existingClaim.collectionDate) {
-        setCollectionDate(existingClaim.collectionDate);
+      if (existingClaim.cashCollectionDate) {
+        setCollectionDate(existingClaim.cashCollectionDate);
       }
 
       if (existingClaim.cashHours) {
@@ -990,7 +990,7 @@ export default function AdvanceClaimForm({
                           setSwiftCode={setSwiftCode}
                           banks={localBanks}
                           filteredBranches={filteredBranches}
-                          collectionDate={collectionDate}
+                          cashCollectionDate={cashCollectionDate}
                           setCollectionDate={setCollectionDate}
                           cashHour={cashHour}
                           setCashHour={setCashHour}

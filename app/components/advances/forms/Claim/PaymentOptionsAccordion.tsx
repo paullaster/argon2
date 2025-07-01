@@ -36,7 +36,7 @@ interface PaymentOptionsAccordionProps {
   setSwiftCode: (value: string) => void;
   banks: any[];
   filteredBranches: any[];
-  collectionDate: string;
+  cashCollectionDate: string;
   setCollectionDate: (value: string) => void;
   cashHour: string;
   setCashHour: (value: string) => void;

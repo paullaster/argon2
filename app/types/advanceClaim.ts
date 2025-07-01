@@ -33,6 +33,6 @@ export interface AdvanceClaim {
   idPassportNumber?: string;
 
   // Cash details
-  collectionDate?: string;
+  cashCollectionDate?: string;
   cashHours?: string;
 }

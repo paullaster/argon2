@@ -5,7 +5,7 @@ export const endpointMap = {
   globalCurrencies: "api/v2.0/currencies",
   dimensions: "/api/KineticTechnology/CashMgt/v2.0/dimensionValuesApi",
   expenseCodes: "/api/KineticTechnology/CashMgt/v2.0/expenseCodes",
-    projectActivities: "/api/kinetics/timeSheet/v1.0/projects",
+  projectActivities: "/api/kinetics/timeSheet/v1.0/projects",
   modesOfTransport: "/api/KineticTechnology/CashMgt/v2.0/modeOfTransport",
   unitsOfMeasure: "/api/v2.0/unitsOfMeasure",
   dimensionSpeedKeys: "/api/KineticTechnology/Amber/v1.0/dimensionSpeedKeyApi",

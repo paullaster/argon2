@@ -29,7 +29,7 @@ export default function PaymentOptions({
   banks,
   filteredBranches,
   // Cash props
-  collectionDate,
+  cashCollectionDate,
   setCollectionDate,
   cashHour,
   setCashHour,
@@ -67,7 +67,7 @@ export default function PaymentOptions({
   setSwiftCode: (value: string) => void;
   banks: any[];
   filteredBranches: any[];
-  collectionDate: string;
+  cashCollectionDate: string;
   setCollectionDate: (value: string) => void;
   cashHour: string;
   setCashHour: (value: string) => void;
@@ -257,7 +257,7 @@ export default function PaymentOptions({
       {selectedMethod?.type === "Cash" && (
         <div>
           <CashDetails
-            collectionDate={collectionDate}
+            cashCollectionDate={cashCollectionDate}
             setCollectionDate={setCollectionDate}
             cashHour={cashHour}
             setCashHour={setCashHour}

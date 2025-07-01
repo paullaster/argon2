@@ -22,8 +22,7 @@ const FloatingQuickLinks: React.FC = () => {
   const { dispatcher } = actions;
   const { data: session } = useSession();
 
-  const [approvalCount, setApprovalCount] = useState(0);
-
+  const [approvalCount, setApprovalCount] = useState<number | null>(null); // Changed to null initially
   const [isHovered, setIsHovered] = useState(false);
 
   const profile = session?.user?.profile;
@@ -40,10 +39,11 @@ const FloatingQuickLinks: React.FC = () => {
         });
 
         if (res.error) throw new Error(res.error.message);
-        setApprovalCount(res.value.length);
+        const count = res.value.length;
+        setApprovalCount(count > 0 ? count : null); // Set to null if count is 0
       } catch (error: any) {
         console.error("Failed to fetch approval count:", error);
-        setApprovalCount(0);
+        setApprovalCount(null); // Set to null on error
       }
     };
 
@@ -57,7 +57,7 @@ const FloatingQuickLinks: React.FC = () => {
           label: "Approvals",
           icon: "iconoir-clipboard-check",
           href: "/dashboard/approvals",
-          badge: approvalCount,
+          badge: approvalCount || undefined, // Only set badge if approvalCount > 0
           bgColor: "bg-warning",
         },
       ]
@@ -95,7 +95,7 @@ const FloatingQuickLinks: React.FC = () => {
           label: "Approvals",
           icon: "iconoir-clipboard-check",
           href: "/dashboard/approvals",
-          badge: approvalCount,
+          badge: approvalCount || undefined, // Only set badge if approvalCount > 0
           bgColor: "bg-dark",
         },
       ];
@@ -276,7 +276,7 @@ const FloatingQuickLinks: React.FC = () => {
             >
               <i className={link.icon}></i>
               <span className="float-text">{link.label}</span>
-              {link.badge && link.badge > 0 && (
+              {link.badge && (
                 <span className="badge-notification">{link.badge}</span>
               )}
             </a>

@@ -349,7 +349,7 @@ export default function OperationalHeaderStep({
       <div className="card mb-4 border-secondary">
         <div className="card-header bg-primary-subtle d-flex justify-content-between align-items-center">
           <h5 className="mb-0 text-dark">Step 1: Advance Request</h5>
-          {formData?.amountToPayHeader && (
+          {formData?.totalAmount && (
               <div className="badge text-dark fs-6">
                 Total Advance:{" "}
                 {(findObjectFromArray(
@@ -357,7 +357,7 @@ export default function OperationalHeaderStep({
                     "code",
                     formData?.currencyCode
                 )?.description as string) || "KES"}{" "}
-                {formData?.amountToPayHeader}
+                {formData?.totalAmount}
               </div>
           )}
         </div>

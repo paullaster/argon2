@@ -23,6 +23,30 @@ interface BankDetailsProps {
   onManualBankChange?: () => void;
 }
 
+const SkeletonSelect = () => (
+  <div
+    className="skeleton-box"
+    style={{
+      height: "38px",
+      borderRadius: "0.375rem",
+      backgroundColor: "#f1f3f4",
+      animation: "pulse 1.5s ease-in-out infinite",
+    }}
+  />
+);
+
+const SkeletonInput = () => (
+  <div
+    className="skeleton-box"
+    style={{
+      height: "38px",
+      borderRadius: "0.375rem",
+      backgroundColor: "#f1f3f4",
+      animation: "pulse 1.5s ease-in-out infinite",
+    }}
+  />
+);
+
 export default function BankDetails({
   accountNo,
   setAccountNo,
@@ -80,16 +104,28 @@ export default function BankDetails({
 
   return (
     <div className="fade-in">
+      {isLoading && (
+        <div className="mb-3">
+          <div className="d-flex align-items-center gap-2 text-muted">
+            <div
+              className="spinner-border spinner-border-sm"
+              style={{ width: "1rem", height: "1rem" }}
+              role="status"
+            >
+              <span className="visually-hidden">Loading...</span>
+            </div>
+            <span className="small">Loading banking information...</span>
+          </div>
+        </div>
+      )}
+
       <div className="row">
         <div className="col-12 col-md-6 mb-3">
           <label htmlFor="bank" className="form-label">
             Select Bank {isRequired && <span className="text-danger">*</span>}
           </label>
           {isLoading ? (
-            <div
-              className="skeleton-box"
-              style={{ height: "38px", borderRadius: "0.375rem" }}
-            />
+            <SkeletonSelect />
           ) : (
             <Select
               id="bank"
@@ -114,10 +150,7 @@ export default function BankDetails({
             Select Branch {isRequired && <span className="text-danger">*</span>}
           </label>
           {isLoading ? (
-            <div
-              className="skeleton-box"
-              style={{ height: "38px", borderRadius: "0.375rem" }}
-            />
+            <SkeletonSelect />
           ) : (
             <Select
               id="branch"
@@ -141,10 +174,7 @@ export default function BankDetails({
             Account Name {isRequired && <span className="text-danger">*</span>}
           </label>
           {isLoading ? (
-            <div
-              className="skeleton-box"
-              style={{ height: "38px", borderRadius: "0.375rem" }}
-            />
+            <SkeletonInput />
           ) : (
             <input
               id="account-name"
@@ -164,10 +194,7 @@ export default function BankDetails({
             Account No. {isRequired && <span className="text-danger">*</span>}
           </label>
           {isLoading ? (
-            <div
-              className="skeleton-box"
-              style={{ height: "38px", borderRadius: "0.375rem" }}
-            />
+            <SkeletonInput />
           ) : (
             <input
               id="account-no"
@@ -190,10 +217,7 @@ export default function BankDetails({
               Swift Code {isRTGS && <span className="text-danger">*</span>}
             </label>
             {isLoading ? (
-              <div
-                className="skeleton-box"
-                style={{ height: "38px", borderRadius: "0.375rem" }}
-              />
+              <SkeletonInput />
             ) : (
               <input
                 id="swift-code"
@@ -209,6 +233,18 @@ export default function BankDetails({
           </div>
         </div>
       )}
+
+      <style jsx>{`
+        @keyframes pulse {
+          0%,
+          100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.5;
+          }
+        }
+      `}</style>
     </div>
   );
 }

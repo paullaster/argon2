@@ -825,8 +825,8 @@ export default function AdvanceClaimForm({
 
     const validMethods = localPaymentMethods.filter((pm) => {
       if (pm.type === "Mpesa" && !isKES) return false;
-      if (pm.type === "Cash" && !isKES && !isEUR && !isEmpty) return false;
-      if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash")) return false;
+      if (pm.type === "Cash" && !isKES && !isEUR && !isUSD && !isEmpty) return false;
+      // if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash")) return false;
 
       return true;
     });
@@ -850,25 +850,25 @@ export default function AdvanceClaimForm({
     paymentMethodsApiCompleted,
   ]);
 
-  useEffect(() => {
-    if (currencyCode === "USD" && paymentMethod) {
-      const selectedMethodData = localPaymentMethods.find(
-        (pm) => pm.code === paymentMethod
-      );
-      if (
-        selectedMethodData &&
-        (selectedMethodData.type === "Mpesa" ||
-          selectedMethodData.type === "Cash")
-      ) {
-        const bankMethod = localPaymentMethods.find((pm) =>
-          pm.type?.includes("Bank")
-        );
-        if (bankMethod) {
-          setPaymentMethod(bankMethod.code);
-        }
-      }
-    }
-  }, [currencyCode, paymentMethod, localPaymentMethods]);
+  // useEffect(() => {
+  //   if (currencyCode === "USD" && paymentMethod) {
+  //     const selectedMethodData = localPaymentMethods.find(
+  //       (pm) => pm.code === paymentMethod
+  //     );
+  //     if (
+  //       selectedMethodData &&
+  //       (selectedMethodData.type === "Mpesa" ||
+  //         selectedMethodData.type === "Cash")
+  //     ) {
+  //       const bankMethod = localPaymentMethods.find((pm) =>
+  //         pm.type?.includes("Bank")
+  //       );
+  //       if (bankMethod) {
+  //         setPaymentMethod(bankMethod.code);
+  //       }
+  //     }
+  //   }
+  // }, [currencyCode, paymentMethod, localPaymentMethods]);
 
   useEffect(() => {
     if (paymentMethod === "MPESA" && currencyCode !== "KES") {

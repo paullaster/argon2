@@ -216,7 +216,7 @@ export const GetColumnByType = (
         `${
           findObjectFromArray(currencies, "code", row.currencyCode)
             ?.description || "KES"
-        } ${row.amountToPayHeader.toLocaleString()}`,
+        } ${row.totalAmount.toLocaleString()}`,
       sortable: true,
     },
     {

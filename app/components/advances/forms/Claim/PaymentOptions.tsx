@@ -169,7 +169,7 @@ export default function PaymentOptions({
                 const isEUR = currencyCode === "EUR";
                 const isEmpty = currencyCode === "";
                 if (pm.type === "Mpesa" && !isKES) return false;
-                if (pm.type === "Cash" && !isKES && !isEUR && !isEmpty)
+                if (pm.type === "Cash" && !isKES && !isEUR && !isUSD && !isEmpty)
                   return false;
                 if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash"))
                   return false;

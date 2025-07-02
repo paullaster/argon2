@@ -275,16 +275,62 @@ const ApprovalDetailsModal = ({
       return <div className="text-center py-4">No document available</div>;
     }
 
-    return (
-      <iframe
-        loading="eager"
-        src={`data:application/pdf;base64,${currentDoc.pdfAttachment}`}
-        width="100%"
-        height="600px"
-        title={`Document ${currentDocument + 1} of ${
-          allApprovalDocuments.length
-        }`}
-      />
+    const extension = currentDoc?.fileExtension?.toLowerCase() || "pdf";
+    const base64 = currentDoc?.base64Attachment || currentDoc?.pdfAttachment;
+
+    const mimeTypes: Record<string, string> = {
+      pdf: "application/pdf",
+      doc: "application/msword",
+      docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      xls: "application/vnd.ms-excel",
+      xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      ppt: "application/vnd.ms-powerpoint",
+      pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      png: "image/png",
+      gif: "image/gif",
+      txt: "text/plain",
+      csv: "text/csv",
+      html: "text/html",
+      json: "application/json",
+      xml: "application/xml",
+      svg: "image/svg+xml",
+      mp4: "video/mp4",
+      mp3: "audio/mpeg",
+    };
+
+    const mimeType = mimeTypes[extension] || "application/octet-stream";
+    const dataUri = `data:${mimeType};base64,${base64}`;
+    const supportedInIframe = [
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "text/plain",
+      "text/html",
+      "image/svg+xml",
+    ];
+
+    return supportedInIframe.includes(mimeType) ? (
+        <iframe
+            loading="eager"
+            src={dataUri}
+            width="100%"
+            height="600px"
+            title={`Document ${currentDocument + 1} of ${allApprovalDocuments.length}`}
+        />
+    ) : (
+        <div className="text-center py-4">
+          <p>Preview not supported for .{extension} files.</p>
+          <a
+              href={dataUri}
+              download={currentDoc.fileName || `document-${currentDocument + 1}`}
+              className="btn btn-primary"
+          >
+            Download File
+          </a>
+        </div>
     );
   };
 

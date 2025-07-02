@@ -171,8 +171,8 @@ export default function PaymentOptions({
                 if (pm.type === "Mpesa" && !isKES) return false;
                 if (pm.type === "Cash" && !isKES && !isEUR && !isUSD && !isEmpty)
                   return false;
-                if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash"))
-                  return false;
+                // if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash"))
+                //   return false;
 
                 return true;
               })

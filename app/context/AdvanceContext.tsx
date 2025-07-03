@@ -63,6 +63,8 @@ const initialState = {
     idPassportNumber: "",
     accountNo: "",
     bankCode: "",
+    bankName:"",
+    bankBranchName:"",
     bankBranchCode: "",
     swiftCode: "",
     phoneNo: "",

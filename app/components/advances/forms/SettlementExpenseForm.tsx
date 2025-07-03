@@ -44,7 +44,8 @@ export default function SettlementExpenseForm({
   handleViewLineAccountingDetails,
 }: Props) {
   const { expenses } = useAdvance();
-  const { DEPARTMENTS, PROJECT } = useMySetups();
+  const { DEPARTMENTS, PROJECT, expenseCodes } = useMySetups();
+  const perDiem = expenseCodes.find(code  => code.isPerdiem)
 
   return (
     <div className="container-fluid px-0 my-3">
@@ -59,7 +60,7 @@ export default function SettlementExpenseForm({
             </div>
             <div className="card-body p-0">
               <div className="accordion" id="settlementAccordion">
-                {expenses.filter(line => !line.isCashBack).map((exp, idx) => {
+                {expenses.filter(line => !line.isCashBack && line.expenseCode !== perDiem.code).map((exp, idx) => {
                   const departmentName = findObjectFromArray(
                     DEPARTMENTS,
                     "code",

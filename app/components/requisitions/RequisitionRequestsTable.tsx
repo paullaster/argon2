@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { EyeIcon, Pencil, Laptop } from "lucide-react";
+import { EyeIcon, Pencil, ShoppingCart } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "../../utils/dateFormats";
 import { decodeValue, formatCurrency } from "../../utils/helpers";
@@ -134,7 +134,7 @@ export default function RequisitionRequestsTable({
       cell: (row: Record<string, any>) => (
         <div className="d-flex align-items-center">
             <span className="badge p-1" style={{backgroundColor: '#f0fdf4'}}>
-                <span className="fs-16 text-info"><Laptop className="fs-12 text-primary"/></span>
+                <span className="fs-16 text-info"><ShoppingCart className="fs-12 text-primary"/></span>
             </span>
           <span className="fw-normal">
               {row.description}

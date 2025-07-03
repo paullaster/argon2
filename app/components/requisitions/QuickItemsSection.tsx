@@ -7,7 +7,7 @@ import CustomModal from "@/app/components/modals/CustomModal";
 import { BillingItem } from "@/app/types/requisition";
 import { useMySetups } from "@/app/context/SetupContext";
 
-const QuickItemsSection = () => {
+const QuickItemsSection = ({ onSuccess }: {onSuccess: () => void}) => {
   const [selectedItems, setSelectedItems] = useState<BillingItem[]>([]);
   const [billingItemOptions, setBillingItemOptions] = useState<BillingItem[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -64,6 +64,12 @@ const QuickItemsSection = () => {
     close: () => setShowModal(false)
   }), []);
 
+  const handleSubmitted = () => {
+    modalHandlers.close();
+    handleClearSelectedItems();
+    onSuccess();
+  };
+
   return (
     <>
       <div className="col-12 col-md-4">
@@ -92,6 +98,7 @@ const QuickItemsSection = () => {
           <div className="col-md-12">
             <PreApprovedItemsForm
               items={selectedItems}
+              onSubmit={handleSubmitted}
               onClose={modalHandlers.close}
             />
           </div>

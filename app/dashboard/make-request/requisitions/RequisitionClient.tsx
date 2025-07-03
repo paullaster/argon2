@@ -127,7 +127,7 @@ export default function RequisitionClient() {
           <RequisitionSummary statistics={statistics} />
         </div>
 
-        <QuickItemsSection />
+        <QuickItemsSection onSuccess={handleRefresh} />
       </div>
 
       <div className="row gx-1">

@@ -313,11 +313,10 @@ const ApprovalDetailsModal = ({
     ];
 
     return supportedInIframe.includes(mimeType) ? (
-        <iframe
+        <iframe style={{ height: "80vh"}}
             loading="eager"
             src={dataUri}
             width="100%"
-            height="600px"
             title={`Document ${currentDocument + 1} of ${allApprovalDocuments.length}`}
         />
     ) : (

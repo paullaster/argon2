@@ -8,6 +8,7 @@ import { usePageLoader } from "@/app/context/PageLoaderContext";
 import { createResource } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
+import { format } from "date-fns";
 
 interface PreApprovedItemsFormProps {
   items: BillingItem[],
@@ -46,13 +47,18 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClo
         shortcutDimension2Code: session?.user?.profile?.shortcutDimension2Code,
         shortcutDimension3Code: session?.user?.profile?.shortcutDimension3Code,
         shortcutDimension4Code: session?.user?.profile?.shortcutDimension4Code,
-        title: "Request for " + items.map(item => item.description).join(', '),
+        title: "Quick items: " + items.map(item => item.description).join(', '),
+        description: "Request for " + items.map(item => item.description).join(', '),
+        dueDate: format(new Date(), 'yyyy-MM-dd'),
+        urgent: true,
+        urgencyReasons: "Quick items",
         // Add more relevant fields here
       };
 
       const res = await createResource("requisitions", { data: requisitionPayload });
 
       // Then post the items as requisition lines
+      await saveBillingItems(items, res);
 
       if (res.error) {
         throw new Error(res.error.message);
@@ -67,6 +73,31 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClo
         payload: { loading: false, message: "" },
       });
     }
+  };
+
+  const saveBillingItems = async (
+    items: BillingItem[],
+    requisition: Record<string, any>
+  ) => {
+    const operations = await Promise.all(
+      items.map(async (item) => {
+        const payload = {
+          ...item,
+          documentNo: requisition.no,
+          locationCode: requisition.locationCode,
+          globalDimension1Code: requisition.globalDimension1Code,
+          globalDimension2Code: requisition.globalDimension2Code,
+          globalDimension3Code: requisition.globalDimension3Code,
+          globalDimension4Code: requisition.globalDimension4Code,
+        };
+
+        return await createResource("requisitionLines", {data: payload});
+      })
+    );
+
+    operations.forEach((op) => {
+      if (op.error) throw new Error("Saving of some lines failed");
+    });
   };
 
   return (

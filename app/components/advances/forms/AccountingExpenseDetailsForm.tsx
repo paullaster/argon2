@@ -4,6 +4,7 @@ import React from "react";
 import { Save, Trash2 } from "lucide-react";
 import { useAdvance } from "../../../context/AdvanceContext";
 import { safeTypechecker } from "../../../utils/helpers";
+import FormNumberInput from "@/app/components/inputs/FormNumberInput";
 
 interface Props {
   saveAccountingLine?: (
@@ -85,20 +86,12 @@ export default function AccountingExpenseDetailsForm({
               </td>
 
               <td>
-                <input
-                  type="number"
-                  className="form-control"
-                  value={exp.amount}
-                  onChange={(e) =>
-                    handleChange(
-                      idx,
-                      "amount",
-                      e.target.value === ""
-                        ? undefined
-                        : Number(e.target.value)
-                    )
-                  }
-                  placeholder="Enter amount"
+                <FormNumberInput
+                    value={exp.amount}
+                    onChange={(value) => handleChange(idx, "amount", value)}
+                    required
+                    styles="mb-0"
+                    placeholder="Enter amount"
                 />
               </td>
               <td className="d-flex justify-content-center align-items-center">

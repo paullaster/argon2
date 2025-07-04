@@ -161,7 +161,6 @@ export default function OperationalHeaderStep({
             </div>
         );
       }
-      case "Cheques":
       case "Bank_x0020_Transfer": {
         return (
             <div className="fade-in">
@@ -389,6 +388,7 @@ export default function OperationalHeaderStep({
             </div>
         );
       }
+      case "Cheques": break
     }
   };
 

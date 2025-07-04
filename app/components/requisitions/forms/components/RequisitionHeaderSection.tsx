@@ -142,7 +142,6 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
         onChange={setAttachments}
         onView={handleViewAttachment}
         onRemove={handleDeleteAttachment}
-        required
         disabled={isReadOnly}
       />
     </div>

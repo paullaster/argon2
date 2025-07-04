@@ -388,7 +388,8 @@ export default function OperationalHeaderStep({
             </div>
         );
       }
-      case "Cheques": break
+      case "Cheques": return null;
+      case "Credit_x0020_Card": break
     }
   };
 

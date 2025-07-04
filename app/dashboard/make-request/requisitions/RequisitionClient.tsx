@@ -16,6 +16,7 @@ import QuickItemsSection from "@/app/components/requisitions/QuickItemsSection";
 import { decodeValue } from "@/app/utils/helpers";
 import ReusableTabbedTable from "@/app/components/tables/ReusableTabbedTable";
 import RequisitionRequestsTable from "@/app/components/requisitions/RequisitionRequestsTable";
+import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 
 export default function RequisitionClient() {
   const [requisitions, setRequisitions] = useState<Requisition[]>([]);
@@ -23,6 +24,7 @@ export default function RequisitionClient() {
   const [isLoading, setIsLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const { data: session } = useSession();
+  const { setBreadcrumb } = useBreadcrumb();
 
   const [statistics, setStatistics] = useState<Statistics>({
     totalRequisitions: 0,
@@ -125,6 +127,14 @@ export default function RequisitionClient() {
       fetchStatistics();
     }
   }, [fetchRequisitions, fetchStatistics, session?.user?.profile?.no]);
+
+  useEffect(() => {
+    setBreadcrumb([
+      { label: "Dashboard", path: "/dashboard" },
+      { label: "Make Request", path: "/dashboard/make-request" },
+      { label: "Requisition", path: "/dashboard/make-request/requisitions" },
+    ]);
+  }, [setBreadcrumb]);
 
   return (
     <div className="page-content dashboard-container p-3">

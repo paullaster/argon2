@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { EyeIcon, Pencil } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "../../utils/dateFormats";
@@ -8,7 +8,7 @@ import { decodeValue, formatCurrency } from "../../utils/helpers";
 import RequisitionForm from "../../components/requisitions/forms/RequisitionForm";
 import CustomModal from "../../components/modals/CustomModal";
 import FormInput from "../../components/inputs/FormInput";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 interface RequisitionRequestsTableProps {
   data: Array<Record<string, any>>;
@@ -28,45 +28,11 @@ interface OrderDateFilterProps {
   onChange: (date: string | null) => void;
 }
 
-const OrderDateFilter = ({
-                           disabled,
-                           value,
-                           onChange,
-                         }: OrderDateFilterProps) => (
-  <div className="d-flex">
-    <FormInput
-      type="date"
-      id="orderDate"
-      placeholder="Order Date"
-      value={value || ""}
-      onChange={(value) => onChange(value || null)}
-      disabled={disabled}
-      styles="mb-0"
-    />
-  </div>
-);
-
 interface StatusFilterProps {
   disabled: boolean;
   value: string;
   onChange: (category: string) => void;
 }
-
-const StatusFilter = ({disabled, value, onChange}: StatusFilterProps) => (
-  <div className="d-flex">
-    <select
-      className="form-select"
-      disabled={disabled}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      <option value="all">All Statuses</option>
-      <option value="Open">Open</option>
-      <option value="Pending Approval">Pending Approval</option>
-      <option value="Released">Released</option>
-    </select>
-  </div>
-);
 
 export default function RequisitionRequestsTable({
                                                    data,
@@ -74,8 +40,7 @@ export default function RequisitionRequestsTable({
                                                    onRefresh,
                                                  }: RequisitionRequestsTableProps) {
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
+  const tableRef = useRef<HTMLDivElement>(null);
 
   const [filters, setFilters] = useState<FilterState>({
     search: "",
@@ -118,25 +83,18 @@ export default function RequisitionRequestsTable({
     name: keyof FilterState,
     value: string | null
   ) => {
-    const newFilters = { ...filters, [name]: value };
-    setFilters(newFilters);
-
-    // Update URL when status changes
-    if (name === 'status') {
-      const params = new URLSearchParams(searchParams.toString());
-      if (value === 'all') {
-        params.delete('status');
-      } else {
-        params.set('status', value || '');
-      }
-      router.replace(`${pathname}?${params.toString()}`);
-    }
+    setFilters({ ...filters, [name]: value });
   };
 
   useEffect(() => {
     const urlStatus = searchParams.get('status');
     if (urlStatus && ["Open", "Pending Approval", "Released"].includes(urlStatus)) {
       setFilters(prev => ({ ...prev, status: urlStatus }));
+
+      tableRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
     }
   }, [searchParams]);
 
@@ -239,7 +197,7 @@ export default function RequisitionRequestsTable({
   );
 
   return (
-    <>
+    <div ref={tableRef}>
       <SkeletonDataTable
         title=""
         columns={columns}
@@ -272,6 +230,46 @@ export default function RequisitionRequestsTable({
           </div>
         </div>
       </CustomModal>
-    </>
+    </div>
   );
 }
+
+const OrderDateFilter = ({
+                           disabled,
+                           value,
+                           onChange,
+                         }: OrderDateFilterProps) => (
+  <div className="d-flex">
+    <FormInput
+      type="date"
+      id="orderDate"
+      placeholder="Order Date"
+      value={value || ""}
+      onChange={(value) => onChange(value || null)}
+      disabled={disabled}
+      styles="mb-0"
+    />
+  </div>
+);
+
+const StatusFilter = ({disabled, value, onChange}: StatusFilterProps) => {
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    onChange(e.target.value);
+  };
+
+  return (
+    <div className="d-flex">
+      <select
+        className="form-select"
+        disabled={disabled}
+        value={value}
+        onChange={handleChange}
+      >
+        <option value="all">All Statuses</option>
+        <option value="Open">Open</option>
+        <option value="Pending Approval">Pending Approval</option>
+        <option value="Released">Released</option>
+      </select>
+    </div>
+  );
+};

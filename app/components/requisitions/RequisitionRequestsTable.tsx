@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { EyeIcon, Pencil } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "../../utils/dateFormats";
@@ -8,6 +8,7 @@ import { decodeValue, formatCurrency } from "../../utils/helpers";
 import RequisitionForm from "../../components/requisitions/forms/RequisitionForm";
 import CustomModal from "../../components/modals/CustomModal";
 import FormInput from "../../components/inputs/FormInput";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 interface RequisitionRequestsTableProps {
   data: Array<Record<string, any>>;
@@ -72,6 +73,10 @@ export default function RequisitionRequestsTable({
                                                    loading,
                                                    onRefresh,
                                                  }: RequisitionRequestsTableProps) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     status: "all",
@@ -113,8 +118,27 @@ export default function RequisitionRequestsTable({
     name: keyof FilterState,
     value: string | null
   ) => {
-    setFilters((prev) => ({...prev, [name]: value}));
+    const newFilters = { ...filters, [name]: value };
+    setFilters(newFilters);
+
+    // Update URL when status changes
+    if (name === 'status') {
+      const params = new URLSearchParams(searchParams.toString());
+      if (value === 'all') {
+        params.delete('status');
+      } else {
+        params.set('status', value || '');
+      }
+      router.replace(`${pathname}?${params.toString()}`);
+    }
   };
+
+  useEffect(() => {
+    const urlStatus = searchParams.get('status');
+    if (urlStatus && ["Open", "Pending Approval", "Released"].includes(urlStatus)) {
+      setFilters(prev => ({ ...prev, status: urlStatus }));
+    }
+  }, [searchParams]);
 
   const columns = [
     {
@@ -138,10 +162,6 @@ export default function RequisitionRequestsTable({
       sortable: true,
       selector: (row: Record<string, any>) =>
         `${formatCurrency(row.amount, row.currencyCode)}`,
-    },
-    {
-      name: "Requested For",
-      selector: (row: Record<string, any>) => row.RequestedForName,
     },
     {
       name: "Order Date",

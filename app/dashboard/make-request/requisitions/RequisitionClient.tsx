@@ -1,7 +1,6 @@
 "use client";
 
-import TabbedRequisitionRequests from "../../../components/requisitions/TabbedRequisitionRequests";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { codeUnit, getResource } from "@/app/lib/api/http";
 import { ToastContainer } from "react-toastify";
 import {
@@ -14,6 +13,9 @@ import { Requisition, Statistics } from "@/app/types/requisition";
 import Swal from "sweetalert2";
 import RequisitionSummary from "@/app/components/requisitions/RequisitionSummary";
 import QuickItemsSection from "@/app/components/requisitions/QuickItemsSection";
+import { decodeValue } from "@/app/utils/helpers";
+import ReusableTabbedTable from "@/app/components/tables/ReusableTabbedTable";
+import RequisitionRequestsTable from "@/app/components/requisitions/RequisitionRequestsTable";
 
 export default function RequisitionClient() {
   const [requisitions, setRequisitions] = useState<Requisition[]>([]);
@@ -97,6 +99,26 @@ export default function RequisitionClient() {
     setShowModal(false);
   };
 
+  const userRequisitions = useMemo(() => {
+    return requisitions.filter((item) => decodeValue(item.documentType) === "User Requisition");
+  }, [requisitions]);
+
+  const storeRequisitions = useMemo(() => {
+    return requisitions.filter(
+      (item) => decodeValue(item.documentType) === "Store Requisition"
+    );
+  }, [requisitions]);
+
+  const purchaseRequisitions = useMemo(() => {
+    return requisitions.filter((item) => decodeValue(item.documentType) === "Purchase Requisition");
+  }, [requisitions]);
+
+  const tabData = [
+    { key: "user", label: "User Requisitions", data: userRequisitions },
+    { key: "store", label: "Store Requisitions", data: storeRequisitions },
+    { key: "purchase", label: "Purchase Requisitions", data: purchaseRequisitions },
+  ];
+
   useEffect(() => {
     if (session?.user?.profile?.no) {
       fetchRequisitions();
@@ -133,10 +155,16 @@ export default function RequisitionClient() {
       <div className="row gx-1">
         <div className="col-12">
           <div className="card h-100 p-2">
-            <TabbedRequisitionRequests
-              records={requisitions}
-              onRefresh={handleRefresh}
-              isLoading={isLoading}
+            <ReusableTabbedTable
+              tabs={tabData}
+              defaultActiveKey="user"
+              renderTable={({data}) => (
+                <RequisitionRequestsTable
+                  data={data}
+                  loading={isLoading}
+                  onRefresh={handleRefresh}
+                />
+              )}
             />
           </div>
         </div>

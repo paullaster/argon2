@@ -26,10 +26,12 @@ export default function AdvanceClaimForm({
   refetch,
   existingClaim,
   onSuccess,
+  onClose,
 }: {
   refetch: () => void;
   existingClaim?: AdvanceClaim | null;
   onSuccess?: () => void;
+  onClose?: () => void;
 }) {
   const { data: session } = useSession();
   const profile = session?.user?.profile;
@@ -392,6 +394,7 @@ export default function AdvanceClaimForm({
       });
 
       if (approve?.error || approve?.success === false) {
+        onClose?.();
         throw new Error(approve?.error?.message || "Approval failed");
       }
 
@@ -409,6 +412,7 @@ export default function AdvanceClaimForm({
 
           if (headerWasCreated) {
             refetch();
+            onClose?.();
           }
         } catch (refetchError) {
           console.error("❌ Failed to refetch data after error:", refetchError);
@@ -419,6 +423,7 @@ export default function AdvanceClaimForm({
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
+      onClose?.();
     }
   };
 

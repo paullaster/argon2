@@ -1172,7 +1172,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                                   disabled={loading}
                               >
                                 <Check size={16} />
-                                {claimOverspent ? 'Submit Claim' : 'Submit Cashback'}
+                                {claimOverspent === 'Yes' ? 'Submit Claim' : 'Submit Cashback'}
                               </button>
                             </div>
                           </>

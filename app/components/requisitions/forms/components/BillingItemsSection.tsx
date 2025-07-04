@@ -2,7 +2,6 @@ import React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Requisition, RequisitionLine } from "@/app/types/requisition";
 import FormSelect from "@/app/components/inputs/FormSelect";
-import FormInput from "@/app/components/inputs/FormInput";
 import { formatCurrency } from "@/app/utils/helpers";
 import FormNumberInput from "@/app/components/inputs/FormNumberInput";
 
@@ -118,13 +117,13 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
               />
             </td>
             <td>
-              <FormInput
+              <FormNumberInput
                 value={line.unitCost}
                 onChange={(value) =>
                   handleRequisitionLineChange(
                     idx,
                     "unitCost",
-                    Number(value)
+                    value
                   )
                 }
                 required

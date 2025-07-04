@@ -170,7 +170,7 @@ export default function SalaryAdvanceFields({
           style={readOnlyStyle}
         >
           <option value="">-- Select Payment Method --</option>
-          {filteredPaymentMethods.map((pm) => (
+          {filteredPaymentMethods.filter(payment => payment.isAdvance).map((pm) => (
             <option key={pm.code} value={pm.code}>
               {pm.description}
             </option>

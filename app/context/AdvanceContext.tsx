@@ -64,6 +64,8 @@ const initialState = {
     accountNo: "",
     bankCode: "",
     bankName:"",
+    bankCity:"",
+    bankCountry	:"",
     bankBranchName:"",
     bankBranchCode: "",
     swiftCode: "",

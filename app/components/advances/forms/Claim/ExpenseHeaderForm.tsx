@@ -25,6 +25,7 @@ interface Props {
     project?: Option | null;
     purpose?: string | null;
     description?: string | null;
+    visitorNo?: string | null;
   }) => void;
 }
 
@@ -35,7 +36,7 @@ export default function ExpenseHeaderForm({
                                             existingClaim,
                                             onChange,
                                           }: Props) {
-  const { dimensions, fetchSetups } = useMySetups();
+  const { dimensions, userProfiles, fetchSetups } = useMySetups();
   const { data: session } = useSession();
   const profileNo = session?.user?.profile?.no;
   const profile = session?.user?.profile;
@@ -48,6 +49,7 @@ export default function ExpenseHeaderForm({
   const [purpose, setPurpose] = useState<string | null>(null);
   const [description, setDescription] = useState<string | null>(null);
   const [operationCenter, setOperationCenter] = useState<Option | null>(null);
+  const [visitorNo, setVisitorNo] = useState<string | null>(null);
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
   const [loadingTravel, setLoadingTravel] = useState(false);
@@ -93,7 +95,14 @@ export default function ExpenseHeaderForm({
         if (!session?.user?.profile?.no) {
           return;
         }
-        await fetchSetups(["dimensions"]);
+        await fetchSetups(
+            [
+                "dimensions",
+                {
+                  userProfiles: {filters: {type: "Visitor"}}
+                }
+            ]
+        );
 
         if (dimensions.length > 0) {
           setSetupsReady(true);
@@ -237,6 +246,10 @@ export default function ExpenseHeaderForm({
       if (existingClaim.description) {
         setDescription(existingClaim.description);
       }
+
+      if (existingClaim.visitorNo) {
+        setVisitorNo(existingClaim.visitorNo);
+      }
     } else if (!existingClaim && profile && dimensions.length > 0) {
       if (profile.shortcutDimension1Code) {
         const defaultOC = findDimensionOption(
@@ -282,6 +295,7 @@ export default function ExpenseHeaderForm({
         project,
         purpose,
         description,
+        visitorNo,
       };
       onChange(data);
     }
@@ -294,6 +308,7 @@ export default function ExpenseHeaderForm({
     onChange,
     purpose,
     description,
+    visitorNo,
   ]);
 
   const handleManualRefresh = () => {
@@ -606,6 +621,39 @@ export default function ExpenseHeaderForm({
                 style={compactInputStyles}
                 disabled={!isEditable}
             />
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-12">
+            <label className="form-label">Select Recipient</label>
+            { userProfiles.length === 0 ? (
+                <div className="form-text text-danger">
+                  No recipients available.
+                </div>
+            ) : (
+                <Select
+                    value={userProfiles.find(u => u.no === visitorNo) ? {
+                      value: visitorNo,
+                      label: `${userProfiles.find(u => u.no === visitorNo)?.firstName || ''} 
+                       ${userProfiles.find(u => u.no === visitorNo)?.secondName || ''} 
+                       ${userProfiles.find(u => u.no === visitorNo)?.lastName || ''}`
+                    } : null}
+                    onChange={(selected) => {
+                      setVisitorNo(selected?.value || null);
+                      console.log('visitor No', selected?.value)
+                    }}
+                    options={userProfiles.map(user => ({
+                      value: user.no,
+                      label: `${user.firstName} ${user.secondName} ${user.lastName}`
+                    }))}
+                    isSearchable
+                    placeholder="Search and select recipient"
+                    isDisabled={!isEditable}
+                    styles={compactSelectStyles}
+                />
+
+            )}
           </div>
         </div>
       </div>

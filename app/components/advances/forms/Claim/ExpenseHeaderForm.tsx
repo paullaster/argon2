@@ -23,16 +23,18 @@ interface Props {
     costCenter: Option | null;
     operationCenter?: Option | null;
     project?: Option | null;
+    purpose?: string | null;
+    description?: string | null;
   }) => void;
 }
 
 export default function ExpenseHeaderForm({
-  defaultCostCenter,
-  isEditable = true,
-  loading = false,
-  existingClaim,
-  onChange,
-}: Props) {
+                                            defaultCostCenter,
+                                            isEditable = true,
+                                            loading = false,
+                                            existingClaim,
+                                            onChange,
+                                          }: Props) {
   const { dimensions, fetchSetups } = useMySetups();
   const { data: session } = useSession();
   const profileNo = session?.user?.profile?.no;
@@ -41,8 +43,10 @@ export default function ExpenseHeaderForm({
   const [expenseType, setExpenseType] = useState<Option | null>(null);
   const [travelRequest, setTravelRequest] = useState<Option | null>(null);
   const [costCenter, setCostCenter] = useState<Option | null>(
-    defaultCostCenter || null
+      defaultCostCenter || null
   );
+  const [purpose, setPurpose] = useState<string | null>(null);
+  const [description, setDescription] = useState<string | null>(null);
   const [operationCenter, setOperationCenter] = useState<Option | null>(null);
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
@@ -109,7 +113,7 @@ export default function ExpenseHeaderForm({
     };
 
     fetchSetupsWithRetry();
-  }, [fetchSetups, session?.user?.profile?.no, retryCount]);
+  }, [fetchSetups, session?.user?.profile?.no, retryCount, dimensions.length]);
 
   useEffect(() => {
     setRetryCount(0);
@@ -135,9 +139,9 @@ export default function ExpenseHeaderForm({
           const mappedOptions = res.value.map((item: any) => ({
             value: item.no,
             label: `${item.no} - ${item.typeOfTravel || "Travel"} to ${
-              item.destinationCity ||
-              item.destinationCountryCode ||
-              "Destination"
+                item.destinationCity ||
+                item.destinationCountryCode ||
+                "Destination"
             } (${item.departureDate} to ${item.returnDate})`,
           }));
           setTravelRequests(mappedOptions);
@@ -146,8 +150,8 @@ export default function ExpenseHeaderForm({
         }
       } catch (error: any) {
         console.error(
-          "❌ Failed to fetch released travel requests:",
-          error.message
+            "❌ Failed to fetch released travel requests:",
+            error.message
         );
         setTravelRequests([]);
       } finally {
@@ -175,18 +179,18 @@ export default function ExpenseHeaderForm({
   // Create expense type options from petty cash types
   const expenseTypeOptions = useMemo(() => {
     const options = pettyCashTypes
-      .filter((t) => !t.blockApplication) // Only exclude blocked types
-      .map((t) => ({
-        value: t.code,
-        label: t.description?.replace(/advance/i, "").trim() || t.code,
-      }));
+        .filter((t) => !t.blockApplication) // Only exclude blocked types
+        .map((t) => ({
+          value: t.code,
+          label: t.description?.replace(/advance/i, "").trim() || t.code,
+        }));
     return options;
   }, [pettyCashTypes]);
 
   // Helper function to find option by value in dimension groups
   const findDimensionOption = (
-    dimensionCode: string,
-    value: string
+      dimensionCode: string,
+      value: string
   ): Option | null => {
     const options = dimensionGroups[dimensionCode] || [];
     const found = options.find((opt) => opt.value === value) || null;
@@ -197,55 +201,63 @@ export default function ExpenseHeaderForm({
     if (existingClaim && dimensions.length > 0 && pettyCashTypes.length > 0) {
       if (existingClaim.cashType) {
         const foundExpenseType = expenseTypeOptions.find(
-          (opt) => opt.value === existingClaim.cashType
+            (opt) => opt.value === existingClaim.cashType
         );
         setExpenseType(foundExpenseType || null);
       }
 
       if (existingClaim.shortcutDimension1Code) {
         const foundOC = findDimensionOption(
-          "OC",
-          existingClaim.shortcutDimension1Code
+            "OC",
+            existingClaim.shortcutDimension1Code
         );
         setOperationCenter(foundOC);
       }
 
       if (existingClaim.shortcutDimension2Code) {
         const foundCostCenter = findDimensionOption(
-          "DEPARTMENTS",
-          existingClaim.shortcutDimension2Code
+            "DEPARTMENTS",
+            existingClaim.shortcutDimension2Code
         );
         setCostCenter(foundCostCenter);
       }
 
       if (existingClaim.shortcutDimension4Code) {
         const foundProject = findDimensionOption(
-          "PROJECT",
-          existingClaim.shortcutDimension4Code
+            "PROJECT",
+            existingClaim.shortcutDimension4Code
         );
         setProject(foundProject);
+      }
+
+      if (existingClaim.purpose) {
+        setPurpose(existingClaim.purpose);
+      }
+
+      if (existingClaim.description) {
+        setDescription(existingClaim.description);
       }
     } else if (!existingClaim && profile && dimensions.length > 0) {
       if (profile.shortcutDimension1Code) {
         const defaultOC = findDimensionOption(
-          "OC",
-          profile.shortcutDimension1Code
+            "OC",
+            profile.shortcutDimension1Code
         );
         setOperationCenter(defaultOC);
       }
 
       if (profile.shortcutDimension2Code) {
         const defaultCostCenter = findDimensionOption(
-          "DEPARTMENTS",
-          profile.shortcutDimension2Code
+            "DEPARTMENTS",
+            profile.shortcutDimension2Code
         );
         setCostCenter(defaultCostCenter);
       }
 
       if (profile.shortcutDimension3Code) {
         const defaultProject = findDimensionOption(
-          "PROJECT",
-          profile.shortcutDimension3Code
+            "PROJECT",
+            profile.shortcutDimension3Code
         );
         setProject(defaultProject);
       }
@@ -268,6 +280,8 @@ export default function ExpenseHeaderForm({
         costCenter,
         operationCenter,
         project,
+        purpose,
+        description,
       };
       onChange(data);
     }
@@ -278,6 +292,8 @@ export default function ExpenseHeaderForm({
     operationCenter,
     project,
     onChange,
+    purpose,
+    description,
   ]);
 
   const handleManualRefresh = () => {
@@ -312,52 +328,53 @@ export default function ExpenseHeaderForm({
 
   // Check if data is loading
   const isDataLoading =
-    loading ||
-    loadingPettyCash ||
-    !setupsReady ||
-    !session?.user?.profile?.no ||
-    !dimensions.length ||
-    !pettyCashTypes.length;
+      loading ||
+      loadingPettyCash ||
+      !setupsReady ||
+      !session?.user?.profile?.no ||
+      !dimensions.length ||
+      !pettyCashTypes.length;
+
   if (isDataLoading) {
     return (
-      <div className="text-center py-3">
-        <Loader2 size={20} className="text-primary animate-spin mb-2" />
-        <div className="text-muted">
-          <div>Loading expense form data...</div>
-          <small className="d-block mt-1">
-            {!session?.user?.profile?.no && "Waiting for user session... "}
-            {loadingPettyCash && "Loading expense types... "}
-            {!dimensions.length && "Loading dimensions... "}
-          </small>
-        </div>
-
-        {/* Status indicators */}
-        <div className="mt-2 p-2 bg-light rounded small text-muted">
-          <div>Session: {session?.user?.profile?.no ? "✓" : "⏳"}</div>
-          <div>
-            Expense Types: {pettyCashTypes.length}{" "}
-            {loadingPettyCash ? "⏳" : "✓"}
+        <div className="text-center py-3">
+          <Loader2 size={20} className="text-primary animate-spin mb-2" />
+          <div className="text-muted">
+            <div>Loading expense form data...</div>
+            <small className="d-block mt-1">
+              {!session?.user?.profile?.no && "Waiting for user session... "}
+              {loadingPettyCash && "Loading expense types... "}
+              {!dimensions.length && "Loading dimensions... "}
+            </small>
           </div>
-          <div>
-            Dimensions: {dimensions.length} {!setupsReady ? "⏳" : "✓"}
-          </div>
-        </div>
 
-        {retryCount > 0 && (
-          <p className="text-muted small mt-2">
-            Retry attempt {retryCount}/{MAX_RETRIES}
-          </p>
-        )}
-        {retryCount >= MAX_RETRIES && (
-          <button
-            className="btn btn-sm btn-outline-primary mt-2"
-            onClick={handleManualRefresh}
-            type="button"
-          >
-            Retry Loading
-          </button>
-        )}
-      </div>
+          {/* Status indicators */}
+          <div className="mt-2 p-2 bg-light rounded small text-muted">
+            <div>Session: {session?.user?.profile?.no ? "✓" : "⏳"}</div>
+            <div>
+              Expense Types: {pettyCashTypes.length}{" "}
+              {loadingPettyCash ? "⏳" : "✓"}
+            </div>
+            <div>
+              Dimensions: {dimensions.length} {!setupsReady ? "⏳" : "✓"}
+            </div>
+          </div>
+
+          {retryCount > 0 && (
+              <p className="text-muted small mt-2">
+                Retry attempt {retryCount}/{MAX_RETRIES}
+              </p>
+          )}
+          {retryCount >= MAX_RETRIES && (
+              <button
+                  className="btn btn-sm btn-outline-primary mt-2"
+                  onClick={handleManualRefresh}
+                  type="button"
+              >
+                Retry Loading
+              </button>
+          )}
+        </div>
     );
   }
 
@@ -371,8 +388,8 @@ export default function ExpenseHeaderForm({
       borderRadius: "0.375rem",
       borderColor: state.isFocused ? "#86b7fe" : "#ced4da",
       boxShadow: state.isFocused
-        ? "0 0 0 0.25rem rgba(13, 110, 253, 0.25)"
-        : "none",
+          ? "0 0 0 0.25rem rgba(13, 110, 253, 0.25)"
+          : "none",
       "&:hover": {
         borderColor: "#ced4da",
       },
@@ -415,138 +432,182 @@ export default function ExpenseHeaderForm({
     }),
   };
 
+  const compactInputStyles = {
+    height: "32px",
+    fontSize: "13px",
+    borderRadius: "0.375rem",
+    borderColor: "#ced4da",
+    padding: "0.25rem 0.5rem",
+    opacity: !isEditable ? 0.6 : 1,
+  };
+
   return (
-    <div className="compact-expense-form">
-      <style jsx>{`
-        .compact-expense-form .form-label {
-          font-size: 12px;
-          font-weight: 500;
-          margin-bottom: 0.25rem;
-        }
-        .compact-expense-form .row {
-          margin-bottom: 0.5rem;
-        }
-        .compact-expense-form .col-sm-6 {
-          padding-left: 0.25rem;
-          padding-right: 0.25rem;
-        }
-        .compact-expense-form .form-text {
-          font-size: 11px;
-          margin-top: 0.125rem;
-        }
-      `}</style>
+      <div className="compact-expense-form">
+        <style jsx>{`
+          .compact-expense-form .form-label {
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+          }
+          .compact-expense-form .row {
+            margin-bottom: 0.5rem;
+          }
+          .compact-expense-form .col-sm-6 {
+            padding-left: 0.25rem;
+            padding-right: 0.25rem;
+          }
+          .compact-expense-form .form-text {
+            font-size: 11px;
+            margin-top: 0.125rem;
+          }
+        `}</style>
 
-      <div className="row">
-        {/* Expense Type */}
-        <div className="col-sm-6">
-          <label className="form-label">Expense Type</label>
-          <Select
-            options={expenseTypeOptions}
-            value={expenseType}
-            onChange={(selected) => {
-              setExpenseType(selected);
-              if (selected?.value !== "TRAVEL") {
-                setTravelRequest(null);
-              }
-            }}
-            placeholder="Select Expense Type"
-            isSearchable
-            isDisabled={!isEditable}
-            styles={compactSelectStyles}
-            noOptionsMessage={() => "No expense types available"}
-          />
-          {expenseTypeOptions.length === 0 && (
-            <div className="form-text text-warning">
-              ⚠️ No expense types found. Check API connection.
-            </div>
-          )}
-        </div>
-
-        {/* Operation Center */}
-        <div className="col-sm-6">
-          <label className="form-label">Operational Center</label>
-          <Select
-            options={dimensionGroups["OC"] || []}
-            value={operationCenter}
-            onChange={(selected) => {
-              setOperationCenter(selected);
-            }}
-            placeholder="Select Operation Center"
-            isSearchable
-            isDisabled={!isEditable}
-            styles={compactSelectStyles}
-            noOptionsMessage={() => "No operation centers available"}
-          />
-        </div>
-      </div>
-
-      <div className="row">
-        {/* Cost Center */}
-        <div className="col-sm-6">
-          <label className="form-label">Cost Center</label>
-          <Select
-            options={dimensionGroups["DEPARTMENTS"] || []}
-            value={costCenter}
-            onChange={(selected) => {
-              setCostCenter(selected);
-            }}
-            placeholder="Select Cost Center"
-            isSearchable
-            isDisabled={!isEditable}
-            styles={compactSelectStyles}
-            noOptionsMessage={() => "No cost centers available"}
-          />
-        </div>
-        {/* Project */}
-        <div className="col-sm-6">
-          <label className="form-label">Project</label>
-          <Select
-            options={dimensionGroups["PROJECT"] || []}
-            value={project}
-            onChange={(selected) => {
-              setProject(selected);
-            }}
-            placeholder="Select Project"
-            isSearchable
-            isDisabled={!isEditable}
-            styles={compactSelectStyles}
-            noOptionsMessage={() => "No projects available"}
-          />
-        </div>
-      </div>
-
-      {expenseType?.value === "TRAVEL" && (
         <div className="row">
-          <div className="col-12">
-            <label className="form-label">Related Travel Request</label>
-            {loadingTravel ? (
-              <div className="d-flex align-items-center">
-                <Loader2 size={14} className="text-primary animate-spin me-2" />
-                <span className="form-text text-muted">
-                  Loading travel requests...
-                </span>
-              </div>
-            ) : travelRequests.length === 0 ? (
-              <div className="form-text text-danger">
-                No released travel requests available.
-              </div>
-            ) : (
-              <Select
-                options={travelRequests}
-                value={travelRequest}
+          {/* Expense Type */}
+          <div className="col-sm-6">
+            <label className="form-label">Expense Type</label>
+            <Select
+                options={expenseTypeOptions}
+                value={expenseType}
                 onChange={(selected) => {
-                  setTravelRequest(selected);
+                  setExpenseType(selected);
+                  if (selected?.value !== "TRAVEL") {
+                    setTravelRequest(null);
+                  }
                 }}
-                placeholder="Select Released Travel Request"
+                placeholder="Select Expense Type"
                 isSearchable
                 isDisabled={!isEditable}
                 styles={compactSelectStyles}
-                noOptionsMessage={() => "No matching travel requests"}
-              />
+                noOptionsMessage={() => "No expense types available"}
+            />
+            {expenseTypeOptions.length === 0 && (
+                <div className="form-text text-warning">
+                  ⚠️ No expense types found. Check API connection.
+                </div>
             )}
           </div>
+
+          {/* Operation Center */}
+          <div className="col-sm-6">
+            <label className="form-label">Operational Center</label>
+            <Select
+                options={dimensionGroups["OC"] || []}
+                value={operationCenter}
+                onChange={(selected) => {
+                  setOperationCenter(selected);
+                }}
+                placeholder="Select Operation Center"
+                isSearchable
+                isDisabled={!isEditable}
+                styles={compactSelectStyles}
+                noOptionsMessage={() => "No operation centers available"}
+            />
+          </div>
         </div>
-      )}
-    </div>
+
+        <div className="row">
+          {/* Cost Center */}
+          <div className="col-sm-6">
+            <label className="form-label">Cost Center</label>
+            <Select
+                options={dimensionGroups["DEPARTMENTS"] || []}
+                value={costCenter}
+                onChange={(selected) => {
+                  setCostCenter(selected);
+                }}
+                placeholder="Select Cost Center"
+                isSearchable
+                isDisabled={!isEditable}
+                styles={compactSelectStyles}
+                noOptionsMessage={() => "No cost centers available"}
+            />
+          </div>
+          {/* Project */}
+          <div className="col-sm-6">
+            <label className="form-label">Project</label>
+            <Select
+                options={dimensionGroups["PROJECT"] || []}
+                value={project}
+                onChange={(selected) => {
+                  setProject(selected);
+                }}
+                placeholder="Select Project"
+                isSearchable
+                isDisabled={!isEditable}
+                styles={compactSelectStyles}
+                noOptionsMessage={() => "No projects available"}
+            />
+          </div>
+        </div>
+
+        {expenseType?.value === "TRAVEL" && (
+            <div className="row">
+              <div className="col-12">
+                <label className="form-label">Related Travel Request</label>
+                {loadingTravel ? (
+                    <div className="d-flex align-items-center">
+                      <Loader2 size={14} className="text-primary animate-spin me-2" />
+                      <span className="form-text text-muted">
+                  Loading travel requests...
+                </span>
+                    </div>
+                ) : travelRequests.length === 0 ? (
+                    <div className="form-text text-danger">
+                      No released travel requests available.
+                    </div>
+                ) : (
+                    <Select
+                        options={travelRequests}
+                        value={travelRequest}
+                        onChange={(selected) => {
+                          setTravelRequest(selected);
+                        }}
+                        placeholder="Select Released Travel Request"
+                        isSearchable
+                        isDisabled={!isEditable}
+                        styles={compactSelectStyles}
+                        noOptionsMessage={() => "No matching travel requests"}
+                    />
+                )}
+              </div>
+            </div>
+        )}
+
+        <div className="row">
+          {/* Purpose */}
+          <div className="col-sm-6">
+            <label className="form-label">Purpose</label>
+            <input
+                type="text"
+                className="form-control"
+                id="purpose"
+                value={purpose || ""}
+                onChange={(e) => {
+                  setPurpose(e.target.value);
+                }}
+                placeholder="Enter Purpose"
+                style={compactInputStyles}
+                disabled={!isEditable}
+            />
+          </div>
+          {/* Description */}
+          <div className="col-sm-6">
+            <label className="form-label">Description</label>
+            <input
+                type="text"
+                className="form-control"
+                id="description"
+                value={description || ""}
+                onChange={(e) => {
+                  setDescription(e.target.value);
+                }}
+                placeholder="Enter Description"
+                style={compactInputStyles}
+                disabled={!isEditable}
+            />
+          </div>
+        </div>
+      </div>
   );
 }

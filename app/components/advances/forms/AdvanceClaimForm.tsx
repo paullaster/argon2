@@ -85,12 +85,18 @@ export default function AdvanceClaimForm({
     costCenter: Option | null;
     operationCenter?: Option | null;
     project?: Option | null;
+    purpose?: string | null;
+    description?: string | null;
+    visitorNo?: string | null;
   }>({
     expenseType: null,
     travelRequest: null,
     costCenter: null,
     operationCenter: null,
     project: null,
+    purpose: null,
+    description: null,
+    visitorNo: null,
   });
 
   const [phone, setPhone] = useState(
@@ -291,6 +297,9 @@ export default function AdvanceClaimForm({
         currencyCode: currencyCode === "KES" ? "" : currencyCode,
         paymentMethod,
         cashType: expenseHeaderData.expenseType?.value || "",
+        purpose: expenseHeaderData.purpose || "",
+        description: expenseHeaderData.description || "",
+        visitorNo: expenseHeaderData.visitorNo || "",
         relatedDocNo: expenseHeaderData.travelRequest?.value || "",
       };
 
@@ -967,6 +976,7 @@ export default function AdvanceClaimForm({
                           }
                           attachmentCount={attachmentCount}
                           expenseType={expenseHeaderData.expenseType}
+                          currencyCode={currencyCode}
                         />
                       )}
                       {shouldShowPaymentOptions && (

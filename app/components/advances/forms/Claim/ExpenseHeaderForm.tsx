@@ -48,6 +48,8 @@ export default function ExpenseHeaderForm({
   );
   const [purpose, setPurpose] = useState<string | null>(null);
   const [description, setDescription] = useState<string | null>(null);
+  const [mission, setMission] = useState<string | null>(null);
+  const [visitorRole, setVisitorRole] = useState<string | null>(null);
   const [operationCenter, setOperationCenter] = useState<Option | null>(null);
   const [visitorNo, setVisitorNo] = useState<string | null>(null);
   const [project, setProject] = useState<Option | null>(null);
@@ -250,6 +252,14 @@ export default function ExpenseHeaderForm({
       if (existingClaim.visitorNo) {
         setVisitorNo(existingClaim.visitorNo);
       }
+
+      if (existingClaim.mission) {
+        setMission(existingClaim.mission);
+      }
+
+      if (existingClaim.visitorRole) {
+        setVisitorRole(existingClaim.visitorRole);
+      }
     } else if (!existingClaim && profile && dimensions.length > 0) {
       if (profile.shortcutDimension1Code) {
         const defaultOC = findDimensionOption(
@@ -296,6 +306,8 @@ export default function ExpenseHeaderForm({
         purpose,
         description,
         visitorNo,
+        mission,
+        visitorRole,
       };
       onChange(data);
     }
@@ -309,6 +321,8 @@ export default function ExpenseHeaderForm({
     purpose,
     description,
     visitorNo,
+    mission,
+    visitorRole,
   ]);
 
   const handleManualRefresh = () => {
@@ -656,6 +670,44 @@ export default function ExpenseHeaderForm({
             )}
           </div>
         </div>
+
+        {visitorNo && (
+            <div className="row">
+              {/* Purpose */}
+              <div className="col-sm-6">
+                <label className="form-label">Mission</label>
+                <input
+                    type="text"
+                    className="form-control"
+                    id="mission"
+                    value={mission || ""}
+                    onChange={(e) => {
+                      setMission(e.target.value);
+                    }}
+                    placeholder="Enter Mission"
+                    style={compactInputStyles}
+                    disabled={!isEditable}
+                />
+              </div>
+              {/* Description */}
+              <div className="col-sm-6">
+                <label className="form-label">Role</label>
+                <input
+                    type="text"
+                    className="form-control"
+                    id="mission"
+                    value={visitorRole || ""}
+                    onChange={(e) => {
+                      setVisitorRole(e.target.value);
+                    }}
+                    placeholder="Enter Visitor Role"
+                    style={compactInputStyles}
+                    disabled={!isEditable}
+                />
+              </div>
+            </div>
+        )}
+
       </div>
   );
 }

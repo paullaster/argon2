@@ -88,6 +88,8 @@ export default function AdvanceClaimForm({
     purpose?: string | null;
     description?: string | null;
     visitorNo?: string | null;
+    mission?: string | null;
+    visitorRole?: string | null;
   }>({
     expenseType: null,
     travelRequest: null,
@@ -97,6 +99,8 @@ export default function AdvanceClaimForm({
     purpose: null,
     description: null,
     visitorNo: null,
+    mission: null,
+    visitorRole: null,
   });
 
   const [phone, setPhone] = useState(
@@ -300,6 +304,8 @@ export default function AdvanceClaimForm({
         purpose: expenseHeaderData.purpose || "",
         description: expenseHeaderData.description || "",
         visitorNo: expenseHeaderData.visitorNo || "",
+        mission: expenseHeaderData.mission || "",
+        visitorRole: expenseHeaderData.visitorRole || "",
         relatedDocNo: expenseHeaderData.travelRequest?.value || "",
       };
 

@@ -20,6 +20,8 @@ interface Props {
     purpose?: string | null;
     description?: string | null;
     visitorNo?: string | null;
+    mission?: string | null;
+    visitorRole?: string | null;
   }) => void;
 }
 

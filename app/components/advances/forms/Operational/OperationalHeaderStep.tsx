@@ -6,6 +6,7 @@ import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
 import Select from "react-select";
+import FormSwitch from "@/app/components/inputs/FormSwitch";
 
 const customSelectStyles = {
   control: (base: any, state: any) => ({
@@ -431,9 +432,7 @@ export default function OperationalHeaderStep({
                       }
                       value={formData?.cashHours}
                       onChange={(e) => onFormChange("cashHours", e.target.value)}
-                      disabled={
-                        !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-                      }
+                      disabled={!isEditable}
                       required
                   >
                     <option value="">Select time slot</option>
@@ -740,155 +739,167 @@ export default function OperationalHeaderStep({
                             isSearchable
                             placeholder="Search and select project"
                             isClearable
-                            isDisabled={
-                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-                            }
+                            isDisabled={!isEditable}
                         />
                     )
                     }
                 </div>
               </div>
-                <div
-                    className={
-                        showAssociatedTravelRequestControl
-                            ? "col-md-6 mb-3"
-                            : "col-md-12 mb-3"
-                    }
-                >
-                    <label htmlFor="purpose" className="form-label">
-                        Purpose
-                    </label>
-
-                    {imprestTypes.some(type => type.isTravel && type.code === formData.imprestType) ? (
-                        <select
-                            id="travel-purpose"
-                            className="form-select"
-                            style={
-                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-                                    ? {
-                                        backgroundColor: "#f1f1f1",
-                                        color: "#6b7280",
-                                        cursor: "not-allowed",
-                                    }
-                                    : {}
-                            }
-                            value={formData?.Purpose}
-                            onChange={(e) => onFormChange("Purpose", e.target.value)}
-                            disabled={
-                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-                            }
-                            required
-                        >
-                            <option value="">Select travel purpose</option>
-                            {travelPurpose.map((item) => (
-                                <option key={item.entryNo} value={item.description}>
-                                    {item.description}
-                                </option>
-                            ))}
-                        </select>
-                    ) : (
-                        <input
-                            type="text"
-                            id="purpose"
-                            className="form-control"
-                            style={
-                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-                                    ? {
-                                        backgroundColor: "#f1f1f1",
-                                        color: "#6b7280",
-                                        cursor: "not-allowed",
-                                    }
-                                    : {}
-                            }
-                            placeholder="e.g. Fuel, petty cash..."
-                            value={formData?.Purpose}
-                            onChange={(e) => onFormChange("Purpose", e.target.value)}
-                            disabled={
-                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-                            }
-                        />
-                    )}
-                </div>
-
                 <div className="row">
-                    {/* Recipient */}
-                    <div className={formData.visitorNo ? 'col-sm-4' : 'col-sm-12'}>
-                        <label htmlFor="recipient" className="form-label">
-                            Select Recipient
+                    <div
+                        className={
+                            showAssociatedTravelRequestControl
+                                ? "col-md-9 mb-3"
+                                : "col-md-9 mb-3"
+                        }
+                    >
+                        <label htmlFor="purpose" className="form-label">
+                            Purpose
                         </label>
-                        { userProfiles.length === 0 ? (
-                            <div className="form-text text-danger">
-                                No recipients available.
-                            </div>
-                        ) : (
-                            <Select
-                                value={userProfiles.find(u => u.no === formData.visitorNo) ? {
-                                    value: formData.visitorNo,
-                                    label: `${userProfiles.find(u => u.no === formData.visitorNo)?.firstName || ''} 
-                             ${userProfiles.find(u => u.no === formData.visitorNo)?.secondName || ''} 
-                             ${userProfiles.find(u => u.no === formData.visitorNo)?.lastName || ''}`
-                                } : null}
-                                onChange={(selectedOption) => {
-                                    if (selectedOption) {
-                                        onFormChange("visitorNo", selectedOption.value);
-                                    }
-                                }}
-                                options={userProfiles.map(user => ({
-                                    value: user.no,
-                                    label: `${user.firstName} ${user.secondName} ${user.lastName}`
-                                }))}
-                                isSearchable
-                                placeholder="Search and select recipient"
-                                isDisabled={!["Draft", undefined, null, ""].includes(formData?.imprestStatus)}
-                                styles={{
-                                    ...customSelectStyles,
-                                    ...( !["Draft", undefined, null, ""].includes(
-                                        formData?.imprestStatus
-                                    ) ? readOnlyStyle : {}),
-                                }}
-                            />
 
+                        {imprestTypes.some(type => type.isTravel && type.code === formData.imprestType) ? (
+                            <select
+                                id="travel-purpose"
+                                className="form-select"
+                                style={
+                                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? {
+                                            backgroundColor: "#f1f1f1",
+                                            color: "#6b7280",
+                                            cursor: "not-allowed",
+                                        }
+                                        : {}
+                                }
+                                value={formData?.Purpose}
+                                onChange={(e) => onFormChange("Purpose", e.target.value)}
+                                disabled={!isEditable}
+                                required
+                            >
+                                <option value="">Select travel purpose</option>
+                                {travelPurpose.map((item) => (
+                                    <option key={item.entryNo} value={item.description}>
+                                        {item.description}
+                                    </option>
+                                ))}
+                            </select>
+                        ) : (
+                            <input
+                                type="text"
+                                id="purpose"
+                                className="form-control"
+                                style={
+                                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? {
+                                            backgroundColor: "#f1f1f1",
+                                            color: "#6b7280",
+                                            cursor: "not-allowed",
+                                        }
+                                        : {}
+                                }
+                                placeholder="e.g. Fuel, petty cash..."
+                                value={formData?.Purpose}
+                                onChange={(e) => onFormChange("Purpose", e.target.value)}
+                                disabled={!isEditable}
+                            />
                         )}
                     </div>
-
-                    {formData.visitorNo &&
-                        <>
-                            {/* Mission */}
-                            <div className="col-sm-4">
-                                <label htmlFor="mission" className="form-label">
-                                    Mission
-                                </label>
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    id="mission"
-                                    value={formData.mission || ""}
-                                    onChange={(e) => onFormChange("mission", e.target.value)}
-                                    placeholder="Enter Mission"
-                                    disabled={!isEditable}
-                                    style={getDisabledStyle(formData?.imprestStatus)}
-                                />
-                            </div>
-                            {/* Visitor Role */}
-                            <div className="col-sm-4">
-                                <label htmlFor="role" className="form-label">
-                                    Role
-                                </label>
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    id="mission"
-                                    value={formData.visitorRole || ""}
-                                    onChange={(e) => onFormChange("visitorRole", e.target.value)}
-                                    placeholder="Enter Visitor Role"
-                                    disabled={!isEditable}
-                                    style={getDisabledStyle(formData?.imprestStatus)}
-                                />
-                            </div>
-                        </>
-                    }
-
+                    <div className="col-md-3">
+                        <label htmlFor="purpose" className="form-label">
+                            Has Visitor
+                        </label>
+                        <FormSwitch
+                            label=""
+                            id="isVisitor"
+                            value={formData.isVisitor}
+                            onChange={(value) => {
+                                onFormChange('isVisitor', value);
+                            }}
+                            disabled={!isEditable}
+                        />
+                    </div>
                 </div>
+
+                {formData.isVisitor && (
+                    <div className="row">
+                        {/* Recipient */}
+                        <div className={formData.visitorNo ? 'col-sm-4' : 'col-sm-12'}>
+                            <label htmlFor="recipient" className="form-label">
+                                Select Recipient
+                            </label>
+                            { userProfiles.length === 0 ? (
+                                <div className="form-text text-danger">
+                                    No recipients available.
+                                </div>
+                            ) : (
+                                <Select
+                                    value={userProfiles.find(u => u.no === formData.visitorNo) ? {
+                                        value: formData.visitorNo,
+                                        label: `${userProfiles.find(u => u.no === formData.visitorNo)?.firstName || ''} 
+                             ${userProfiles.find(u => u.no === formData.visitorNo)?.secondName || ''} 
+                             ${userProfiles.find(u => u.no === formData.visitorNo)?.lastName || ''}`
+                                    } : null}
+                                    onChange={(selectedOption) => {
+                                        if (selectedOption) {
+                                            onFormChange("visitorNo", selectedOption.value);
+                                        }
+                                    }}
+                                    options={userProfiles.map(user => ({
+                                        value: user.no,
+                                        label: `${user.firstName} ${user.secondName} ${user.lastName}`
+                                    }))}
+                                    isSearchable
+                                    placeholder="Search and select recipient"
+                                    isDisabled={!["Draft", undefined, null, ""].includes(formData?.imprestStatus)}
+                                    styles={{
+                                        ...customSelectStyles,
+                                        ...( !["Draft", undefined, null, ""].includes(
+                                            formData?.imprestStatus
+                                        ) ? readOnlyStyle : {}),
+                                    }}
+                                />
+
+                            )}
+                        </div>
+
+                        {formData.visitorNo &&
+                            <>
+                                {/* Mission */}
+                                <div className="col-sm-4">
+                                    <label htmlFor="mission" className="form-label">
+                                        Mission
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="mission"
+                                        value={formData.mission || ""}
+                                        onChange={(e) => onFormChange("mission", e.target.value)}
+                                        placeholder="Enter Mission"
+                                        disabled={!isEditable}
+                                        style={getDisabledStyle(formData?.imprestStatus)}
+                                    />
+                                </div>
+                                {/* Visitor Role */}
+                                <div className="col-sm-4">
+                                    <label htmlFor="role" className="form-label">
+                                        Role
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="mission"
+                                        value={formData.visitorRole || ""}
+                                        onChange={(e) => onFormChange("visitorRole", e.target.value)}
+                                        placeholder="Enter Visitor Role"
+                                        disabled={!isEditable}
+                                        style={getDisabledStyle(formData?.imprestStatus)}
+                                    />
+                                </div>
+                            </>
+                        }
+
+                    </div>
+                )}
             </div>
 
             <div className="row mt-4">

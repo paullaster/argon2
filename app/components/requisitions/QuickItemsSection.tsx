@@ -55,7 +55,6 @@ const QuickItemsSection = ({ onSuccess }: {onSuccess: () => void}) => {
 
   const handleClearSelectedItems = () => {
     setSelectedItems([]);
-    // Reset quantities in billing items
     setBillingItemOptions(prevItems => prevItems.map(item => ({...item, quantity: 0})));
   };
 

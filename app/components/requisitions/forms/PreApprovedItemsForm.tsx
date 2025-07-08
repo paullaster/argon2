@@ -41,7 +41,7 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSub
         payload: { loading: true, message: "Saving request" },
       });
 
-      const requisitionPayload = {
+      const requisition = {
         documentType: "User Requisition",
         requestedBy: session?.user?.profile?.no,
         requestedFor: session?.user?.profile?.no,
@@ -56,14 +56,16 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSub
         urgencyReasons: "Quick items",
       };
 
-      const res = await createResource("requisitions", { data: requisitionPayload });
+      const payload = {
+        ...requisition,
+        requisitionLines: prepareRequisitionLines(items, requisition)
+      };
+
+      const res = await createResource("requisitions", { data: payload });
 
       if (res.error) {
         throw new Error(res.error.message);
       }
-
-      // Then post the items as requisition lines
-      await saveBillingItems(items, res);
 
       if (res.error) {
         throw new Error(res.error.message);
@@ -81,33 +83,22 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSub
     }
   };
 
-  const saveBillingItems = async (
+  const prepareRequisitionLines = (
     items: BillingItem[],
     requisition: Record<string, any>
   ) => {
-    const operations = await Promise.all(
-      items.map(async (item) => {
-        const payload = {
-          documentType: "User Requisition",
-          documentNo: requisition.no,
-          billingItemCode: item.code,
-          quantity: item.quantity,
-          unitCost: item.unitCost,
-          unitOfMeasure: item.unitOfMeasure,
-          locationCode: requisition.locationCode,
-          globalDimension1Code: requisition.globalDimension1Code,
-          globalDimension2Code: requisition.globalDimension2Code,
-          globalDimension3Code: requisition.globalDimension3Code,
-          globalDimension4Code: requisition.globalDimension4Code,
-        };
-
-        return await createResource("requisitionLines", {data: payload});
-      })
-    );
-
-    operations.forEach((op) => {
-      if (op.error) throw new Error(op.error.message);
-    });
+    return items.map((item) => ({
+      documentType: requisition.documentType,
+      billingItemCode: item.code,
+      quantity: item.quantity,
+      unitCost: item.unitCost,
+      unitOfMeasure: item.unitOfMeasure,
+      locationCode: requisition.locationCode,
+      globalDimension1Code: requisition.globalDimension1Code,
+      globalDimension2Code: requisition.globalDimension2Code,
+      globalDimension3Code: requisition.globalDimension3Code,
+      globalDimension4Code: requisition.globalDimension4Code,
+    }));
   };
 
   return (

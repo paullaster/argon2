@@ -181,7 +181,7 @@ const QuickItemsFooter = React.memo(({totalQuantity, onClear, onShowModal}: {
 }) => (
   <div className="card-footer bottom-0 position-absolute w-100 start-0">
     <div className="d-flex justify-content-between align-items-center mb-3">
-      <p className="mb-0 fs-16">Quantity:</p>
+      <p className="mb-0 fs-16">Total Quantity:</p>
       <div className="badge bg-primary fs-14 rounded-circle">
         {formatNumber(totalQuantity)}
       </div>

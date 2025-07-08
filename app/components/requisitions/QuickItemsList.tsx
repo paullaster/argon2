@@ -187,10 +187,18 @@ const QuickItemsFooter = React.memo(({totalQuantity, onClear, onShowModal}: {
       </div>
     </div>
     <div className="d-flex align-items-center">
-      <button onClick={onClear} className="btn btn-outline-secondary me-3 w-25">
+      <button
+        onClick={onClear}
+        className="btn btn-outline-secondary me-3 w-25"
+        disabled={totalQuantity === 0}
+      >
         <Trash2 size={20}/>
       </button>
-      <button onClick={onShowModal} className="btn bg-danger text-white btn-md w-75">
+      <button
+        onClick={onShowModal}
+        className="btn bg-danger text-white btn-md w-75"
+        disabled={totalQuantity === 0}
+      >
         <i className="fa fa-plus me-1"/>
         Quick Add
       </button>

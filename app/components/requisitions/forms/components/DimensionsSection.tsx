@@ -24,7 +24,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
   <div className="mb-3">
     <label className="form-label">Specify Dimensions</label>
     <div className="row flex-grow-1 mb-2">
-      <div className="col-md-6">
+      <div className="col-md-6 mb-2">
         <FormSelect
           label="Cost Center"
           value={formData.globalDimension1Code}
@@ -37,7 +37,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
           disabled={isReadOnly}
         />
       </div>
-      <div className="col-md-6">
+      <div className="col-md-6 mb-2">
         <FormSelect
           label="Department"
           value={formData.globalDimension2Code}
@@ -53,7 +53,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
           disabled={isReadOnly}
         />
       </div>
-      <div className="col-md-6">
+      <div className="col-md-6 mb-2">
         <FormSelect
           label="Country"
           value={formData.globalDimension3Code}
@@ -68,7 +68,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
           disabled={isReadOnly}
         />
       </div>
-      <div className="col-md-6">
+      <div className="col-md-6 mb-2">
         <FormSelect
           label="Project"
           value={formData.globalDimension4Code}

@@ -39,15 +39,12 @@ export interface RequisitionLine {
 
 export interface Statistics {
   totalRequisitions: number;
-  totalOpenUserRequisitions: number;
-  totalOpenPurchaseRequisitions: number;
-  totalOpenStoreRequisitions: number;
-  totalPendingApprovalUserRequisitions: number;
-  totalPendingApprovalPurchaseRequisitions: number;
-  totalPendingApprovalStoreRequisitions: number;
-  totalReleasedUserRequisitions: number;
-  totalReleasedPurchaseRequisitions: number;
-  totalReleasedStoreRequisitions: number;
+  totalOpenRequisitions: number;
+  totalPendingApprovalRequisitions: number;
+  totalReleasedRequisitions: number;
+  totalUserRequisitions: number;
+  totalPurchaseRequisitions: number;
+  totalStoreRequisitions: number;
 }
 
 export interface BillingItem {

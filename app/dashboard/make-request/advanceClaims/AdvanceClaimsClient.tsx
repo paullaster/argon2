@@ -187,6 +187,7 @@ export default function AdvanceClaimsClient() {
         <AdvanceClaimForm
           refetch={fetchClaims}
           onSuccess={() => setShowModal(false)}
+          onClose={() => setShowModal(false)}
         />
       </CustomModal>
     </div>

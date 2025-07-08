@@ -161,7 +161,6 @@ export default function OperationalHeaderStep({
             </div>
         );
       }
-      case "Cheques":
       case "Bank_x0020_Transfer": {
         return (
             <div className="fade-in">
@@ -315,6 +314,46 @@ export default function OperationalHeaderStep({
                   />
                 </div>
               </div>
+                {formData.bankCode === "OTHER" && (
+                    <div className="row">
+                        <div className="col-md-6 mb-3">
+                            <label htmlFor="bank-city" className="form-label">
+                                Bank City
+                            </label>
+                            <input
+                                type="text"
+                                className="form-control"
+                                style={
+                                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                        : {}
+                                }
+                                id="bank-city"
+                                value={formData?.bankCity}
+                                onChange={(e) => onFormChange("bankCity", e.target.value)}
+                                disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                            />
+                        </div>
+                        <div className="col-md-6 mb-3">
+                            <label htmlFor="bank-country" className="form-label">
+                                Bank Country
+                            </label>
+                            <input
+                                type="text"
+                                className="form-control"
+                                style={
+                                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                        : {}
+                                }
+                                id="bank-country"
+                                value={formData?.bankCountry}
+                                onChange={(e) => onFormChange("bankCountry", e.target.value)}
+                                disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
         );
       }
@@ -389,6 +428,8 @@ export default function OperationalHeaderStep({
             </div>
         );
       }
+      case "Cheques": return null;
+      case "Credit_x0020_Card": break
     }
   };
 

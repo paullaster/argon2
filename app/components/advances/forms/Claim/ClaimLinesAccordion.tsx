@@ -6,7 +6,6 @@ import {
   List,
   CheckCircle,
   AlertTriangle,
-  DollarSign,
 } from "lucide-react";
 import ClaimLinesForm from "./ClaimLinesForm";
 
@@ -19,6 +18,7 @@ interface Props {
   saveTemporaryLine?: (line: any) => void;
   attachmentCount?: number;
   expenseType: { label: string; value: string } | null;
+  currencyCode?: string;
 }
 
 export default function ClaimLinesAccordion({
@@ -30,6 +30,7 @@ export default function ClaimLinesAccordion({
   saveTemporaryLine,
   attachmentCount,
   expenseType,
+  currencyCode,
 }: Props) {
   const hasLines = existingLines.length > 0;
   const isCompleted = hasLines && !loading;
@@ -257,7 +258,7 @@ export default function ClaimLinesAccordion({
                     </span>
                     {totalAmount > 0 && (
                       <span className="total-amount">
-                        <DollarSign size={10} className="me-1" />
+                        <span className="me-1">{currencyCode}</span>
                         {totalAmount.toLocaleString(undefined, {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2,

@@ -26,10 +26,12 @@ export default function AdvanceClaimForm({
   refetch,
   existingClaim,
   onSuccess,
+  onClose,
 }: {
   refetch: () => void;
   existingClaim?: AdvanceClaim | null;
   onSuccess?: () => void;
+  onClose?: () => void;
 }) {
   const { data: session } = useSession();
   const profile = session?.user?.profile;
@@ -83,12 +85,18 @@ export default function AdvanceClaimForm({
     costCenter: Option | null;
     operationCenter?: Option | null;
     project?: Option | null;
+    purpose?: string | null;
+    description?: string | null;
+    visitorNo?: string | null;
   }>({
     expenseType: null,
     travelRequest: null,
     costCenter: null,
     operationCenter: null,
     project: null,
+    purpose: null,
+    description: null,
+    visitorNo: null,
   });
 
   const [phone, setPhone] = useState(
@@ -289,6 +297,9 @@ export default function AdvanceClaimForm({
         currencyCode: currencyCode === "KES" ? "" : currencyCode,
         paymentMethod,
         cashType: expenseHeaderData.expenseType?.value || "",
+        purpose: expenseHeaderData.purpose || "",
+        description: expenseHeaderData.description || "",
+        visitorNo: expenseHeaderData.visitorNo || "",
         relatedDocNo: expenseHeaderData.travelRequest?.value || "",
       };
 
@@ -392,6 +403,7 @@ export default function AdvanceClaimForm({
       });
 
       if (approve?.error || approve?.success === false) {
+        onClose?.();
         throw new Error(approve?.error?.message || "Approval failed");
       }
 
@@ -409,6 +421,7 @@ export default function AdvanceClaimForm({
 
           if (headerWasCreated) {
             refetch();
+            onClose?.();
           }
         } catch (refetchError) {
           console.error("❌ Failed to refetch data after error:", refetchError);
@@ -419,6 +432,7 @@ export default function AdvanceClaimForm({
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
+      onClose?.();
     }
   };
 
@@ -825,8 +839,8 @@ export default function AdvanceClaimForm({
 
     const validMethods = localPaymentMethods.filter((pm) => {
       if (pm.type === "Mpesa" && !isKES) return false;
-      if (pm.type === "Cash" && !isKES && !isEUR && !isEmpty) return false;
-      if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash")) return false;
+      if (pm.type === "Cash" && !isKES && !isEUR && !isUSD && !isEmpty) return false;
+      // if (isUSD && (pm.type === "Mpesa" || pm.type === "Cash")) return false;
 
       return true;
     });
@@ -850,25 +864,25 @@ export default function AdvanceClaimForm({
     paymentMethodsApiCompleted,
   ]);
 
-  useEffect(() => {
-    if (currencyCode === "USD" && paymentMethod) {
-      const selectedMethodData = localPaymentMethods.find(
-        (pm) => pm.code === paymentMethod
-      );
-      if (
-        selectedMethodData &&
-        (selectedMethodData.type === "Mpesa" ||
-          selectedMethodData.type === "Cash")
-      ) {
-        const bankMethod = localPaymentMethods.find((pm) =>
-          pm.type?.includes("Bank")
-        );
-        if (bankMethod) {
-          setPaymentMethod(bankMethod.code);
-        }
-      }
-    }
-  }, [currencyCode, paymentMethod, localPaymentMethods]);
+  // useEffect(() => {
+  //   if (currencyCode === "USD" && paymentMethod) {
+  //     const selectedMethodData = localPaymentMethods.find(
+  //       (pm) => pm.code === paymentMethod
+  //     );
+  //     if (
+  //       selectedMethodData &&
+  //       (selectedMethodData.type === "Mpesa" ||
+  //         selectedMethodData.type === "Cash")
+  //     ) {
+  //       const bankMethod = localPaymentMethods.find((pm) =>
+  //         pm.type?.includes("Bank")
+  //       );
+  //       if (bankMethod) {
+  //         setPaymentMethod(bankMethod.code);
+  //       }
+  //     }
+  //   }
+  // }, [currencyCode, paymentMethod, localPaymentMethods]);
 
   useEffect(() => {
     if (paymentMethod === "MPESA" && currencyCode !== "KES") {
@@ -962,6 +976,7 @@ export default function AdvanceClaimForm({
                           }
                           attachmentCount={attachmentCount}
                           expenseType={expenseHeaderData.expenseType}
+                          currencyCode={currencyCode}
                         />
                       )}
                       {shouldShowPaymentOptions && (

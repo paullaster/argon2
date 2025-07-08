@@ -1042,8 +1042,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                                         <div className="text-center">
                                           <div className="small text-black-50">Amount</div>
                                           <span className="badge bg-danger text-white small">
-                      KES {exp.cashBackAmount?.toLocaleString()}
-                    </span>
+                                            {exp.currencyCode === "" ? "KES" : exp.currencyCode} {exp.cashBackAmount?.toLocaleString()}
+                                          </span>
                                         </div>
                                       </div>
                                     </div>
@@ -1172,7 +1172,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                                   disabled={loading}
                               >
                                 <Check size={16} />
-                                {claimOverspent ? 'Submit Claim' : 'Submit Cashback'}
+                                {claimOverspent === 'Yes' ? 'Submit Claim' : 'Submit Cashback'}
                               </button>
                             </div>
                           </>

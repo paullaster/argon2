@@ -103,7 +103,7 @@ export default function SidebarMenu() {
         { label: "Learning & Development" },
         { label: "Onboarding & Offboarding" },
         { label: "Org Structure" },
-        { href: "/dashboard/make-request/travel", label: "Travel" },
+        { label: "Travel" },
       ],
     },
     {

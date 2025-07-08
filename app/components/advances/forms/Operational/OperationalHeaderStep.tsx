@@ -70,6 +70,21 @@ export default function OperationalHeaderStep({
     onFormChange("swiftCode", "");
   };
 
+  const newBank = {
+    no: "OTHER",
+    name: "OTHER",
+    searchName: "OTHER",
+    name2: "",
+    address: "",
+    city: "",
+    contact: "",
+    phoneNo: "",
+    transitNo: "",
+    territoryCode: ""
+  };
+
+    const updatedBanks = [...banks, newBank];
+
   const renderViewByTypes = (method: string) => {
     if (!method) return null;
     const type: string = findObjectFromArray(paymentMethods, "code", method)
@@ -146,60 +161,91 @@ export default function OperationalHeaderStep({
             </div>
         );
       }
-      case "Cheques":
       case "Bank_x0020_Transfer": {
         return (
             <div className="fade-in">
               <div className="row">
                 <div className="col-md-4 mb-3">
                   <label htmlFor="bank" className="form-label">
-                    Select Bank
+                      {formData.bankCode === "OTHER" ? "Enter Bank Name" : "Select Bank"}
                   </label>
+                    {formData.bankCode === "OTHER" ? (
+                        <input
+                            type="text"
+                            className="form-control"
+                            style={
+                                !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                    : {}
+                            }
+                            id="account-no"
+                            value={formData?.bankName}
+                            onChange={(e) => onFormChange("bankName", e.target.value)}
+                            disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                        />
+                        ): (
+                        <Select
+                            value={updatedBanks.find((b) => b.no === formData?.bankCode)}
+                            onChange={handleBankChange}
+                            getOptionLabel={(option) => option.name}
+                            getOptionValue={(option) => option.no}
+                            options={updatedBanks}
+                            isSearchable
+                            placeholder="--Select bank--"
+                            isDisabled={
+                                !["Draft", undefined, null, ""].includes(
+                                    formData?.imprestStatus
+                                )
+                            }
+                        />
+                    )}
 
-                  <Select
-                      value={banks.find((b) => b.no === formData?.bankCode)}
-                      onChange={handleBankChange}
-                      getOptionLabel={(option) => option.name}
-                      getOptionValue={(option) => option.no}
-                      options={banks}
-                      isSearchable
-                      placeholder="--Select bank--"
-                      isDisabled={
-                        !["Draft", undefined, null, ""].includes(
-                            formData?.imprestStatus
-                        )
-                      }
-                  />
                 </div>
                 <div className="col-md-4 mb-3">
                   <label htmlFor="branch" className="form-label">
-                    Select Branch
+                      {formData.bankCode === "OTHER" ? "Enter Branch Name" : "Select Branch"}
                   </label>
-
-                  <Select
-                      value={
-                          (bankBranches ?? []).find(
-                              (b) =>
-                                  b?.branchNo === formData?.bankBranchCode &&
-                                  b?.mainBank === formData?.bankCode
-                          ) ?? null
-                      }
-                      onChange={(selected) => {
-                        onFormChange("bankBranchCode", selected?.branchNo || "");
-                      }}
-                      getOptionLabel={(option) => option.name}
-                      getOptionValue={(option) => option.branchNo}
-                      options={bankBranches}
-                      isSearchable
-                      isClearable
-                      placeholder="--Select branch--"
-                      noOptionsMessage={() => "No branches available"}
-                      isDisabled={
-                        !["Draft", undefined, null, ""].includes(
-                            formData?.imprestStatus
-                        )
-                      }
-                  />
+                    {formData.bankCode === "OTHER" ? (
+                        <input
+                            type="text"
+                            className="form-control"
+                            style={
+                                !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                    : {}
+                            }
+                            id="account-no"
+                            value={formData?.bankBranchName}
+                            onChange={(e) => onFormChange("bankBranchName", e.target.value)}
+                            disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                        />
+                    ) : (
+                        <Select
+                            value={
+                                (bankBranches ?? []).find(
+                                    (b) =>
+                                        b?.branchNo === formData?.bankBranchCode &&
+                                        b?.mainBank === formData?.bankCode
+                                ) ?? null
+                            }
+                            onChange={(selected) => {
+                                onFormChange("bankBranchCode", selected?.branchNo || "");
+                            }}
+                            getOptionLabel={(option) => option.name}
+                            getOptionValue={(option) => option.branchNo}
+                            options={bankBranches}
+                            isSearchable
+                            isClearable
+                            placeholder="--Select branch--"
+                            noOptionsMessage={() => "No branches available"}
+                            isDisabled={
+                                !["Draft", undefined, null, ""].includes(
+                                    formData?.imprestStatus
+                                )
+                            }
+                        />
+                    )
+                    }
                 </div>
                 <div className="col-md-4 mb-3">
                   <label htmlFor="account-no" className="form-label">
@@ -268,6 +314,46 @@ export default function OperationalHeaderStep({
                   />
                 </div>
               </div>
+                {formData.bankCode === "OTHER" && (
+                    <div className="row">
+                        <div className="col-md-6 mb-3">
+                            <label htmlFor="bank-city" className="form-label">
+                                Bank City
+                            </label>
+                            <input
+                                type="text"
+                                className="form-control"
+                                style={
+                                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                        : {}
+                                }
+                                id="bank-city"
+                                value={formData?.bankCity}
+                                onChange={(e) => onFormChange("bankCity", e.target.value)}
+                                disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                            />
+                        </div>
+                        <div className="col-md-6 mb-3">
+                            <label htmlFor="bank-country" className="form-label">
+                                Bank Country
+                            </label>
+                            <input
+                                type="text"
+                                className="form-control"
+                                style={
+                                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                        : {}
+                                }
+                                id="bank-country"
+                                value={formData?.bankCountry}
+                                onChange={(e) => onFormChange("bankCountry", e.target.value)}
+                                disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
         );
       }
@@ -342,6 +428,8 @@ export default function OperationalHeaderStep({
             </div>
         );
       }
+      case "Cheques": return null;
+      case "Credit_x0020_Card": break
     }
   };
 
@@ -349,7 +437,7 @@ export default function OperationalHeaderStep({
       <div className="card mb-4 border-secondary">
         <div className="card-header bg-primary-subtle d-flex justify-content-between align-items-center">
           <h5 className="mb-0 text-dark">Step 1: Advance Request</h5>
-          {formData?.amountToPayHeader && (
+          {formData?.totalAmount && (
               <div className="badge text-dark fs-6">
                 Total Advance:{" "}
                 {(findObjectFromArray(
@@ -357,7 +445,7 @@ export default function OperationalHeaderStep({
                     "code",
                     formData?.currencyCode
                 )?.description as string) || "KES"}{" "}
-                {formData?.amountToPayHeader}
+                {formData?.totalAmount}
               </div>
           )}
         </div>

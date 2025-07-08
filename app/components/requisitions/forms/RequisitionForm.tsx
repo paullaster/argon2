@@ -59,7 +59,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     locations,
     billingItems,
     unitsOfMeasure,
-    globalCurrencies,
     fetchSetups,
   } = useMySetups();
 
@@ -201,7 +200,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     );
 
     operations.forEach((op, index) => {
-      if (op.error) throw new Error("Saving of some lines failed");
+      if (op.error) throw new Error(op.error.message);
       handleRequisitionLineChange(index, "id", op.id);
       handleRequisitionLineChange(index, "lineNo", op.lineNo);
     });
@@ -421,7 +420,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
           "locations",
           "dimensions",
           "unitsOfMeasure",
-          "globalCurrencies",
           {billingItems: {filters: {type: "Item"}}},
         ]);
 
@@ -451,7 +449,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
               isEdit={isEdit}
               employees={employees}
               locations={locations}
-              globalCurrencies={globalCurrencies}
               handleFormChange={handleFormChange}
               setRequestFor={setRequestFor}
               setAttachments={setAttachments}

@@ -54,6 +54,7 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSub
         dueDate: format(new Date(), 'yyyy-MM-dd'),
         urgent: true,
         urgencyReasons: "Quick items",
+        oneClickRequisition: true,
       };
 
       const payload = {

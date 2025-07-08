@@ -5,6 +5,9 @@ import { useState, useEffect, useCallback } from "react";
 import Skeleton from "react-loading-skeleton";
 import { useSession } from "next-auth/react";
 import { getResource } from "@/app/lib/api/http";
+import { useAdvance } from "../../context/AdvanceContext";
+import CustomModal from "@/app/components/modals/CustomModal";
+import AdvanceClaimForm from "@/app/components/advances/forms/AdvanceClaimForm";
 
 export default function ExpenseClaimCard({handleNavigate}: {
   handleNavigate: (e: React.MouseEvent, href: string) => void
@@ -13,7 +16,10 @@ export default function ExpenseClaimCard({handleNavigate}: {
   const [claimMetrics, setClaimMetrics] = useState<{ pending: number; released: number } | null>(null);
   const [isClaimLoading, setIsClaimLoading] = useState(false);
   const [showClaimCounts, setShowClaimCounts] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const {data: session} = useSession();
+  const {actions} = useAdvance();
+  const {dispatcher} = actions;
 
   const fetchClaims = useCallback(async () => {
     if (!session?.user?.profile?.no) return;
@@ -42,6 +48,23 @@ export default function ExpenseClaimCard({handleNavigate}: {
     const newIndex = activeIndex === cardIndex ? null : cardIndex;
     setActiveIndex(newIndex);
     setShowClaimCounts(newIndex === 2);
+  };
+
+  const handleOpenModal = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setShowModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+    dispatcher({
+      type: "ADVANCE_CREATION_STATUSES",
+      payload: {isNew: false, isEditing: false, setForView: false},
+    });
+    dispatcher({
+      type: "SET_EXISTING_ADVANCE_LINES",
+      payload: [],
+    });
   };
 
   useEffect(() => {
@@ -119,10 +142,7 @@ export default function ExpenseClaimCard({handleNavigate}: {
         <div className="card-footer border-0 bg-transparent d-flex justify-content-center gap-3 pb-3 pt-0">
           <button
             className="btn btn-sm btn-outline-success d-flex align-items-center gap-1"
-            onClick={(e) => {
-              e.stopPropagation();
-              // Handle open modal for new expense claim
-            }}
+            onClick={handleOpenModal}
             type="button"
           >
             <PlusCircle size={16}/> New
@@ -136,6 +156,26 @@ export default function ExpenseClaimCard({handleNavigate}: {
           </button>
         </div>
       </div>
+
+      <CustomModal
+        show={showModal}
+        onClose={handleCloseModal}
+        title="New Expense Claim"
+        size="xxl"
+        titleIcon={<PlusCircle size={18} className="text-white"/>}
+      >
+        <div className="row">
+          <div className="col-md-12">
+            <AdvanceClaimForm
+              refetch={fetchClaims}
+              onSuccess={() => {
+                fetchClaims();
+                handleCloseModal();
+              }}
+            />
+          </div>
+        </div>
+      </CustomModal>
     </div>
   );
 }

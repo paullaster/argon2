@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useSession } from "next-auth/react";
+import { startTransition, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePageLoader } from "../../context/PageLoaderContext";
 import { useSidebarContext } from "../../context/SidebarContext";
@@ -10,7 +9,6 @@ import ExpenseClaimCard from "./ExpenseClaimCard";
 
 export default function RequestCards() {
   const router = useRouter();
-  const { data: session } = useSession();
   const { actions: loaderActions } = usePageLoader();
   const { dispatcher: dispatchLoader } = loaderActions;
   const { isCollapsed } = useSidebarContext();

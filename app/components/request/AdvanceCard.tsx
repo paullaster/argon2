@@ -9,7 +9,9 @@ import { AdvanceType } from "../../types/advance";
 import DropdownMenu from "./DropdownMenu";
 import { useMySetups } from "@/app/context/SetupContext";
 import { FormData } from "../../types/advance";
-import RequestModal from "./RequestModal";
+import CustomModal from "@/app/components/modals/CustomModal";
+import SalaryAdvanceForm from "@/app/components/advances/forms/SalaryAdvanceForm";
+import OperationalAdvanceForm from "@/app/components/advances/forms/OperationalAdvanceForm";
 
 export default function AdvanceCard({handleNavigate}: { handleNavigate: (e: React.MouseEvent, href: string) => void }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -25,7 +27,11 @@ export default function AdvanceCard({handleNavigate}: { handleNavigate: (e: Reac
   const viewDropdownRef = useRef<HTMLDivElement>(null);
   const {data: session} = useSession();
   const {advanceTypes, actions} = useAdvance();
-  const {triggerImprestModal, dispatcher} = actions;
+  const {
+    dispatcher,
+    fetchAdvances: otherAdvances,
+    triggerImprestModal,
+  } = actions;
   const {OC, DEPARTMENTS, PROJECT} = useMySetups();
 
   // Initialize default form data
@@ -163,7 +169,7 @@ export default function AdvanceCard({handleNavigate}: { handleNavigate: (e: Reac
     });
 
     if (modal === "other") {
-      await actions.otherAdvances();
+      await otherAdvances();
     }
   };
 
@@ -297,13 +303,37 @@ export default function AdvanceCard({handleNavigate}: { handleNavigate: (e: Reac
         </div>
       </div>
 
-      <RequestModal
+      <CustomModal
         show={showModal}
         onClose={handleCloseModal}
-        requestType="Advance"
-        advanceType={advanceType}
-        fetchAdvances={fetchAdvances}
-      />
+        title={
+          advanceType === "Salary"
+            ? "New Salary Advance"
+            : `Request Advance`
+        }
+        size="xxl"
+        titleIcon={<PlusCircle size={18} className="text-white"/>}
+      >
+        <div className="row">
+          {advanceType === "Salary" && (
+            <div className="col-md-12">
+              <SalaryAdvanceForm
+                onSuccess={(status, shouldClose) => {
+                  fetchAdvances();
+                  if (shouldClose) handleCloseModal();
+                }}
+                advance={null}
+                setSelectedRowHandler={() => handleCloseModal()}
+              />
+            </div>
+          )}
+          {advanceType === "Other" && (
+            <div className="col-md-12">
+              <OperationalAdvanceForm closeModalHandler={() => handleCloseModal("other")}/>
+            </div>
+          )}
+        </div>
+      </CustomModal>
     </div>
   );
 }

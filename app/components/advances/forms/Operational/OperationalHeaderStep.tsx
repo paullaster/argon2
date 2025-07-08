@@ -63,14 +63,6 @@ export default function OperationalHeaderStep({
           ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
           : {};
 
-    const disabledInputStyle = !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-        ? {
-            backgroundColor: "#f1f1f1",
-            color: "#6b7280",
-            cursor: "not-allowed",
-        }
-        : {};
-
     const getDisabledStyle = (status: string | undefined | null) => {
         return !["Draft", undefined, null, ""].includes(status)
             ? {

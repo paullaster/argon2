@@ -28,15 +28,12 @@ export default function RequisitionClient() {
 
   const [statistics, setStatistics] = useState<Statistics>({
     totalRequisitions: 0,
-    totalOpenUserRequisitions: 0,
-    totalOpenPurchaseRequisitions: 0,
-    totalOpenStoreRequisitions: 0,
-    totalPendingApprovalUserRequisitions: 0,
-    totalPendingApprovalPurchaseRequisitions: 0,
-    totalPendingApprovalStoreRequisitions: 0,
-    totalReleasedUserRequisitions: 0,
-    totalReleasedPurchaseRequisitions: 0,
-    totalReleasedStoreRequisitions: 0,
+    totalOpenRequisitions: 0,
+    totalPendingApprovalRequisitions: 0,
+    totalReleasedRequisitions: 0,
+    totalUserRequisitions: 0,
+    totalStoreRequisitions: 0,
+    totalPurchaseRequisitions: 0,
   });
 
   const fetchRequisitions = useCallback(

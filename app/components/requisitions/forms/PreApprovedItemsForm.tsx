@@ -9,13 +9,15 @@ import { createResource } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
 import { format } from "date-fns";
+import { toast } from "react-toastify";
 
 interface PreApprovedItemsFormProps {
   items: BillingItem[],
+  onSubmit: () => void,
   onClose: () => void,
 }
 
-const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClose}) => {
+const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, onClose}) => {
   const { loading, actions } = usePageLoader();
   const { dispatcher } = actions;
   const {data: session} = useSession();
@@ -39,32 +41,39 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClo
         payload: { loading: true, message: "Saving request" },
       });
 
-      const requisitionPayload = {
+      const requisition = {
         documentType: "User Requisition",
         requestedBy: session?.user?.profile?.no,
         requestedFor: session?.user?.profile?.no,
-        shortcutDimension1Code: session?.user?.profile?.shortcutDimension1Code,
-        shortcutDimension2Code: session?.user?.profile?.shortcutDimension2Code,
-        shortcutDimension3Code: session?.user?.profile?.shortcutDimension3Code,
-        shortcutDimension4Code: session?.user?.profile?.shortcutDimension4Code,
+        globalDimension1Code: session?.user?.profile?.shortcutDimension1Code,
+        globalDimension2Code: session?.user?.profile?.shortcutDimension2Code,
+        globalDimension3Code: session?.user?.profile?.shortcutDimension3Code,
+        globalDimension4Code: session?.user?.profile?.shortcutDimension4Code,
         title: "Quick items: " + items.map(item => item.description).join(', '),
         description: "Request for " + items.map(item => item.description).join(', '),
         dueDate: format(new Date(), 'yyyy-MM-dd'),
         urgent: true,
         urgencyReasons: "Quick items",
-        // Add more relevant fields here
+        oneClickRequisition: true,
       };
 
-      const res = await createResource("requisitions", { data: requisitionPayload });
+      const payload = {
+        ...requisition,
+        requisitionLines: prepareRequisitionLines(items, requisition)
+      };
 
-      // Then post the items as requisition lines
-      await saveBillingItems(items, res);
+      const res = await createResource("requisitions", { data: payload });
 
       if (res.error) {
         throw new Error(res.error.message);
       }
 
-      onClose();
+      if (res.error) {
+        throw new Error(res.error.message);
+      }
+
+      onSubmit();
+      toast.success('Requisition submitted successfully');
     } catch (error: any) {
       Swal.fire("Error saving request", error.message, "error");
     } finally {
@@ -75,29 +84,22 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onClo
     }
   };
 
-  const saveBillingItems = async (
+  const prepareRequisitionLines = (
     items: BillingItem[],
     requisition: Record<string, any>
   ) => {
-    const operations = await Promise.all(
-      items.map(async (item) => {
-        const payload = {
-          ...item,
-          documentNo: requisition.no,
-          locationCode: requisition.locationCode,
-          globalDimension1Code: requisition.globalDimension1Code,
-          globalDimension2Code: requisition.globalDimension2Code,
-          globalDimension3Code: requisition.globalDimension3Code,
-          globalDimension4Code: requisition.globalDimension4Code,
-        };
-
-        return await createResource("requisitionLines", {data: payload});
-      })
-    );
-
-    operations.forEach((op) => {
-      if (op.error) throw new Error("Saving of some lines failed");
-    });
+    return items.map((item) => ({
+      documentType: requisition.documentType,
+      billingItemCode: item.code,
+      quantity: item.quantity,
+      unitCost: item.unitCost,
+      unitOfMeasure: item.unitOfMeasure,
+      locationCode: requisition.locationCode,
+      globalDimension1Code: requisition.globalDimension1Code,
+      globalDimension2Code: requisition.globalDimension2Code,
+      globalDimension3Code: requisition.globalDimension3Code,
+      globalDimension4Code: requisition.globalDimension4Code,
+    }));
   };
 
   return (

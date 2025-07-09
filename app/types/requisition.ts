@@ -16,6 +16,7 @@ export interface Requisition {
   globalDimension2Code?: string;
   globalDimension3Code?: string;
   globalDimension4Code?: string;
+  oneClickRequisition: boolean;
   [key: string]: any;
 }
 
@@ -85,6 +86,7 @@ export const INITIAL_REQUEST: Requisition = {
   globalDimension2Code: "",
   globalDimension3Code: "",
   globalDimension4Code: "",
+  oneClickRequisition: false,
 };
 
 export const INITIAL_REQUEST_LINE: RequisitionLine = {

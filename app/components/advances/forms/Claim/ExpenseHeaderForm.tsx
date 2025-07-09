@@ -29,6 +29,7 @@ interface Props {
     visitorNo?: string | null;
     isVisitor?: boolean | false;
     visitorName?: string | null;
+    projectCode?: string | null;
   }) => void;
 }
 
@@ -57,6 +58,7 @@ export default function ExpenseHeaderForm({
   const [visitorNo, setVisitorNo] = useState<string | null>(null);
   const [isVisitor, setIsVisitor] = useState(false);
   const [visitorName, setVisitorName] = useState<string | null>(null);
+  const [projectCode, setProjectCode] = useState<string | null>(null);
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
   const [loadingTravel, setLoadingTravel] = useState(false);
@@ -64,6 +66,7 @@ export default function ExpenseHeaderForm({
   const [retryCount, setRetryCount] = useState(0);
   const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
   const [loadingPettyCash, setLoadingPettyCash] = useState(false);
+  const [showOtherProjectInput, setShowOtherProjectInput] = useState(false);
   const MAX_RETRIES = 3;
 
   // Fetch petty cash types directly using getResource
@@ -273,6 +276,10 @@ export default function ExpenseHeaderForm({
       if (existingClaim.visitorName) {
         setVisitorName(existingClaim.visitorName);
       }
+
+      if (existingClaim.projectCode) {
+        setProjectCode(existingClaim.projectCode);
+      }
     } else if (!existingClaim && profile && dimensions.length > 0) {
       if (profile.shortcutDimension1Code) {
         const defaultOC = findDimensionOption(
@@ -323,6 +330,7 @@ export default function ExpenseHeaderForm({
         visitorRole,
         isVisitor,
         visitorName,
+        projectCode,
       };
       onChange(data);
     }
@@ -340,6 +348,7 @@ export default function ExpenseHeaderForm({
     visitorRole,
     isVisitor,
     visitorName,
+    projectCode,
   ]);
 
   const handleManualRefresh = () => {
@@ -379,6 +388,13 @@ export default function ExpenseHeaderForm({
     secondName: "",
     lastName: "",
   };
+
+  const newProject = {
+    value: "OTHER",
+    label: "",
+  };
+
+  const updatedProjects = [...dimensionGroups["PROJECT"], newProject];
 
   const allUserProfiles = [...userProfiles, newProfiles];
 
@@ -582,18 +598,50 @@ export default function ExpenseHeaderForm({
           {/* Project */}
           <div className="col-sm-6">
             <label className="form-label">Project</label>
-            <Select
-                options={dimensionGroups["PROJECT"] || []}
-                value={project}
-                onChange={(selected) => {
-                  setProject(selected);
-                }}
-                placeholder="Select Project"
-                isSearchable
-                isDisabled={!isEditable}
-                styles={compactSelectStyles}
-                noOptionsMessage={() => "No projects available"}
-            />
+
+            {projectCode || showOtherProjectInput ? (
+                <input
+                    type="text"
+                    className="form-control"
+                    style={compactInputStyles}
+                    id="account-no"
+                    value={projectCode}
+                    onChange={(e) => setProjectCode(e.target.value)}
+                    disabled={!isEditable}
+                    placeholder="Enter Project"
+                />
+            ) : (
+                <Select
+                    value={updatedProjects.find(
+                        option => option === project
+                    )}
+                    onChange={(selectedOption) => {
+                      if (selectedOption) {
+                        if (selectedOption.value === "OTHER") {
+                          setShowOtherProjectInput(true);
+                        } else {
+                          setShowOtherProjectInput(false);
+                          setProject(selectedOption);
+                          setProjectCode("");
+                        }
+                      } else {
+                        // Handle clear/empty selection
+                        setShowOtherProjectInput(false);
+                        setProject(null);
+                        setProjectCode("");
+                      }
+                    }}
+                    getOptionLabel={(option) => `${option.value} ${option.label}`}
+                    getOptionValue={(option) => option.value}
+                    options={updatedProjects}
+                    styles={compactSelectStyles}
+                    isSearchable
+                    placeholder="Search and select project"
+                    isClearable
+                    isDisabled={!isEditable}
+                />
+            )
+            }
           </div>
         </div>
 

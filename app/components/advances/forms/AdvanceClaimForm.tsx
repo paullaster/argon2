@@ -91,6 +91,7 @@ export default function AdvanceClaimForm({
     mission?: string | null;
     visitorRole?: string | null;
     isVisitor?: boolean | false;
+    visitorName	?: string | null;
   }>({
     expenseType: null,
     travelRequest: null,
@@ -103,6 +104,7 @@ export default function AdvanceClaimForm({
     mission: null,
     visitorRole: null,
     isVisitor: false,
+    visitorName: null,
   });
 
   const [phone, setPhone] = useState(
@@ -308,7 +310,8 @@ export default function AdvanceClaimForm({
         visitorNo: expenseHeaderData.visitorNo || "",
         mission: expenseHeaderData.mission || "",
         visitorRole: expenseHeaderData.visitorRole || "",
-        isVisitor: expenseHeaderData.isVisitor || false,
+        isVisitor: expenseHeaderData.isVisitor || null,
+        visitorName	: expenseHeaderData.visitorName || "",
         relatedDocNo: expenseHeaderData.travelRequest?.value || "",
       };
 
@@ -353,6 +356,7 @@ export default function AdvanceClaimForm({
           },
         });
       } else {
+        console.log('base data', baseData)
         res = await createResource("advanceClaims", { data: baseData });
       }
 

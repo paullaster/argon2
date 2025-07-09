@@ -812,7 +812,7 @@ export default function OperationalHeaderStep({
                     </div>
                     <div className="col-md-3">
                         <label htmlFor="purpose" className="form-label">
-                            Has Visitor
+                            Visitor Request
                         </label>
                         <FormSwitch
                             label=""
@@ -829,7 +829,7 @@ export default function OperationalHeaderStep({
                 {formData.isVisitor && (
                     <div className="row">
                         {/* Recipient */}
-                        <div className={formData.visitorNo ? 'col-sm-4' : 'col-sm-12'}>
+                        <div className={formData.visitorNo || formData.visitorName ? 'col-sm-4' : 'col-sm-12'}>
                             <label htmlFor="recipient" className="form-label">
                                 Select Recipient
                             </label>
@@ -839,7 +839,7 @@ export default function OperationalHeaderStep({
                                 </div>
                             ) : (<>
 
-                                {formData.visitorNo === 'NEW' ? (
+                                {formData.visitorNo === 'NEW' || formData.visitorName ? (
                                         <input
                                             type="text"
                                             id="visitor"
@@ -855,7 +855,10 @@ export default function OperationalHeaderStep({
                                             }
                                             placeholder="Enter visitor Name"
                                             value={formData?.visitorName}
-                                            onChange={(e) => onFormChange("visitorName", e.target.value)}
+                                            onChange={(e) => {
+                                                onFormChange("visitorName", e.target.value);
+                                                onFormChange("visitorNo", "");
+                                            }}
                                             disabled={!isEditable}
                                         />
                                     ) : (
@@ -891,7 +894,7 @@ export default function OperationalHeaderStep({
                             )}
                         </div>
 
-                        {formData.visitorNo &&
+                        {formData.visitorNo || formData.visitorName &&
                             <>
                                 {/* Mission */}
                                 <div className="col-sm-4">

@@ -82,6 +82,8 @@ const initialState = {
     mission: "",
     visitorRole: "",
     projectCode: "",
+    isVisitor: false,
+    visitorName: ""
   } satisfies FormData,
   expenses: [] as ExpenseItem[],
   advanceCounts: {

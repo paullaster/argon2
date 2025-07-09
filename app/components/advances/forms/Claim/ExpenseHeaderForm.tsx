@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { getResource } from "@/app/lib/api/http";
 import { useMySetups } from "@/app/context/SetupContext";
 import { Loader2 } from "lucide-react";
+import FormSwitch from "@/app/components/inputs/FormSwitch";
 
 interface Option {
   value: string;
@@ -26,6 +27,7 @@ interface Props {
     purpose?: string | null;
     description?: string | null;
     visitorNo?: string | null;
+    isVisitor?: boolean | false;
   }) => void;
 }
 
@@ -52,6 +54,7 @@ export default function ExpenseHeaderForm({
   const [visitorRole, setVisitorRole] = useState<string | null>(null);
   const [operationCenter, setOperationCenter] = useState<Option | null>(null);
   const [visitorNo, setVisitorNo] = useState<string | null>(null);
+  const [isVisitor, setIsVisitor] = useState<string | null>(null);
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
   const [loadingTravel, setLoadingTravel] = useState(false);
@@ -259,6 +262,10 @@ export default function ExpenseHeaderForm({
 
       if (existingClaim.visitorRole) {
         setVisitorRole(existingClaim.visitorRole);
+      }
+
+      if (existingClaim.isVisitor) {
+        setIsVisitor(existingClaim.isVisitor);
       }
     } else if (!existingClaim && profile && dimensions.length > 0) {
       if (profile.shortcutDimension1Code) {
@@ -605,21 +612,21 @@ export default function ExpenseHeaderForm({
 
         <div className="row">
           {/* Purpose */}
-          <div className="col-sm-6">
-            <label className="form-label">Purpose</label>
-            <input
-                type="text"
-                className="form-control"
-                id="purpose"
-                value={purpose || ""}
-                onChange={(e) => {
-                  setPurpose(e.target.value);
-                }}
-                placeholder="Enter Purpose"
-                style={compactInputStyles}
-                disabled={!isEditable}
-            />
-          </div>
+          {/*<div className="col-sm-6">*/}
+          {/*  <label className="form-label">Purpose</label>*/}
+          {/*  <input*/}
+          {/*      type="text"*/}
+          {/*      className="form-control"*/}
+          {/*      id="purpose"*/}
+          {/*      value={purpose || ""}*/}
+          {/*      onChange={(e) => {*/}
+          {/*        setPurpose(e.target.value);*/}
+          {/*      }}*/}
+          {/*      placeholder="Enter Purpose"*/}
+          {/*      style={compactInputStyles}*/}
+          {/*      disabled={!isEditable}*/}
+          {/*  />*/}
+          {/*</div>*/}
           {/* Description */}
           <div className="col-sm-6">
             <label className="form-label">Description</label>
@@ -636,77 +643,97 @@ export default function ExpenseHeaderForm({
                 disabled={!isEditable}
             />
           </div>
-        </div>
 
-        <div className="row">
-          <div className="col-12">
-            <label className="form-label">Select Recipient</label>
-            { userProfiles.length === 0 ? (
-                <div className="form-text text-danger">
-                  No recipients available.
-                </div>
-            ) : (
-                <Select
-                    value={userProfiles.find(u => u.no === visitorNo) ? {
-                      value: visitorNo,
-                      label: `${userProfiles.find(u => u.no === visitorNo)?.firstName || ''} 
-                       ${userProfiles.find(u => u.no === visitorNo)?.secondName || ''} 
-                       ${userProfiles.find(u => u.no === visitorNo)?.lastName || ''}`
-                    } : null}
-                    onChange={(selected) => {
-                      setVisitorNo(selected?.value || null);
-                      console.log('visitor No', selected?.value)
-                    }}
-                    options={userProfiles.map(user => ({
-                      value: user.no,
-                      label: `${user.firstName} ${user.secondName} ${user.lastName}`
-                    }))}
-                    isSearchable
-                    placeholder="Search and select recipient"
-                    isDisabled={!isEditable}
-                    styles={compactSelectStyles}
-                />
-
-            )}
+          <div className="col-md-3">
+            <label htmlFor="purpose" className="form-label">
+              Is Visitor
+            </label>
+            <FormSwitch
+                label=""
+                id="isVisitor"
+                value={isVisitor}
+                onChange={(value) => {
+                  setIsVisitor(value);
+                }}
+                disabled={!isEditable}
+            />
           </div>
         </div>
 
-        {visitorNo && (
-            <div className="row">
-              {/* Purpose */}
-              <div className="col-sm-6">
-                <label className="form-label">Mission</label>
-                <input
-                    type="text"
-                    className="form-control"
-                    id="mission"
-                    value={mission || ""}
-                    onChange={(e) => {
-                      setMission(e.target.value);
-                    }}
-                    placeholder="Enter Mission"
-                    style={compactInputStyles}
-                    disabled={!isEditable}
-                />
+        {isVisitor && (
+            <>
+              <div className="row">
+                <div className="col-12">
+                  <label className="form-label">Select Recipient</label>
+                  { userProfiles.length === 0 ? (
+                      <div className="form-text text-danger">
+                        No recipients available.
+                      </div>
+                  ) : (
+                      <Select
+                          value={userProfiles.find(u => u.no === visitorNo) ? {
+                            value: visitorNo,
+                            label: `${userProfiles.find(u => u.no === visitorNo)?.firstName || ''} 
+                       ${userProfiles.find(u => u.no === visitorNo)?.secondName || ''} 
+                       ${userProfiles.find(u => u.no === visitorNo)?.lastName || ''}`
+                          } : null}
+                          onChange={(selected) => {
+                            setVisitorNo(selected?.value || null);
+                            console.log('visitor No', selected?.value)
+                          }}
+                          options={userProfiles.map(user => ({
+                            value: user.no,
+                            label: `${user.firstName} ${user.secondName} ${user.lastName}`
+                          }))}
+                          isSearchable
+                          placeholder="Search and select recipient"
+                          isDisabled={!isEditable}
+                          styles={compactSelectStyles}
+                      />
+
+                  )}
+                </div>
               </div>
-              {/* Description */}
-              <div className="col-sm-6">
-                <label className="form-label">Role</label>
-                <input
-                    type="text"
-                    className="form-control"
-                    id="mission"
-                    value={visitorRole || ""}
-                    onChange={(e) => {
-                      setVisitorRole(e.target.value);
-                    }}
-                    placeholder="Enter Visitor Role"
-                    style={compactInputStyles}
-                    disabled={!isEditable}
-                />
-              </div>
-            </div>
+
+              {visitorNo && (
+                  <div className="row">
+                    {/* Purpose */}
+                    <div className="col-sm-6">
+                      <label className="form-label">Mission</label>
+                      <input
+                          type="text"
+                          className="form-control"
+                          id="mission"
+                          value={mission || ""}
+                          onChange={(e) => {
+                            setMission(e.target.value);
+                          }}
+                          placeholder="Enter Mission"
+                          style={compactInputStyles}
+                          disabled={!isEditable}
+                      />
+                    </div>
+                    {/* Description */}
+                    <div className="col-sm-6">
+                      <label className="form-label">Role</label>
+                      <input
+                          type="text"
+                          className="form-control"
+                          id="mission"
+                          value={visitorRole || ""}
+                          onChange={(e) => {
+                            setVisitorRole(e.target.value);
+                          }}
+                          placeholder="Enter Visitor Role"
+                          style={compactInputStyles}
+                          disabled={!isEditable}
+                      />
+                    </div>
+                  </div>
+              )}
+            </>
         )}
+
 
       </div>
   );

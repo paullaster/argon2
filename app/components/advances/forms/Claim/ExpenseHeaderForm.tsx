@@ -321,6 +321,8 @@ export default function ExpenseHeaderForm({
         visitorNo,
         mission,
         visitorRole,
+        isVisitor,
+        visitorName,
       };
       onChange(data);
     }
@@ -336,6 +338,8 @@ export default function ExpenseHeaderForm({
     visitorNo,
     mission,
     visitorRole,
+    isVisitor,
+    visitorName,
   ]);
 
   const handleManualRefresh = () => {
@@ -670,7 +674,10 @@ export default function ExpenseHeaderForm({
                 value={isVisitor}
                 onChange={(value) => {
                   setIsVisitor(value);
-                  console.log('is visitor', value)
+                  if (!value) {
+                    setVisitorNo(null);
+                    setVisitorName(null);
+                  }
                 }}
                 disabled={!isEditable}
             />
@@ -698,6 +705,7 @@ export default function ExpenseHeaderForm({
                             onChange={(e) => {
                               setVisitorName(e.target.value);
                               setVisitorNo('');
+
                             }}
                             disabled={!isEditable}
                         />

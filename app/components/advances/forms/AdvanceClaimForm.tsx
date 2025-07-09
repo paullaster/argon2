@@ -356,7 +356,6 @@ export default function AdvanceClaimForm({
           },
         });
       } else {
-        console.log('base data', baseData)
         res = await createResource("advanceClaims", { data: baseData });
       }
 

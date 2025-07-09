@@ -23,6 +23,7 @@ interface Props {
     mission?: string | null;
     visitorRole?: string | null;
     isVisitor?: boolean | false;
+    visitorName	?: string | null;
   }) => void;
 }
 

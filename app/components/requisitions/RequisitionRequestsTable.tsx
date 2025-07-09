@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { EyeIcon, Pencil, Laptop } from "lucide-react";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { EyeIcon, Pencil } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "../../utils/dateFormats";
 import { decodeValue, formatCurrency } from "../../utils/helpers";
 import RequisitionForm from "../../components/requisitions/forms/RequisitionForm";
 import CustomModal from "../../components/modals/CustomModal";
 import FormInput from "../../components/inputs/FormInput";
+import { useSearchParams } from "next/navigation";
 
 interface RequisitionRequestsTableProps {
   data: Array<Record<string, any>>;
@@ -27,51 +28,20 @@ interface OrderDateFilterProps {
   onChange: (date: string | null) => void;
 }
 
-const OrderDateFilter = ({
-                           disabled,
-                           value,
-                           onChange,
-                         }: OrderDateFilterProps) => (
-  <div className="d-flex">
-    <FormInput
-      type="date"
-      id="orderDate"
-      placeholder="Order Date"
-      value={value || ""}
-      onChange={(value) => onChange(value || null)}
-      disabled={disabled}
-      styles="mb-0"
-    />
-  </div>
-);
-
 interface StatusFilterProps {
   disabled: boolean;
   value: string;
   onChange: (category: string) => void;
 }
 
-const StatusFilter = ({disabled, value, onChange}: StatusFilterProps) => (
-  <div className="d-flex">
-    <select
-      className="form-select"
-      disabled={disabled}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      <option value="all">All Statuses</option>
-      <option value="Open">Open</option>
-      <option value="Pending Approval">Pending Approval</option>
-      <option value="Released">Released</option>
-    </select>
-  </div>
-);
-
 export default function RequisitionRequestsTable({
                                                    data,
                                                    loading,
                                                    onRefresh,
                                                  }: RequisitionRequestsTableProps) {
+  const searchParams = useSearchParams();
+  const tableRef = useRef<HTMLDivElement>(null);
+
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     status: "all",
@@ -113,8 +83,20 @@ export default function RequisitionRequestsTable({
     name: keyof FilterState,
     value: string | null
   ) => {
-    setFilters((prev) => ({...prev, [name]: value}));
+    setFilters({ ...filters, [name]: value });
   };
+
+  useEffect(() => {
+    const urlStatus = searchParams.get('status');
+    if (urlStatus && ["Open", "Pending Approval", "Released"].includes(urlStatus)) {
+      setFilters(prev => ({ ...prev, status: urlStatus }));
+
+      tableRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  }, [searchParams]);
 
   const columns = [
     {
@@ -131,32 +113,22 @@ export default function RequisitionRequestsTable({
     },
     {
       name: "Title",
-      cell: (row: Record<string, any>) => (
-        <div className="d-flex align-items-center">
-            <span className="badge p-1" style={{backgroundColor: '#f0fdf4'}}>
-                <span className="fs-16 text-info"><Laptop className="fs-12 text-primary"/></span>
-            </span>
-          <span className="fw-normal">
-              {row.description}
-          </span>
-        </div>
-      )
+      selector: (row: Record<string, any>) => row.description,
     },
     {
       name: "Amount",
+      sortable: true,
       selector: (row: Record<string, any>) =>
         `${formatCurrency(row.amount, row.currencyCode)}`,
     },
     {
-      name: "Requested For",
-      selector: (row: Record<string, any>) => row.RequestedForName,
-    },
-    {
       name: "Order Date",
+      sortable: true,
       selector: (row: Record<string, any>) => formatDate(row.orderDate),
     },
     {
       name: "Due Date",
+      sortable: true,
       selector: (row: Record<string, any>) => formatDate(row.dueDate),
     },
     {
@@ -225,7 +197,7 @@ export default function RequisitionRequestsTable({
   );
 
   return (
-    <>
+    <div ref={tableRef}>
       <SkeletonDataTable
         title=""
         columns={columns}
@@ -258,6 +230,46 @@ export default function RequisitionRequestsTable({
           </div>
         </div>
       </CustomModal>
-    </>
+    </div>
   );
 }
+
+const OrderDateFilter = ({
+                           disabled,
+                           value,
+                           onChange,
+                         }: OrderDateFilterProps) => (
+  <div className="d-flex">
+    <FormInput
+      type="date"
+      id="orderDate"
+      placeholder="Order Date"
+      value={value || ""}
+      onChange={(value) => onChange(value || null)}
+      disabled={disabled}
+      styles="mb-0"
+    />
+  </div>
+);
+
+const StatusFilter = ({disabled, value, onChange}: StatusFilterProps) => {
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    onChange(e.target.value);
+  };
+
+  return (
+    <div className="d-flex">
+      <select
+        className="form-select"
+        disabled={disabled}
+        value={value}
+        onChange={handleChange}
+      >
+        <option value="all">All Statuses</option>
+        <option value="Open">Open</option>
+        <option value="Pending Approval">Pending Approval</option>
+        <option value="Released">Released</option>
+      </select>
+    </div>
+  );
+};

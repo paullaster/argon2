@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useBreadcrumb } from "../../../context/BreadcrumbContext";
 import { Wallet, FileClock, ClipboardList, BadgeCheck, Layers3 } from "lucide-react";
 import SummaryCards from "../../../components/cards/SummaryCards";
-import TabbedTravelRequests from "../../../components/travel/TabbedTravelRequests";
 import TravelRequestWizard from "../../../components/travel/TravelRequestWizard";
 import CustomModal from "../../../components/modals/CustomModal";
 import { useSession } from "next-auth/react";
 import { getResource } from "../../../lib/api/http";
 import { toast } from "react-toastify";
 import { decodeValue, formatNumber } from "@/app/utils/helpers";
+import ReusableTabbedTable from "@/app/components/tables/ReusableTabbedTable";
+import TravelRequestTable from "@/app/components/travel/TravelRequestTable";
 
 export default function TravelClient() {
   const { setBreadcrumb } = useBreadcrumb();
@@ -19,6 +20,7 @@ export default function TravelClient() {
   const profileNo = session?.user?.profile?.no;
   const [travelRequests, setTravelRequests] = useState([]);
   const [profile, setProfile] = useState<Record<string, any>>({});
+  const [isLoading, setIsLoading] = useState(false);
 
   const user_profile = session?.user?.profile;
   const isEmployee = user_profile?.type === "Employee";
@@ -26,6 +28,8 @@ export default function TravelClient() {
   useEffect(() => {
     const fetchRequests = async () => {
       try {
+        setIsLoading(true);
+
         const res = await getResource("travelRequests", {
           params: {
             filters: {
@@ -42,6 +46,8 @@ export default function TravelClient() {
         }
       } catch (error: any) {
         console.log("Error fetching travel request!", error.message);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -159,6 +165,24 @@ export default function TravelClient() {
     ]
   }, [openRequestsCounts, pendingRequestsCounts, releasedRequestsCounts, totalRequests]);
 
+  const openRequests = useMemo(() => {
+    return travelRequests.filter((item) => item.approvalStatus === 'Open')
+  }, [travelRequests])
+
+  const pendingRequests = useMemo(() => {
+    return travelRequests.filter((item) => decodeValue(item.approvalStatus) === 'Pending Approval')
+  }, [travelRequests])
+
+  const approvedRequests = useMemo(() => {
+    return travelRequests.filter((item) => item.approvalStatus === 'Released')
+  }, [travelRequests])
+
+  const tabData = [
+    { key: "open", label: "Open", data: openRequests },
+    { key: "pending", label: "Pending", data: pendingRequests },
+    { key: "released", label: "Approved", data: approvedRequests },
+  ];
+
   const newTravelButton = isEmployee ? (
     <button
       className="btn bg-danger text-white btn-md"
@@ -168,6 +192,20 @@ export default function TravelClient() {
       New Travel Request
     </button>
   ) : null;
+
+  const tabbedTable = (
+    <ReusableTabbedTable
+      tabs={tabData}
+      defaultActiveKey="open"
+      renderTable={({data}) => (
+        <TravelRequestTable
+          data={data}
+          loading={isLoading}
+          profile={profile}
+        />
+      )}
+    />
+  )
 
   return (
     <div className="page-content dashboard-container p-3">
@@ -207,10 +245,7 @@ export default function TravelClient() {
             </div>
             <div className="col-lg-9">
               <div className="card h-100 p-2">
-                <TabbedTravelRequests
-                  records={travelRequests}
-                  profile={profile}
-                />
+                {tabbedTable}
               </div>
             </div>
           </>
@@ -220,10 +255,7 @@ export default function TravelClient() {
           <>
             <div className="col-lg-9">
               <div className="card h-100 p-2">
-                <TabbedTravelRequests
-                  records={travelRequests}
-                  profile={profile}
-                />
+                {tabbedTable}
               </div>
             </div>
             <div className="col-lg-3">
@@ -249,10 +281,7 @@ export default function TravelClient() {
         {(placement === "top" || placement === "bottom") && (
           <div className="col-12">
             <div className="card h-100 p-2">
-              <TabbedTravelRequests
-                records={travelRequests}
-                profile={profile}
-              />
+              {tabbedTable}
             </div>
           </div>
         )}

@@ -11,16 +11,16 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
   const router = useRouter();
 
   const totalOpenRequisitions = useMemo(() => {
-    return Number(statistics.totalOpenUserRequisitions) + Number(statistics.totalOpenStoreRequisitions) + Number(statistics.totalOpenPurchaseRequisitions);
-  }, [statistics.totalOpenPurchaseRequisitions, statistics.totalOpenStoreRequisitions, statistics.totalOpenUserRequisitions]);
+    return Number(statistics.totalOpenRequisitions);
+  }, [statistics.totalOpenRequisitions]);
 
   const totalPendingRequisitions = useMemo(() => {
-    return Number(statistics.totalPendingApprovalUserRequisitions) + Number(statistics.totalPendingApprovalStoreRequisitions) + Number(statistics.totalPendingApprovalPurchaseRequisitions);
-  }, [statistics.totalPendingApprovalPurchaseRequisitions, statistics.totalPendingApprovalStoreRequisitions, statistics.totalPendingApprovalUserRequisitions]);
+    return Number(statistics.totalPendingApprovalRequisitions);
+  }, [statistics.totalPendingApprovalRequisitions]);
 
   const totalReleasedRequisitions = useMemo(() => {
-    return Number(statistics.totalReleasedUserRequisitions) + Number(statistics.totalReleasedStoreRequisitions) + Number(statistics.totalReleasedPurchaseRequisitions)
-  }, [statistics.totalReleasedPurchaseRequisitions, statistics.totalReleasedStoreRequisitions, statistics.totalReleasedUserRequisitions]);
+    return Number(statistics.totalReleasedRequisitions)
+  }, [statistics.totalReleasedRequisitions]);
 
   const viewByStatus = (status: 'Open' | 'Pending Approval' | 'Released') => {
     router.push(`/dashboard/make-request/requisitions?status=${status}`);

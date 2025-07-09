@@ -13,6 +13,7 @@ import "./DashboardClient.css";
 import { getResource } from "../../app/lib/api/http";
 import { OnboardingRequest } from "../../app/types/profiles";
 import QuickStatsCard from "../components/dashboard/cards/QuickStatsCard";
+import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 
 export default function DashboardClient() {
   const { data: session } = useSession();
@@ -23,6 +24,7 @@ export default function DashboardClient() {
     useState<OnboardingRequest | null>(null);
 
   const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
+  const { setBreadcrumb } = useBreadcrumb();
 
   const employeeData = {
     number: session?.user?.profile?.no || "",
@@ -88,6 +90,10 @@ export default function DashboardClient() {
 
     fetchImprestTypes();
   }, []);
+
+  useEffect(() => {
+    setBreadcrumb([]);
+  }, [setBreadcrumb]);
 
   const handleModalClose = () => {
     Swal.fire({

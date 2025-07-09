@@ -687,7 +687,7 @@ export default function ExpenseHeaderForm({
         {isVisitor && (
           <div className="row">
             <div className={visitorNo || visitorName ? 'col-sm-4' : 'col-sm-12'}>
-              <label className="form-label">Select Recipient</label>
+              <label className="form-label">Add New Visitor</label>
               { allUserProfiles.length === 0 ? (
                   <div className="form-text text-danger">
                     No recipients available.

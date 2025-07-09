@@ -375,8 +375,8 @@ export default function ExpenseHeaderForm({
 
   const newProfiles = {
     no: "NEW",
-    firstName: "NEW",
-    secondName: "User",
+    firstName: "Add New Visitor",
+    secondName: "",
     lastName: "",
   };
 

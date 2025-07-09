@@ -105,8 +105,8 @@ export default function OperationalHeaderStep({
 
   const newProfiles = {
     no: "NEW",
-    firstName: "NEW",
-    secondName: "User",
+    firstName: "Add New Visitor",
+    secondName: "",
     lastName: "",
   };
 
@@ -832,7 +832,7 @@ export default function OperationalHeaderStep({
                         {/* Recipient */}
                         <div className={formData.visitorNo || formData.visitorName ? 'col-sm-4' : 'col-sm-12'}>
                             <label htmlFor="recipient" className="form-label">
-                                Add New Visitor
+                                Select Recipient
                             </label>
                             { userProfiles.length === 0 ? (
                                 <div className="form-text text-danger">

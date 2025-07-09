@@ -26,28 +26,31 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
     <div className="row flex-grow-1 mb-2">
       <div className="col-md-6 mb-2">
         <FormSelect
-          label="Cost Center"
+          label="OC/Section"
           value={formData.globalDimension1Code}
           placeholder="Select OC"
           onChange={(value) =>
             handleFormChange("globalDimension1Code", value)
           }
-          options={OC.map((d) => ({code: d.code, description: d.name}))}
+          options={OC.map((d) => ({
+            code: d.code,
+            description: `${d.code} - ${d.name}`
+          }))}
           required
           disabled={isReadOnly}
         />
       </div>
       <div className="col-md-6 mb-2">
         <FormSelect
-          label="Department"
+          label="Cost Center"
           value={formData.globalDimension2Code}
-          placeholder="Select Department"
+          placeholder="Select Cost Center"
           onChange={(value) =>
             handleFormChange("globalDimension2Code", value)
           }
           options={DEPARTMENTS.map((d) => ({
             code: d.code,
-            description: d.name,
+            description: `${d.code} - ${d.name}`,
           }))}
           required
           disabled={isReadOnly}
@@ -78,7 +81,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
           }
           options={PROJECT.map((d) => ({
             code: d.code,
-            description: d.name,
+            description: `${d.code} - ${d.name}`,
           }))}
           disabled={isReadOnly}
         />

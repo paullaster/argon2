@@ -6,6 +6,7 @@ import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
 import React from "react";
+import Select from "react-select";
 
 interface OperationalLineStepProps {
     expenses: ExpenseItem[];
@@ -204,25 +205,37 @@ export default function OperationalLineStep({
                                                     ))}
                                                 </select>
                                             </td>
-                                            <td>
-                                                <select
-                                                    className="form-select"
-                                                    value={exp.missionCountry}
-                                                    onChange={(e) => onExpenseChange(idx, "missionCountry", e.target.value)}
-                                                    disabled={!isEditable || exp.expenseCode !== "PERDIEM"}
-                                                    style={
-                                                        !isEditable || exp.expenseCode !== "PERDIEM"
-                                                            ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
-                                                            : {}
-                                                    }
-                                                >
-                                                    <option value="">-- Select Country --</option>
-                                                    {countriesRegions.map((country) => (
-                                                        <option key={country.code} value={country.code}>
-                                                            {country.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                            <td style={{ minWidth: '200px' }}>
+                                                <Select
+                                                    className="basic-single"
+                                                    classNamePrefix="select"
+                                                    value={countriesRegions.find(country => country.code === exp.missionCountry) || null}
+                                                    onChange={(selectedOption) => onExpenseChange(idx, "missionCountry", selectedOption?.code || "")}
+                                                    options={countriesRegions}
+                                                    getOptionLabel={(option) => option.name}
+                                                    getOptionValue={(option) => option.code}
+                                                    isSearchable
+                                                    placeholder="Select Country"
+                                                    isDisabled={!isEditable || exp.expenseCode !== "PERDIEM"}
+                                                    styles={{
+                                                        control: (provided, state) => ({
+                                                            ...provided,
+                                                            backgroundColor: !isEditable || exp.expenseCode !== "PERDIEM" ? '#F1F1F1' : provided.backgroundColor,
+                                                            color: !isEditable || exp.expenseCode !== "PERDIEM" ? '#6B7280' : provided.color,
+                                                            cursor: !isEditable || exp.expenseCode !== "PERDIEM" ? 'not-allowed' : provided.cursor,
+                                                            minHeight: '38px',
+                                                        }),
+                                                        option: (provided, state) => ({
+                                                            ...provided,
+                                                            color: '#1F2937',
+                                                            backgroundColor: state.isSelected ? '#E5E7EB' : state.isFocused ? '#F3F4F6' : 'white',
+                                                        }),
+                                                        singleValue: (provided, state) => ({
+                                                            ...provided,
+                                                            color: !isEditable || exp.expenseCode !== "PERDIEM" ? '#6B7280' : provided.color,
+                                                        }),
+                                                    }}
+                                                />
                                             </td>
                                             <td>
                                                 <input

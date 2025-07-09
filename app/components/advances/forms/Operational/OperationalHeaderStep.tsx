@@ -894,7 +894,7 @@ export default function OperationalHeaderStep({
                             )}
                         </div>
 
-                        {formData.visitorNo || formData.visitorName &&
+                        {(formData.visitorNo || formData.visitorName )&&
                             <>
                                 {/* Mission */}
                                 <div className="col-sm-4">

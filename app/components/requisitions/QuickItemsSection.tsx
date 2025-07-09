@@ -5,7 +5,7 @@ import { PlusCircle } from "lucide-react";
 import PreApprovedItemsForm from "@/app/components/requisitions/forms/PreApprovedItemsForm";
 import CustomModal from "@/app/components/modals/CustomModal";
 import { BillingItem } from "@/app/types/requisition";
-import { useMySetups } from "@/app/context/SetupContext";
+import { getResource } from "@/app/lib/api/http";
 
 const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
   const [selectedItems, setSelectedItems] = useState<BillingItem[]>([]);
@@ -13,26 +13,25 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const {billingItems, fetchSetups} = useMySetups();
-
-  const initializeBillingItems = useCallback(() => {
-    setBillingItemOptions(billingItems.map(item => ({...item, quantity: 0})));
-  }, [billingItems]);
-
   // Initialize billing items on component mount
   useEffect(() => {
     const loadSetups = async () => {
       try {
         setLoading(true);
 
-        await fetchSetups([{
-          billingItems: {
+        const res = await getResource("billingItems", {
+          params: {
             filters: {
-              type: "Item",
               oneClickItem: true,
             }
           }
-        }]);
+        });
+
+        if (res.error) {
+          throw new Error(res.error.message);
+        }
+
+        setBillingItemOptions(res.value.map((item: Record<string, any>) => ({...item, quantity: 0})));
       } catch (error: any) {
         console.log('Error fetching setups', error);
       } finally {
@@ -41,8 +40,7 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
     }
 
     loadSetups();
-    initializeBillingItems();
-  }, [fetchSetups, initializeBillingItems]);
+  }, []);
 
   const handleUpdateSelectedItems = useCallback((updatedItem: BillingItem) => {
     setSelectedItems(prevItems => {

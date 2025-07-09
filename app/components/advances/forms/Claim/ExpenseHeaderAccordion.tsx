@@ -24,6 +24,7 @@ interface Props {
     visitorRole?: string | null;
     isVisitor?: boolean | false;
     visitorName	?: string | null;
+    projectCode	?: string | null;
   }) => void;
 }
 

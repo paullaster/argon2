@@ -113,7 +113,7 @@ export default function RequisitionRequestsTable({
     },
     {
       name: "Title",
-      selector: (row: Record<string, any>) => row.description,
+      selector: (row: Record<string, any>) => row.title,
     },
     {
       name: "Amount",

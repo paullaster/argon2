@@ -26,7 +26,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
     router.push(`/dashboard/make-request/requisitions?status=${status}`);
   }
   return (
-    <div className="card h-100">
+    <div className="card" style={{height: "95%"}}>
       <div className="card-header pb-0 border-bottom border-1">
         <div className="d-flex justify-content-between">
           <div>
@@ -36,13 +36,13 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
         </div>
       </div>
 
-      <div className="card-body">
+      <div className="card-body py-2">
         <div className="card border-start border-4 border-primary">
-          <div className="card-body">
+          <div className="card-body p-2">
             <div className="d-flex justify-content-between">
               <div>
                 <h5 className="card-title fs-20">Released</h5>
-                <p className="fw-light mb-3">Items that have been released</p>
+                <p className="fw-light mb-1">Items that have been released</p>
               </div>
 
               <div>
@@ -59,11 +59,11 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
         </div>
 
         <div className="card border-start border-4 border-warning">
-          <div className="card-body">
+          <div className="card-body p-2">
             <div className="d-flex justify-content-between">
               <div>
                 <h5 className="card-title fs-20">In Progress</h5>
-                <p className="fw-light mb-3">Items that are being processed</p>
+                <p className="fw-light mb-1">Items that are being processed</p>
               </div>
 
               <div>
@@ -80,11 +80,11 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
         </div>
 
         <div className="card border-start border-4 border-info">
-          <div className="card-body">
+          <div className="card-body p-2">
             <div className="d-flex justify-content-between">
               <div>
                 <h5 className="card-title fs-20">Open</h5>
-                <p className="fw-light mb-3">Items that you are yet to submit</p>
+                <p className="fw-light mb-1">Items that you are yet to submit</p>
               </div>
 
               <div>

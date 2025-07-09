@@ -1,4 +1,22 @@
 import React from "react";
+import Select from "react-select";
+
+const customSelectStyles = {
+  control: (base: any, state: any) => ({
+    ...base,
+    borderColor: state.isFocused ? "#198754" : base.borderColor,
+    minHeight: 38,
+  }),
+  menu: (base: any) => ({
+    ...base,
+    zIndex: 9999,
+  }),
+};
+
+interface Option {
+  code: string;
+  description: string;
+}
 
 const FormSelect = ({
                       label,
@@ -10,39 +28,45 @@ const FormSelect = ({
                       disabled,
                       placeholder = "-- Select --",
                       styles,
+                      isSearchable = false,
                     }: {
   label?: string;
   id?: string;
   value: any;
   onChange: (value: any) => void;
-  options: Array<{ code: string; description: string }>;
+  options: Option[];
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
-  styles?: string
-}) => (
-  <div className={`form-group ${styles || ''}`}>
-    {label && (
-      <label className="form-label" htmlFor={id || 'select'}>
-        {label} {required && <span className="text-danger">*</span>}
-      </label>
-    )}
-    <select
-      className="form-select"
-      id={id || "select"}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      required={required}
-      disabled={disabled}
-    >
-      <option value="">{placeholder}</option>
-      {options.map((item) => (
-        <option key={item.code} value={item.code}>
-          {item.description}
-        </option>
-      ))}
-    </select>
-  </div>
-);
+  styles?: string;
+  isSearchable?: boolean;
+}) => {
+  const handleSelectChange = (selectedOption: Option) => {
+    onChange(selectedOption.code);
+  }
+  return (
+    <div className={`form-group ${styles || ''}`}>
+      {label && (
+        <label className="form-label" htmlFor={id || 'select'}>
+          {label} {required && <span className="text-danger">*</span>}
+        </label>
+      )}
+
+      <Select
+        id={id || "select"}
+        value={options.find((option) => option.code === value)}
+        onChange={handleSelectChange}
+        getOptionLabel={(option) => option.description}
+        getOptionValue={(option) => option.code}
+        options={options}
+        isSearchable={isSearchable}
+        placeholder={placeholder}
+        required={required}
+        isDisabled={disabled}
+        styles={{...customSelectStyles}}
+      />
+    </div>
+  );
+}
 
 export default FormSelect;

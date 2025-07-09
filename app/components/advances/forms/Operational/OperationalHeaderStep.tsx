@@ -102,9 +102,16 @@ export default function OperationalHeaderStep({
     code: "OTHER",
     name: "",
   };
+  const newProfiles = {
+    no: "NEW",
+    firstName: "NEW",
+    secondName: "User",
+    lastName: "",
+  };
 
   const updatedBanks = [...banks, newBank];
   const updatedProjects = [...PROJECT, newProject];
+  const allUserProfiles = [...userProfiles, newProfiles];
 
   const renderViewByTypes = (method: string) => {
     if (!method) return null;
@@ -710,7 +717,7 @@ export default function OperationalHeaderStep({
                                     } else {
                                         setShowOtherProjectInput(false);
                                         onFormChange("project", selectedOption.code);
-                                        onFormChange("projectCode", selectedOption.code);
+                                        onFormChange("projectCode", "");
                                         onFormChange(
                                             `shortcutDimension${selectedOption.globalDimensionNo}Code`,
                                             selectedOption.code
@@ -830,34 +837,57 @@ export default function OperationalHeaderStep({
                                 <div className="form-text text-danger">
                                     No recipients available.
                                 </div>
-                            ) : (
-                                <Select
-                                    value={userProfiles.find(u => u.no === formData.visitorNo) ? {
-                                        value: formData.visitorNo,
-                                        label: `${userProfiles.find(u => u.no === formData.visitorNo)?.firstName || ''} 
-                             ${userProfiles.find(u => u.no === formData.visitorNo)?.secondName || ''} 
-                             ${userProfiles.find(u => u.no === formData.visitorNo)?.lastName || ''}`
-                                    } : null}
-                                    onChange={(selectedOption) => {
-                                        if (selectedOption) {
-                                            onFormChange("visitorNo", selectedOption.value);
-                                        }
-                                    }}
-                                    options={userProfiles.map(user => ({
-                                        value: user.no,
-                                        label: `${user.firstName} ${user.secondName} ${user.lastName}`
-                                    }))}
-                                    isSearchable
-                                    placeholder="Search and select recipient"
-                                    isDisabled={!["Draft", undefined, null, ""].includes(formData?.imprestStatus)}
-                                    styles={{
-                                        ...customSelectStyles,
-                                        ...( !["Draft", undefined, null, ""].includes(
-                                            formData?.imprestStatus
-                                        ) ? readOnlyStyle : {}),
-                                    }}
-                                />
+                            ) : (<>
 
+                                {formData.visitorNo === 'NEW' ? (
+                                        <input
+                                            type="text"
+                                            id="visitor"
+                                            className="form-control"
+                                            style={
+                                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                                    ? {
+                                                        backgroundColor: "#f1f1f1",
+                                                        color: "#6b7280",
+                                                        cursor: "not-allowed",
+                                                    }
+                                                    : {}
+                                            }
+                                            placeholder="Enter visitor Name"
+                                            value={formData?.visitorName}
+                                            onChange={(e) => onFormChange("visitorName", e.target.value)}
+                                            disabled={!isEditable}
+                                        />
+                                    ) : (
+                                        <Select
+                                            value={allUserProfiles.find(u => u.no === formData.visitorNo) ? {
+                                                value: formData.visitorNo,
+                                                label: `${allUserProfiles.find(u => u.no === formData.visitorNo)?.firstName || ''} 
+                             ${allUserProfiles.find(u => u.no === formData.visitorNo)?.secondName || ''} 
+                             ${allUserProfiles.find(u => u.no === formData.visitorNo)?.lastName || ''}`
+                                            } : null}
+                                            onChange={(selectedOption) => {
+                                                if (selectedOption) {
+                                                    onFormChange("visitorNo", selectedOption.value);
+                                                }
+                                            }}
+                                            options={allUserProfiles.map(user => ({
+                                                value: user.no,
+                                                label: `${user.firstName} ${user?.secondName} ${user?.lastName}`
+                                            }))}
+                                            isSearchable
+                                            placeholder="Search and select recipient"
+                                            isDisabled={!["Draft", undefined, null, ""].includes(formData?.imprestStatus)}
+                                            styles={{
+                                                ...customSelectStyles,
+                                                ...( !["Draft", undefined, null, ""].includes(
+                                                    formData?.imprestStatus
+                                                ) ? readOnlyStyle : {}),
+                                            }}
+                                        />
+                                    )}
+
+                                </>
                             )}
                         </div>
 

@@ -48,9 +48,50 @@ export default function QuickActionsCard({ imprestTypes }: { imprestTypes }) {
     fetchApprovalCount();
   }, [profile?.no, isExternalUser]);
 
+  const quickActions = isExternalUser
+    ? [
+      {
+        href: "/dashboard/approvals",
+        icon: "iconoir-clipboard-check",
+        title: "Approvals",
+        bgColor:
+          theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
+        badge: approvalCount,
+      },
+    ]
+    : [
+      {
+        href: "/dashboard/make-request/advances",
+        icon: "iconoir-wallet",
+        title: "Salary Advance",
+        bgColor: "bg-success text-white",
+      },
+      ...(imprestTypes || []).map((type, idx) => ({
+        href: `/dashboard/make-request/otherAdvances?query=${type?.code}`,
+        icon: idx % 2 === 0 ? "iconoir-cash" : "iconoir-money-square", // alternate icons
+        title: type?.description || "--",
+        bgColor:
+          idx % 2 === 0 ? "bg-info text-white" : "bg-primary text-white", // alternate colors
+      })),
+      // {
+      //   href: "/dashboard/make-request/requisitions",
+      //   icon: "iconoir-cart",
+      //   title: "Requisition",
+      //   bgColor: "bg-blue text-white",
+      // },
+      {
+        href: "/dashboard/approvals",
+        icon: "iconoir-clipboard-check",
+        title: "Approvals",
+        bgColor:
+          theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
+        badge: approvalCount,
+      },
+    ];
+
   const LoadingSkeleton = () => (
     <div className="row g-2">
-      {[...Array(isExternalUser ? 1 : 4)].map((_, index) => (
+      {[...Array(isExternalUser ? 1 : 5)].map((_, index) => (
         <div key={index} className={isExternalUser ? "col-12" : "col-6"}>
           <div
             className="bg-light bg-opacity-50 rounded-3 p-3 text-center"
@@ -81,41 +122,6 @@ export default function QuickActionsCard({ imprestTypes }: { imprestTypes }) {
       ))}
     </div>
   );
-
-  const quickActions = isExternalUser
-    ? [
-        {
-          href: "/dashboard/approvals",
-          icon: "iconoir-clipboard-check",
-          title: "Approvals",
-          bgColor:
-            theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
-          badge: approvalCount,
-        },
-      ]
-    : [
-        {
-          href: "/dashboard/make-request/advances",
-          icon: "iconoir-wallet",
-          title: "Salary Advance",
-          bgColor: "bg-success text-white",
-        },
-        ...(imprestTypes || []).map((type, idx) => ({
-          href: `/dashboard/make-request/otherAdvances?query=${type?.code}`,
-          icon: idx % 2 === 0 ? "iconoir-cash" : "iconoir-money-square", // alternate icons
-          title: type?.description || "--",
-          bgColor:
-            idx % 2 === 0 ? "bg-info text-white" : "bg-primary text-white", // alternate colors
-        })),
-        {
-          href: "/dashboard/approvals",
-          icon: "iconoir-clipboard-check",
-          title: "Approvals",
-          bgColor:
-            theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
-          badge: approvalCount,
-        },
-      ];
 
   const handleNavigate = (href: string) => {
     dispatcher({

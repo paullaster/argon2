@@ -72,13 +72,14 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
             <td>
               <FormSelect
                 value={line.billingItemCode}
-                onChange={(value) =>
-                  handleRequisitionLineChange(
-                    idx,
-                    "billingItemCode",
-                    value
-                  )
-                }
+                onChange={(value) => {
+                  const selectedItem = billingItems.find(item => item.code === value);
+                  handleRequisitionLineChange(idx, "billingItemCode", value);
+                  if (selectedItem) {
+                    handleRequisitionLineChange(idx, "unitCost", selectedItem.unitCost);
+                    handleRequisitionLineChange(idx, "unitOfMeasure", selectedItem.unitOfMeasure);
+                  }
+                }}
                 options={billingItems.map((item) => ({
                   code: item.code,
                   description: item.description,

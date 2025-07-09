@@ -46,7 +46,7 @@ export default function SidebarBrand() {
   return (
     <div className="brand d-flex justify-between align-items-center px-3 py-2">
       {/* Logo */}
-      <a href="#" className="logo d-flex align-items-center">
+      <a href="/dashboard" className="logo d-flex align-items-center">
         <span className={isCollapsed ? "" : "d-none"}>
           <Image
             src="/assets/images/favicon.png"

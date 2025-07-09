@@ -17,6 +17,13 @@ interface Props {
     costCenter: Option | null;
     operationCenter?: Option | null;
     project?: Option | null;
+    purpose?: string | null;
+    description?: string | null;
+    visitorNo?: string | null;
+    mission?: string | null;
+    visitorRole?: string | null;
+    isVisitor?: boolean | false;
+    visitorName	?: string | null;
   }) => void;
 }
 

@@ -15,7 +15,6 @@ interface RequisitionHeaderSectionProps {
   isEdit: boolean;
   employees: any[];
   locations: any[];
-  globalCurrencies: any[];
   handleFormChange: (field: keyof Requisition, value: any) => void;
   setRequestFor: (value: string) => void;
   setAttachments: (files: Attachment[]) => void;
@@ -31,7 +30,6 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
                                                                              isEdit,
                                                                              employees,
                                                                              locations,
-                                                                             globalCurrencies,
                                                                              handleFormChange,
                                                                              setRequestFor,
                                                                              setAttachments,
@@ -39,7 +37,7 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
                                                                              handleDeleteAttachment,
                                                                            }) => (
   <div className="row flex-grow-1 mb-3">
-    <div className="col-md-4">
+    <div className="col-md-4 mb-2">
       <FormInput
         label="Title"
         value={formData.title}
@@ -50,7 +48,7 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
       />
     </div>
 
-    <div className="col-md-4">
+    <div className="col-md-4 mb-2">
       <FormInput
         label="Description"
         value={formData.description}
@@ -61,7 +59,7 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
       />
     </div>
 
-    <div className="col-md-4">
+    <div className="col-md-4 mb-2">
       <FormSelect
         label="Who are you requesting for?"
         value={requestFor}
@@ -73,7 +71,7 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
     </div>
 
     {requestFor === "another" && (
-      <div className="col-md-4">
+      <div className="col-md-4 mb-2">
         <FormSelect
           label="Request For"
           value={formData.requestedFor}
@@ -88,7 +86,7 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
       </div>
     )}
 
-    <div className="col-md-4">
+    <div className="col-md-4 mb-2">
       <FormInput
         type="date"
         label="Due Date"
@@ -99,22 +97,7 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
       />
     </div>
 
-    <div className="col-md-4">
-      <FormSelect
-        label="Currency"
-        value={formData.currencyCode}
-        placeholder="-- Select Currency --"
-        onChange={(value) => handleFormChange("currencyCode", value)}
-        options={globalCurrencies.map((item) => ({
-          code: item.code,
-          description: item.displayName,
-        }))}
-        required
-        disabled={isReadOnly}
-      />
-    </div>
-
-    <div className="col-md-4">
+    <div className="col-md-4 mb-2">
       <FormSelect
         label="Location"
         value={formData.locationCode}
@@ -124,12 +107,11 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
           code: item.code,
           description: item.name,
         }))}
-        required
         disabled={isReadOnly}
       />
     </div>
 
-    <div className="col-md-4">
+    <div className="col-md-4 mb-2">
       <FormFileInput
         label={
           <>
@@ -146,7 +128,7 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
       />
     </div>
 
-    <div className="col-md-4">
+    <div className="col-md-4 mb-2">
       <FormSwitch
         label="Is urgent?"
         id="urgent"

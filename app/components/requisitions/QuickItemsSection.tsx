@@ -7,13 +7,13 @@ import CustomModal from "@/app/components/modals/CustomModal";
 import { BillingItem } from "@/app/types/requisition";
 import { useMySetups } from "@/app/context/SetupContext";
 
-const QuickItemsSection = () => {
+const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
   const [selectedItems, setSelectedItems] = useState<BillingItem[]>([]);
   const [billingItemOptions, setBillingItemOptions] = useState<BillingItem[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const { billingItems, fetchSetups } = useMySetups();
+  const {billingItems, fetchSetups} = useMySetups();
 
   const initializeBillingItems = useCallback(() => {
     setBillingItemOptions(billingItems.map(item => ({...item, quantity: 0})));
@@ -25,7 +25,14 @@ const QuickItemsSection = () => {
       try {
         setLoading(true);
 
-        await fetchSetups([{billingItems: {filters: {type: "Item"}}}]);
+        await fetchSetups([{
+          billingItems: {
+            filters: {
+              type: "Item",
+              oneClickItem: true,
+            }
+          }
+        }]);
       } catch (error: any) {
         console.log('Error fetching setups', error);
       } finally {
@@ -55,7 +62,6 @@ const QuickItemsSection = () => {
 
   const handleClearSelectedItems = () => {
     setSelectedItems([]);
-    // Reset quantities in billing items
     setBillingItemOptions(prevItems => prevItems.map(item => ({...item, quantity: 0})));
   };
 
@@ -63,6 +69,12 @@ const QuickItemsSection = () => {
     open: () => setShowModal(true),
     close: () => setShowModal(false)
   }), []);
+
+  const handleSubmitted = () => {
+    modalHandlers.close();
+    handleClearSelectedItems();
+    onSuccess();
+  };
 
   return (
     <>
@@ -92,6 +104,7 @@ const QuickItemsSection = () => {
           <div className="col-md-12">
             <PreApprovedItemsForm
               items={selectedItems}
+              onSubmit={handleSubmitted}
               onClose={modalHandlers.close}
             />
           </div>

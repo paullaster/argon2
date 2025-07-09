@@ -1,8 +1,7 @@
 "use client";
 
 import { Tabs, Tab } from "react-bootstrap";
-import TravelRequestTable from "../travel/TravelRequestTable";
-import RequisitionRequestsTable from "../requisitions/RequisitionRequestsTable";
+import { ReactNode } from "react";
 
 interface TabConfig {
   key: string;
@@ -10,26 +9,24 @@ interface TabConfig {
   data: Array<Record<string, any>>;
 }
 
-interface ReusableTabbedAdvanceTableProps {
+interface ReusableTabbedTableProps {
   tabs: TabConfig[];
-  profile?: Record<string, any>;
-  type: string;
-  isLoading?: boolean;
-  onRefresh?: () => void;
+  defaultActiveKey?: string;
+  renderTable: (props: { data: unknown[] }) => ReactNode;
 }
 
 export default function ReusableTabbedTable({
-  tabs,
-  profile,
-  type,
-  isLoading,
-  onRefresh
-}: ReusableTabbedAdvanceTableProps) {
+                                              tabs,
+                                              defaultActiveKey,
+                                              renderTable,
+}: ReusableTabbedTableProps) {
+  const activeKey = defaultActiveKey || tabs[0]?.key;
+
   return (
     <div className="position-relative">
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div className="flex-grow-1">
-          <Tabs defaultActiveKey={tabs[0]?.key || "open"} className="mb-0">
+          <Tabs defaultActiveKey={activeKey} className="mb-0">
             {tabs.map((tab) => (
               <Tab
                 key={tab.key}
@@ -37,8 +34,7 @@ export default function ReusableTabbedTable({
                 title={`${tab.label} (${tab.data.length})`}
               >
                 <div className="pt-3">
-                  {type === "travel" && (<TravelRequestTable data={tab.data} loading={isLoading} profile={profile} />)}
-                  {type === "requisition" && (<RequisitionRequestsTable data={tab.data} loading={isLoading} onRefresh={onRefresh} />)}
+                  {renderTable({ data: tab.data })}
                 </div>
               </Tab>
             ))}

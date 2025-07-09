@@ -16,6 +16,7 @@ export interface Requisition {
   globalDimension2Code?: string;
   globalDimension3Code?: string;
   globalDimension4Code?: string;
+  oneClickRequisition: boolean;
   [key: string]: any;
 }
 
@@ -39,15 +40,12 @@ export interface RequisitionLine {
 
 export interface Statistics {
   totalRequisitions: number;
-  totalOpenUserRequisitions: number;
-  totalOpenPurchaseRequisitions: number;
-  totalOpenStoreRequisitions: number;
-  totalPendingApprovalUserRequisitions: number;
-  totalPendingApprovalPurchaseRequisitions: number;
-  totalPendingApprovalStoreRequisitions: number;
-  totalReleasedUserRequisitions: number;
-  totalReleasedPurchaseRequisitions: number;
-  totalReleasedStoreRequisitions: number;
+  totalOpenRequisitions: number;
+  totalPendingApprovalRequisitions: number;
+  totalReleasedRequisitions: number;
+  totalUserRequisitions: number;
+  totalPurchaseRequisitions: number;
+  totalStoreRequisitions: number;
 }
 
 export interface BillingItem {
@@ -88,6 +86,7 @@ export const INITIAL_REQUEST: Requisition = {
   globalDimension2Code: "",
   globalDimension3Code: "",
   globalDimension4Code: "",
+  oneClickRequisition: false,
 };
 
 export const INITIAL_REQUEST_LINE: RequisitionLine = {

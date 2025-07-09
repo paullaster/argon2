@@ -38,6 +38,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
           }))}
           required
           disabled={isReadOnly}
+          isSearchable={true}
         />
       </div>
       <div className="col-md-6 mb-2">
@@ -54,6 +55,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
           }))}
           required
           disabled={isReadOnly}
+          isSearchable={true}
         />
       </div>
       <div className="col-md-6 mb-2">
@@ -69,6 +71,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
             description: d.name,
           }))}
           disabled={isReadOnly}
+          isSearchable={true}
         />
       </div>
       <div className="col-md-6 mb-2">
@@ -84,6 +87,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
             description: `${d.code} - ${d.name}`,
           }))}
           disabled={isReadOnly}
+          isSearchable={true}
         />
       </div>
     </div>

@@ -18,7 +18,7 @@ const AddedQuickItemsList: React.FC<AddedQuickItemsListProps> = ({items}) => {
   }
 
   return (
-    <div className="card h-100">
+    <div className="card" style={{height: "95%"}}>
       <div className="py-4 px-2">
         <h4>Your added items</h4>
         <hr/>
@@ -32,7 +32,7 @@ const AddedQuickItemsList: React.FC<AddedQuickItemsListProps> = ({items}) => {
 };
 
 const EmptyState = () => (
-  <div className="d-flex flex-column align-items-center justify-content-center h-100">
+  <div className="d-flex flex-column align-items-center justify-content-center" style={{height: "95%"}}>
     <Image
       src="/assets/images/no_data.svg"
       alt="No items added"

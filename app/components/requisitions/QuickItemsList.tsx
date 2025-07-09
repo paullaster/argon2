@@ -62,7 +62,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
   );
 
   return (
-    <div className="card h-100">
+    <div className="card" style={{height: "95%"}}>
       <div className="card-header pb-0 border-bottom border-1">
         <div className="d-flex justify-content-between">
           <div>
@@ -92,7 +92,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
           {/*</ul>*/}
         </div>
 
-        <div className="" style={{maxHeight: '320px', overflowY: 'scroll'}}>
+        <div className="" style={{maxHeight: '305px', overflowY: 'scroll'}}>
           {loading ? (
             <SkeletonLoader count={5}/>
           ) : (
@@ -146,7 +146,7 @@ const QuickItemRow = React.memo(({item, quantity, onQuantityChange, onAdd, onRem
           value={quantity}
           onChange={value => onQuantityChange(item, value)}
           styles="mx-2 mb-0"
-          textCenter={true}
+          inputStyles="text-center py-1"
         />
       </div>
 

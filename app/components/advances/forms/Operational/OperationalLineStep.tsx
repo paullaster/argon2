@@ -218,7 +218,7 @@ export default function OperationalLineStep({
                                                     placeholder="Select Country"
                                                     isDisabled={!isEditable || exp.expenseCode !== "PERDIEM"}
                                                     styles={{
-                                                        control: (provided, state) => ({
+                                                        control: (provided) => ({
                                                             ...provided,
                                                             backgroundColor: !isEditable || exp.expenseCode !== "PERDIEM" ? '#F1F1F1' : provided.backgroundColor,
                                                             color: !isEditable || exp.expenseCode !== "PERDIEM" ? '#6B7280' : provided.color,
@@ -230,7 +230,7 @@ export default function OperationalLineStep({
                                                             color: '#1F2937',
                                                             backgroundColor: state.isSelected ? '#E5E7EB' : state.isFocused ? '#F3F4F6' : 'white',
                                                         }),
-                                                        singleValue: (provided, state) => ({
+                                                        singleValue: (provided) => ({
                                                             ...provided,
                                                             color: !isEditable || exp.expenseCode !== "PERDIEM" ? '#6B7280' : provided.color,
                                                         }),

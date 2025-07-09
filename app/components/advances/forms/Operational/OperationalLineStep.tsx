@@ -5,7 +5,7 @@ import { ExpenseItem } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
-import React from "react";
+import React, {useEffect, useMemo} from "react";
 import Select from "react-select";
 
 interface OperationalLineStepProps {
@@ -37,7 +37,17 @@ export default function OperationalLineStep({
     const { expenseCodes, currencies, missionTypes, countriesRegions, imprestTypes } = useMySetups();
     const { formData, isNew } = useAdvance();
     const showMileageColumn = expenses.some((e) => e.category === "Transport");
-    const isTravel = imprestTypes.find(type => type.code === advanceTpe)?.isTravel ?? false;
+    // Debug logging to verify prop changes
+    useEffect(() => {
+        console.log('advanceTpe changed:', advanceTpe);
+    }, [advanceTpe]);
+
+    // Memoize isTravel calculation
+    const isTravel = useMemo(() => {
+        const travelStatus = imprestTypes.find(type => type.code === advanceTpe)?.isTravel ?? false;
+        console.log('Recalculated isTravel:', travelStatus); // Debug log
+        return travelStatus;
+    }, [advanceTpe, imprestTypes]);
 
 
     const selectedCurrency = findObjectFromArray(currencies, "code", currency)?.description as string;
@@ -181,7 +191,7 @@ export default function OperationalLineStep({
                                                 placeholder="Mileage"
                                                 disabled={!isEditable}
                                             />
-                                        </td>
+                                         </td>
                                     )}
                                     {isTravel && (
                                         <>

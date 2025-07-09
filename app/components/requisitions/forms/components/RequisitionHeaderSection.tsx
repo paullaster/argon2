@@ -15,7 +15,6 @@ interface RequisitionHeaderSectionProps {
   isEdit: boolean;
   employees: any[];
   locations: any[];
-  globalCurrencies: any[];
   handleFormChange: (field: keyof Requisition, value: any) => void;
   setRequestFor: (value: string) => void;
   setAttachments: (files: Attachment[]) => void;
@@ -31,7 +30,6 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
                                                                              isEdit,
                                                                              employees,
                                                                              locations,
-                                                                             globalCurrencies,
                                                                              handleFormChange,
                                                                              setRequestFor,
                                                                              setAttachments,
@@ -94,21 +92,6 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
         label="Due Date"
         value={formData.dueDate}
         onChange={(value) => handleFormChange("dueDate", value)}
-        required
-        disabled={isReadOnly}
-      />
-    </div>
-
-    <div className="col-md-4 mb-2">
-      <FormSelect
-        label="Currency"
-        value={formData.currencyCode}
-        placeholder="-- Select Currency --"
-        onChange={(value) => handleFormChange("currencyCode", value)}
-        options={globalCurrencies.map((item) => ({
-          code: item.code,
-          description: item.displayName,
-        }))}
         required
         disabled={isReadOnly}
       />

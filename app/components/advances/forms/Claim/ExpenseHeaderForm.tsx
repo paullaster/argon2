@@ -402,9 +402,9 @@ export default function ExpenseHeaderForm({
     label: "",
   };
 
-  const updatedProjects = [...dimensionGroups["PROJECT"], newProject];
+  const updatedProjects = [newProject,...dimensionGroups["PROJECT"]];
 
-  const allUserProfiles = [...userProfiles, newProfiles];
+  const allUserProfiles = [newProfiles,...userProfiles];
 
   // Check if data is loading
   const isDataLoading =
@@ -620,7 +620,7 @@ export default function ExpenseHeaderForm({
                 />
             ) : (
                 <Select
-                    value={updatedProjects.find(
+                    value={updatedProjects?.find(
                         option => option === project
                     )}
                     onChange={(selectedOption) => {

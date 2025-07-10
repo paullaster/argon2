@@ -7,7 +7,7 @@ export interface Requisition {
   dueDate: string;
   title: string;
   description: string;
-  locationCode: string;
+  locationCode?: string;
   currencyCode: string;
   status?: string;
   urgent: boolean;
@@ -30,7 +30,7 @@ export interface RequisitionLine {
   quantity: number;
   unitCost: number;
   unitOfMeasure: string;
-  locationCode: string;
+  locationCode?: string;
   globalDimension1Code?: string;
   globalDimension2Code?: string;
   globalDimension3Code?: string;

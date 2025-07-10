@@ -80,6 +80,7 @@ export default function RequisitionClient() {
         const res = await getResource("requisitions", {
           params: {
             $filter: filters,
+            $orderby: 'no desc'
           },
         });
 

@@ -42,7 +42,7 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSub
       });
 
       const requisition = {
-        documentType: "User Requisition",
+        documentType: "Store Requisition",
         requestedBy: session?.user?.profile?.no,
         requestedFor: session?.user?.profile?.no,
         globalDimension1Code: session?.user?.profile?.shortcutDimension1Code,

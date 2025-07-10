@@ -66,8 +66,8 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
       <div className="card-header pb-0 border-bottom border-1">
         <div className="d-flex justify-content-between">
           <div>
-            <h4 className="mb-0 fw-semibold">Quick Items</h4>
-            <p>Pre-approved items you can quickly select.</p>
+            <h4 className="mb-0 fw-semibold">Store Requisition</h4>
+            <p>Select items you want to submit.</p>
           </div>
           <div>
             <span className="badge bg-primary p-1 ms-2">{pluralize(selectedItems.length, 'item', 'items')}</span>

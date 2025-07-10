@@ -40,7 +40,7 @@ const EmptyState = () => (
       height={120}
       className="img-fluid mb-4"
     />
-    <h5 className="fw-semibold mb-1">No pre-approved items added.</h5>
+    <h5 className="fw-semibold mb-1">No items added.</h5>
     <p>All your added items will appear here.</p>
   </div>
 );

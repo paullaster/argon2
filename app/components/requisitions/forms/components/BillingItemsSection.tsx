@@ -52,7 +52,7 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
       )}
     </div>
 
-    <div className="table-responsive">
+    <div>
       <table className="table table-bordered mb-0 align-middle">
         <thead className="table-light">
         <tr>

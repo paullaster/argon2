@@ -830,7 +830,7 @@ export default function OperationalHeaderStep({
                 {formData.isVisitor && (
                     <div className="row">
                         {/* Recipient */}
-                        <div className={formData.visitorNo || formData.visitorName ? 'col-sm-4' : 'col-sm-12'}>
+                        <div className={formData.visitorNo || formData.visitorName ? 'col-sm-3' : 'col-sm-12'}>
                             <label htmlFor="recipient" className="form-label">
                                 Select Recipient
                             </label>
@@ -898,7 +898,7 @@ export default function OperationalHeaderStep({
                         {(formData.visitorNo || formData.visitorName )&&
                             <>
                                 {/* Mission */}
-                                <div className="col-sm-4">
+                                <div className="col-sm-3">
                                     <label htmlFor="mission" className="form-label">
                                         Mission
                                     </label>
@@ -914,7 +914,7 @@ export default function OperationalHeaderStep({
                                     />
                                 </div>
                                 {/* Visitor Role */}
-                                <div className="col-sm-4">
+                                <div className="col-sm-3">
                                     <label htmlFor="role" className="form-label">
                                         Role
                                     </label>
@@ -925,6 +925,22 @@ export default function OperationalHeaderStep({
                                         value={formData.visitorRole || ""}
                                         onChange={(e) => onFormChange("visitorRole", e.target.value)}
                                         placeholder="Enter Visitor Role"
+                                        disabled={!isEditable}
+                                        style={getDisabledStyle(formData?.imprestStatus)}
+                                    />
+                                </div>
+                                {/* Visitor Email */}
+                                <div className="col-sm-3">
+                                    <label htmlFor="role" className="form-label">
+                                        Visitor Email
+                                    </label>
+                                    <input
+                                        type="email"
+                                        className="form-control"
+                                        id="visitorEmail"
+                                        value={formData.visitorEmail || ""}
+                                        onChange={(e) => onFormChange("visitorEmail", e.target.value)}
+                                        placeholder="Enter Visitor email"
                                         disabled={!isEditable}
                                         style={getDisabledStyle(formData?.imprestStatus)}
                                     />

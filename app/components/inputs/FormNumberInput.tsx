@@ -8,7 +8,9 @@ const FormNumberInput = ({
                            placeholder = "",
                            required,
                            disabled,
-                           styles,
+                           styles = "",
+                           inputClasses = "",
+                           inputStyles = {},
                     }: {
   label?: string;
   id?: string;
@@ -18,8 +20,10 @@ const FormNumberInput = ({
   required?: boolean;
   disabled?: boolean;
   styles?: string;
+  inputClasses?: string;
+  inputStyles?: object;
 }) => (
-  <div className={`form-group ${styles || ''}`}>
+  <div className={`form-group ${styles}`}>
     {label && (
       <label className="form-label" htmlFor={id || label}>
         {label} {required && <span className="text-danger">*</span>}
@@ -27,7 +31,8 @@ const FormNumberInput = ({
     )}
     <input
       type="text"
-      className="form-control"
+      className={`form-control ${inputClasses}`}
+      style={inputStyles}
       id={id || "input"}
       value={value}
       onChange={(e) => {

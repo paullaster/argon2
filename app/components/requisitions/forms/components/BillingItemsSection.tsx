@@ -56,8 +56,8 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
       <table className="table table-bordered mb-0 align-middle">
         <thead className="table-light">
         <tr>
-          <th>Item</th>
-          <th>Units</th>
+          <th className="w-25">Item</th>
+          <th className="w-25">Units</th>
           <th>Quantity</th>
           <th>Unit Cost</th>
           <th>Amount</th>
@@ -87,6 +87,7 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
                 required
                 disabled={isReadOnly}
                 styles="mb-0"
+                isSearchable={true}
               />
             </td>
             <td>
@@ -106,6 +107,7 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
                 required
                 disabled={isReadOnly}
                 styles="mb-0"
+                isSearchable={true}
               />
             </td>
             <td>

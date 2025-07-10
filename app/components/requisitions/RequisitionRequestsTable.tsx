@@ -1,76 +1,34 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState } from "react";
 import { EyeIcon, Pencil } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "../../utils/dateFormats";
 import { decodeValue, formatCurrency } from "../../utils/helpers";
 import RequisitionForm from "../../components/requisitions/forms/RequisitionForm";
 import CustomModal from "../../components/modals/CustomModal";
-import FormInput from "../../components/inputs/FormInput";
-import { useSearchParams } from "next/navigation";
+import RequisitionFilters from "./RequisitionFilters";
+import { FilterState } from "@/app/types/requisition";
 
 interface RequisitionRequestsTableProps {
   data: Array<Record<string, any>>;
   loading: boolean;
+  filters: FilterState;
+  onFiltersChange: (filters: FilterState) => void;
+  onResetFilters: () => void;
   onRefresh?: () => void;
-}
-
-interface FilterState {
-  search: string;
-  status: string;
-  orderDate: string | null;
-}
-
-interface OrderDateFilterProps {
-  disabled: boolean;
-  value: string | null;
-  onChange: (date: string | null) => void;
-}
-
-interface StatusFilterProps {
-  disabled: boolean;
-  value: string;
-  onChange: (category: string) => void;
 }
 
 export default function RequisitionRequestsTable({
                                                    data,
                                                    loading,
+                                                   filters,
+                                                   onFiltersChange,
+                                                   onResetFilters,
                                                    onRefresh,
                                                  }: RequisitionRequestsTableProps) {
-  const searchParams = useSearchParams();
-  const tableRef = useRef<HTMLDivElement>(null);
-
-  const [filters, setFilters] = useState<FilterState>({
-    search: "",
-    status: "all",
-    orderDate: null,
-  });
   const [requisitionNo, setRequisitionNo] = useState<string | null>(null);
   const [clickAction, setClickAction] = useState<"View" | "Edit">("View");
-
-  const filteredData = useMemo(() => {
-    return data.filter((item) => {
-      // Search filter
-      const matchesSearch = item.no
-        .toLowerCase()
-        .includes(filters.search.toLowerCase());
-
-      // Status filter
-      const matchesStatus =
-        filters.status === "all" ||
-        decodeValue(item.status) === filters.status;
-
-      // Order date filter
-      const matchesOrderDate =
-        !filters.orderDate ||
-        new Date(item.orderDate).toDateString() ===
-        new Date(filters.orderDate).toDateString();
-
-      return matchesSearch && matchesStatus && matchesOrderDate;
-    });
-  }, [data, filters]);
 
   const handleCloseModal = () => setRequisitionNo(null);
 
@@ -78,25 +36,6 @@ export default function RequisitionRequestsTable({
     setRequisitionNo(no);
     setClickAction(action);
   };
-
-  const handleFilterChange = (
-    name: keyof FilterState,
-    value: string | null
-  ) => {
-    setFilters({ ...filters, [name]: value });
-  };
-
-  useEffect(() => {
-    const urlStatus = searchParams.get('status');
-    if (urlStatus && ["Open", "Pending Approval", "Released"].includes(urlStatus)) {
-      setFilters(prev => ({ ...prev, status: urlStatus }));
-
-      tableRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-    }
-  }, [searchParams]);
 
   const columns = [
     {
@@ -113,7 +52,7 @@ export default function RequisitionRequestsTable({
     },
     {
       name: "Title",
-      selector: (row: Record<string, any>) => row.description,
+      selector: (row: Record<string, any>) => row.title,
     },
     {
       name: "Amount",
@@ -181,30 +120,22 @@ export default function RequisitionRequestsTable({
     },
   ];
 
-  const renderFilters = () => (
-    <>
-      <OrderDateFilter
-        disabled={loading}
-        value={filters.orderDate}
-        onChange={(date) => handleFilterChange("orderDate", date)}
-      />
-      <StatusFilter
-        disabled={loading}
-        value={filters.status}
-        onChange={(category) => handleFilterChange("status", category)}
-      />
-    </>
-  );
-
   return (
-    <div ref={tableRef}>
+    <>
       <SkeletonDataTable
         title=""
         columns={columns}
-        data={loading ? [] : filteredData}
-        searchPlaceholder="Search request..."
+        data={loading ? [] : data}
+        isSearchable={false}
         loading={loading}
-        filters={renderFilters()}
+        filters={
+        <RequisitionFilters
+          filters={filters}
+          loading={loading}
+          onFilterChange={onFiltersChange}
+          onResetFilters={onResetFilters}
+        />
+      }
       />
 
       <CustomModal
@@ -230,46 +161,6 @@ export default function RequisitionRequestsTable({
           </div>
         </div>
       </CustomModal>
-    </div>
+    </>
   );
 }
-
-const OrderDateFilter = ({
-                           disabled,
-                           value,
-                           onChange,
-                         }: OrderDateFilterProps) => (
-  <div className="d-flex">
-    <FormInput
-      type="date"
-      id="orderDate"
-      placeholder="Order Date"
-      value={value || ""}
-      onChange={(value) => onChange(value || null)}
-      disabled={disabled}
-      styles="mb-0"
-    />
-  </div>
-);
-
-const StatusFilter = ({disabled, value, onChange}: StatusFilterProps) => {
-  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onChange(e.target.value);
-  };
-
-  return (
-    <div className="d-flex">
-      <select
-        className="form-select"
-        disabled={disabled}
-        value={value}
-        onChange={handleChange}
-      >
-        <option value="all">All Statuses</option>
-        <option value="Open">Open</option>
-        <option value="Pending Approval">Pending Approval</option>
-        <option value="Released">Released</option>
-      </select>
-    </div>
-  );
-};

@@ -2,13 +2,12 @@ import React, { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { Statistics } from "@/app/types/requisition";
 import { formatNumber } from "@/app/utils/helpers";
-import { useRouter } from "next/navigation";
 
 interface Props {
   statistics: Statistics;
+  onClickView: (status: string) => void,
 }
-const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
-  const router = useRouter();
+const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
 
   const totalOpenRequisitions = useMemo(() => {
     return Number(statistics.totalOpenRequisitions);
@@ -23,7 +22,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
   }, [statistics.totalReleasedRequisitions]);
 
   const viewByStatus = (status: 'Open' | 'Pending Approval' | 'Released') => {
-    router.push(`/dashboard/make-request/requisitions?status=${status}`);
+    onClickView(status);
   }
   return (
     <div className="card" style={{height: "95%"}}>

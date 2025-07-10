@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { codeUnit, getResource } from "@/app/lib/api/http";
 import { ToastContainer } from "react-toastify";
 import {
@@ -9,7 +9,7 @@ import {
 import CustomModal from "../../../components/modals/CustomModal";
 import RequisitionForm from "../../../components/requisitions/forms/RequisitionForm";
 import { useSession } from "next-auth/react";
-import { Requisition, Statistics } from "@/app/types/requisition";
+import { FilterState, Requisition, Statistics } from "@/app/types/requisition";
 import Swal from "sweetalert2";
 import RequisitionSummary from "@/app/components/requisitions/RequisitionSummary";
 import QuickItemsSection from "@/app/components/requisitions/QuickItemsSection";
@@ -25,7 +25,12 @@ export default function RequisitionClient() {
   const [showModal, setShowModal] = useState(false);
   const { data: session } = useSession();
   const { setBreadcrumb } = useBreadcrumb();
-
+  const [filters, setFilters] = useState<FilterState>({
+    search: "",
+    status: "all",
+    orderDate: null,
+  });
+  const tableRef = useRef<HTMLDivElement>(null);
   const [statistics, setStatistics] = useState<Statistics>({
     totalRequisitions: 0,
     totalOpenRequisitions: 0,
@@ -35,6 +40,28 @@ export default function RequisitionClient() {
     totalStoreRequisitions: 0,
     totalPurchaseRequisitions: 0,
   });
+
+  const filteredData = useMemo(() => {
+    return requisitions.filter((item) => {
+      // Search filter
+      const matchesSearch = item.searchText
+        .toLowerCase()
+        .includes(filters.search.toLowerCase());
+
+      // Status filter
+      const matchesStatus =
+        filters.status === "all" ||
+        decodeValue(item.status) === filters.status;
+
+      // Order date filter
+      const matchesOrderDate =
+        !filters.orderDate ||
+        new Date(item.orderDate).toDateString() ===
+        new Date(filters.orderDate).toDateString();
+
+      return matchesSearch && matchesStatus && matchesOrderDate;
+    });
+  }, [requisitions, filters]);
 
   const fetchRequisitions = useCallback(
     async (status?: string) => {
@@ -98,19 +125,28 @@ export default function RequisitionClient() {
     setShowModal(false);
   };
 
+  const handleNavigation = (status: string) => {
+    setFilters({...filters, status});
+
+    tableRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  };
+
   const userRequisitions = useMemo(() => {
-    return requisitions.filter((item) => decodeValue(item.documentType) === "User Requisition");
-  }, [requisitions]);
+    return filteredData.filter((item) => decodeValue(item.documentType) === "User Requisition");
+  }, [filteredData]);
 
   const storeRequisitions = useMemo(() => {
-    return requisitions.filter(
+    return filteredData.filter(
       (item) => decodeValue(item.documentType) === "Store Requisition"
     );
-  }, [requisitions]);
+  }, [filteredData]);
 
   const purchaseRequisitions = useMemo(() => {
-    return requisitions.filter((item) => decodeValue(item.documentType) === "Purchase Requisition");
-  }, [requisitions]);
+    return filteredData.filter((item) => decodeValue(item.documentType) === "Purchase Requisition");
+  }, [filteredData]);
 
   const tabData = [
     { key: "user", label: "User Requisitions", data: userRequisitions },
@@ -153,13 +189,16 @@ export default function RequisitionClient() {
 
       <div className="row gx-3 mb-2">
         <div className="col-12 col-md-4">
-          <RequisitionSummary statistics={statistics} />
+          <RequisitionSummary
+            statistics={statistics}
+            onClickView={handleNavigation}
+          />
         </div>
 
         <QuickItemsSection onSuccess={handleRefresh} />
       </div>
 
-      <div className="row gx-1">
+      <div ref={tableRef} className="row gx-1">
         <div className="col-12">
           <div className="card h-100 p-2">
             <ReusableTabbedTable
@@ -168,8 +207,10 @@ export default function RequisitionClient() {
               renderTable={({data}) => (
                 <RequisitionRequestsTable
                   data={data}
+                  filters={filters}
                   loading={isLoading}
                   onRefresh={handleRefresh}
+                  onFiltersChange={setFilters}
                 />
               )}
             />

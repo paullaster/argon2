@@ -87,7 +87,7 @@ export const INITIAL_REQUEST: Requisition = {
   globalDimension3Code: "",
   globalDimension4Code: "",
   oneClickRequisition: false,
-};
+}
 
 export const INITIAL_REQUEST_LINE: RequisitionLine = {
   id: "",
@@ -103,9 +103,15 @@ export const INITIAL_REQUEST_LINE: RequisitionLine = {
   globalDimension2Code: "",
   globalDimension3Code: "",
   globalDimension4Code: "",
-};
+}
 
 export const REQUEST_FOR_OPTIONS = [
   { code: "myself", description: "Myself" },
   { code: "another", description: "Another employee" },
-];
+]
+
+export interface FilterState {
+  search: string;
+  status: string;
+  orderDate: string | null;
+}

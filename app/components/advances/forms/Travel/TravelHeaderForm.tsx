@@ -288,6 +288,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 options={dimensions.filter(d => d.dimensionCode === "OC").map(d => ({ code: d.code, description: d.name }))}
                 required
                 disabled={isReadOnly}
+                isSearchable={true}
               />
             </div>
           )}
@@ -301,6 +302,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 options={dimensions.filter(d => d.dimensionCode === "DEPARTMENTS").map(d => ({ code: d.code, description: d.name }))}
                 required
                 disabled={isReadOnly}
+                isSearchable={true}
               />
             </div>
           )}

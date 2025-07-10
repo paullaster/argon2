@@ -110,6 +110,7 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
           onChange={(value) => onFieldChange(index, "originCountryCode", value)}
           options={countryOptions}
           required
+          isSearchable={true}
         />
       </div>
 
@@ -122,6 +123,7 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
           onChange={(value) => onFieldChange(index, "originCity", value)}
           options={originCityOptions}
           required
+          isSearchable={true}
         />
       </div>
 
@@ -134,6 +136,7 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
           onChange={(value) => onFieldChange(index, "destinationCountryCode", value)}
           options={countryOptions}
           required
+          isSearchable={true}
         />
       </div>
 
@@ -146,6 +149,7 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
           onChange={(value) => onFieldChange(index, "destinationCity", value)}
           options={destinationCityOptions}
           required
+          isSearchable={true}
         />
       </div>
 

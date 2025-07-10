@@ -99,7 +99,7 @@ const INITIAL_TRAVEL_REQUEST: TravelRequest = {
   approvalStatus: "Open",
   travelRequestRoutes: [],
   travellers: [],
-  visaApplications: [],
+  // visaApplications: [],
   bookingComplete: false,
   missionType: "",
 };
@@ -159,12 +159,12 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
 
   const requireVisa = useMemo(() => {
     return (
-      travelRequestHeader.approvalStatus === "Released" &&
-      travelRequestHeader.visaApplications.length > 0
+      travelRequestHeader.approvalStatus === "Released"
+      // travelRequestHeader.visaApplications.length > 0
     );
   }, [
     travelRequestHeader.approvalStatus,
-    travelRequestHeader.visaApplications,
+    // travelRequestHeader.visaApplications,
   ]);
 
   const checklistCounter = (travellers: Array<Record<string, any>>) => {
@@ -264,10 +264,11 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
 
   const fetchTravelRequestResource = useCallback(async (requestNo: string) => {
     return await getResource("travelRequests", {
+        // ,visaApplications($expand=visaApplicationLines)
       params: {
         filters: { no: requestNo },
         $expand:
-          "travelRequestRoutes,travelRequestLines,travellers($expand=travellerChecklist($filter=verified eq false)),visaApplications($expand=visaApplicationLines),travelTypeStage",
+          "travelRequestRoutes,travelRequestLines,travellers($expand=travellerChecklist($filter=verified eq false)),travelTypeStage",
       },
     });
   }, []);
@@ -376,7 +377,7 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       "approvalStatus",
       "travelRequestRoutes",
       "travellers",
-      "visaApplications",
+      // "visaApplications",
       "requireETA",
       "hasValidVisa",
     ];
@@ -544,12 +545,12 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
         title: "Traveller Checklist",
         desc: "Pre-travel requirements",
       },
-      {
-        id: "visa",
-        icon: <Globe size={18} />,
-        title: "Required Visas",
-        desc: "Visa details",
-      },
+      // {
+      //   id: "visa",
+      //   icon: <Globe size={18} />,
+      //   title: "Required Visas",
+      //   desc: "Visa details",
+      // },
       {
         id: "accommodation",
         icon: <BedIcon size={18} />,
@@ -591,9 +592,9 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
 
     if (travelRequestHeader.approvalStatus !== "Open") {
       if (isEmployeeType) {
-        if (requireVisa) {
-          baseEmployeeSteps.push("visa");
-        }
+        // if (requireVisa) {
+        //   baseEmployeeSteps.push("visa");
+        // }
 
         if (checklistCount.totalVisaCount) {
           baseEmployeeSteps.push("checklist");
@@ -644,7 +645,7 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
     travelRequestHeader.approvalStatus,
     travelRequestHeader.hasValidVisa,
     allSteps,
-    requireVisa,
+    // requireVisa,
     checklistCount.totalVisaCount,
     checklistCount.totalTravelCount,
   ]);
@@ -666,11 +667,11 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
             if (travelRequestHeader.travellers.length)
               newCompletedSteps.add("travellers");
             break;
-          case "visa":
-            if (travelRequestHeader.hasValidVisa) newCompletedSteps.add("visa");
-            break;
+          // case "visa":
+          //   if (travelRequestHeader.hasValidVisa) newCompletedSteps.add("visa");
+          //   break;
           case "checklist":
-            if (travelRequestHeader.hasValidVisa)
+            // if (travelRequestHeader.hasValidVisa)
               newCompletedSteps.add("checklist");
             break;
           case "accommodation":
@@ -1071,15 +1072,15 @@ const StepContent: React.FC<StepContentProps> = ({
           <TravelAdvanceGLTable advances={advances} />
         </div>
       );
-    case "visa":
-      return (
-        <VisaApplicationForm
-          travelRequest={travelRequestHeader}
-          expenseCodes={expenseCodes}
-          onSubmit={fetchTravelRequest}
-          advances={advances}
-        />
-      );
+    // case "visa":
+    //   return (
+    //     <VisaApplicationForm
+    //       travelRequest={travelRequestHeader}
+    //       expenseCodes={expenseCodes}
+    //       onSubmit={fetchTravelRequest}
+    //       advances={advances}
+    //     />
+    //   );
     case "checklist":
       return checklistCount.totalVisaCount > 0 ? (
         <ChecklistForm

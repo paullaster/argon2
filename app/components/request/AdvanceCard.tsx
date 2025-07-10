@@ -29,6 +29,7 @@ export default function AdvanceCard({handleNavigate}: { handleNavigate: (e: Reac
   const {advanceTypes, actions} = useAdvance();
   const {
     dispatcher,
+    handleFetchingSetup,
     fetchAdvances: otherAdvances,
     triggerImprestModal,
   } = actions;
@@ -172,6 +173,11 @@ export default function AdvanceCard({handleNavigate}: { handleNavigate: (e: Reac
       await otherAdvances();
     }
   };
+
+  useEffect(() => {
+    const sync = async () => await handleFetchingSetup();
+    sync();
+  }, []);
 
   useEffect(() => {
     if (activeIndex === 0 && !metrics && !isLoading) {

@@ -141,14 +141,13 @@ const QuickItemRow = React.memo(({item, quantity, onQuantityChange, onAdd, onRem
         <i className="fa fa-minus" />
       </button>
 
-      <div style={{maxWidth: "80px"}}>
-        <FormNumberInput
-          value={quantity}
-          onChange={value => onQuantityChange(item, value)}
-          styles="mx-2 mb-0"
-          inputStyles="text-center py-1"
-        />
-      </div>
+      <FormNumberInput
+        value={quantity}
+        onChange={value => onQuantityChange(item, value)}
+        styles="mx-2 mb-0"
+        inputClasses="text-center py-1"
+        inputStyles={{width: '56px'}}
+      />
 
       <button
         onClick={() => onAdd(item)}

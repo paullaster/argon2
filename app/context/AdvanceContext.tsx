@@ -78,6 +78,12 @@ const initialState = {
     operationCenter: "",
     costCenter: "",
     project: "",
+    visitorNo: "",
+    mission: "",
+    visitorRole: "",
+    projectCode: "",
+    isVisitor: false,
+    visitorName: ""
   } satisfies FormData,
   expenses: [] as ExpenseItem[],
   advanceCounts: {
@@ -361,6 +367,9 @@ export const AdvanceContextProvider = ({
             },
           },
         },
+        {
+          userProfiles: {filters: {type: "Visitor"}}
+        }
       ],
       true
     );

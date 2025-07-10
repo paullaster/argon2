@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { getResource } from "@/app/lib/api/http";
 import { useMySetups } from "@/app/context/SetupContext";
 import { Loader2 } from "lucide-react";
+import FormSwitch from "@/app/components/inputs/FormSwitch";
 
 interface Option {
   value: string;
@@ -26,6 +27,9 @@ interface Props {
     purpose?: string | null;
     description?: string | null;
     visitorNo?: string | null;
+    isVisitor?: boolean | false;
+    visitorName?: string | null;
+    projectCode?: string | null;
   }) => void;
 }
 
@@ -52,6 +56,9 @@ export default function ExpenseHeaderForm({
   const [visitorRole, setVisitorRole] = useState<string | null>(null);
   const [operationCenter, setOperationCenter] = useState<Option | null>(null);
   const [visitorNo, setVisitorNo] = useState<string | null>(null);
+  const [isVisitor, setIsVisitor] = useState(false);
+  const [visitorName, setVisitorName] = useState<string | null>(null);
+  const [projectCode, setProjectCode] = useState<string | null>(null);
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
   const [loadingTravel, setLoadingTravel] = useState(false);
@@ -59,6 +66,7 @@ export default function ExpenseHeaderForm({
   const [retryCount, setRetryCount] = useState(0);
   const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
   const [loadingPettyCash, setLoadingPettyCash] = useState(false);
+  const [showOtherProjectInput, setShowOtherProjectInput] = useState(false);
   const MAX_RETRIES = 3;
 
   // Fetch petty cash types directly using getResource
@@ -260,6 +268,18 @@ export default function ExpenseHeaderForm({
       if (existingClaim.visitorRole) {
         setVisitorRole(existingClaim.visitorRole);
       }
+
+      if (existingClaim.isVisitor) {
+        setIsVisitor(existingClaim.isVisitor);
+      }
+
+      if (existingClaim.visitorName) {
+        setVisitorName(existingClaim.visitorName);
+      }
+
+      if (existingClaim.projectCode) {
+        setProjectCode(existingClaim.projectCode);
+      }
     } else if (!existingClaim && profile && dimensions.length > 0) {
       if (profile.shortcutDimension1Code) {
         const defaultOC = findDimensionOption(
@@ -308,6 +328,9 @@ export default function ExpenseHeaderForm({
         visitorNo,
         mission,
         visitorRole,
+        isVisitor,
+        visitorName,
+        projectCode,
       };
       onChange(data);
     }
@@ -323,6 +346,9 @@ export default function ExpenseHeaderForm({
     visitorNo,
     mission,
     visitorRole,
+    isVisitor,
+    visitorName,
+    projectCode,
   ]);
 
   const handleManualRefresh = () => {
@@ -354,6 +380,23 @@ export default function ExpenseHeaderForm({
 
     refetchPettyCash();
   };
+
+
+  const newProfiles = {
+    no: "NEW",
+    firstName: "Add New Visitor",
+    secondName: "",
+    lastName: "",
+  };
+
+  const newProject = {
+    value: "OTHER",
+    label: "",
+  };
+
+  const updatedProjects = [...dimensionGroups["PROJECT"], newProject];
+
+  const allUserProfiles = [...userProfiles, newProfiles];
 
   // Check if data is loading
   const isDataLoading =
@@ -555,18 +598,50 @@ export default function ExpenseHeaderForm({
           {/* Project */}
           <div className="col-sm-6">
             <label className="form-label">Project</label>
-            <Select
-                options={dimensionGroups["PROJECT"] || []}
-                value={project}
-                onChange={(selected) => {
-                  setProject(selected);
-                }}
-                placeholder="Select Project"
-                isSearchable
-                isDisabled={!isEditable}
-                styles={compactSelectStyles}
-                noOptionsMessage={() => "No projects available"}
-            />
+
+            {projectCode || showOtherProjectInput ? (
+                <input
+                    type="text"
+                    className="form-control"
+                    style={compactInputStyles}
+                    id="account-no"
+                    value={projectCode}
+                    onChange={(e) => setProjectCode(e.target.value)}
+                    disabled={!isEditable}
+                    placeholder="Enter Project"
+                />
+            ) : (
+                <Select
+                    value={updatedProjects.find(
+                        option => option === project
+                    )}
+                    onChange={(selectedOption) => {
+                      if (selectedOption) {
+                        if (selectedOption.value === "OTHER") {
+                          setShowOtherProjectInput(true);
+                        } else {
+                          setShowOtherProjectInput(false);
+                          setProject(selectedOption);
+                          setProjectCode("");
+                        }
+                      } else {
+                        // Handle clear/empty selection
+                        setShowOtherProjectInput(false);
+                        setProject(null);
+                        setProjectCode("");
+                      }
+                    }}
+                    getOptionLabel={(option) => `${option.value} ${option.label}`}
+                    getOptionValue={(option) => option.value}
+                    options={updatedProjects}
+                    styles={compactSelectStyles}
+                    isSearchable
+                    placeholder="Search and select project"
+                    isClearable
+                    isDisabled={!isEditable}
+                />
+            )
+            }
           </div>
         </div>
 
@@ -605,21 +680,21 @@ export default function ExpenseHeaderForm({
 
         <div className="row">
           {/* Purpose */}
-          <div className="col-sm-6">
-            <label className="form-label">Purpose</label>
-            <input
-                type="text"
-                className="form-control"
-                id="purpose"
-                value={purpose || ""}
-                onChange={(e) => {
-                  setPurpose(e.target.value);
-                }}
-                placeholder="Enter Purpose"
-                style={compactInputStyles}
-                disabled={!isEditable}
-            />
-          </div>
+          {/*<div className="col-sm-6">*/}
+          {/*  <label className="form-label">Purpose</label>*/}
+          {/*  <input*/}
+          {/*      type="text"*/}
+          {/*      className="form-control"*/}
+          {/*      id="purpose"*/}
+          {/*      value={purpose || ""}*/}
+          {/*      onChange={(e) => {*/}
+          {/*        setPurpose(e.target.value);*/}
+          {/*      }}*/}
+          {/*      placeholder="Enter Purpose"*/}
+          {/*      style={compactInputStyles}*/}
+          {/*      disabled={!isEditable}*/}
+          {/*  />*/}
+          {/*</div>*/}
           {/* Description */}
           <div className="col-sm-6">
             <label className="form-label">Description</label>
@@ -636,77 +711,117 @@ export default function ExpenseHeaderForm({
                 disabled={!isEditable}
             />
           </div>
-        </div>
 
-        <div className="row">
-          <div className="col-12">
-            <label className="form-label">Select Recipient</label>
-            { userProfiles.length === 0 ? (
-                <div className="form-text text-danger">
-                  No recipients available.
-                </div>
-            ) : (
-                <Select
-                    value={userProfiles.find(u => u.no === visitorNo) ? {
-                      value: visitorNo,
-                      label: `${userProfiles.find(u => u.no === visitorNo)?.firstName || ''} 
-                       ${userProfiles.find(u => u.no === visitorNo)?.secondName || ''} 
-                       ${userProfiles.find(u => u.no === visitorNo)?.lastName || ''}`
-                    } : null}
-                    onChange={(selected) => {
-                      setVisitorNo(selected?.value || null);
-                      console.log('visitor No', selected?.value)
-                    }}
-                    options={userProfiles.map(user => ({
-                      value: user.no,
-                      label: `${user.firstName} ${user.secondName} ${user.lastName}`
-                    }))}
-                    isSearchable
-                    placeholder="Search and select recipient"
-                    isDisabled={!isEditable}
-                    styles={compactSelectStyles}
-                />
-
-            )}
+          <div className="col-md-3">
+            <label htmlFor="purpose" className="form-label">
+              Visitor Request
+            </label>
+            <FormSwitch
+                label=""
+                id="isVisitor"
+                value={isVisitor}
+                onChange={(value) => {
+                  setIsVisitor(value);
+                  if (!value) {
+                    setVisitorNo(null);
+                    setVisitorName(null);
+                  }
+                }}
+                disabled={!isEditable}
+            />
           </div>
         </div>
 
-        {visitorNo && (
-            <div className="row">
-              {/* Purpose */}
-              <div className="col-sm-6">
-                <label className="form-label">Mission</label>
-                <input
-                    type="text"
-                    className="form-control"
-                    id="mission"
-                    value={mission || ""}
-                    onChange={(e) => {
-                      setMission(e.target.value);
-                    }}
-                    placeholder="Enter Mission"
-                    style={compactInputStyles}
-                    disabled={!isEditable}
-                />
-              </div>
-              {/* Description */}
-              <div className="col-sm-6">
-                <label className="form-label">Role</label>
-                <input
-                    type="text"
-                    className="form-control"
-                    id="mission"
-                    value={visitorRole || ""}
-                    onChange={(e) => {
-                      setVisitorRole(e.target.value);
-                    }}
-                    placeholder="Enter Visitor Role"
-                    style={compactInputStyles}
-                    disabled={!isEditable}
-                />
-              </div>
+        {isVisitor && (
+          <div className="row">
+            <div className={visitorNo || visitorName ? 'col-sm-4' : 'col-sm-12'}>
+              <label className="form-label">Add New Visitor</label>
+              { allUserProfiles.length === 0 ? (
+                  <div className="form-text text-danger">
+                    No recipients available.
+                  </div>
+              ) : (
+                  <>
+                    {visitorNo === 'NEW' || visitorName  ? (
+                        <input
+                            type="text"
+                            id="visitor"
+                            className="form-control"
+                            style={compactInputStyles}
+                            placeholder="Enter visitor Name"
+                            value={visitorName}
+                            onChange={(e) => {
+                              setVisitorName(e.target.value);
+                              setVisitorNo('');
+
+                            }}
+                            disabled={!isEditable}
+                        />
+                    ) : (
+                        <Select
+                            value={allUserProfiles.find(u => u.no === visitorNo) ? {
+                              value: visitorNo,
+                              label: `${userProfiles.find(u => u.no === visitorNo)?.firstName || ''} 
+                   ${userProfiles.find(u => u.no === visitorNo)?.secondName || ''} 
+                   ${userProfiles.find(u => u.no === visitorNo)?.lastName || ''}`
+                            } : null}
+                            onChange={(selected) => {
+                              setVisitorNo(selected?.value || null);
+                            }}
+                            options={allUserProfiles.map(user => ({
+                              value: user.no,
+                              label: `${user.firstName} ${user.secondName} ${user.lastName}`
+                            }))}
+                            isSearchable
+                            placeholder="Search and select recipient"
+                            isDisabled={!isEditable}
+                            styles={compactSelectStyles}
+                        />
+                    )}
+                  </>
+
+
+              )}
             </div>
+            {(visitorNo || visitorName) && (
+                <>
+                  {/* Purpose */}
+                  <div className="col-sm-4">
+                    <label className="form-label">Mission</label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="mission"
+                        value={mission || ""}
+                        onChange={(e) => {
+                          setMission(e.target.value);
+                        }}
+                        placeholder="Enter Mission"
+                        style={compactInputStyles}
+                        disabled={!isEditable}
+                    />
+                  </div>
+                  {/* Description */}
+                  <div className="col-sm-4">
+                    <label className="form-label">Role</label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="mission"
+                        value={visitorRole || ""}
+                        onChange={(e) => {
+                          setVisitorRole(e.target.value);
+                        }}
+                        placeholder="Enter Visitor Role"
+                        style={compactInputStyles}
+                        disabled={!isEditable}
+                    />
+                  </div>
+                </>
+            )}
+          </div>
         )}
+
 
       </div>
   );

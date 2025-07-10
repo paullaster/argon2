@@ -18,6 +18,12 @@ import ReusableTabbedTable from "@/app/components/tables/ReusableTabbedTable";
 import RequisitionRequestsTable from "@/app/components/requisitions/RequisitionRequestsTable";
 import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 
+const initialFilters: FilterState = {
+  search: "",
+  status: "all",
+  orderDate: null,
+};
+
 export default function RequisitionClient() {
   const [requisitions, setRequisitions] = useState<Requisition[]>([]);
   const [modalType, setModalType] = useState("requisition");
@@ -25,11 +31,7 @@ export default function RequisitionClient() {
   const [showModal, setShowModal] = useState(false);
   const { data: session } = useSession();
   const { setBreadcrumb } = useBreadcrumb();
-  const [filters, setFilters] = useState<FilterState>({
-    search: "",
-    status: "all",
-    orderDate: null,
-  });
+  const [filters, setFilters] = useState<FilterState>(initialFilters);
   const tableRef = useRef<HTMLDivElement>(null);
   const [statistics, setStatistics] = useState<Statistics>({
     totalRequisitions: 0,
@@ -134,6 +136,10 @@ export default function RequisitionClient() {
     });
   };
 
+  const handleResetFilters = () => {
+    setFilters(initialFilters);
+  };
+
   const userRequisitions = useMemo(() => {
     return filteredData.filter((item) => decodeValue(item.documentType) === "User Requisition");
   }, [filteredData]);
@@ -211,6 +217,7 @@ export default function RequisitionClient() {
                   loading={isLoading}
                   onRefresh={handleRefresh}
                   onFiltersChange={setFilters}
+                  onResetFilters={handleResetFilters}
                 />
               )}
             />

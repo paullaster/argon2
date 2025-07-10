@@ -15,6 +15,7 @@ interface RequisitionRequestsTableProps {
   loading: boolean;
   filters: FilterState;
   onFiltersChange: (filters: FilterState) => void;
+  onResetFilters: () => void;
   onRefresh?: () => void;
 }
 
@@ -23,6 +24,7 @@ export default function RequisitionRequestsTable({
                                                    loading,
                                                    filters,
                                                    onFiltersChange,
+                                                   onResetFilters,
                                                    onRefresh,
                                                  }: RequisitionRequestsTableProps) {
   const [requisitionNo, setRequisitionNo] = useState<string | null>(null);
@@ -131,6 +133,7 @@ export default function RequisitionRequestsTable({
           filters={filters}
           loading={loading}
           onFilterChange={onFiltersChange}
+          onResetFilters={onResetFilters}
         />
       }
       />

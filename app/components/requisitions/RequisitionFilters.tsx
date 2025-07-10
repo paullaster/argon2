@@ -1,21 +1,24 @@
 "use client";
 
-import { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import FormInput from "../../components/inputs/FormInput";
 import { FilterState } from "@/app/types/requisition";
 import FormSearchInput from "@/app/components/inputs/FormSearchInput";
+import { CircleXIcon } from "lucide-react";
 
 interface RequisitionFiltersProps {
   loading: boolean;
   filters: FilterState;
   onFilterChange: (filters: FilterState) => void;
+  onResetFilters: () => void;
 }
 
 export default function RequisitionFilters({
                                              loading,
                                              filters,
-                                             onFilterChange
+                                             onFilterChange,
+                                             onResetFilters
                                            }: RequisitionFiltersProps) {
   const searchParams = useSearchParams();
 
@@ -29,6 +32,14 @@ export default function RequisitionFilters({
       onFilterChange({...filters, status: urlStatus});
     }
   }, [searchParams]);
+
+  const hasActiveFilters = useMemo(() => {
+    return (
+      filters.search !== "" ||
+      filters.status !== "all" ||
+      filters.orderDate !== null
+    );
+  }, [filters.orderDate, filters.search, filters.status]);
 
   return (
     <div className="d-flex gap-2">
@@ -64,6 +75,18 @@ export default function RequisitionFilters({
           <option value="Released">Released</option>
         </select>
       </div>
+      {hasActiveFilters && (
+        <div>
+          <button
+            onClick={onResetFilters}
+            disabled={loading}
+            className="btn btn-primary"
+          >
+            <CircleXIcon size={16} className="me-1" />
+            Clear filters
+          </button>
+        </div>
+      )}
     </div>
   );
 }

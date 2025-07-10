@@ -26,6 +26,7 @@ const FormNumberInput = ({
       size={16}
     />
     <input
+      id={id || "search"}
       type="text"
       className={`form-control ps-4 ${inputStyles}`}
       value={value}

@@ -53,27 +53,53 @@ export default function ClaimLinesForm({
   useEffect(() => {
     fetchSetups(["expenseCodes"]);
   }, [fetchSetups]);
+
   const filteredExpenseCodes = expenseCodes.filter((code) => {
     if (!expenseType?.value) return false;
-    return code.imprestType === expenseType.value;
+    return code.imprestType === expenseType.value && code.isClaim === true;
   });
+
+  // Enhanced reset function that only clears form state (not temporary lines)
+  const resetForm = () => {
+    setExpenseCode(null);
+    setAmount("");
+    setExpenseDate("");
+    setShowAddForm(false);
+    setEditingLineId(null);
+  };
+
+  // Modified error handling - only reset form, don't clear temporary lines
+  const handleError = (error: any, context: string) => {
+    console.error(`❌ ${context}:`, error);
+
+    // Only reset form fields, keep temporary lines intact
+    resetForm();
+
+    // Show user-friendly error message
+    const errorMessage =
+      error?.message || error || "An unexpected error occurred";
+    Swal.fire("Error", errorMessage, "error");
+  };
 
   const handleSubmit = async (e?: React.FormEvent, editingLine?: any) => {
     e?.preventDefault();
 
     if (!expenseCode || !amount || !expenseDate) {
-      return Swal.fire("Missing Info", "Fill all required fields", "warning");
+      Swal.fire("Missing Info", "Fill all required fields", "warning");
+      return;
     }
+
     const selectedDate = new Date(expenseDate);
     const today = new Date();
     today.setHours(23, 59, 59, 999);
 
     if (selectedDate > today) {
-      return Swal.fire(
+      Swal.fire(
         "Invalid Date",
         "Expense date cannot be in the future",
         "warning"
       );
+      return;
     }
 
     setSubmitting(true);
@@ -88,6 +114,7 @@ export default function ClaimLinesForm({
       };
 
       if (editingLine?.lineNo) {
+        // Editing existing line
         res = await patchResource("advanceClaimsLines", {
           primaryKey: ["documentNo", "documentType", "lineNo"],
           data: {
@@ -97,27 +124,52 @@ export default function ClaimLinesForm({
           },
         });
       } else {
-        if (!claimNo || claimNo.length < 4) {
-          saveTemporaryLine?.(basePayload);
+        // Adding new line
+        // IMPROVED: Better logic for determining if we should save as temporary
+        const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
+        const hasExistingClaimData = existingLines.some(
+          (line) => !line.isTemporary
+        );
 
-          toast.success("Expense category saved", {
-            position: "top-right",
-            autoClose: 2000,
-            hideProgressBar: true,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: false,
-            theme: "light",
-          });
+        if (!hasValidClaimNo || !hasExistingClaimData) {
+          // Save as temporary line if no valid claim number or no existing database lines
+          const tempLine = {
+            ...basePayload,
+            documentNo: claimNo || "temp",
+            lineNo: `temp_${Date.now()}`,
+            isTemporary: true,
+          };
 
+          saveTemporaryLine?.(tempLine);
+
+          toast.success(
+            "Expense category saved (will be submitted with claim)",
+            {
+              position: "top-right",
+              autoClose: 3000,
+              hideProgressBar: true,
+              closeOnClick: true,
+              pauseOnHover: true,
+              draggable: false,
+              theme: "light",
+            }
+          );
+
+          // Only reset form after successful temporary save
           resetForm();
           return;
         }
 
+        // Save directly to API if we have a valid claim number and existing data
         res = await createResource("advanceClaimsLines", { data: basePayload });
       }
 
-      if (res?.error) throw new Error(res.error.message || "Unknown error");
+      // Check for API errors
+      if (res?.error) {
+        throw new Error(res.error.message || "Failed to save expense line");
+      }
+
+      // Success handling
       const Toast = Swal.mixin({
         toast: true,
         position: "top-end",
@@ -137,23 +189,32 @@ export default function ClaimLinesForm({
           : "Expense saved successfully",
       });
 
+      // Reset form and refresh data only on successful API save
       resetForm();
       setRefetching(true);
       await refetchClaimData();
       setRefetching(false);
     } catch (err: any) {
-      Swal.fire("Error", err.message, "error");
+      // IMPROVED: Always refetch data after error if we have a valid claim number
+      // This ensures UI shows current database state
+      const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
+      if (hasValidClaimNo) {
+        try {
+          console.log("🔄 Refetching data after line submission error...");
+          setRefetching(true);
+          await refetchClaimData();
+          setRefetching(false);
+        } catch (refetchError) {
+          console.error("❌ Failed to refetch after error:", refetchError);
+          setRefetching(false);
+        }
+      }
+
+      // Use modified error handler that preserves temporary lines
+      handleError(err, "Expense submission");
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const resetForm = () => {
-    setExpenseCode(null);
-    setAmount("");
-    setExpenseDate("");
-    setShowAddForm(false);
-    setEditingLineId(null);
   };
 
   const startEdit = (line: any) => {
@@ -172,31 +233,55 @@ export default function ClaimLinesForm({
       confirmButtonText: "Yes, delete it!",
     });
 
-    if (confirm.isConfirmed) {
-      setDeletingLineId(row.lineNo);
-      try {
-        const res = await deleteResource("advanceClaimsLines", {
-          primaryKey: ["documentNo", "documentType", "lineNo"],
-          data: {
-            documentNo: row.documentNo,
-            documentType: decodeDocumentType(row.documentType),
-            lineNo: row.lineNo,
-          },
-        });
+    if (!confirm.isConfirmed) return;
 
-        if (res?.error) throw new Error(res.error.message || "Delete failed");
+    setDeletingLineId(row.lineNo);
 
-        Swal.fire("Deleted!", "The line has been deleted.", "success");
+    try {
+      const res = await deleteResource("advanceClaimsLines", {
+        primaryKey: ["documentNo", "documentType", "lineNo"],
+        data: {
+          documentNo: row.documentNo,
+          documentType: decodeDocumentType(row.documentType),
+          lineNo: row.lineNo,
+        },
+      });
 
-        // Add loading state for refetch
-        setRefetching(true);
-        await refetchClaimData();
-        setRefetching(false);
-      } catch (err: any) {
-        Swal.fire("Error", err.message, "error");
-      } finally {
-        setDeletingLineId(null);
+      if (res?.error) {
+        throw new Error(res.error.message || "Delete failed");
       }
+
+      Swal.fire("Deleted!", "The line has been deleted.", "success");
+
+      // Refresh data
+      setRefetching(true);
+      await refetchClaimData();
+      setRefetching(false);
+    } catch (err: any) {
+      // IMPROVED: Always refetch data after delete error
+      const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
+      if (hasValidClaimNo) {
+        try {
+          console.log("🔄 Refetching data after delete error...");
+          setRefetching(true);
+          await refetchClaimData();
+          setRefetching(false);
+        } catch (refetchError) {
+          console.error(
+            "❌ Failed to refetch after delete error:",
+            refetchError
+          );
+          setRefetching(false);
+        }
+      }
+
+      // Show error to user
+      console.error("❌ Expense deletion:", err);
+      const errorMessage =
+        err?.message || err || "Failed to delete expense line";
+      Swal.fire("Error", errorMessage, "error");
+    } finally {
+      setDeletingLineId(null);
     }
   };
 
@@ -224,6 +309,7 @@ export default function ClaimLinesForm({
     }
   };
 
+  // Calculate total including temporary lines
   const totalAmount = existingLines.reduce(
     (sum, line) => sum + (Number(line.amount) || 0),
     0
@@ -361,6 +447,7 @@ export default function ClaimLinesForm({
                       noOptionsMessage={() =>
                         "No categories available for this expense type"
                       }
+                      key={`add-form-${showAddForm}`}
                       styles={{
                         control: (provided, state) => ({
                           ...provided,
@@ -446,7 +533,7 @@ export default function ClaimLinesForm({
                   <div className="col-1">
                     <label className="form-label mb-1 small">&nbsp;</label>
                     <button
-                      className="btn btn-success btn-sm w-100"
+                      className="btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
                       type="submit"
                       disabled={
                         submitting ||
@@ -460,7 +547,10 @@ export default function ClaimLinesForm({
                       {submitting ? (
                         <Loader2 size={12} className="animate-spin" />
                       ) : (
-                        <Check size={12} />
+                        <>
+                          <Check size={12} />
+                          Save
+                        </>
                       )}
                     </button>
                   </div>
@@ -481,14 +571,14 @@ export default function ClaimLinesForm({
         ) : (
           <div className="d-flex flex-column gap-1">
             {existingLines.map((line, index) => (
-              <div key={line.lineNo || index}>
+              <div key={line.lineNo || `line-${index}`}>
                 {editingLineId === line.lineNo ? (
                   <div className="card border-warning">
                     <div className="card-header bg-secondary text-white py-1 px-2">
                       <div className="d-flex justify-content-between align-items-center">
                         <small className="fw-medium">Edit Expense</small>
                         <button
-                          className="btn btn-sm p-0"
+                          className="btn btn-sm p-0 text-white"
                           onClick={resetForm}
                           disabled={submitting}
                         >
@@ -515,6 +605,7 @@ export default function ClaimLinesForm({
                               isSearchable
                               isDisabled={submitting}
                               placeholder="Select category"
+                              key={`edit-form-${editingLineId}`}
                               styles={{
                                 control: (provided, state) => ({
                                   ...provided,
@@ -666,6 +757,14 @@ export default function ClaimLinesForm({
                                 | Expense Date: {formatDate(line.expenseDate)}
                               </span>
                             )}
+                            {line.isTemporary && (
+                              <span
+                                className="badge bg-warning text-dark ms-2"
+                                style={{ fontSize: "10px" }}
+                              >
+                                Pending
+                              </span>
+                            )}
                           </div>
                         </div>
                         <div className="text-end me-2">
@@ -676,7 +775,7 @@ export default function ClaimLinesForm({
                             })}
                           </div>
                         </div>
-                        {isEditable && (
+                        {isEditable && !line.isTemporary && (
                           <div className="d-flex gap-1">
                             <button
                               className="btn btn-sm btn-light text-primary border-0 p-1"

@@ -59,7 +59,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     locations,
     billingItems,
     unitsOfMeasure,
-    globalCurrencies,
     fetchSetups,
   } = useMySetups();
 
@@ -179,18 +178,28 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     globalDimension4Code: line.globalDimension4Code || requisition.globalDimension4Code,
   });
 
+  const prepareRequisitionLines = (
+    lines: RequisitionLine[],
+    requisition: Record<string, any>
+  ) => {
+    return lines.map((line) => {
+      const strippedPayload = pickKeys(
+        removeNullAndUndefinedFromObject(line),
+        Object.keys(INITIAL_REQUEST_LINE)
+      );
+
+      return hydrateRequisitionLine(strippedPayload, requisition);
+    });
+  };
+
   const saveRequisitionLines = async (
     lines: RequisitionLine[],
     requisition: Record<string, any>
   ) => {
-    const operations = await Promise.all(
-      lines.map(async (line) => {
-        const strippedPayload = pickKeys(
-          removeNullAndUndefinedFromObject(line),
-          Object.keys(INITIAL_REQUEST_LINE)
-        );
-        const payload = hydrateRequisitionLine(strippedPayload, requisition);
+    const preparedLines: Record<string, any>[] = prepareRequisitionLines(lines, requisition);
 
+    const operations = await Promise.all(
+      preparedLines.map(async (payload) => {
         return payload.id
           ? await patchResource("requisitionLines", {
             data: payload,
@@ -201,7 +210,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     );
 
     operations.forEach((op, index) => {
-      if (op.error) throw new Error("Saving of some lines failed");
+      if (op.error) throw new Error(op.error.message);
       handleRequisitionLineChange(index, "id", op.id);
       handleRequisitionLineChange(index, "lineNo", op.lineNo);
     });
@@ -312,6 +321,44 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
   };
 
   // Form submission
+  const createRequisition = async (payload: Record<string, any>) => {
+    const reqPayload = {
+      ...payload,
+      requisitionLines: prepareRequisitionLines(requisitionLines, payload),
+      attachments: attachments.map((file) => ({
+        no: requisitionNo || "",
+        fileName: file.fileName,
+        attachment: file.base64,
+      }))
+    };
+
+    const res = await createResource("requisitions", {data: reqPayload});
+
+    if (res.error) {
+      throw new Error(res.error.message);
+    }
+
+    return res;
+  };
+
+  const updateRequisition = async (payload: Record<string, any>) => {
+    const res = await patchResource("requisitions", {
+      data: payload,
+      primaryKey: ["id"],
+    });
+
+    if (res.error) {
+      throw new Error(res.error.message);
+    }
+
+    await saveRequisitionLines(requisitionLines, res);
+
+    const newFiles = attachments.filter((attachment) => !attachment.tableID);
+    if (newFiles.length > 0) await uploadFiles(newFiles, res.no);
+
+    return res;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -335,25 +382,18 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       const payload = pickKeys(strippedPayload, Object.keys(INITIAL_REQUEST));
 
       const reqResponse = payload.id
-        ? await patchResource("requisitions", {
-          data: payload,
-          primaryKey: ["id"],
-        })
-        : await createResource("requisitions", {data: payload});
-
-      if (reqResponse.error) throw new Error(reqResponse.error.message);
+        ? await updateRequisition(payload)
+        : await createRequisition(payload);
 
       setFormData((prev) => ({...prev, ...reqResponse}));
-      await saveRequisitionLines(requisitionLines, reqResponse);
-
-      const newFiles = attachments.filter((attachment) => !attachment.tableID);
-      if (newFiles.length > 0) await uploadFiles(newFiles, reqResponse.no);
 
       if (formAction === "submit") {
         const res = await codeUnit("sendRequisitionForApproval", {
           data: {headerNo: reqResponse.no},
         });
+
         if (res.error) throw new Error(res.error.message);
+
         toast.success("Requisition has been sent for approval");
       } else {
         toast.success("Requisition has been saved successfully");
@@ -421,8 +461,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
           "locations",
           "dimensions",
           "unitsOfMeasure",
-          "globalCurrencies",
-          {billingItems: {filters: {type: "Item"}}},
+          "billingItems",
         ]);
 
         if (requisitionNo) {
@@ -451,7 +490,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
               isEdit={isEdit}
               employees={employees}
               locations={locations}
-              globalCurrencies={globalCurrencies}
               handleFormChange={handleFormChange}
               setRequestFor={setRequestFor}
               setAttachments={setAttachments}

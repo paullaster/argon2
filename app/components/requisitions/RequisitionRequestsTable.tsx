@@ -1,119 +1,40 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { EyeIcon, Pencil, Laptop } from "lucide-react";
+import { useState } from "react";
+import { EyeIcon, Pencil } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "../../utils/dateFormats";
 import { decodeValue, formatCurrency } from "../../utils/helpers";
 import RequisitionForm from "../../components/requisitions/forms/RequisitionForm";
 import CustomModal from "../../components/modals/CustomModal";
-import FormInput from "../../components/inputs/FormInput";
+import RequisitionFilters from "./RequisitionFilters";
+import { FilterState } from "@/app/types/requisition";
 
 interface RequisitionRequestsTableProps {
   data: Array<Record<string, any>>;
   loading: boolean;
+  filters: FilterState;
+  onFiltersChange: (filters: FilterState) => void;
+  onResetFilters: () => void;
   onRefresh?: () => void;
 }
-
-interface FilterState {
-  search: string;
-  status: string;
-  orderDate: string | null;
-}
-
-interface OrderDateFilterProps {
-  disabled: boolean;
-  value: string | null;
-  onChange: (date: string | null) => void;
-}
-
-const OrderDateFilter = ({
-                           disabled,
-                           value,
-                           onChange,
-                         }: OrderDateFilterProps) => (
-  <div className="d-flex">
-    <FormInput
-      type="date"
-      id="orderDate"
-      placeholder="Order Date"
-      value={value || ""}
-      onChange={(value) => onChange(value || null)}
-      disabled={disabled}
-      styles="mb-0"
-    />
-  </div>
-);
-
-interface StatusFilterProps {
-  disabled: boolean;
-  value: string;
-  onChange: (category: string) => void;
-}
-
-const StatusFilter = ({disabled, value, onChange}: StatusFilterProps) => (
-  <div className="d-flex">
-    <select
-      className="form-select"
-      disabled={disabled}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      <option value="all">All Statuses</option>
-      <option value="Open">Open</option>
-      <option value="Pending Approval">Pending Approval</option>
-      <option value="Released">Released</option>
-    </select>
-  </div>
-);
 
 export default function RequisitionRequestsTable({
                                                    data,
                                                    loading,
+                                                   filters,
+                                                   onFiltersChange,
+                                                   onResetFilters,
                                                    onRefresh,
                                                  }: RequisitionRequestsTableProps) {
-  const [filters, setFilters] = useState<FilterState>({
-    search: "",
-    status: "all",
-    orderDate: null,
-  });
   const [requisitionNo, setRequisitionNo] = useState<string | null>(null);
   const [clickAction, setClickAction] = useState<"View" | "Edit">("View");
-
-  const filteredData = useMemo(() => {
-    return data.filter((item) => {
-      // Search filter
-      const matchesSearch = item.no
-        .toLowerCase()
-        .includes(filters.search.toLowerCase());
-
-      // Status filter
-      const matchesStatus =
-        filters.status === "all" ||
-        decodeValue(item.status) === filters.status;
-
-      // Order date filter
-      const matchesOrderDate =
-        !filters.orderDate ||
-        new Date(item.orderDate).toDateString() ===
-        new Date(filters.orderDate).toDateString();
-
-      return matchesSearch && matchesStatus && matchesOrderDate;
-    });
-  }, [data, filters]);
 
   const handleCloseModal = () => setRequisitionNo(null);
 
   const handleOpenModal = (no: string, action: "View" | "Edit") => {
     setRequisitionNo(no);
     setClickAction(action);
-  };
-
-  const handleFilterChange = (
-    name: keyof FilterState,
-    value: string | null
-  ) => {
-    setFilters((prev) => ({...prev, [name]: value}));
   };
 
   const columns = [
@@ -131,32 +52,22 @@ export default function RequisitionRequestsTable({
     },
     {
       name: "Title",
-      cell: (row: Record<string, any>) => (
-        <div className="d-flex align-items-center">
-            <span className="badge p-1" style={{backgroundColor: '#f0fdf4'}}>
-                <span className="fs-16 text-info"><Laptop className="fs-12 text-primary"/></span>
-            </span>
-          <span className="fw-normal">
-              {row.description}
-          </span>
-        </div>
-      )
+      selector: (row: Record<string, any>) => row.title,
     },
     {
       name: "Amount",
+      sortable: true,
       selector: (row: Record<string, any>) =>
         `${formatCurrency(row.amount, row.currencyCode)}`,
     },
     {
-      name: "Requested For",
-      selector: (row: Record<string, any>) => row.RequestedForName,
-    },
-    {
       name: "Order Date",
+      sortable: true,
       selector: (row: Record<string, any>) => formatDate(row.orderDate),
     },
     {
       name: "Due Date",
+      sortable: true,
       selector: (row: Record<string, any>) => formatDate(row.dueDate),
     },
     {
@@ -209,30 +120,22 @@ export default function RequisitionRequestsTable({
     },
   ];
 
-  const renderFilters = () => (
-    <>
-      <OrderDateFilter
-        disabled={loading}
-        value={filters.orderDate}
-        onChange={(date) => handleFilterChange("orderDate", date)}
-      />
-      <StatusFilter
-        disabled={loading}
-        value={filters.status}
-        onChange={(category) => handleFilterChange("status", category)}
-      />
-    </>
-  );
-
   return (
     <>
       <SkeletonDataTable
         title=""
         columns={columns}
-        data={loading ? [] : filteredData}
-        searchPlaceholder="Search request..."
+        data={loading ? [] : data}
+        isSearchable={false}
         loading={loading}
-        filters={renderFilters()}
+        filters={
+        <RequisitionFilters
+          filters={filters}
+          loading={loading}
+          onFilterChange={onFiltersChange}
+          onResetFilters={onResetFilters}
+        />
+      }
       />
 
       <CustomModal

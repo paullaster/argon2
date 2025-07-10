@@ -62,23 +62,12 @@ export default function SalaryAdvanceFields({
       return true;
     });
 
-    console.log("Selected currency:", selectedCurrency);
-    console.log("Current payment method:", paymentMethod);
-    console.log(
-      "Valid methods for currency:",
-      validPaymentMethods.map((p) => p.code)
-    );
-
     const currentStillValid = validPaymentMethods.some(
       (pm) => pm.code === paymentMethod
     );
 
     if (!currentStillValid && validPaymentMethods.length > 0) {
       setPaymentMethod(validPaymentMethods[0].code);
-      console.log(
-        "⚠️ Resetting payment method to",
-        validPaymentMethods[0].code
-      );
     } else {
       console.log("✅ Retaining payment method:", paymentMethod);
     }
@@ -121,10 +110,11 @@ export default function SalaryAdvanceFields({
               </option>
             ))}
         </select>
-        {currency === "EUR" && (
+
+        {["EUR", "USD"].includes(currency) && (
           <div className="mt-1 small text-warning">
-            ⚠ Note: EUR Conversion rate at deduction may vary from disbursement
-            rate.
+            ⚠ Note: {currency} conversion rate at deduction may vary from
+            disbursement rate.
           </div>
         )}
       </div>
@@ -180,12 +170,21 @@ export default function SalaryAdvanceFields({
           style={readOnlyStyle}
         >
           <option value="">-- Select Payment Method --</option>
-          {filteredPaymentMethods.map((pm) => (
+          {filteredPaymentMethods.filter(payment => payment.isAdvance).map((pm) => (
             <option key={pm.code} value={pm.code}>
               {pm.description}
             </option>
           ))}
         </select>
+
+        {paymentMethods
+          .find((pm) => pm.code === paymentMethod)
+          ?.type?.toLowerCase?.()
+          .includes("bank") && (
+          <div className="mt-1 small text-warning">
+            ⚠ Note: Only one bank payment request will be processed per month.
+          </div>
+        )}
       </div>
     </div>
   );

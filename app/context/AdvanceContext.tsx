@@ -63,6 +63,10 @@ const initialState = {
     idPassportNumber: "",
     accountNo: "",
     bankCode: "",
+    bankName:"",
+    bankCity:"",
+    bankCountry	:"",
+    bankBranchName:"",
     bankBranchCode: "",
     swiftCode: "",
     phoneNo: "",
@@ -74,6 +78,12 @@ const initialState = {
     operationCenter: "",
     costCenter: "",
     project: "",
+    visitorNo: "",
+    mission: "",
+    visitorRole: "",
+    projectCode: "",
+    isVisitor: false,
+    visitorName: ""
   } satisfies FormData,
   expenses: [] as ExpenseItem[],
   advanceCounts: {
@@ -329,10 +339,13 @@ export const AdvanceContextProvider = ({
     await fetchSetups(
       [
         "missionTypes",
-        "countries",
+        "countriesRegions",
         "dimensions",
         "currencies",
         "cashHours",
+        "banks",
+        "bankBranches",
+        "travelPurpose",
         {
           paymentMethods: {
             filters: {
@@ -354,6 +367,9 @@ export const AdvanceContextProvider = ({
             },
           },
         },
+        {
+          userProfiles: {filters: {type: "Visitor"}}
+        }
       ],
       true
     );
@@ -394,7 +410,13 @@ export const AdvanceContextProvider = ({
 
   const fetchImprestsPendingSettlement = useCallback(async () => {
     try {
-      const imprestTypes = await getResource(`imprestTypes`, {});
+      const imprestTypes = await getResource(`imprestTypes`, {
+        params: {
+          filters: {
+            documentType: "Imprest",
+          },
+        },
+      });
 
       if (imprestTypes.value && Array.isArray(imprestTypes.value)) {
         // Safe search with null checks

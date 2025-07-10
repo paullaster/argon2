@@ -178,14 +178,15 @@ export default function LandingPage() {
                     {features.map((feature, index) => (
                       <div
                         key={index}
-                        className={`feature-card ${index === activeFeature
-                          ? "active"
-                          : index ===
-                            (activeFeature - 1 + features.length) %
-                            features.length
+                        className={`feature-card ${
+                          index === activeFeature
+                            ? "active"
+                            : index ===
+                              (activeFeature - 1 + features.length) %
+                                features.length
                             ? "prev"
                             : ""
-                          }`}
+                        }`}
                       >
                         <div className="feature-icon">{feature.icon}</div>
                         <h4 className="feature-title">{feature.title}</h4>
@@ -198,8 +199,9 @@ export default function LandingPage() {
                       {features.map((_, i) => (
                         <span
                           key={i}
-                          className={`dot ${activeFeature === i ? "active" : ""
-                            }`}
+                          className={`dot ${
+                            activeFeature === i ? "active" : ""
+                          }`}
                           onClick={() => setActiveFeature(i)}
                         ></span>
                       ))}
@@ -220,7 +222,7 @@ export default function LandingPage() {
                   &copy; {new Date().getFullYear()} MSF-EA · ERP Portal
                 </span>
               </div>
-              <div>Powered by Kinetics Technologies</div>
+              {/* <div>Powered by Kinetics Technologies</div> */}
             </div>
           </div>
         </footer>

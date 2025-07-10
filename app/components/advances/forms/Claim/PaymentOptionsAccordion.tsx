@@ -36,13 +36,18 @@ interface PaymentOptionsAccordionProps {
   setSwiftCode: (value: string) => void;
   banks: any[];
   filteredBranches: any[];
-  collectionDate: string;
+  cashCollectionDate: string;
   setCollectionDate: (value: string) => void;
   cashHour: string;
   setCashHour: (value: string) => void;
   cashHourOptions: any[];
   status?: string;
   loading?: boolean;
+  onManualBankChange?: () => void;
+  currenciesApiCompleted?: boolean;
+  paymentMethodsApiCompleted?: boolean;
+  banksApiCompleted?: boolean;
+  employeeBanksApiCompleted?: boolean;
 }
 
 export default function PaymentOptionsAccordion(
@@ -53,12 +58,18 @@ export default function PaymentOptionsAccordion(
     selectedMethod,
     currencyCode,
     paymentMethod,
+    currenciesApiCompleted = false,
+    paymentMethodsApiCompleted = false,
+    banksApiCompleted = false,
+    employeeBanksApiCompleted = false,
+    status, // Destructure status from props
   } = props;
 
   const hasPaymentMethod = paymentMethod && currencyCode;
-  const isCompleted = hasPaymentMethod && !loading;
+  const criticalApisCompleted =
+    currenciesApiCompleted && paymentMethodsApiCompleted;
+  const isCompleted = hasPaymentMethod && criticalApisCompleted && !loading;
 
-  // Get payment method icon
   const getPaymentIcon = () => {
     if (!selectedMethod) return <CreditCard size={14} />;
 
@@ -259,6 +270,42 @@ export default function PaymentOptionsAccordion(
         .cash-badge {
           background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
         }
+
+        .api-status-indicators {
+          display: flex;
+          gap: 0.25rem;
+          margin-left: 0.5rem;
+        }
+
+        .api-status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          transition: all 0.3s ease;
+        }
+
+        .api-status-dot.completed {
+          background: #4caf50;
+        }
+
+        .api-status-dot.loading {
+          background: #ff9800;
+          animation: pulse 1.5s infinite;
+        }
+
+        .api-status-dot.failed {
+          background: #f44336;
+        }
+
+        @keyframes pulse {
+          0%,
+          100% {
+            opacity: 1;
+          }
+          50% {
+            opacity: 0.5;
+          }
+        }
       `}</style>
 
       <Accordion
@@ -271,7 +318,7 @@ export default function PaymentOptionsAccordion(
             <div className="d-flex align-items-center flex-grow-1">
               <div
                 className={`step-indicator ${
-                  loading
+                  loading || !criticalApisCompleted
                     ? "loading"
                     : isCompleted
                     ? "completed"
@@ -280,7 +327,7 @@ export default function PaymentOptionsAccordion(
                     : "required"
                 }`}
               >
-                {loading ? (
+                {loading || !criticalApisCompleted ? (
                   <Loader2 size={14} className="animate-spin" />
                 ) : isCompleted ? (
                   <CheckCircle size={16} />
@@ -295,13 +342,42 @@ export default function PaymentOptionsAccordion(
                 <span className="me-2">Payment Options</span>
                 <span className="status-badge required">required *</span>
 
-                {currencyCode && (
+                {/* Show API status indicators in development/debug mode */}
+                {process.env.NODE_ENV === "development" && (
+                  <div
+                    className="api-status-indicators"
+                    title="API Status: Currencies | Payment Methods | Banks | Employee Banks"
+                  >
+                    <div
+                      className={`api-status-dot ${
+                        currenciesApiCompleted ? "completed" : "loading"
+                      }`}
+                    />
+                    <div
+                      className={`api-status-dot ${
+                        paymentMethodsApiCompleted ? "completed" : "loading"
+                      }`}
+                    />
+                    <div
+                      className={`api-status-dot ${
+                        banksApiCompleted ? "completed" : "loading"
+                      }`}
+                    />
+                    <div
+                      className={`api-status-dot ${
+                        employeeBanksApiCompleted ? "completed" : "loading"
+                      }`}
+                    />
+                  </div>
+                )}
+
+                {currencyCode && criticalApisCompleted && (
                   <span className="currency-badge">
                     {currencyCode === "KES" ? "KES" : currencyCode}
                   </span>
                 )}
 
-                {selectedMethod && (
+                {selectedMethod && criticalApisCompleted && (
                   <span
                     className={`payment-method-badge ${
                       selectedMethod.type === "Mpesa"
@@ -322,7 +398,8 @@ export default function PaymentOptionsAccordion(
           </Accordion.Header>
 
           <Accordion.Body>
-            {loading ? (
+
+            {loading || !criticalApisCompleted ? (
               <div className="text-center py-3">
                 <div
                   className="loading-shimmer rounded p-3 mb-2"
@@ -334,13 +411,24 @@ export default function PaymentOptionsAccordion(
                       className="text-primary animate-spin me-2"
                     />
                     <span className="text-muted">
-                      Loading payment options...
+                      {!currenciesApiCompleted
+                        ? "Loading currencies..."
+                        : !paymentMethodsApiCompleted
+                        ? "Loading payment methods..."
+                        : "Loading payment options..."}
                     </span>
                   </div>
                 </div>
               </div>
             ) : (
-              <PaymentOptions {...props} />
+              <PaymentOptions
+                {...props}
+                currenciesApiCompleted={currenciesApiCompleted}
+                paymentMethodsApiCompleted={paymentMethodsApiCompleted}
+                banksApiCompleted={banksApiCompleted}
+                employeeBanksApiCompleted={employeeBanksApiCompleted}
+                status={status}
+              />
             )}
           </Accordion.Body>
         </Accordion.Item>

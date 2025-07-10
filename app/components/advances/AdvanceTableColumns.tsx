@@ -36,6 +36,7 @@ export const GetColumnByType = (
   const salaryColumns = [
     {
       name: "Advance No",
+      selector: (row: Advance) => row.no,
       sortable: true,
       cell: (row: Advance) => (
         <span
@@ -108,6 +109,7 @@ export const GetColumnByType = (
         sortable: true,
       },
       {
+        selector: (row: Advance) => row.disbursed ? "Yes" : "No",
         name: "Disbursed",
         sortable: true,
         cell: (row: Advance) => (
@@ -120,12 +122,13 @@ export const GetColumnByType = (
           >
             {row.disbursed ? "Yes" : "No"}
           </span>
-        ),
+        )
       }
     );
   }
 
   salaryColumns.push({
+    selector: (row: Advance) => row.status,
     name: "Actions",
     sortable: false,
     cell: (row: Advance) => (
@@ -147,13 +150,13 @@ export const GetColumnByType = (
           <i className="las la-eye fs-18" />
         </button>
       </div>
-    ),
+    )
   });
 
   const otherColumns = [
     {
       name: "Advance No",
-      sortable: true,
+      selector: (row: Advance) => row.no,
       cell: (row: Advance) => (
         <span
           className="text-blue text-decoration-underline cursor-pointer"
@@ -162,6 +165,8 @@ export const GetColumnByType = (
           {row.no}
         </span>
       ),
+      sortable: true,
+      style: { minWidth: "150px" },
     },
     {
       name: "Type",
@@ -214,7 +219,7 @@ export const GetColumnByType = (
         `${
           findObjectFromArray(currencies, "code", row.currencyCode)
             ?.description || "KES"
-        } ${row.amountToPayHeader.toLocaleString()}`,
+        } ${row.totalAmount.toLocaleString()}`,
       sortable: true,
     },
     {

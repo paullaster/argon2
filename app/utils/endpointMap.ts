@@ -45,6 +45,7 @@ export const endpointMap = {
   profileDependants: "/api/kinetics/adminTravel/v1.0/profileDependants",
   travelRequests: "/api/kinetics/adminTravel/v1.0/travelRequests",
   countries: "/api/kinetics/adminTravel/v1.0/countriesRegions",
+  countriesRegions: "/api/KineticTechnology/CashMgt/v2.0/countriesRegions",
   cities: "/api/kinetics/enigma/v1.0/postCodes",
   modeOfTransport: "/api/KineticTechnology/CashMgt/v2.0/modeOfTransport",
   travelRoutes: "/api/kinetics/adminTravel/v1.0/travelRequestRoutes",
@@ -92,6 +93,8 @@ export const endpointMap = {
   cashClaimApprovals: "/ODataV4/CashManagement_SendPettyCashApprovalRequest",
   cancelCashClaimApprovals:
     "/ODataV4/CashManagement_CancelPettyCashApprovalRequest",
+  pettyCashTypes: "/api/KineticTechnology/CashMgt/v2.0/imprestTypeApi",
+  travelPurpose: "/api/KineticTechnology/CashMgt/v2.0/cashRequestPurpose",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

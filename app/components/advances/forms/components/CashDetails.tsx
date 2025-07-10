@@ -3,7 +3,7 @@
 import React from "react";
 
 interface Props {
-  collectionDate: string;
+  cashCollectionDate: string;
   setCollectionDate: (v: string) => void;
   cashHour: string;
   setCashHour: (v: string) => void;
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function CashDetails({
-  collectionDate,
+  cashCollectionDate,
   setCollectionDate,
   cashHour,
   setCashHour,
@@ -21,7 +21,9 @@ export default function CashDetails({
   cashHourOptions,
   status = "",
 }: Props) {
-  const isDisabled = isViewMode || status !== "Open";
+
+  const normalizedStatus = status.toLowerCase();
+  const isDisabled = isViewMode || (normalizedStatus !== "open" && normalizedStatus !== "");
 
   const readOnlyStyle = isDisabled
     ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
@@ -34,7 +36,7 @@ export default function CashDetails({
         <input
           type="date"
           className="form-control"
-          value={collectionDate}
+          value={cashCollectionDate}
           onChange={(e) => setCollectionDate(e.target.value)}
           disabled={isDisabled}
           style={readOnlyStyle}

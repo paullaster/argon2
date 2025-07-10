@@ -571,7 +571,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
 
       await postRequest()
 
-      Swal.fire("Success", "Cashback submitted successfully", "success")
+      Swal.fire("Success", claimOverspent === "Yes" ? "Claim submitted successfully" : "Cashback submitted successfully", "success")
     } catch (e) {
       Swal.fire("Error", e.message, "error")
     } finally {
@@ -644,14 +644,6 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           return Swal.fire(res.error.code, res.error.message, "error");
         }
         // await postRequest();
-        closeSettlementDialog();
-        loaderDispatcher({
-          type: "PATCH_LOADING_STATE",
-          payload: {
-            loading: false,
-            message: "",
-          },
-        });
         Swal.fire(
           "Success",
           "Successfully sent settlement for approval.",
@@ -661,6 +653,9 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
         Swal.fire("Alert", "Nothing happened. Try again later.", "info");
       }
     } catch (error: any) {
+      Swal.fire("Error!", error?.message, "error");
+    } finally {
+      closeSettlementDialog();
       loaderDispatcher({
         type: "PATCH_LOADING_STATE",
         payload: {
@@ -668,7 +663,6 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           message: "",
         },
       });
-      Swal.fire("Error!", error?.message, "error");
     }
   };
 
@@ -1048,8 +1042,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                                         <div className="text-center">
                                           <div className="small text-black-50">Amount</div>
                                           <span className="badge bg-danger text-white small">
-                      KES {exp.cashBackAmount?.toLocaleString()}
-                    </span>
+                                            {exp.currencyCode === "" ? "KES" : exp.currencyCode} {exp.cashBackAmount?.toLocaleString()}
+                                          </span>
                                         </div>
                                       </div>
                                     </div>
@@ -1130,57 +1124,59 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                       )}
 
                       {(returnAdvanceBalance === "Yes" || claimOverspent === "Yes") && (
-                          <div className="row g-3 mt-2">
-                            <div className="col-md-6">
-                              <label className="form-label fw-medium">Payment method</label>
-                              <select
-                                  className="form-select"
-                                  onChange={(e) => setPaymentMethod(e.target.value)}
+                          <>
+
+                            <div className="row g-3 mt-2">
+                              <div className="col-md-6">
+                                <label className="form-label fw-medium">Payment method</label>
+                                <select
+                                    className="form-select"
+                                    onChange={(e) => setPaymentMethod(e.target.value)}
+                                >
+                                  <option value="">--select payment method--</option>
+                                  {paymentMethods?.map((item: Record<string, any>) => (
+                                      <option key={item?.code} value={item?.code}>
+                                        {item.description}
+                                      </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              {returnAdvanceBalance === "Yes" && (
+                                  <div className="col-md-6">
+                                    <label className="form-label fw-medium">Payment Reference</label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        ref={paymentRef}
+                                        placeholder="Enter description"
+                                    />
+                                  </div>
+                              )}
+
+                              <div className="col-md-6">
+                                <label className="form-label fw-medium">Payment Description</label>
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    ref={descriptionRef}
+                                    placeholder="Enter description"
+                                />
+                              </div>
+                            </div>
+                            <div className="mt-3 d-flex justify-content-end">
+                              <button
+                                  type="button"
+                                  className="btn btn-outline-warning d-flex align-items-center gap-1"
+                                  onClick={handleSubmitCashBack}
+                                  disabled={loading}
                               >
-                                <option value="">--select payment method--</option>
-                                {paymentMethods?.map((item: Record<string, any>) => (
-                                    <option key={item?.code} value={item?.code}>
-                                      {item.description}
-                                    </option>
-                                ))}
-                              </select>
+                                <Check size={16} />
+                                {claimOverspent === 'Yes' ? 'Submit Claim' : 'Submit Cashback'}
+                              </button>
                             </div>
-
-                            {returnAdvanceBalance === "Yes" && (
-                                <div className="col-md-6">
-                                  <label className="form-label fw-medium">Payment Reference</label>
-                                  <input
-                                      type="text"
-                                      className="form-control"
-                                      ref={paymentRef}
-                                      placeholder="Enter description"
-                                  />
-                                </div>
-                            )}
-
-                            <div className="col-md-6">
-                              <label className="form-label fw-medium">Payment Description</label>
-                              <input
-                                  type="text"
-                                  className="form-control"
-                                  ref={descriptionRef}
-                                  placeholder="Enter description"
-                              />
-                            </div>
-                          </div>
+                          </>
                       )}
-
-                      <div className="mt-3 d-flex justify-content-end">
-                        <button
-                            type="button"
-                            className="btn btn-outline-warning d-flex align-items-center gap-1"
-                            onClick={handleSubmitCashBack}
-                            disabled={loading}
-                        >
-                          <Check size={16} />
-                          {claimOverspent ? 'Submit Claim' : 'Submit Cashback'}
-                        </button>
-                      </div>
                     </div>
                 )}
               </>

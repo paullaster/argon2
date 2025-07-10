@@ -12,6 +12,8 @@ import { signOut } from "next-auth/react";
 import "./DashboardClient.css";
 import { getResource } from "../../app/lib/api/http";
 import { OnboardingRequest } from "../../app/types/profiles";
+import QuickStatsCard from "../components/dashboard/cards/QuickStatsCard";
+import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 
 export default function DashboardClient() {
   const { data: session } = useSession();
@@ -20,6 +22,9 @@ export default function DashboardClient() {
   const [isFirstVisit] = useState(false);
   const [onboardingRequest, setOnboardingRequest] =
     useState<OnboardingRequest | null>(null);
+
+  const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
+  const { setBreadcrumb } = useBreadcrumb();
 
   const employeeData = {
     number: session?.user?.profile?.no || "",
@@ -60,6 +65,36 @@ export default function DashboardClient() {
     }
   }, [session, employeeData.number]);
 
+  useEffect(() => {
+    const fetchImprestTypes = async () => {
+      try {
+        const res = await getResource("pettyCashTypes", {
+          params: {
+            filters: {
+              documentType: "Imprest",
+            },
+          },
+        });
+
+        if (res?.value) {
+          const filtered = res.value.filter(
+            (item: any) => item.code !== "SECURITY MONEY"
+          );
+          setPettyCashTypes(filtered);
+          console.log("📦 Filtered ImprestTypes:", filtered);
+        }
+      } catch (error) {
+        console.error("Failed to fetch Imprest types:", error);
+      }
+    };
+
+    fetchImprestTypes();
+  }, []);
+
+  useEffect(() => {
+    setBreadcrumb([]);
+  }, [setBreadcrumb]);
+
   const handleModalClose = () => {
     Swal.fire({
       title: "Are you sure?",
@@ -77,7 +112,6 @@ export default function DashboardClient() {
   };
 
   if (isExternalUser) {
-    // External user layout - 2 cards in optimal layout
     return (
       <>
         <div className="page-content">
@@ -113,15 +147,10 @@ export default function DashboardClient() {
                 </a>
               </div>
             )}
-
-            {/* External User Dashboard Layout */}
             <div className="row my-2 justify-content-center">
-              {/* Quick Actions - Full width on mobile, half on larger screens */}
               <div className="col-12 col-lg-6 mb-3">
-                <QuickActionsCard />
+                <QuickActionsCard imprestTypes={pettyCashTypes} />
               </div>
-
-              {/* Profile Card - Full width on mobile, half on larger screens */}
               <div className="col-12 col-lg-6 mb-3">
                 <DashboardProfile />
               </div>
@@ -144,7 +173,6 @@ export default function DashboardClient() {
     );
   }
 
-  // Employee layout - 3 cards
   return (
     <>
       <div className="page-content">
@@ -180,22 +208,15 @@ export default function DashboardClient() {
               </a>
             </div>
           )}
-
-          {/* Employee Dashboard Layout */}
           <div className="row my-2 justify-content-center gx-2 gx-md-3">
-            {/* Advance Stats */}
             <div className="col-12 col-md-6 col-lg-4 mb-3">
               <AdvanceStatsCard employee={employeeData} />
             </div>
-
-            {/* Quick Actions */}
             <div className="col-12 col-md-6 col-lg-4 mb-3">
-              <QuickActionsCard />
+              <QuickStatsCard />
             </div>
-
-            {/* Profile */}
             <div className="col-12 col-md-6 col-lg-4 mb-3">
-              <DashboardProfile />
+              <QuickActionsCard imprestTypes={pettyCashTypes} />
             </div>
           </div>
         </div>

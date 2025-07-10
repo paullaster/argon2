@@ -143,6 +143,14 @@ export default function ApprovalDataTable({
     {
       name: "Document No",
       selector: (row: ApprovalEntry) => row.documentNo,
+      cell: (row: ApprovalEntry) => (
+          <span
+              className="text-blue text-decoration-underline cursor-pointer"
+              onClick={() => handleShowDetails(row)}
+          >
+          {row.documentNo}
+        </span>
+      ),
       sortable: true,
       style: { minWidth: "150px" },
     },

@@ -3,6 +3,7 @@ import { formatCurrency, formatNumber, pluralize } from "@/app/utils/helpers";
 import React, { useCallback, useMemo, useState } from "react";
 import { BillingItem } from "@/app/types/requisition";
 import Skeleton from "react-loading-skeleton";
+import FormNumberInput from "@/app/components/inputs/FormNumberInput";
 
 interface QuickItemsListProps {
   items: BillingItem[];
@@ -61,7 +62,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
   );
 
   return (
-    <div className="card h-100">
+    <div className="card" style={{height: "95%"}}>
       <div className="card-header pb-0 border-bottom border-1">
         <div className="d-flex justify-content-between">
           <div>
@@ -91,7 +92,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
           {/*</ul>*/}
         </div>
 
-        <div className="" style={{maxHeight: '320px', overflowY: 'scroll'}}>
+        <div className="" style={{maxHeight: '305px', overflowY: 'scroll'}}>
           {loading ? (
             <SkeletonLoader count={5}/>
           ) : (
@@ -124,53 +125,40 @@ const QuickItemRow = React.memo(({item, quantity, onQuantityChange, onAdd, onRem
   onQuantityChange: (item: BillingItem, quantity: number) => void;
   onAdd: (item: BillingItem) => void;
   onRemove: (item: BillingItem) => void;
-}) => {
-  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onQuantityChange(item, parseInt(e.target.value, 10));
-  };
-
-  const baseOptions = [0, 1, 2, 3, 5, 10];
-  const options = Array.from(new Set([quantity, ...baseOptions])).sort((a, b) => a - b);
-
-  return (
-    <div className="d-flex justify-content-between border-bottom py-2">
-      <div>
-        <h5 className="mb-0 fw-semibold">{item.description}</h5>
-        <p className="mb-0 fw-light">{formatCurrency(item.unitCost, 'KES', 0)}</p>
-      </div>
-
-      <div className="d-flex align-items-center">
-        <button
-          onClick={() => onRemove(item)}
-          className="btn btn-sm btn-outline-danger px-2 py-1"
-          disabled={quantity <= 0}
-        >
-          <i className="fa fa-minus" />
-        </button>
-
-        <select
-          value={quantity}
-          onChange={handleSelectChange}
-          className="form-select mx-2"
-          style={{minWidth: "78px"}}
-        >
-          {options.map((num) => (
-            <option key={num} value={num}>
-              {num}
-            </option>
-          ))}
-        </select>
-
-        <button
-          onClick={() => onAdd(item)}
-          className="btn btn-sm btn-outline-primary px-2 py-1"
-        >
-          <i className="fa fa-plus" />
-        </button>
-      </div>
+}) => (
+  <div className="d-flex justify-content-between border-bottom py-2">
+    <div>
+      <h5 className="mb-0 fw-semibold">{item.description}</h5>
+      <p className="mb-0 fw-light">{formatCurrency(item.unitCost, 'KES', 0)}</p>
     </div>
-  );
-});
+
+    <div className="d-flex align-items-center">
+      <button
+        onClick={() => onRemove(item)}
+        className="btn btn-sm btn-outline-danger px-2 py-1"
+        disabled={quantity <= 0}
+      >
+        <i className="fa fa-minus" />
+      </button>
+
+      <div style={{maxWidth: "80px"}}>
+        <FormNumberInput
+          value={quantity}
+          onChange={value => onQuantityChange(item, value)}
+          styles="mx-2 mb-0"
+          inputStyles="text-center py-1"
+        />
+      </div>
+
+      <button
+        onClick={() => onAdd(item)}
+        className="btn btn-sm btn-outline-primary px-2 py-1"
+      >
+        <i className="fa fa-plus" />
+      </button>
+    </div>
+  </div>
+));
 
 QuickItemRow.displayName = 'QuickItemRow';
 
@@ -181,16 +169,24 @@ const QuickItemsFooter = React.memo(({totalQuantity, onClear, onShowModal}: {
 }) => (
   <div className="card-footer bottom-0 position-absolute w-100 start-0">
     <div className="d-flex justify-content-between align-items-center mb-3">
-      <p className="mb-0 fs-16">Quantity:</p>
+      <p className="mb-0 fs-16">Total Quantity:</p>
       <div className="badge bg-primary fs-14 rounded-circle">
         {formatNumber(totalQuantity)}
       </div>
     </div>
     <div className="d-flex align-items-center">
-      <button onClick={onClear} className="btn btn-outline-secondary me-3 w-25">
+      <button
+        onClick={onClear}
+        className="btn btn-outline-secondary me-3 w-25"
+        disabled={totalQuantity === 0}
+      >
         <Trash2 size={20}/>
       </button>
-      <button onClick={onShowModal} className="btn bg-danger text-white btn-md w-75">
+      <button
+        onClick={onShowModal}
+        className="btn bg-danger text-white btn-md w-75"
+        disabled={totalQuantity === 0}
+      >
         <i className="fa fa-plus me-1"/>
         Quick Add
       </button>

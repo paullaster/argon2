@@ -47,10 +47,12 @@ export default function AdvanceClaimsTable({
     const open = data.filter((entry) => entry.status === "Open");
     const pending = data.filter((entry) => entry.status === "Pending Approval");
     const released = data.filter((entry) => entry.status === "Released");
+    const paid = data.filter((entry) => entry.posted === true);
     return {
       Open: [...open].reverse(),
       "Pending Approval": [...pending].reverse(),
       Released: [...released].reverse(),
+      Paid: [...paid].reverse(),
     };
   }, [data]);
 
@@ -124,6 +126,13 @@ export default function AdvanceClaimsTable({
     },
   ];
 
+  const statusTabs = [
+    { key: "Open", label: "Open" },
+    { key: "Pending Approval", label: "Pending Approval" },
+    { key: "Released", label: "Approved" },
+    { key: "Paid", label: "Paid" },
+  ];
+
   return (
     <>
       <div className="card h-100 p-2">
@@ -131,16 +140,16 @@ export default function AdvanceClaimsTable({
           activeKey={activeTab}
           onSelect={(key) => onTabChange?.(key || "Open")}
         >
-          {["Open", "Pending Approval", "Released"].map((status) => (
+          {statusTabs.map(({ key, label }) => (
             <Tab
-              key={status}
-              eventKey={status}
-              title={`${status} (${entriesByStatus[status].length})`}
+              key={key}
+              eventKey={key}
+              title={`${label} (${entriesByStatus[key].length})`}
             >
               <div className="pt-3">
                 <SkeletonDataTable
                   columns={columns}
-                  data={loading ? [] : entriesByStatus[status]}
+                  data={loading ? [] : entriesByStatus[key]}
                   loading={loading}
                   searchPlaceholder="Search advance claims..."
                 />

@@ -24,8 +24,6 @@ export default function SidebarMenu() {
     "dashboard"
   );
 
-  console.log(profile);
-
   const handleNav = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
     if (href !== currentPath && !loading) {
@@ -54,10 +52,6 @@ export default function SidebarMenu() {
             filters: { status: "Open", approverID: profile.referenceNo },
           },
         });
-        console.log("Approval response:", res);
-        console.log("Profile referenceNo:", profile.referenceNo);
-        console.log("Is external user:", isExternalUser);
-
         if (res.error) throw new Error(res.error.message);
         setApprovalCount(res.value.length);
       } catch (error: any) {
@@ -112,7 +106,7 @@ export default function SidebarMenu() {
         { label: "Learning & Development" },
         { label: "Onboarding & Offboarding" },
         { label: "Org Structure" },
-        { href: "/dashboard/make-request/travel", label: "Travel" },
+        { label: "Travel" },
       ],
     },
     {
@@ -193,15 +187,12 @@ export default function SidebarMenu() {
     if (match) {
       setOpenSection(match.key);
       setSelectedSection(match.key);
-      console.log("Active menu section:", match.key);
     } else if (currentPath === "/dashboard") {
       setSelectedSection("dashboard");
       setOpenSection(null);
-      console.log("Active menu section: dashboard");
     } else {
       setSelectedSection(null);
       setOpenSection(null);
-      console.log("Active menu section: none");
     }
   }, [currentPath]);
 

@@ -2,8 +2,8 @@ import React from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Requisition, RequisitionLine } from "@/app/types/requisition";
 import FormSelect from "@/app/components/inputs/FormSelect";
-import FormInput from "@/app/components/inputs/FormInput";
 import { formatCurrency } from "@/app/utils/helpers";
+import FormNumberInput from "@/app/components/inputs/FormNumberInput";
 
 interface BillingItemsSectionProps {
   requisitionLines: RequisitionLine[];
@@ -56,8 +56,8 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
       <table className="table table-bordered mb-0 align-middle">
         <thead className="table-light">
         <tr>
-          <th>Item</th>
-          <th>Units</th>
+          <th className="w-25">Item</th>
+          <th className="w-25">Units</th>
           <th>Quantity</th>
           <th>Unit Cost</th>
           <th>Amount</th>
@@ -72,13 +72,14 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
             <td>
               <FormSelect
                 value={line.billingItemCode}
-                onChange={(value) =>
-                  handleRequisitionLineChange(
-                    idx,
-                    "billingItemCode",
-                    value
-                  )
-                }
+                onChange={(value) => {
+                  const selectedItem = billingItems.find(item => item.code === value);
+                  handleRequisitionLineChange(idx, "billingItemCode", value);
+                  if (selectedItem) {
+                    handleRequisitionLineChange(idx, "unitCost", selectedItem.unitCost);
+                    handleRequisitionLineChange(idx, "unitOfMeasure", selectedItem.unitOfMeasure);
+                  }
+                }}
                 options={billingItems.map((item) => ({
                   code: item.code,
                   description: item.description,
@@ -86,6 +87,7 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
                 required
                 disabled={isReadOnly}
                 styles="mb-0"
+                isSearchable={true}
               />
             </td>
             <td>
@@ -105,31 +107,26 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
                 required
                 disabled={isReadOnly}
                 styles="mb-0"
+                isSearchable={true}
               />
             </td>
             <td>
-              <FormInput
+              <FormNumberInput
                 value={line.quantity}
-                onChange={(value) =>
-                  handleRequisitionLineChange(
-                    idx,
-                    "quantity",
-                    Number(value)
-                  )
-                }
+                onChange={(value) => handleRequisitionLineChange(idx, "quantity", value)}
                 required
                 disabled={isReadOnly}
                 styles="mb-0"
               />
             </td>
             <td>
-              <FormInput
+              <FormNumberInput
                 value={line.unitCost}
                 onChange={(value) =>
                   handleRequisitionLineChange(
                     idx,
                     "unitCost",
-                    Number(value)
+                    value
                   )
                 }
                 required

@@ -42,6 +42,7 @@ const state = {
   payrollPeriods: [],
   purposeOfTravel: [],
   countries: [],
+  countriesRegions: [],
   cities: [],
   modeOfTransport: [],
   perDiemAllotments: [],
@@ -50,6 +51,7 @@ const state = {
   userProfiles: [],
   missionTypes: [],
   cashHours: [],
+  travelPurpose: [],
 };
 
 type MySetupsState = typeof state;

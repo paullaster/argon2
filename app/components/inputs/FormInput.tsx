@@ -10,7 +10,8 @@ const FormInput = ({
                      required,
                      disabled,
                      styles,
-                     helperText
+                     min,
+                       helperText
                    }: {
   label?: string;
   id?: string;
@@ -21,6 +22,7 @@ const FormInput = ({
   required?: boolean;
   disabled?: boolean;
   styles?: string;
+  min?: string;
 }) => {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -40,6 +42,7 @@ const FormInput = ({
           className="form-control"
           id={id || "input"}
           value={value}
+          min={min}
           onChange={(e) => onChange(e.target.value)}
           placeholder={type === "date" ? undefined : placeholder} // Don't use placeholder for date inputs
           required={required}

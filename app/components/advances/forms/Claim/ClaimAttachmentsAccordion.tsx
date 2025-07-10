@@ -1,7 +1,13 @@
 "use client";
 
 import { Accordion } from "react-bootstrap";
-import { Loader2, Paperclip, CheckCircle, AlertTriangle } from "lucide-react";
+import {
+  Loader2,
+  Paperclip,
+  CheckCircle,
+  AlertTriangle,
+  Hash,
+} from "lucide-react";
 import ClaimAttachmentsUpload from "./ClaimAttachmentsUpload";
 
 interface Props {
@@ -12,6 +18,29 @@ interface Props {
   setUploadedFiles: React.Dispatch<React.SetStateAction<any[]>>;
   onAttachmentCountChange?: (count: number) => void;
   loading?: boolean;
+  onAccordionOpen?: () => void; // New prop for lazy loading
+}
+
+// Helper function for status badge styling
+function getStatusBadgeClass(status?: string): string {
+  if (!status) return "bg-secondary";
+
+  const statusLower = status.toLowerCase();
+
+  switch (statusLower) {
+    case "open":
+      return "bg-primary";
+    case "pending approval":
+      return "bg-warning text-dark";
+    case "approved":
+      return "bg-success";
+    case "rejected":
+      return "bg-danger";
+    case "paid":
+      return "bg-info";
+    default:
+      return "bg-secondary";
+  }
 }
 
 export default function ClaimAttachmentsAccordion({
@@ -22,9 +51,18 @@ export default function ClaimAttachmentsAccordion({
   setUploadedFiles,
   onAttachmentCountChange,
   loading = false,
+  onAccordionOpen,
 }: Props) {
   const hasAttachments = uploadedFiles.length > 0;
   const isCompleted = hasAttachments && !loading;
+  const hasMetadataOnly = uploadedFiles.some((file) => file.metadataOnly);
+
+  // Handle accordion toggle to trigger lazy loading
+  const handleAccordionToggle = (eventKey: string | null) => {
+    if (eventKey === "0" && onAccordionOpen && hasMetadataOnly) {
+      onAccordionOpen();
+    }
+  };
 
   return (
     <div className="mb-3">
@@ -152,6 +190,17 @@ export default function ClaimAttachmentsAccordion({
           box-shadow: 0 2px 4px rgba(76, 175, 80, 0.3);
         }
 
+        .claim-number-badge {
+          background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+          color: white;
+          font-size: 0.75rem;
+          font-weight: 600;
+          padding: 0.25rem 0.5rem;
+          border-radius: 12px;
+          margin-left: 0.5rem;
+          box-shadow: 0 2px 4px rgba(108, 117, 125, 0.3);
+        }
+
         .loading-shimmer {
           background: linear-gradient(
             90deg,
@@ -185,12 +234,23 @@ export default function ClaimAttachmentsAccordion({
           color: #6c757d;
           border: 1px solid #adb5bd;
         }
+
+        .lazy-load-badge {
+          background: linear-gradient(135deg, #fff3e0 0%, #ffcc02 100%);
+          color: #f57c00;
+          font-size: 0.65rem;
+          font-weight: 600;
+          padding: 0.15rem 0.4rem;
+          border-radius: 8px;
+          margin-left: 0.5rem;
+        }
       `}</style>
 
       <Accordion
         defaultActiveKey="0"
         alwaysOpen
         className="beautiful-accordion"
+        onSelect={handleAccordionToggle}
       >
         <Accordion.Item eventKey="0">
           <Accordion.Header>
@@ -219,13 +279,40 @@ export default function ClaimAttachmentsAccordion({
 
               <div className="d-flex align-items-center flex-grow-1">
                 <span className="me-2">Expense Receipts</span>
-                <span className="status-badge mandatory">mandatory *</span>
+
+                {/* Only show mandatory badge if no claim number */}
+                {!claimNo && (
+                  <span className="status-badge mandatory">mandatory *</span>
+                )}
 
                 {hasAttachments && (
-                  <span className="attachment-count">
-                    {uploadedFiles.length} file
-                    {uploadedFiles.length !== 1 ? "s" : ""}
-                  </span>
+                  <>
+                    <span className="attachment-count">
+                      {uploadedFiles.length} file
+                      {uploadedFiles.length !== 1 ? "s" : ""}
+                    </span>
+                    {/* Show indicator if files are metadata-only */}
+                    {hasMetadataOnly && !loading && (
+                      <span className="lazy-load-badge">Click to load</span>
+                    )}
+                  </>
+                )}
+
+                {/* Claim Number and Status in Header - Simple display */}
+                {claimNo && (
+                  <div className="ms-auto d-flex align-items-center">
+                    <span className="claim-number-badge">
+                      <Hash size={10} className="me-1" />
+                      {claimNo}
+                    </span>
+                    {status && (
+                      <span
+                        className={`badge ms-2 ${getStatusBadgeClass(status)}`}
+                      >
+                        {status}
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -245,6 +332,24 @@ export default function ClaimAttachmentsAccordion({
                     />
                     <span className="text-muted">Loading attachments...</span>
                   </div>
+                </div>
+              </div>
+            ) : hasMetadataOnly ? (
+              /* Show placeholder when only metadata is loaded */
+              <div className="text-center py-3">
+                <div className="d-flex flex-column align-items-center">
+                  <Paperclip size={24} className="text-muted mb-2" />
+                  <p className="text-muted mb-2">
+                    {uploadedFiles.length} attachment
+                    {uploadedFiles.length !== 1 ? "s" : ""} available
+                  </p>
+                  <button
+                    className="btn btn-outline-primary btn-sm"
+                    onClick={onAccordionOpen}
+                  >
+                    <Loader2 size={14} className="me-1" />
+                    Load Attachments
+                  </button>
                 </div>
               </div>
             ) : (

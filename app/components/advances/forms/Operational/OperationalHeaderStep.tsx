@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, {useState} from "react";
 import { FormData } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
 import Select from "react-select";
+import FormSwitch from "@/app/components/inputs/FormSwitch";
 
 const customSelectStyles = {
   control: (base: any, state: any) => ({
@@ -40,10 +41,13 @@ export default function OperationalHeaderStep({
     PROJECT,
     DEPARTMENTS,
     OC,
-    cashHours
+    cashHours,
+    travelPurpose,
+    userProfiles,
   } = useMySetups();
 
   const { isNew, showAssociatedTravelRequestControl } = useAdvance();
+    const [showOtherProjectInput, setShowOtherProjectInput] = useState(false);
 
   const buttonSet = buttonsArray(
       isNew
@@ -60,6 +64,17 @@ export default function OperationalHeaderStep({
           ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
           : {};
 
+    const getDisabledStyle = (status: string | undefined | null) => {
+        return !["Draft", undefined, null, ""].includes(status)
+            ? {
+                backgroundColor: "#f1f1f1",
+                color: "#6b7280",
+                cursor: "not-allowed",
+            }
+            : {};
+    };
+
+    const isEditable = ["Draft", undefined, null, ""].includes(formData?.imprestStatus);
   const handleBankChange = (selectedOption: any) => {
     // Clear bank-related fields when bank changes
     onFormChange("bankCode", selectedOption?.no ?? "");
@@ -68,6 +83,36 @@ export default function OperationalHeaderStep({
     onFormChange("accountNo", "");
     onFormChange("swiftCode", "");
   };
+
+  const newBank = {
+    no: "OTHER",
+    name: "OTHER",
+    searchName: "OTHER",
+    name2: "",
+    address: "",
+    city: "",
+    contact: "",
+    phoneNo: "",
+    transitNo: "",
+    territoryCode: ""
+  };
+
+
+  const newProject = {
+    code: "OTHER",
+    name: "",
+  };
+
+  const newProfiles = {
+    no: "NEW",
+    firstName: "Add New Visitor",
+    secondName: "",
+    lastName: "",
+  };
+
+  const updatedBanks = [...banks, newBank];
+  const updatedProjects = [...PROJECT, newProject];
+  const allUserProfiles = [...userProfiles, newProfiles];
 
   const renderViewByTypes = (method: string) => {
     if (!method) return null;
@@ -145,54 +190,91 @@ export default function OperationalHeaderStep({
             </div>
         );
       }
-      case "Cheques":
       case "Bank_x0020_Transfer": {
         return (
             <div className="fade-in">
               <div className="row">
                 <div className="col-md-4 mb-3">
                   <label htmlFor="bank" className="form-label">
-                    Select Bank
+                      {formData.bankCode === "OTHER" ? "Enter Bank Name" : "Select Bank"}
                   </label>
+                    {formData.bankCode === "OTHER" ? (
+                        <input
+                            type="text"
+                            className="form-control"
+                            style={
+                                !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                    : {}
+                            }
+                            id="account-no"
+                            value={formData?.bankName}
+                            onChange={(e) => onFormChange("bankName", e.target.value)}
+                            disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                        />
+                        ): (
+                        <Select
+                            value={updatedBanks.find((b) => b.no === formData?.bankCode)}
+                            onChange={handleBankChange}
+                            getOptionLabel={(option) => option.name}
+                            getOptionValue={(option) => option.no}
+                            options={updatedBanks}
+                            isSearchable
+                            placeholder="--Select bank--"
+                            isDisabled={
+                                !["Draft", undefined, null, ""].includes(
+                                    formData?.imprestStatus
+                                )
+                            }
+                        />
+                    )}
 
-                  <Select
-                      value={banks.find((b) => b.no === formData?.bankCode)}
-                      onChange={handleBankChange}
-                      getOptionLabel={(option) => option.name}
-                      getOptionValue={(option) => option.no}
-                      options={banks}
-                      isSearchable
-                      placeholder="--Select bank--"
-                      isDisabled={
-                        !["Draft", undefined, null, ""].includes(
-                            formData?.imprestStatus
-                        )
-                      }
-                  />
                 </div>
                 <div className="col-md-4 mb-3">
                   <label htmlFor="branch" className="form-label">
-                    Select Branch
+                      {formData.bankCode === "OTHER" ? "Enter Branch Name" : "Select Branch"}
                   </label>
-
-                  <Select
-                      value={bankBranches.find((b) => b.branchNo === formData?.bankBranchCode) || null}
-                      onChange={(selected) => {
-                        onFormChange("bankBranchCode", selected?.branchNo || "");
-                      }}
-                      getOptionLabel={(option) => option.name}
-                      getOptionValue={(option) => option.branchNo}
-                      options={bankBranches}
-                      isSearchable
-                      isClearable
-                      placeholder="--Select branch--"
-                      noOptionsMessage={() => "No branches available"}
-                      isDisabled={
-                        !["Draft", undefined, null, ""].includes(
-                            formData?.imprestStatus
-                        )
-                      }
-                  />
+                    {formData.bankCode === "OTHER" ? (
+                        <input
+                            type="text"
+                            className="form-control"
+                            style={
+                                !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                    : {}
+                            }
+                            id="account-no"
+                            value={formData?.bankBranchName}
+                            onChange={(e) => onFormChange("bankBranchName", e.target.value)}
+                            disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                        />
+                    ) : (
+                        <Select
+                            value={
+                                (bankBranches ?? []).find(
+                                    (b) =>
+                                        b?.branchNo === formData?.bankBranchCode &&
+                                        b?.mainBank === formData?.bankCode
+                                ) ?? null
+                            }
+                            onChange={(selected) => {
+                                onFormChange("bankBranchCode", selected?.branchNo || "");
+                            }}
+                            getOptionLabel={(option) => option.name}
+                            getOptionValue={(option) => option.branchNo}
+                            options={bankBranches}
+                            isSearchable
+                            isClearable
+                            placeholder="--Select branch--"
+                            noOptionsMessage={() => "No branches available"}
+                            isDisabled={
+                                !["Draft", undefined, null, ""].includes(
+                                    formData?.imprestStatus
+                                )
+                            }
+                        />
+                    )
+                    }
                 </div>
                 <div className="col-md-4 mb-3">
                   <label htmlFor="account-no" className="form-label">
@@ -261,6 +343,46 @@ export default function OperationalHeaderStep({
                   />
                 </div>
               </div>
+                {formData.bankCode === "OTHER" && (
+                    <div className="row">
+                        <div className="col-md-6 mb-3">
+                            <label htmlFor="bank-city" className="form-label">
+                                Bank City
+                            </label>
+                            <input
+                                type="text"
+                                className="form-control"
+                                style={
+                                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                        : {}
+                                }
+                                id="bank-city"
+                                value={formData?.bankCity}
+                                onChange={(e) => onFormChange("bankCity", e.target.value)}
+                                disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                            />
+                        </div>
+                        <div className="col-md-6 mb-3">
+                            <label htmlFor="bank-country" className="form-label">
+                                Bank Country
+                            </label>
+                            <input
+                                type="text"
+                                className="form-control"
+                                style={
+                                    !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                        : {}
+                                }
+                                id="bank-country"
+                                value={formData?.bankCountry}
+                                onChange={(e) => onFormChange("bankCountry", e.target.value)}
+                                disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
         );
       }
@@ -318,9 +440,7 @@ export default function OperationalHeaderStep({
                       }
                       value={formData?.cashHours}
                       onChange={(e) => onFormChange("cashHours", e.target.value)}
-                      disabled={
-                        !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
-                      }
+                      disabled={!isEditable}
                       required
                   >
                     <option value="">Select time slot</option>
@@ -335,6 +455,8 @@ export default function OperationalHeaderStep({
             </div>
         );
       }
+      case "Cheques": return null;
+      case "Credit_x0020_Card": break
     }
   };
 
@@ -342,7 +464,7 @@ export default function OperationalHeaderStep({
       <div className="card mb-4 border-secondary">
         <div className="card-header bg-primary-subtle d-flex justify-content-between align-items-center">
           <h5 className="mb-0 text-dark">Step 1: Advance Request</h5>
-          {formData?.amountToPayHeader && (
+          {formData?.totalAmount && (
               <div className="badge text-dark fs-6">
                 Total Advance:{" "}
                 {(findObjectFromArray(
@@ -350,7 +472,7 @@ export default function OperationalHeaderStep({
                     "code",
                     formData?.currencyCode
                 )?.description as string) || "KES"}{" "}
-                {formData?.amountToPayHeader}
+                {formData?.totalAmount}
               </div>
           )}
         </div>
@@ -374,7 +496,7 @@ export default function OperationalHeaderStep({
                 >
                   {/*<option defaultValue={formData?.imprestType ?? ""}>{findObjectFromArray(imprestTypes, "code", formData?.imprestType)?.description as string ?? "--Select Advance Type--"}</option>*/}
 
-                  {imprestTypes.map((type: Record<string, any>) => {
+                  {imprestTypes.filter(type => type.documentType === "Imprest").map((type: Record<string, any>) => {
                     return (
                         <option value={type.code} key={type.code}>
                           {type.description}
@@ -447,7 +569,7 @@ export default function OperationalHeaderStep({
                     }
                 >
                   <option defaultValue="KES"> Kenya Shillings </option>
-                  {currencies.filter((c: Record<string, any>) => c.isGlobalCurrency).map((currency: Record<string, any>) => {
+                  {currencies.filter((c: Record<string, any>) => !c.isPayrollCurrency).map((currency: Record<string, any>) => {
                     return (
                         <option value={currency.code} key={currency.code}>
                           {currency.description}
@@ -565,77 +687,253 @@ export default function OperationalHeaderStep({
                 </div>
 
                 <div className="col-md-4 mb-3">
-                  <label htmlFor="project" className="form-label">
-                    Project
-                  </label>
-                  <Select
-                      value={PROJECT.find(
-                          option => option.code === formData[`shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`]
-                      )}
-                      onChange={(selectedOption) => {
-                        if (selectedOption) {
-                          onFormChange("project", selectedOption.code);
-                          onFormChange(
-                              `shortcutDimension${selectedOption.globalDimensionNo}Code`,
-                              selectedOption.code
-                          );
-                        } else {
-                          // Handle clear/empty selection if needed
-                          onFormChange("project", "");
-                          onFormChange(
-                              `shortcutDimension${PROJECT?.[0]?.["globalDimensionNo"]}Code`,
-                              ""
-                          );
-                        }
-                      }}
-                      getOptionLabel={(option) => `${option.code} ${option.name}`}
-                      getOptionValue={(option) => option.code}
-                      options={PROJECT}
-                      styles={{
-                        ...customSelectStyles,
-                        ...( !["Draft", undefined, null, ""].includes(
-                            formData?.imprestStatus
-                        ) ? readOnlyStyle : {}),
-                      }}
-                      isSearchable
-                      placeholder="Search and select project"
-                      isClearable // Allows clearing the selection
-                      isDisabled={
-                        !["Draft", undefined, null, ""].includes(
-                            formData?.imprestStatus
-                        )
-                      }
-                  />
+                    <label htmlFor="project" className="form-label">
+                        Project
+                    </label>
+
+                    {formData?.projectCode || showOtherProjectInput ? (
+                        <input
+                            type="text"
+                            className="form-control"
+                            style={
+                                !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                                    ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
+                                    : {}
+                            }
+                            id="account-no"
+                            value={formData?.projectCode}
+                            onChange={(e) => onFormChange("projectCode", e.target.value)}
+                            disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                            placeholder="Enter Project"
+                        />
+                    ) : (
+                        <Select
+                            value={updatedProjects.find(
+                                option => option.code === formData[`shortcutDimension${updatedProjects?.[0]?.["globalDimensionNo"]}Code`]
+                            )}
+                            onChange={(selectedOption) => {
+                                if (selectedOption) {
+                                    if (selectedOption.code === "OTHER") {
+                                        setShowOtherProjectInput(true);
+                                    } else {
+                                        setShowOtherProjectInput(false);
+                                        onFormChange("project", selectedOption.code);
+                                        onFormChange("projectCode", "");
+                                        onFormChange(
+                                            `shortcutDimension${selectedOption.globalDimensionNo}Code`,
+                                            selectedOption.code
+                                        );
+                                    }
+                                } else {
+                                    // Handle clear/empty selection
+                                    setShowOtherProjectInput(false);
+                                    onFormChange("project", "");
+                                    onFormChange("projectCode", "");
+                                    onFormChange(
+                                        `shortcutDimension${updatedProjects?.[0]?.["globalDimensionNo"]}Code`,
+                                        ""
+                                    );
+                                }
+                            }}
+                            getOptionLabel={(option) => `${option.code} ${option.name}`}
+                            getOptionValue={(option) => option.code}
+                            options={updatedProjects}
+                            styles={{
+                                ...customSelectStyles,
+                                ...( !["Draft", undefined, null, ""].includes(
+                                    formData?.imprestStatus
+                                ) ? readOnlyStyle : {}),
+                            }}
+                            isSearchable
+                            placeholder="Search and select project"
+                            isClearable
+                            isDisabled={!isEditable}
+                        />
+                    )
+                    }
                 </div>
               </div>
-              <div
-                  className={
-                    showAssociatedTravelRequestControl
-                        ? "col-md-6 mb-3"
-                        : "col-md-12 mb-3"
-                  }
-              >
-                <label htmlFor="purpose" className="form-label">
-                  Purpose
-                </label>
-                <input
-                    type="text"
-                    id="purpose"
-                    className="form-control"
-                    style={
-                      !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
-                          ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' } : {}
-                    }
-                    placeholder="e.g. Fuel, petty cash..."
-                    value={formData?.Purpose}
-                    onChange={(e) => onFormChange("Purpose", e.target.value)}
-                    disabled={
-                      !["Draft", undefined, null, ""].includes(
-                          formData?.imprestStatus
-                      )
-                    }
-                />
-              </div>
+                <div className="row">
+                    <div
+                        className={
+                            showAssociatedTravelRequestControl
+                                ? "col-md-9 mb-3"
+                                : "col-md-9 mb-3"
+                        }
+                    >
+                        <label htmlFor="purpose" className="form-label">
+                            Purpose
+                        </label>
+
+                        {imprestTypes.some(type => type.isTravel && type.code === formData.imprestType) ? (
+                            <select
+                                id="travel-purpose"
+                                className="form-select"
+                                style={
+                                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? {
+                                            backgroundColor: "#f1f1f1",
+                                            color: "#6b7280",
+                                            cursor: "not-allowed",
+                                        }
+                                        : {}
+                                }
+                                value={formData?.Purpose}
+                                onChange={(e) => onFormChange("Purpose", e.target.value)}
+                                disabled={!isEditable}
+                                required
+                            >
+                                <option value="">Select travel purpose</option>
+                                {travelPurpose.map((item) => (
+                                    <option key={item.entryNo} value={item.description}>
+                                        {item.description}
+                                    </option>
+                                ))}
+                            </select>
+                        ) : (
+                            <input
+                                type="text"
+                                id="purpose"
+                                className="form-control"
+                                style={
+                                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                        ? {
+                                            backgroundColor: "#f1f1f1",
+                                            color: "#6b7280",
+                                            cursor: "not-allowed",
+                                        }
+                                        : {}
+                                }
+                                placeholder="e.g. Fuel, petty cash..."
+                                value={formData?.Purpose}
+                                onChange={(e) => onFormChange("Purpose", e.target.value)}
+                                disabled={!isEditable}
+                            />
+                        )}
+                    </div>
+                    <div className="col-md-3">
+                        <label htmlFor="purpose" className="form-label">
+                            Visitor Request
+                        </label>
+                        <FormSwitch
+                            label=""
+                            id="isVisitor"
+                            value={formData.isVisitor}
+                            onChange={(value) => {
+                                onFormChange('isVisitor', value);
+                            }}
+                            disabled={!isEditable}
+                        />
+                    </div>
+                </div>
+
+                {formData.isVisitor && (
+                    <div className="row">
+                        {/* Recipient */}
+                        <div className={formData.visitorNo || formData.visitorName ? 'col-sm-4' : 'col-sm-12'}>
+                            <label htmlFor="recipient" className="form-label">
+                                Select Recipient
+                            </label>
+                            { userProfiles.length === 0 ? (
+                                <div className="form-text text-danger">
+                                    No recipients available.
+                                </div>
+                            ) : (<>
+
+                                {formData.visitorNo === 'NEW' || formData.visitorName ? (
+                                        <input
+                                            type="text"
+                                            id="visitor"
+                                            className="form-control"
+                                            style={
+                                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                                    ? {
+                                                        backgroundColor: "#f1f1f1",
+                                                        color: "#6b7280",
+                                                        cursor: "not-allowed",
+                                                    }
+                                                    : {}
+                                            }
+                                            placeholder="Enter visitor Name"
+                                            value={formData?.visitorName}
+                                            onChange={(e) => {
+                                                onFormChange("visitorName", e.target.value);
+                                                onFormChange("visitorNo", "");
+                                            }}
+                                            disabled={!isEditable}
+                                        />
+                                    ) : (
+                                        <Select
+                                            value={allUserProfiles.find(u => u.no === formData.visitorNo) ? {
+                                                value: formData.visitorNo,
+                                                label: `${allUserProfiles.find(u => u.no === formData.visitorNo)?.firstName || ''} 
+                             ${allUserProfiles.find(u => u.no === formData.visitorNo)?.secondName || ''} 
+                             ${allUserProfiles.find(u => u.no === formData.visitorNo)?.lastName || ''}`
+                                            } : null}
+                                            onChange={(selectedOption) => {
+                                                if (selectedOption) {
+                                                    onFormChange("visitorNo", selectedOption.value);
+                                                }
+                                            }}
+                                            options={allUserProfiles.map(user => ({
+                                                value: user.no,
+                                                label: `${user.firstName} ${user?.secondName} ${user?.lastName}`
+                                            }))}
+                                            isSearchable
+                                            placeholder="Search and select recipient"
+                                            isDisabled={!["Draft", undefined, null, ""].includes(formData?.imprestStatus)}
+                                            styles={{
+                                                ...customSelectStyles,
+                                                ...( !["Draft", undefined, null, ""].includes(
+                                                    formData?.imprestStatus
+                                                ) ? readOnlyStyle : {}),
+                                            }}
+                                        />
+                                    )}
+
+                                </>
+                            )}
+                        </div>
+
+                        {(formData.visitorNo || formData.visitorName )&&
+                            <>
+                                {/* Mission */}
+                                <div className="col-sm-4">
+                                    <label htmlFor="mission" className="form-label">
+                                        Mission
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="mission"
+                                        value={formData.mission || ""}
+                                        onChange={(e) => onFormChange("mission", e.target.value)}
+                                        placeholder="Enter Mission"
+                                        disabled={!isEditable}
+                                        style={getDisabledStyle(formData?.imprestStatus)}
+                                    />
+                                </div>
+                                {/* Visitor Role */}
+                                <div className="col-sm-4">
+                                    <label htmlFor="role" className="form-label">
+                                        Role
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        id="mission"
+                                        value={formData.visitorRole || ""}
+                                        onChange={(e) => onFormChange("visitorRole", e.target.value)}
+                                        placeholder="Enter Visitor Role"
+                                        disabled={!isEditable}
+                                        style={getDisabledStyle(formData?.imprestStatus)}
+                                    />
+                                </div>
+                            </>
+                        }
+
+                    </div>
+                )}
             </div>
 
             <div className="row mt-4">

@@ -11,6 +11,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./SalaryAdvanceForm.css";
 import { useMySetups } from "../../../context/SetupContext";
+import { getResource } from "@/app/lib/api/http";
 import ActionButtons from "./components/ActionButtons";
 import MpesaDetails from "./components/MpesaDetails";
 import BankDetails from "./components/BankDetails";
@@ -20,7 +21,6 @@ import { Advance, SalaryAdvanceData } from "../../../types/advance";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
 import VerticalProgressCard from "./VerticalProgressCard";
-import CashDetails from "./components/CashDetails";
 
 const SkeletonLoader = ({
   height = "38px",
@@ -100,12 +100,14 @@ export default function SalaryAdvanceForm({
     advanceNo
   );
   const [cutoffPassed, setCutoffPassed] = useState(false);
-  const [collectionDate, setCollectionDate] = useState("");
-  const [cashHour, setCashHour] = useState("");
   const [isBankPrefilled, setIsBankPrefilled] = useState(false);
   const [isEmployeeBanksLoading, setIsEmployeeBanksLoading] = useState(false);
 
-  // Refs for tracking initialization
+  // State for dynamically fetched data
+  const [dynamicEmployeeBanks, setDynamicEmployeeBanks] = useState<any[]>([]);
+  const [dynamicBanks, setDynamicBanks] = useState<any[]>([]);
+  const [dynamicBankBranches, setDynamicBankBranches] = useState<any[]>([]);
+
   const didInitializeFromAdvance = useRef(false);
   const didSetDefaults = useRef(false);
   const lastAdvanceNo = useRef<string | undefined>(undefined);
@@ -122,13 +124,22 @@ export default function SalaryAdvanceForm({
     bankBranches,
     payrollPeriods,
     employeeBanks,
-    cashHours: cashHourOptions,
     fetchSetups,
   } = useMySetups();
 
+  // Use dynamic data when available, fallback to context data
+  const effectiveEmployeeBanks =
+    dynamicEmployeeBanks.length > 0 ? dynamicEmployeeBanks : employeeBanks;
+  const effectiveBanks = dynamicBanks.length > 0 ? dynamicBanks : banks;
+  const effectiveBankBranches =
+    dynamicBankBranches.length > 0 ? dynamicBankBranches : bankBranches;
+
   const filteredBranches = useMemo(
-    () => bankBranches.filter((b: Record<string, any>) => b.mainBank === bank),
-    [bankBranches, bank]
+    () =>
+      effectiveBankBranches.filter(
+        (b: Record<string, any>) => b.mainBank === bank
+      ),
+    [effectiveBankBranches, bank]
   );
 
   const selectedPaymentMethod = useMemo(() => {
@@ -143,30 +154,78 @@ export default function SalaryAdvanceForm({
     ];
   }, [currencies]);
 
-  // Debug logging for advance data
-  useEffect(() => {
-    if (advance) {
-      console.log("🔍 Advance object received:", {
-        no: advance.no,
-        currencyCode: advance.currencyCode,
-        currencyCodeType: typeof advance.currencyCode,
-        paymentMethod: advance.paymentMethod,
-        fullAdvance: advance,
-      });
-    }
-  }, [advance]);
+  // Function to fetch data using getResource
+  const fetchCurrencyRelatedData = useCallback(
+    async (selectedCurrency: string, empNo: string) => {
+      if (!selectedCurrency || !empNo) return;
 
-  // Debug logging for currency changes
-  useEffect(() => {
-    console.log("💰 Currency state changed:", {
-      currency,
-      advanceCurrencyCode,
-      advance: !!advance,
-      didInitializeFromAdvance: didInitializeFromAdvance.current,
-    });
-  }, [currency, advanceCurrencyCode, advance]);
+      try {
+        setIsEmployeeBanksLoading(true);
 
-  // Load initial setups
+        // Fetch employee banks based on currency
+        if (selectedCurrency === "EUR") {
+          // For EUR, we need to fetch banks with EUR or EURO PAY currency
+          const [eurBanks, euroPayBanks] = await Promise.all([
+            getResource("employeeBanks", {
+              params: {
+                $filter: `employee eq '${empNo}' and currency eq 'EUR'`,
+              },
+            }),
+            getResource("employeeBanks", {
+              params: {
+                $filter: `employee eq '${empNo}' and currency eq 'EURO PAY'`,
+              },
+            }),
+          ]);
+
+          // Combine EUR and EURO PAY results
+          const combinedEmployeeBanks = [
+            ...(eurBanks?.value || []),
+            ...(euroPayBanks?.value || []),
+          ];
+          setDynamicEmployeeBanks(combinedEmployeeBanks);
+        } else {
+          // For other currencies
+          const currencyFilter =
+            selectedCurrency === "KES" ? "" : selectedCurrency;
+          let filterQuery = `employee eq '${empNo}'`;
+
+          if (currencyFilter) {
+            filterQuery += ` and currency eq '${currencyFilter}'`;
+          } else {
+            // For KES (empty currency), filter for null or empty currency
+            filterQuery += ` and (currency eq '' or currency eq null)`;
+          }
+
+          const employeeBanksRes = await getResource("employeeBanks", {
+            params: { $filter: filterQuery },
+          });
+          setDynamicEmployeeBanks(employeeBanksRes?.value || []);
+        }
+
+        // Fetch all banks and bank branches
+        const [banksRes, branchesRes] = await Promise.all([
+          getResource("banks", { params: {} }),
+          getResource("bankBranches", { params: {} }),
+        ]);
+
+        setDynamicBanks(banksRes?.value || []);
+        setDynamicBankBranches(branchesRes?.value || []);
+
+        console.log(
+          `📦 Fetched employee banks for ${selectedCurrency}:`,
+          dynamicEmployeeBanks
+        );
+      } catch (error) {
+        console.error("❌ Failed to fetch currency-related data:", error);
+        toast.error("Failed to load banking information");
+      } finally {
+        setIsEmployeeBanksLoading(false);
+      }
+    },
+    []
+  );
+
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -175,7 +234,6 @@ export default function SalaryAdvanceForm({
           "currencies",
           { paymentMethods: { filters: { isAdvance: true } } },
           { payrollPeriods: { filters: { current: true } } },
-          "cashHours",
         ]);
         fetchSetups([
           "banks",
@@ -197,9 +255,14 @@ export default function SalaryAdvanceForm({
     loadData();
   }, [fetchSetups, employeeNo, advanceBankCode]);
 
-  // Initialize form data from advance (PRIORITY EFFECT)
+  // Fetch currency-related data when currency or employeeNo changes
   useEffect(() => {
-    // Reset initialization flag when advance changes
+    if (currency && employeeNo) {
+      fetchCurrencyRelatedData(currency, employeeNo);
+    }
+  }, [currency, employeeNo, fetchCurrencyRelatedData]);
+
+  useEffect(() => {
     if (lastAdvanceNo.current !== advanceNo) {
       didInitializeFromAdvance.current = false;
       lastAdvanceNo.current = advanceNo;
@@ -212,35 +275,23 @@ export default function SalaryAdvanceForm({
       !didInitializeFromAdvance.current;
 
     if (shouldInitializeFromAdvance) {
-      console.log("🔄 Initializing form from advance data:", advance);
-
-      // Set advance amount
       setAdvanceAmount(advanceApplicationAmount?.toString() || "");
 
-      // Set currency - CRITICAL FIX: Handle empty string as KES
       const displayCurrency =
         !advanceCurrencyCode || advanceCurrencyCode === ""
           ? "KES"
           : advanceCurrencyCode;
-
-      console.log("🔄 Setting currency from advance:", {
-        advanceCurrencyCode,
-        displayCurrency,
-      });
       setCurrency(displayCurrency);
 
-      // Set payment method
       if (advancePaymentMethod && advancePaymentMethod.trim() !== "") {
         setPaymentMethod(advancePaymentMethod);
       }
 
-      // Set bank details
       setBank(advanceBankCode || "");
       setAccountNo(advanceAccountNo || "");
       setChequeName(advanceChequeName || "");
       setSwiftCode(advanceSwiftCode || "");
 
-      // Set branch with delay to ensure bankBranches are loaded
       if (advanceEmployeeBranchCode && bankBranches.length > 0) {
         const validBranch = bankBranches.find(
           (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
@@ -249,16 +300,12 @@ export default function SalaryAdvanceForm({
           setBranch(validBranch.branchNo);
         }
       }
-
-      // Set phone number
       if (advanceMobilePhoneNo) {
         const cleanPhone = advanceMobilePhoneNo.startsWith("+254")
           ? advanceMobilePhoneNo.slice(4)
           : advanceMobilePhoneNo;
         setPhone(cleanPhone);
       }
-
-      // Set ID number
       if (advanceIdNo) {
         setIdNumber(advanceIdNo);
       }
@@ -268,7 +315,6 @@ export default function SalaryAdvanceForm({
       }
 
       didInitializeFromAdvance.current = true;
-      console.log("✅ Form initialized from advance data");
     }
   }, [
     advance,
@@ -289,19 +335,16 @@ export default function SalaryAdvanceForm({
     bankBranches,
   ]);
 
-  // Set defaults for new forms ONLY (lower priority)
   useEffect(() => {
     const shouldSetDefaults =
       !advance &&
       !didSetDefaults.current &&
       currencies.length > 0 &&
       paymentMethods.length > 0 &&
-      !didInitializeFromAdvance.current; // Don't set defaults if we're editing
+      !didInitializeFromAdvance.current;
 
     if (shouldSetDefaults) {
-      console.log("🔄 Setting default values for new form");
       setCurrency("KES");
-
       const mpesaMethod = paymentMethods.find((pm: any) => pm.type === "Mpesa");
       if (mpesaMethod?.code) {
         setPaymentMethod(mpesaMethod.code);
@@ -311,23 +354,26 @@ export default function SalaryAdvanceForm({
     }
   }, [advance, currencies.length, paymentMethods.length]);
 
-  // Handle branch setting with delay for existing advances
   useEffect(() => {
     if (
       advance &&
       advanceEmployeeBranchCode &&
-      bankBranches.length > 0 &&
+      effectiveBankBranches.length > 0 &&
       !branch
     ) {
-      const validBranch = bankBranches.find(
+      const validBranch = effectiveBankBranches.find(
         (b: Record<string, any>) => b.branchNo === advanceEmployeeBranchCode
       );
       if (validBranch) {
-        console.log("🔄 Setting branch from advance:", validBranch.branchNo);
         setBranch(validBranch.branchNo);
       }
     }
-  }, [advance, advanceEmployeeBranchCode, bankBranches.length, branch]);
+  }, [
+    advance,
+    advanceEmployeeBranchCode,
+    effectiveBankBranches.length,
+    branch,
+  ]);
 
   // Check payroll cutoff
   useEffect(() => {
@@ -353,10 +399,9 @@ export default function SalaryAdvanceForm({
     }
   }, [payrollPeriods, advance]);
 
-  // Clear bank details when currency changes for new forms
   useEffect(() => {
-    if (advanceNo) return; // Don't clear for existing advances
-    if (didInitializeFromAdvance.current) return; // Don't clear during initialization
+    if (advanceNo) return;
+    if (didInitializeFromAdvance.current) return;
 
     setAccountNo("");
     setBank("");
@@ -365,14 +410,12 @@ export default function SalaryAdvanceForm({
     setSwiftCode("");
   }, [currency, advanceNo]);
 
-  // Reset bank prefill flag when currency or payment method changes
   useEffect(() => {
     if (!didInitializeFromAdvance.current) {
       setIsBankPrefilled(false);
     }
   }, [currency, paymentMethod]);
 
-  // Bank prefill logic
   useEffect(() => {
     const isBankType = selectedPaymentMethod?.type
       ?.toLowerCase()
@@ -386,38 +429,45 @@ export default function SalaryAdvanceForm({
       return;
     }
 
-    // Client-side filtering for EUR currencies
-    let filteredEmployeeBanks = employeeBanks;
+    let filteredEmployeeBanks = effectiveEmployeeBanks;
 
     if (currency === "EUR") {
-      filteredEmployeeBanks = employeeBanks.filter(
+      filteredEmployeeBanks = effectiveEmployeeBanks.filter(
         (b: Record<string, any>) =>
           b.currency === "EUR" ||
           b.currency === "EURO PAY" ||
           (b.currency || "").toUpperCase().includes("EUR")
       );
     } else if (currency === "KES") {
-      filteredEmployeeBanks = employeeBanks.filter(
+      filteredEmployeeBanks = effectiveEmployeeBanks.filter(
         (b: Record<string, any>) => !b.currency || b.currency === ""
       );
     } else {
-      filteredEmployeeBanks = employeeBanks.filter(
+      filteredEmployeeBanks = effectiveEmployeeBanks.filter(
         (b: Record<string, any>) => b.currency === currency
       );
     }
 
-    const matchingBank = filteredEmployeeBanks[0]; // Get first matching bank
+    const matchingBank = filteredEmployeeBanks[0];
 
     if (matchingBank && !isBankPrefilled) {
       setAccountNo(matchingBank.accountNo || "");
       setBank(matchingBank.bankCode || "");
-      setBranch(matchingBank.bankBranch || "");
+
+      // Only set branch if it exists in the employee bank record
+      // If no branch, allow user to select from available branches
+      if (matchingBank.bankBranch) {
+        setBranch(matchingBank.bankBranch);
+      } else {
+        setBranch("");
+      }
+
       setChequeName(matchingBank.name || "");
       setSwiftCode(matchingBank.swiftCode || "");
       setIsBankPrefilled(true);
     }
   }, [
-    employeeBanks,
+    effectiveEmployeeBanks,
     currency,
     paymentMethod,
     selectedPaymentMethod,
@@ -428,69 +478,6 @@ export default function SalaryAdvanceForm({
     accountNo,
   ]);
 
-  // Fetch employee banks based on currency
-  useEffect(() => {
-    if (!employeeNo || !currency) return;
-
-    const fetchFilteredEmployeeBanks = async () => {
-      try {
-        setIsEmployeeBanksLoading(true);
-
-        if (currency === "EUR") {
-          const eurPromise = fetchSetups([
-            {
-              employeeBanks: {
-                filters: {
-                  employee: employeeNo,
-                  currency: "EUR",
-                },
-              },
-            },
-          ]);
-
-          const euroPayPromise = fetchSetups([
-            {
-              employeeBanks: {
-                filters: {
-                  employee: employeeNo,
-                  currency: "EURO PAY",
-                },
-              },
-            },
-          ]);
-
-          await Promise.all([eurPromise, euroPayPromise]);
-        } else {
-          const currencyFilter = currency === "KES" ? "" : currency;
-          await fetchSetups([
-            {
-              employeeBanks: {
-                filters: {
-                  employee: employeeNo,
-                  currency: currencyFilter,
-                },
-              },
-            },
-          ]);
-        }
-      } catch (err) {
-        console.error("❌ Failed to refetch employee banks:", err);
-      } finally {
-        setIsEmployeeBanksLoading(false);
-      }
-    };
-
-    fetchFilteredEmployeeBanks();
-  }, [currency, employeeNo, fetchSetups]);
-
-  // Debug employee banks
-  useEffect(() => {
-    if (!isEmployeeBanksLoading && currency) {
-      console.log(`📦 Employee banks for ${currency}:`, employeeBanks);
-    }
-  }, [employeeBanks, isEmployeeBanksLoading, currency]);
-
-  // Fetch advance limit
   useEffect(() => {
     if (!advanceAmount) {
       setAdvanceLimit(null);
@@ -523,16 +510,14 @@ export default function SalaryAdvanceForm({
     return () => clearTimeout(id);
   }, [advanceAmount, employeeNo, currency]);
 
-  // Force KES for MPESA
   useEffect(() => {
     if (paymentMethod === "MPESA" && currency !== "KES") {
       setCurrency("KES");
     }
   }, [paymentMethod, currency]);
 
-  // Set phone and ID from session for new forms
   useEffect(() => {
-    if (advance) return; // Only for new forms
+    if (advance) return;
 
     if (!phone && session?.user?.profile?.phoneNo) {
       const cleanEmpPhone = session.user.profile.phoneNo.startsWith("+254")
@@ -607,23 +592,21 @@ export default function SalaryAdvanceForm({
             .startingDate,
         };
 
-        console.log("📦 Final payload currency:", payload.currencyCode);
-
         if (paymentMethod === "MPESA") {
           payload.mobilePhoneNo = `+254${phone}`;
           payload.identificationDocumentNo = idNumber;
-        } else if (paymentMethod === "CASH") {
-          payload.collectionDate = collectionDate;
-          payload.cashHours = cashHour;
         } else {
+          // Bank payment method
           payload.accountNo = accountNo;
           payload.bankCode = bank;
           payload.employeeBranchCode = branch;
           payload.employeeBranchName =
-            bankBranches.find((b: Record<string, any>) => b.branchNo === branch)
-              ?.name || "";
+            effectiveBankBranches.find(
+              (b: Record<string, any>) => b.branchNo === branch
+            )?.name || "";
           payload.employeeBankName =
-            banks.find((b: Record<string, any>) => b.no === bank)?.name || "";
+            effectiveBanks.find((b: Record<string, any>) => b.no === bank)
+              ?.name || "";
           payload.chequeName = chequeName;
 
           if (paymentMethod === "RTGS") {
@@ -738,9 +721,9 @@ export default function SalaryAdvanceForm({
       advanceLimit,
       accountNo,
       bank,
-      banks,
+      effectiveBanks,
       branch,
-      bankBranches,
+      effectiveBankBranches,
       chequeName,
       cutoffPassed,
       currency,
@@ -752,8 +735,6 @@ export default function SalaryAdvanceForm({
       phone,
       payrollPeriods,
       swiftCode,
-      collectionDate,
-      cashHour,
       advanceApplicationDate,
       setSelectedRowHandler,
       advanceStatus,
@@ -834,20 +815,12 @@ export default function SalaryAdvanceForm({
                     swiftCode={swiftCode}
                     setSwiftCode={setSwiftCode}
                     paymentMethod={paymentMethod}
-                    banks={banks}
+                    banks={effectiveBanks}
                     filteredBranches={filteredBranches}
                     isViewMode={effectiveViewMode}
                     status={advance?.status || ""}
                     onManualBankChange={handleManualBankChange}
-                  />
-                ) : selectedPaymentMethod?.type === "Cash" ? (
-                  <CashDetails
-                    collectionDate={collectionDate}
-                    setCollectionDate={setCollectionDate}
-                    cashHour={cashHour}
-                    setCashHour={setCashHour}
-                    cashHourOptions={cashHourOptions}
-                    isViewMode={effectiveViewMode}
+                    isLoading={isEmployeeBanksLoading}
                   />
                 ) : null}
               </>

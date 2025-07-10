@@ -19,7 +19,7 @@ import {
 } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
-import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
+import { downloadFileFromBase64 } from "@/app/utils/downloadBase64";
 import {
   Attachment,
   FormAction,

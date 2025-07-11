@@ -21,7 +21,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
     return Number(statistics.totalReleasedRequisitions)
   }, [statistics.totalReleasedRequisitions]);
 
-  const viewByStatus = (status: 'Open' | 'Pending Approval' | 'Released') => {
+  const viewByStatus = (status: 'open' | 'pendingApproval' | 'released') => {
     onClickView(status);
   }
   return (
@@ -50,7 +50,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
                 </div>
               </div>
             </div>
-            <button onClick={() => viewByStatus('Released')} className="btn btn-link text-primary p-0">
+            <button onClick={() => viewByStatus('released')} className="btn btn-link text-primary p-0">
               <span>View Details</span>
               <ArrowRight className="ms-1" size={16} />
             </button>
@@ -62,7 +62,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
             <div className="d-flex justify-content-between">
               <div>
                 <h5 className="card-title fs-20">In Progress</h5>
-                <p className="fw-light mb-1">Items that are being processed</p>
+                <p className="fw-light mb-1">Items that are pending approval</p>
               </div>
 
               <div>
@@ -71,7 +71,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
                 </div>
               </div>
             </div>
-            <button onClick={() => viewByStatus('Pending Approval')} className="btn btn-link text-warning p-0">
+            <button onClick={() => viewByStatus('pendingApproval')} className="btn btn-link text-warning p-0">
               <span>View Details</span>
               <ArrowRight className="ms-1" size={16} />
             </button>
@@ -92,7 +92,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
                 </div>
               </div>
             </div>
-            <button onClick={() => viewByStatus('Open')} className="btn btn-link text-info p-0">
+            <button onClick={() => viewByStatus('open')} className="btn btn-link text-info p-0">
               <span>View Details</span>
               <ArrowRight className="ms-1" size={16} />
             </button>

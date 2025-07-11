@@ -4,19 +4,8 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
 import { useMySetups } from "@/app/context/SetupContext";
-import {
-  decodeValue,
-  formatCurrency,
-  pickKeys,
-  removeNullAndUndefinedFromObject,
-} from "@/app/utils/helpers";
-import {
-  codeUnit,
-  createResource,
-  deleteResource,
-  getResource,
-  patchResource,
-} from "@/app/lib/api/http";
+import { decodeValue, formatCurrency, pickKeys, removeNullAndUndefinedFromObject, } from "@/app/utils/helpers";
+import { codeUnit, createResource, deleteResource, getResource, patchResource, } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
 import { downloadFileFromBase64 } from "@/app/utils/downloadBase64";
@@ -175,12 +164,12 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     requisition: Record<string, any>
   ) => {
     return lines.map((line) => {
-      const strippedPayload = pickKeys(
-        removeNullAndUndefinedFromObject(line),
+      const payload = pickKeys(
+        hydrateRequisitionLine(line, requisition),
         Object.keys(INITIAL_REQUEST_LINE)
       );
 
-      return hydrateRequisitionLine(strippedPayload, requisition);
+      return removeNullAndUndefinedFromObject(payload);
     });
   };
 
@@ -318,7 +307,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       ...payload,
       requisitionLines: prepareRequisitionLines(requisitionLines, payload),
       attachments: attachments.map((file) => ({
-        no: requisitionNo || "",
         fileName: file.fileName,
         attachment: file.base64,
       }))

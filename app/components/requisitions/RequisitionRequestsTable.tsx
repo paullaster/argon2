@@ -71,19 +71,19 @@ export default function RequisitionRequestsTable({
       selector: (row: Record<string, any>) => formatDate(row.dueDate),
     },
     {
-      name: "Status",
+      name: "Type",
       cell: (row: Record<string, any>) => {
-        const status = decodeValue(row.status);
+        const status = decodeValue(row.documentType);
 
         const badgeMap = {
-          Open: "badge bg-info-subtle text-info fs-12",
-          Released: "badge bg-success-subtle text-success fs-12",
-          "Pending Approval": "badge bg-warning-subtle text-warning fs-12",
+          "Purchase Requisition": "badge bg-info-subtle text-info fs-12",
+          "Store Requisition": "badge bg-success-subtle text-success fs-12",
+          "User Requisition": "badge bg-warning-subtle text-warning fs-12",
         };
         const iconMap = {
-          Open: "fas fa-folder-open me-1 fs-12",
-          Released: "fas fa-check-circle me-1 fs-12",
-          "Pending Approval": "fas fa-clock me-1 fs-12",
+          "User Requisition": "fas fa-user me-1 fs-12",
+          "Store Requisition": "fas fa-store me-1 fs-12",
+          "Purchase Requisition": "fas fa-cart-shopping me-1 fs-12",
         };
 
         return (
@@ -96,7 +96,7 @@ export default function RequisitionRequestsTable({
     {
       name: "Actions",
       cell: (row: Record<string, any>) => (
-        <div className="d-flex gap-0">
+        <div className="d-flex gap-0 text-center">
           <button
             className="text-primary border-0 bg-transparent"
             title="View"

@@ -20,7 +20,7 @@ import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 
 const initialFilters: FilterState = {
   search: "",
-  status: "all",
+  documentType: "all",
   orderDate: null,
 };
 
@@ -41,6 +41,7 @@ export default function RequisitionClient() {
     totalStoreRequisitions: 0,
     totalPurchaseRequisitions: 0,
   });
+  const [activeTab, setActiveTab] = useState('open')
 
   const filteredData = useMemo(() => {
     return requisitions.filter((item) => {
@@ -51,8 +52,8 @@ export default function RequisitionClient() {
 
       // Status filter
       const matchesStatus =
-        filters.status === "all" ||
-        decodeValue(item.status) === filters.status;
+        filters.documentType === "all" ||
+        decodeValue(item.documentType) === filters.documentType;
 
       // Order date filter
       const matchesOrderDate =
@@ -65,20 +66,12 @@ export default function RequisitionClient() {
   }, [requisitions, filters]);
 
   const fetchRequisitions = useCallback(
-    async (status?: string) => {
+    async () => {
       setIsLoading(true);
       try {
-        let filters = `contains(requestedByFor, '${
-          session?.user?.profile?.no || ""
-        }')`;
-
-        if (status) {
-          filters += ` and status eq '${status}'`;
-        }
-
         const res = await getResource("requisitions", {
           params: {
-            $filter: filters,
+            $filter: `contains(requestedByFor, '${session?.user?.profile?.no || ""}')`,
             $orderby: 'no desc'
           },
         });
@@ -124,7 +117,7 @@ export default function RequisitionClient() {
   };
 
   const handleNavigation = (status: string) => {
-    setFilters({...filters, status});
+    setActiveTab(status);
 
     tableRef.current?.scrollIntoView({
       behavior: 'smooth',
@@ -136,24 +129,28 @@ export default function RequisitionClient() {
     setFilters(initialFilters);
   };
 
-  const userRequisitions = useMemo(() => {
-    return filteredData.filter((item) => decodeValue(item.documentType) === "User Requisition");
-  }, [filteredData]);
-
-  const storeRequisitions = useMemo(() => {
-    return filteredData.filter(
-      (item) => decodeValue(item.documentType) === "Store Requisition"
-    );
-  }, [filteredData]);
-
-  const purchaseRequisitions = useMemo(() => {
-    return filteredData.filter((item) => decodeValue(item.documentType) === "Purchase Requisition");
+  const requisitionsByStatus = useMemo(() => {
+    return {
+      open: filteredData.filter((item) => item.status === 'Open'),
+      pendingApproval: filteredData.filter((item) => decodeValue(item.status) === 'Pending Approval'),
+      released: filteredData.filter((item) => item.status === 'Released'),
+      rejected: filteredData.filter((item) => item.status === 'Rejected'),
+      planned: filteredData.filter((item) => item.documentStatus === 'Planned'),
+      fulfilled: filteredData.filter((item) => item.documentStatus === 'Fulfilled'),
+      procured: filteredData.filter((item) => item.documentStatus === 'Procured'),
+      archived: filteredData.filter((item) => item.documentStatus === 'Archived'),
+    };
   }, [filteredData]);
 
   const tabData = [
-    { key: "user", label: "User Requisitions", data: userRequisitions },
-    { key: "store", label: "Store Requisitions", data: storeRequisitions },
-    { key: "purchase", label: "Purchase Requisitions", data: purchaseRequisitions },
+    { key: "open", label: "Open", data: requisitionsByStatus.open },
+    { key: "pendingApproval", label: "Pending Approval", data: requisitionsByStatus.pendingApproval },
+    { key: "released", label: "Released", data: requisitionsByStatus.released },
+    { key: "rejected", label: "Rejected", data: requisitionsByStatus.rejected },
+    { key: "planned", label: "Planned", data: requisitionsByStatus.planned },
+    { key: "fulfilled", label: "Fulfilled", data: requisitionsByStatus.fulfilled },
+    { key: "procured", label: "Procured", data: requisitionsByStatus.procured },
+    { key: "archived", label: "Archived", data: requisitionsByStatus.archived },
   ];
 
   useEffect(() => {
@@ -205,7 +202,7 @@ export default function RequisitionClient() {
           <div className="card h-100 p-2">
             <ReusableTabbedTable
               tabs={tabData}
-              defaultActiveKey="user"
+              defaultActiveKey={activeTab}
               renderTable={({data}) => (
                 <RequisitionRequestsTable
                   data={data}

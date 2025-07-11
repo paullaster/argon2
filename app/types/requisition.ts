@@ -123,6 +123,6 @@ export const REQUEST_FOR_OPTIONS = [
 
 export interface FilterState {
   search: string;
-  status: string;
+  documentType: string;
   orderDate: string | null;
 }

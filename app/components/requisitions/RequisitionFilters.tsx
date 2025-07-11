@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useMemo } from "react";
 import FormInput from "../../components/inputs/FormInput";
 import { FilterState } from "@/app/types/requisition";
 import FormSearchInput from "@/app/components/inputs/FormSearchInput";
@@ -20,26 +19,17 @@ export default function RequisitionFilters({
                                              onFilterChange,
                                              onResetFilters
                                            }: RequisitionFiltersProps) {
-  const searchParams = useSearchParams();
-
   const handleFilterChange = (name: keyof FilterState, value: string | null) => {
     onFilterChange({...filters, [name]: value});
   };
 
-  useEffect(() => {
-    const urlStatus = searchParams.get('status');
-    if (urlStatus && ["Open", "Pending Approval", "Released"].includes(urlStatus)) {
-      onFilterChange({...filters, status: urlStatus});
-    }
-  }, [searchParams]);
-
   const hasActiveFilters = useMemo(() => {
     return (
       filters.search !== "" ||
-      filters.status !== "all" ||
+      filters.documentType !== "all" ||
       filters.orderDate !== null
     );
-  }, [filters.orderDate, filters.search, filters.status]);
+  }, [filters.orderDate, filters.search, filters.documentType]);
 
   return (
     <div className="d-flex gap-2">
@@ -66,13 +56,13 @@ export default function RequisitionFilters({
         <select
           className="form-select"
           disabled={loading}
-          value={filters.status}
-          onChange={(e) => handleFilterChange("status", e.target.value)}
+          value={filters.documentType}
+          onChange={(e) => handleFilterChange("documentType", e.target.value)}
         >
-          <option value="all">All Statuses</option>
-          <option value="Open">Open</option>
-          <option value="Pending Approval">Pending Approval</option>
-          <option value="Released">Released</option>
+          <option value="all">All Types</option>
+          <option value="User Requisition">User Requisitions</option>
+          <option value="Store Requisition">Store Requisitions</option>
+          <option value="Purchase Requistion">Purchase Requistions</option>
         </select>
       </div>
       {hasActiveFilters && (

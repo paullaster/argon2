@@ -60,6 +60,12 @@ export interface BillingItem {
   [key: string]: any;
 }
 
+export interface UnitOfMeasure {
+  code: string;
+  displayName: string;
+  [key: string]: any;
+}
+
 export interface Attachment {
   fileName: string;
   base64?: string;

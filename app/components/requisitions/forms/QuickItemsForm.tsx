@@ -5,7 +5,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { BillingItem } from "@/app/types/requisition";
 import { formatCurrency, formatNumber } from "@/app/utils/helpers";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
-import { createResource } from "@/app/lib/api/http";
+import { codeUnit, createResource } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
 import { format } from "date-fns";
@@ -72,10 +72,16 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
         throw new Error(res.error.message);
       }
 
+      const approvalRes = await codeUnit("sendRequisitionForApproval", {
+        data: {headerNo: res.no},
+      });
+
+      if (approvalRes.error) throw new Error(approvalRes.error.message);
+
       onSubmit();
       toast.success('Requisition submitted successfully');
     } catch (error: any) {
-      Swal.fire("Error saving request", error.message, "error");
+      Swal.fire("Error submitting request", error.message, "error");
     } finally {
       dispatcher({
         type: "PATCH_LOADING_STATE",
@@ -106,6 +112,7 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
     <div className="container-fluid d-flex flex-column">
       <form onSubmit={handleSubmit} className="row flex-grow-1">
         <div className="col-md-9">
+
           <ItemsTable items={items}/>
         </div>
 

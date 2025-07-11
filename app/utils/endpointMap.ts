@@ -8,6 +8,7 @@ export const endpointMap = {
   projectActivities: "/api/kinetics/timeSheet/v1.0/projects",
   modesOfTransport: "/api/KineticTechnology/CashMgt/v2.0/modeOfTransport",
   unitsOfMeasure: "/api/v2.0/unitsOfMeasure",
+  itemUnitOfMeasures: "/api/kinetics/requisition/v1.0/itemUnitOfMeasures",
   projects: "/api/kinetics/timeSheet/v1.0/projects",
   approvalEntries: "/api/Kinetics/voyager/v1.0/approvalEntries",
   approvalEntriesReport: "/api/kinetics/voyager/v1.0/approvalEntriesReport",

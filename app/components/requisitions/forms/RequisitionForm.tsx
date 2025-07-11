@@ -51,14 +51,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     actions: {dispatcher},
   } = usePageLoader();
   const {
-    OC,
-    DEPARTMENTS,
-    PROJECT,
-    COUNTRY,
     employees,
-    billingItems,
-    billingItemCategories,
-    unitsOfMeasure,
     fetchSetups,
   } = useMySetups();
 
@@ -498,19 +491,12 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
             <DimensionsSection
               formData={formData}
               isReadOnly={isNotOpen}
-              OC={OC}
-              DEPARTMENTS={DEPARTMENTS}
-              COUNTRY={COUNTRY}
-              PROJECT={PROJECT}
               handleFormChange={handleFormChange}
             />
 
             <BillingItemsSection
               requisitionLines={requisitionLines}
               formData={formData}
-              billingItems={billingItems}
-              billingItemCategories={billingItemCategories}
-              unitsOfMeasure={unitsOfMeasure}
               totalAmount={totalAmount}
               isReadOnly={isNotOpen}
               handleRequisitionLineChange={handleRequisitionLineChange}

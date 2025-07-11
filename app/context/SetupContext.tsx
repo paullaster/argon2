@@ -10,7 +10,8 @@ import React, {
 import { toast } from "react-toastify";
 import type { ENDPOINTMAP } from "../utils/endpointMap";
 import { EndpointOptions } from "../types/global";
-import { BillingItem } from "@/app/types/requisition";
+import { BillingItem, UnitOfMeasure } from "@/app/types/requisition";
+import { decodeValue } from "@/app/utils/helpers";
 
 const localSetupCache = new Map<string, { data: any; expiresAt: number }>();
 const CACHE_TTL_MS = 2 * 60 * 1000;
@@ -29,7 +30,8 @@ const state = {
   projects: [],
   projectActivities: [],
   modesOfTransport: [],
-  unitsOfMeasure: [],
+  unitsOfMeasure: [] as UnitOfMeasure[],
+  itemUnitOfMeasures: [] as UnitOfMeasure[],
   paymentMethods: [],
   banks: [],
   bankBranches: [],
@@ -78,7 +80,9 @@ function reducer(state: MySetupsState, action: Action): MySetupsState {
       }
 
       if (payload.billingItems) {
-        payload.billingItems = payload.billingItems.filter((item: BillingItem) => item.type === "Item");
+        payload.billingItems = payload.billingItems.filter(
+          (item: BillingItem) => item.type === "Item" || decodeValue(item.type) === "G/L Account"
+        );
       }
 
       return { ...state, ...payload };

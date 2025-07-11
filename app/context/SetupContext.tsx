@@ -33,6 +33,7 @@ const state = {
   paymentMethods: [],
   banks: [],
   bankBranches: [],
+  billingItemCategories: [],
   billingItems: [] as BillingItem[],
   locations: [],
   employees: [],
@@ -75,6 +76,11 @@ function reducer(state: MySetupsState, action: Action): MySetupsState {
           (d) => d.dimensionCode === "COUNTRY"
         );
       }
+
+      if (payload.billingItems) {
+        payload.billingItems = payload.billingItems.filter((item: BillingItem) => item.type === "Item");
+      }
+
       return { ...state, ...payload };
     }
     case "RESET":

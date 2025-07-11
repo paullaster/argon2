@@ -19,19 +19,17 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
       try {
         setLoading(true);
 
-        const res = await getResource("billingItems", {
-          params: {
-            filters: {
-              oneClickItem: true,
-            }
-          }
-        });
+        const res = await getResource("billingItems", {params: {}});
 
         if (res.error) {
           throw new Error(res.error.message);
         }
 
-        setBillingItemOptions(res.value.map((item: Record<string, any>) => ({...item, quantity: 0})));
+        setBillingItemOptions(
+          res.value
+            .filter((item: Record<string, any>) => item.oneClickItem)
+            .map((item: Record<string, any>) => ({...item, quantity: 0}))
+        );
       } catch (error: any) {
         console.log('Error fetching setups', error);
       } finally {
@@ -45,10 +43,14 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
   const handleUpdateSelectedItems = useCallback((updatedItem: BillingItem) => {
     setSelectedItems(prevItems => {
       if (updatedItem.quantity <= 0) {
-        return prevItems.filter(item => item.code !== updatedItem.code);
+        return prevItems.filter(
+          item => item.billingItem !== updatedItem.billingItem && item.category !== updatedItem.category
+        );
       }
 
-      const existingItemIndex = prevItems.findIndex(item => item.code === updatedItem.code);
+      const existingItemIndex = prevItems.findIndex(
+        item => item.billingItem === updatedItem.billingItem && item.category === updatedItem.category
+      );
 
       return existingItemIndex >= 0
         ? prevItems.map((item, idx) =>

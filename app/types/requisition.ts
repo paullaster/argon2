@@ -26,6 +26,7 @@ export interface RequisitionLine {
   documentType: string;
   documentNo: string;
   billingItemCode: string;
+  commodityCategory: string;
   description?: string;
   quantity: number;
   unitCost: number;
@@ -49,10 +50,13 @@ export interface Statistics {
 }
 
 export interface BillingItem {
-  code: string;
+  category: string;
+  billingItem: string;
   description: string;
-  quantity: number;
   unitCost: number;
+  oneClickItem: boolean;
+  unitOfMeasure: string;
+  type: string;
   [key: string]: any;
 }
 
@@ -72,7 +76,7 @@ export type FormAction = "save" | "submit";
 export const INITIAL_REQUEST: Requisition = {
   id: "",
   no: "",
-  documentType: "User Requisition",
+  documentType: "Purchase Requisition",
   requestedBy: "",
   requestedFor: "",
   dueDate: "",
@@ -92,9 +96,10 @@ export const INITIAL_REQUEST: Requisition = {
 export const INITIAL_REQUEST_LINE: RequisitionLine = {
   id: "",
   lineNo: undefined,
-  documentType: "User Requisition",
+  documentType: "Purchase Requisition",
   documentNo: "",
   billingItemCode: "",
+  commodityCategory: "",
   quantity: 1,
   unitCost: 0,
   unitOfMeasure: "",

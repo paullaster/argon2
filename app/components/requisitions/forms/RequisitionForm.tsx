@@ -56,8 +56,8 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     PROJECT,
     COUNTRY,
     employees,
-    locations,
     billingItems,
+    billingItemCategories,
     unitsOfMeasure,
     fetchSetups,
   } = useMySetups();
@@ -171,7 +171,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
   ): Record<string, any> => ({
     ...line,
     documentNo: line.documentNo || requisition.no,
-    locationCode: line.locationCode || requisition.locationCode,
     globalDimension1Code: line.globalDimension1Code || requisition.globalDimension1Code,
     globalDimension2Code: line.globalDimension2Code || requisition.globalDimension2Code,
     globalDimension3Code: line.globalDimension3Code || requisition.globalDimension3Code,
@@ -458,16 +457,10 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       try {
         await fetchSetups([
           "employees",
-          "locations",
           "dimensions",
           "unitsOfMeasure",
-          {
-            billingItems: {
-              filters: {
-                type: "Item"
-              }
-            }
-          },
+          "billingItems",
+          "billingItemCategories",
         ]);
 
         if (requisitionNo) {
@@ -495,7 +488,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
               isReadOnly={isNotOpen}
               isEdit={isEdit}
               employees={employees}
-              locations={locations}
               handleFormChange={handleFormChange}
               setRequestFor={setRequestFor}
               setAttachments={setAttachments}
@@ -517,6 +509,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
               requisitionLines={requisitionLines}
               formData={formData}
               billingItems={billingItems}
+              billingItemCategories={billingItemCategories}
               unitsOfMeasure={unitsOfMeasure}
               totalAmount={totalAmount}
               isReadOnly={isNotOpen}

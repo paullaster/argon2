@@ -90,11 +90,11 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
   ) => {
     return items.map((item) => ({
       documentType: requisition.documentType,
-      billingItemCode: item.code,
+      billingItemCode: item.billingItem,
+      commodityCategory: item.category,
       quantity: item.quantity,
       unitCost: item.unitCost,
       unitOfMeasure: item.unitOfMeasure,
-      locationCode: requisition.locationCode,
       globalDimension1Code: requisition.globalDimension1Code,
       globalDimension2Code: requisition.globalDimension2Code,
       globalDimension3Code: requisition.globalDimension3Code,
@@ -160,7 +160,7 @@ const ItemsTable = React.memo(({items}: { items: BillingItem[] }) => (
       </tr>
     ) : (
       items.map(item => (
-        <TableRow key={item.code} item={item}/>
+        <TableRow key={`${item.category}-${item.billingItem}`} item={item}/>
       ))
     )}
     </tbody>

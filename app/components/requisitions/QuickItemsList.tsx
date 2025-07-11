@@ -38,7 +38,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
 
   const itemQuantities = useMemo(() => {
     const quantities = new Map<string, number>();
-    selectedItems.forEach(item => quantities.set(item.code, item.quantity));
+    selectedItems.forEach(item => quantities.set(`${item.category}-${item.billingItem}`, item.quantity));
     return quantities;
   }, [selectedItems]);
 
@@ -47,12 +47,12 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
   }, [onUpdateSelectedItem]);
 
   const handleAddItem = useCallback((item: BillingItem) => {
-    const quantity = itemQuantities.get(item.code) || 0;
+    const quantity = itemQuantities.get(`${item.category}-${item.billingItem}`) || 0;
     onUpdateSelectedItem({...item, quantity: quantity + 1});
   }, [itemQuantities, onUpdateSelectedItem]);
 
   const handleRemoveItem = useCallback((item: BillingItem) => {
-    const quantity = itemQuantities.get(item.code) || 0;
+    const quantity = itemQuantities.get(`${item.category}-${item.billingItem}`) || 0;
     onUpdateSelectedItem({...item, quantity: Math.max(0, quantity - 1)});
   }, [itemQuantities, onUpdateSelectedItem]);
 
@@ -98,9 +98,9 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
           ) : (
             filteredItems.map((item) => (
               <QuickItemRow
-                key={item.code}
+                key={`${item.category}-${item.billingItem}`}
                 item={item}
-                quantity={itemQuantities.get(item.code) || 0}
+                quantity={itemQuantities.get(`${item.category}-${item.billingItem}`) || 0}
                 onQuantityChange={handleQuantityChange}
                 onAdd={handleAddItem}
                 onRemove={handleRemoveItem}
@@ -128,7 +128,7 @@ const QuickItemRow = React.memo(({item, quantity, onQuantityChange, onAdd, onRem
 }) => (
   <div className="d-flex justify-content-between border-bottom py-2">
     <div>
-      <h5 className="mb-0 fw-semibold">{item.description}</h5>
+      <h5 className="mb-0 fw-semibold me-1">{item.description}</h5>
       <p className="mb-0 fw-light">{formatCurrency(item.unitCost, 'KES', 0)}</p>
     </div>
 

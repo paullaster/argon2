@@ -57,7 +57,7 @@ const ItemsTable = React.memo(({items}: { items: BillingItem[] }) => (
       </thead>
       <tbody>
       {items.map((item) => (
-        <TableRow key={item.code} item={item}/>
+        <TableRow key={`${item.category}-${item.billingItem}`} item={item}/>
       ))}
       </tbody>
     </table>

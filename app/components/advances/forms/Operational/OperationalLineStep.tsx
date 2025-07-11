@@ -34,7 +34,7 @@ export default function OperationalLineStep({
                                                 currency,
                                                 advanceTpe,
                                             }: OperationalLineStepProps) {
-    const { expenseCodes, currencies, missionTypes, countriesRegions, imprestTypes } = useMySetups();
+    const { expenseCodes, currencies, missionTypes, countriesRegions } = useMySetups();
     const { formData, isNew } = useAdvance();
     const showMileageColumn = expenses.some((e) => e.category === "Transport");
     // Debug logging to verify prop changes
@@ -43,11 +43,17 @@ export default function OperationalLineStep({
     }, [advanceTpe]);
 
     // Memoize isTravel calculation
+    // const isTravel = useMemo(() => {
+    //     const travelStatus = imprestTypes.find(type => type.code === advanceTpe)?.isTravel ?? false;
+    //     console.log('Recalculated isTravel:', travelStatus); // Debug log
+    //     return travelStatus;
+    // }, [advanceTpe, imprestTypes]);
+
     const isTravel = useMemo(() => {
-        const travelStatus = imprestTypes.find(type => type.code === advanceTpe)?.isTravel ?? false;
+        const travelStatus = advanceTpe?.toUpperCase().includes('TRAVEL') ?? false;
         console.log('Recalculated isTravel:', travelStatus); // Debug log
         return travelStatus;
-    }, [advanceTpe, imprestTypes]);
+    }, [advanceTpe]);
 
 
     const selectedCurrency = findObjectFromArray(currencies, "code", currency)?.description as string;

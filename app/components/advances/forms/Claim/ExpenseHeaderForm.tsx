@@ -30,6 +30,7 @@ interface Props {
     isVisitor?: boolean | false;
     visitorName?: string | null;
     projectCode?: string | null;
+    visitorEmail?: string | null;
   }) => void;
 }
 
@@ -59,6 +60,7 @@ export default function ExpenseHeaderForm({
   const [isVisitor, setIsVisitor] = useState(false);
   const [visitorName, setVisitorName] = useState<string | null>(null);
   const [projectCode, setProjectCode] = useState<string | null>(null);
+  const [visitorEmail, setVisitorEmail] = useState<string | null>(null);
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
   const [loadingTravel, setLoadingTravel] = useState(false);
@@ -183,7 +185,12 @@ export default function ExpenseHeaderForm({
 
   // Group dimensions by code
   const dimensionGroups = useMemo(() => {
-    const grouped: Record<string, Option[]> = {};
+    const grouped: Record<string, Option[]> = {
+      PROJECT: [], // Ensure PROJECT exists by default
+      OC: [],
+      DEPARTMENTS: [],
+    };
+
     dimensions.forEach((dim: any) => {
       const key = dim.dimensionCode;
       if (!grouped[key]) grouped[key] = [];
@@ -280,6 +287,10 @@ export default function ExpenseHeaderForm({
       if (existingClaim.projectCode) {
         setProjectCode(existingClaim.projectCode);
       }
+
+      if (existingClaim.visitorEmail) {
+        setVisitorEmail(existingClaim.visitorEmail);
+      }
     } else if (!existingClaim && profile && dimensions.length > 0) {
       if (profile.shortcutDimension1Code) {
         const defaultOC = findDimensionOption(
@@ -331,6 +342,7 @@ export default function ExpenseHeaderForm({
         isVisitor,
         visitorName,
         projectCode,
+        visitorEmail,
       };
       onChange(data);
     }
@@ -349,6 +361,7 @@ export default function ExpenseHeaderForm({
     isVisitor,
     visitorName,
     projectCode,
+    visitorEmail,
   ]);
 
   const handleManualRefresh = () => {
@@ -394,9 +407,9 @@ export default function ExpenseHeaderForm({
     label: "",
   };
 
-  const updatedProjects = [...dimensionGroups["PROJECT"], newProject];
+  const updatedProjects = [newProject,...dimensionGroups["PROJECT"]];
 
-  const allUserProfiles = [...userProfiles, newProfiles];
+  const allUserProfiles = [newProfiles,...userProfiles];
 
   // Check if data is loading
   const isDataLoading =
@@ -612,7 +625,7 @@ export default function ExpenseHeaderForm({
                 />
             ) : (
                 <Select
-                    value={updatedProjects.find(
+                    value={updatedProjects?.find(
                         option => option === project
                     )}
                     onChange={(selectedOption) => {
@@ -633,7 +646,7 @@ export default function ExpenseHeaderForm({
                     }}
                     getOptionLabel={(option) => `${option.value} ${option.label}`}
                     getOptionValue={(option) => option.value}
-                    options={updatedProjects}
+                    options={updatedProjects  || []}
                     styles={compactSelectStyles}
                     isSearchable
                     placeholder="Search and select project"
@@ -734,7 +747,7 @@ export default function ExpenseHeaderForm({
 
         {isVisitor && (
           <div className="row">
-            <div className={visitorNo || visitorName ? 'col-sm-4' : 'col-sm-12'}>
+            <div className={visitorNo || visitorName ? 'col-sm-6 mb-1' : 'col-sm-12 mb-1'}>
               <label className="form-label">Add New Visitor</label>
               { allUserProfiles.length === 0 ? (
                   <div className="form-text text-danger">
@@ -786,7 +799,7 @@ export default function ExpenseHeaderForm({
             {(visitorNo || visitorName) && (
                 <>
                   {/* Purpose */}
-                  <div className="col-sm-4">
+                  <div className="col-sm-6 mb-1">
                     <label className="form-label">Mission</label>
                     <input
                         type="text"
@@ -801,8 +814,8 @@ export default function ExpenseHeaderForm({
                         disabled={!isEditable}
                     />
                   </div>
-                  {/* Description */}
-                  <div className="col-sm-4">
+                  {/* Visitor Role */}
+                  <div className="col-sm-6 mb-1">
                     <label className="form-label">Role</label>
                     <input
                         type="text"
@@ -813,6 +826,22 @@ export default function ExpenseHeaderForm({
                           setVisitorRole(e.target.value);
                         }}
                         placeholder="Enter Visitor Role"
+                        style={compactInputStyles}
+                        disabled={!isEditable}
+                    />
+                  </div>
+                  {/* Visitor Email */}
+                  <div className="col-sm-6 mb-1">
+                    <label className="form-label">Visitor Email</label>
+                    <input
+                        type="email"
+                        className="form-control"
+                        id="visitorEmail"
+                        value={visitorEmail || ""}
+                        onChange={(e) => {
+                          setVisitorEmail(e.target.value);
+                        }}
+                        placeholder="Enter Visitor Email"
                         style={compactInputStyles}
                         disabled={!isEditable}
                     />

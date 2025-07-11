@@ -3,13 +3,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
-import { useMySetups } from "../../../context/SetupContext";
+import { useMySetups } from "@/app/context/SetupContext";
 import {
   decodeValue,
   formatCurrency,
   pickKeys,
   removeNullAndUndefinedFromObject,
-} from "../../../utils/helpers";
+} from "@/app/utils/helpers";
 import {
   codeUnit,
   createResource,
@@ -461,7 +461,13 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
           "locations",
           "dimensions",
           "unitsOfMeasure",
-          "billingItems",
+          {
+            billingItems: {
+              filters: {
+                type: "Item"
+              }
+            }
+          },
         ]);
 
         if (requisitionNo) {

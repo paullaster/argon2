@@ -2,7 +2,7 @@ import QuickItemsList from "@/app/components/requisitions/QuickItemsList";
 import AddedQuickItemsList from "@/app/components/requisitions/AddedQuickItemsList";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PlusCircle } from "lucide-react";
-import PreApprovedItemsForm from "@/app/components/requisitions/forms/PreApprovedItemsForm";
+import QuickItemsForm from "@/app/components/requisitions/forms/QuickItemsForm";
 import CustomModal from "@/app/components/modals/CustomModal";
 import { BillingItem } from "@/app/types/requisition";
 import { getResource } from "@/app/lib/api/http";
@@ -100,7 +100,7 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
       >
         <div className="row">
           <div className="col-md-12">
-            <PreApprovedItemsForm
+            <QuickItemsForm
               items={selectedItems}
               onSubmit={handleSubmitted}
               onClose={modalHandlers.close}

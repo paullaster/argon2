@@ -17,7 +17,7 @@ interface PreApprovedItemsFormProps {
   onClose: () => void,
 }
 
-const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, onClose}) => {
+const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, onClose}) => {
   const { loading, actions } = usePageLoader();
   const { dispatcher } = actions;
   const {data: session} = useSession();
@@ -49,7 +49,7 @@ const PreApprovedItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSub
         globalDimension2Code: session?.user?.profile?.shortcutDimension2Code,
         globalDimension3Code: session?.user?.profile?.shortcutDimension3Code,
         globalDimension4Code: session?.user?.profile?.shortcutDimension4Code,
-        title: "Quick items: " + items.map(item => item.description).join(', '),
+        title: "Request for " + items.map(item => item.description).join(', '),
         description: "Request for " + items.map(item => item.description).join(', '),
         dueDate: format(new Date(), 'yyyy-MM-dd'),
         urgent: true,
@@ -224,4 +224,4 @@ const ItemsSummary = React.memo(({quantity, price, itemsCount}: {
 
 ItemsSummary.displayName = 'ItemsSummary';
 
-export default PreApprovedItemsForm;
+export default QuickItemsForm;

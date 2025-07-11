@@ -26,7 +26,6 @@ const initialFilters: FilterState = {
 
 export default function RequisitionClient() {
   const [requisitions, setRequisitions] = useState<Requisition[]>([]);
-  const [modalType, setModalType] = useState("requisition");
   const [isLoading, setIsLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const { data: session } = useSession();
@@ -120,10 +119,6 @@ export default function RequisitionClient() {
     fetchStatistics();
   };
 
-  const handleNewRequisitionRequestClick = (type) => {
-    setModalType(type);
-    setShowModal(true);
-  };
   const handleCloseModal = () => {
     setShowModal(false);
   };
@@ -186,9 +181,9 @@ export default function RequisitionClient() {
 
             <button
               className="btn bg-danger text-white btn-md"
-              onClick={() => handleNewRequisitionRequestClick('requisition')}>
+              onClick={() => setShowModal(true)}>
               <i className="fa fa-plus me-1" />
-              New Requisition
+              New Purchase Requisition
             </button>
           </div>
         </div>
@@ -229,7 +224,7 @@ export default function RequisitionClient() {
       <CustomModal
         show={showModal}
         onClose={handleCloseModal}
-        title={modalType === "requisition" ? "New Requisition" : "Submit Your Added Items"}
+        title="New Purchase Requisition"
         size="xl"
         titleIcon={<PlusCircle size={18} className="text-white" />}
       >

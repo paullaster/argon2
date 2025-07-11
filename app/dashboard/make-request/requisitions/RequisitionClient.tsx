@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { codeUnit, getResource } from "@/app/lib/api/http";
 import { ToastContainer } from "react-toastify";
 import {
@@ -9,7 +9,7 @@ import {
 import CustomModal from "../../../components/modals/CustomModal";
 import RequisitionForm from "../../../components/requisitions/forms/RequisitionForm";
 import { useSession } from "next-auth/react";
-import { Requisition, Statistics } from "@/app/types/requisition";
+import { FilterState, Requisition, Statistics } from "@/app/types/requisition";
 import Swal from "sweetalert2";
 import RequisitionSummary from "@/app/components/requisitions/RequisitionSummary";
 import QuickItemsSection from "@/app/components/requisitions/QuickItemsSection";
@@ -18,14 +18,20 @@ import ReusableTabbedTable from "@/app/components/tables/ReusableTabbedTable";
 import RequisitionRequestsTable from "@/app/components/requisitions/RequisitionRequestsTable";
 import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 
+const initialFilters: FilterState = {
+  search: "",
+  documentType: "all",
+  orderDate: null,
+};
+
 export default function RequisitionClient() {
   const [requisitions, setRequisitions] = useState<Requisition[]>([]);
-  const [modalType, setModalType] = useState("requisition");
   const [isLoading, setIsLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const { data: session } = useSession();
   const { setBreadcrumb } = useBreadcrumb();
-
+  const [filters, setFilters] = useState<FilterState>(initialFilters);
+  const tableRef = useRef<HTMLDivElement>(null);
   const [statistics, setStatistics] = useState<Statistics>({
     totalRequisitions: 0,
     totalOpenRequisitions: 0,
@@ -35,22 +41,38 @@ export default function RequisitionClient() {
     totalStoreRequisitions: 0,
     totalPurchaseRequisitions: 0,
   });
+  const [activeTab, setActiveTab] = useState('open')
+
+  const filteredData = useMemo(() => {
+    return requisitions.filter((item) => {
+      // Search filter
+      const matchesSearch = item.searchText
+        .toLowerCase()
+        .includes(filters.search.toLowerCase());
+
+      // Status filter
+      const matchesStatus =
+        filters.documentType === "all" ||
+        decodeValue(item.documentType) === filters.documentType;
+
+      // Order date filter
+      const matchesOrderDate =
+        !filters.orderDate ||
+        new Date(item.orderDate).toDateString() ===
+        new Date(filters.orderDate).toDateString();
+
+      return matchesSearch && matchesStatus && matchesOrderDate;
+    });
+  }, [requisitions, filters]);
 
   const fetchRequisitions = useCallback(
-    async (status?: string) => {
+    async () => {
       setIsLoading(true);
       try {
-        let filters = `contains(requestedByFor, '${
-          session?.user?.profile?.no || ""
-        }')`;
-
-        if (status) {
-          filters += ` and status eq '${status}'`;
-        }
-
         const res = await getResource("requisitions", {
           params: {
-            $filter: filters,
+            $filter: `contains(requestedByFor, '${session?.user?.profile?.no || ""}')`,
+            $orderby: 'no desc'
           },
         });
 
@@ -90,32 +112,45 @@ export default function RequisitionClient() {
     fetchStatistics();
   };
 
-  const handleNewRequisitionRequestClick = (type) => {
-    setModalType(type);
-    setShowModal(true);
-  };
   const handleCloseModal = () => {
     setShowModal(false);
   };
 
-  const userRequisitions = useMemo(() => {
-    return requisitions.filter((item) => decodeValue(item.documentType) === "User Requisition");
-  }, [requisitions]);
+  const handleNavigation = (status: string) => {
+    setActiveTab(status);
 
-  const storeRequisitions = useMemo(() => {
-    return requisitions.filter(
-      (item) => decodeValue(item.documentType) === "Store Requisition"
-    );
-  }, [requisitions]);
+    tableRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  };
 
-  const purchaseRequisitions = useMemo(() => {
-    return requisitions.filter((item) => decodeValue(item.documentType) === "Purchase Requisition");
-  }, [requisitions]);
+  const handleResetFilters = () => {
+    setFilters(initialFilters);
+  };
+
+  const requisitionsByStatus = useMemo(() => {
+    return {
+      open: filteredData.filter((item) => item.status === 'Open'),
+      pendingApproval: filteredData.filter((item) => decodeValue(item.status) === 'Pending Approval'),
+      released: filteredData.filter((item) => item.status === 'Released'),
+      rejected: filteredData.filter((item) => item.status === 'Rejected'),
+      planned: filteredData.filter((item) => item.documentStatus === 'Planned'),
+      fulfilled: filteredData.filter((item) => item.documentStatus === 'Fulfilled'),
+      procured: filteredData.filter((item) => item.documentStatus === 'Procured'),
+      archived: filteredData.filter((item) => item.documentStatus === 'Archived'),
+    };
+  }, [filteredData]);
 
   const tabData = [
-    { key: "user", label: "User Requisitions", data: userRequisitions },
-    { key: "store", label: "Store Requisitions", data: storeRequisitions },
-    { key: "purchase", label: "Purchase Requisitions", data: purchaseRequisitions },
+    { key: "open", label: "Open", data: requisitionsByStatus.open },
+    { key: "pendingApproval", label: "Pending Approval", data: requisitionsByStatus.pendingApproval },
+    { key: "released", label: "Released", data: requisitionsByStatus.released },
+    { key: "rejected", label: "Rejected", data: requisitionsByStatus.rejected },
+    { key: "planned", label: "Planned", data: requisitionsByStatus.planned },
+    { key: "fulfilled", label: "Fulfilled", data: requisitionsByStatus.fulfilled },
+    { key: "procured", label: "Procured", data: requisitionsByStatus.procured },
+    { key: "archived", label: "Archived", data: requisitionsByStatus.archived },
   ];
 
   useEffect(() => {
@@ -143,9 +178,9 @@ export default function RequisitionClient() {
 
             <button
               className="btn bg-danger text-white btn-md"
-              onClick={() => handleNewRequisitionRequestClick('requisition')}>
+              onClick={() => setShowModal(true)}>
               <i className="fa fa-plus me-1" />
-              New Requisition
+              New Purchase Requisition
             </button>
           </div>
         </div>
@@ -153,23 +188,29 @@ export default function RequisitionClient() {
 
       <div className="row gx-3 mb-2">
         <div className="col-12 col-md-4">
-          <RequisitionSummary statistics={statistics} />
+          <RequisitionSummary
+            statistics={statistics}
+            onClickView={handleNavigation}
+          />
         </div>
 
         <QuickItemsSection onSuccess={handleRefresh} />
       </div>
 
-      <div className="row gx-1">
+      <div ref={tableRef} className="row gx-1">
         <div className="col-12">
           <div className="card h-100 p-2">
             <ReusableTabbedTable
               tabs={tabData}
-              defaultActiveKey="user"
+              defaultActiveKey={activeTab}
               renderTable={({data}) => (
                 <RequisitionRequestsTable
                   data={data}
+                  filters={filters}
                   loading={isLoading}
                   onRefresh={handleRefresh}
+                  onFiltersChange={setFilters}
+                  onResetFilters={handleResetFilters}
                 />
               )}
             />
@@ -180,7 +221,7 @@ export default function RequisitionClient() {
       <CustomModal
         show={showModal}
         onClose={handleCloseModal}
-        title={modalType === "requisition" ? "New Requisition" : "Submit Your Added Items"}
+        title="New Purchase Requisition"
         size="xl"
         titleIcon={<PlusCircle size={18} className="text-white" />}
       >

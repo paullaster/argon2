@@ -2,13 +2,12 @@ import React, { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { Statistics } from "@/app/types/requisition";
 import { formatNumber } from "@/app/utils/helpers";
-import { useRouter } from "next/navigation";
 
 interface Props {
   statistics: Statistics;
+  onClickView: (status: string) => void,
 }
-const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
-  const router = useRouter();
+const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
 
   const totalOpenRequisitions = useMemo(() => {
     return Number(statistics.totalOpenRequisitions);
@@ -22,8 +21,8 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
     return Number(statistics.totalReleasedRequisitions)
   }, [statistics.totalReleasedRequisitions]);
 
-  const viewByStatus = (status: 'Open' | 'Pending Approval' | 'Released') => {
-    router.push(`/dashboard/make-request/requisitions?status=${status}`);
+  const viewByStatus = (status: 'open' | 'pendingApproval' | 'released') => {
+    onClickView(status);
   }
   return (
     <div className="card" style={{height: "95%"}}>
@@ -51,7 +50,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
                 </div>
               </div>
             </div>
-            <button onClick={() => viewByStatus('Released')} className="btn btn-link text-primary p-0">
+            <button onClick={() => viewByStatus('released')} className="btn btn-link text-primary p-0">
               <span>View Details</span>
               <ArrowRight className="ms-1" size={16} />
             </button>
@@ -63,7 +62,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
             <div className="d-flex justify-content-between">
               <div>
                 <h5 className="card-title fs-20">In Progress</h5>
-                <p className="fw-light mb-1">Items that are being processed</p>
+                <p className="fw-light mb-1">Items that are pending approval</p>
               </div>
 
               <div>
@@ -72,7 +71,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
                 </div>
               </div>
             </div>
-            <button onClick={() => viewByStatus('Pending Approval')} className="btn btn-link text-warning p-0">
+            <button onClick={() => viewByStatus('pendingApproval')} className="btn btn-link text-warning p-0">
               <span>View Details</span>
               <ArrowRight className="ms-1" size={16} />
             </button>
@@ -93,7 +92,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics }) => {
                 </div>
               </div>
             </div>
-            <button onClick={() => viewByStatus('Open')} className="btn btn-link text-info p-0">
+            <button onClick={() => viewByStatus('open')} className="btn btn-link text-info p-0">
               <span>View Details</span>
               <ArrowRight className="ms-1" size={16} />
             </button>

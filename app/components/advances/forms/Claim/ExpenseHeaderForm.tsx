@@ -185,7 +185,12 @@ export default function ExpenseHeaderForm({
 
   // Group dimensions by code
   const dimensionGroups = useMemo(() => {
-    const grouped: Record<string, Option[]> = {};
+    const grouped: Record<string, Option[]> = {
+      PROJECT: [], // Ensure PROJECT exists by default
+      OC: [],
+      DEPARTMENTS: [],
+    };
+
     dimensions.forEach((dim: any) => {
       const key = dim.dimensionCode;
       if (!grouped[key]) grouped[key] = [];
@@ -641,7 +646,7 @@ export default function ExpenseHeaderForm({
                     }}
                     getOptionLabel={(option) => `${option.value} ${option.label}`}
                     getOptionValue={(option) => option.value}
-                    options={updatedProjects}
+                    options={updatedProjects  || []}
                     styles={compactSelectStyles}
                     isSearchable
                     placeholder="Search and select project"

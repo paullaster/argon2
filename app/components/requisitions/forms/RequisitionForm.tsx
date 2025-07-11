@@ -448,20 +448,14 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
     const initialize = async () => {
       try {
-        await fetchSetups([
-          "employees",
-          "dimensions",
-          "unitsOfMeasure",
-          "billingItems",
-          "billingItemCategories",
-        ]);
+        await fetchSetups(["employees"]);
 
         if (requisitionNo) {
           await fetchRequisition(requisitionNo);
         } else {
           prepareFormData();
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error("Initialization error:", error);
       }
     };

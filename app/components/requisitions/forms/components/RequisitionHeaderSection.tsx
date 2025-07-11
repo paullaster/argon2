@@ -84,6 +84,7 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
             }))}
             required
             disabled={isReadOnly}
+            isSearchable={true}
           />
         </div>
       )}

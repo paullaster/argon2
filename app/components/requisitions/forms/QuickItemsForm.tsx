@@ -1,15 +1,25 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check } from "lucide-react";
-import { BillingItem } from "@/app/types/requisition";
-import { formatCurrency, formatNumber } from "@/app/utils/helpers";
+import { BillingItem, INITIAL_REQUEST, REQUEST_FOR_OPTIONS, Requisition } from "@/app/types/requisition";
+import {
+  employeeName,
+  formatCurrency,
+  formatNumber,
+  pickKeys,
+  removeNullAndUndefinedFromObject
+} from "@/app/utils/helpers";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
 import { codeUnit, createResource } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
 import { format } from "date-fns";
 import { toast } from "react-toastify";
+import { useMySetups } from "@/app/context/SetupContext";
+import DimensionsSection from "@/app/components/requisitions/forms/components/DimensionsSection";
+import FormInput from "@/app/components/inputs/FormInput";
+import FormSelect from "@/app/components/inputs/FormSelect";
 
 interface PreApprovedItemsFormProps {
   items: BillingItem[],
@@ -21,6 +31,51 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
   const { loading, actions } = usePageLoader();
   const { dispatcher } = actions;
   const {data: session} = useSession();
+  const [formData, setFormData] = useState<Requisition>({
+    ...INITIAL_REQUEST,
+    requisitionLines: []
+  });
+  const [requestFor, setRequestFor] = useState("myself");
+  const isReadOnly = false;
+  const minDate = format(new Date(), 'yyyy-MM-dd');
+
+  const {
+    employees,
+    fetchSetups,
+  } = useMySetups();
+
+  const initializeFormData = useCallback(() => {
+    const requisition = {
+      documentType: "Store Requisition",
+      requestedBy: session?.user?.profile?.no,
+      requestedFor: session?.user?.profile?.no,
+      globalDimension1Code: session?.user?.profile?.shortcutDimension1Code,
+      globalDimension2Code: session?.user?.profile?.shortcutDimension2Code,
+      globalDimension3Code: session?.user?.profile?.shortcutDimension3Code,
+      globalDimension4Code: session?.user?.profile?.shortcutDimension4Code,
+      title: "Request for " + items.map(item => item.description).join(', '),
+      description: "Request for " + items.map(item => item.description).join(', '),
+      dueDate: format(new Date(), 'yyyy-MM-dd'),
+      urgent: true,
+      urgencyReasons: "Quick items",
+      oneClickRequisition: true,
+    };
+
+    setFormData(prevState => ({...prevState, ...requisition}));
+  }, [items, session?.user?.profile]);
+
+  useEffect(() => {
+    const initialize = async () => {
+      try {
+        await fetchSetups(["employees"]);
+        initializeFormData();
+      } catch (error: any) {
+        console.error("Initialization error:", error);
+      }
+    };
+
+    initialize();
+  }, [fetchSetups, initializeFormData]);
 
   const totalQuantity = useMemo(
     () => items.reduce((sum, item) => sum + item.quantity, 0),
@@ -41,28 +96,18 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
         payload: { loading: true, message: "Saving request" },
       });
 
-      const requisition = {
-        documentType: "Store Requisition",
-        requestedBy: session?.user?.profile?.no,
-        requestedFor: session?.user?.profile?.no,
-        globalDimension1Code: session?.user?.profile?.shortcutDimension1Code,
-        globalDimension2Code: session?.user?.profile?.shortcutDimension2Code,
-        globalDimension3Code: session?.user?.profile?.shortcutDimension3Code,
-        globalDimension4Code: session?.user?.profile?.shortcutDimension4Code,
-        title: "Request for " + items.map(item => item.description).join(', '),
-        description: "Request for " + items.map(item => item.description).join(', '),
-        dueDate: format(new Date(), 'yyyy-MM-dd'),
-        urgent: true,
-        urgencyReasons: "Quick items",
-        oneClickRequisition: true,
-      };
+      const strippedPayload = removeNullAndUndefinedFromObject(formData);
+      const payload = pickKeys(strippedPayload, Object.keys(INITIAL_REQUEST));
+      const finalPayload = {
+        ...payload,
+        requisitionLines: prepareRequisitionLines(items, payload)
+      }
 
-      const payload = {
-        ...requisition,
-        requisitionLines: prepareRequisitionLines(items, requisition)
-      };
+      if (finalPayload.requisitionLines.some(line => line.unitCost === 0)) {
+        throw new Error('An item cannot be submitted with zero unit cost.');
+      }
 
-      const res = await createResource("requisitions", { data: payload });
+      const res = await createResource("requisitions", { data: finalPayload });
 
       if (res.error) {
         throw new Error(res.error.message);
@@ -108,12 +153,81 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
     }));
   };
 
+  const handleFormChange = (field: keyof Requisition, value: any) => {
+    setFormData((prev) => ({...prev, [field]: value}));
+  };
+
   return (
     <div className="container-fluid d-flex flex-column">
       <form onSubmit={handleSubmit} className="row flex-grow-1">
         <div className="col-md-9">
+          <div className="row">
+            <div className="col-md-12">
+              <div className="row">
+                <div className="col-md-12 mb-2">
+                  <FormInput
+                    label="Description"
+                    value={formData.description}
+                    onChange={(value) => handleFormChange("description", value)}
+                    placeholder="Enter brief description"
+                    required
+                    disabled={isReadOnly}
+                  />
+                </div>
 
-          <ItemsTable items={items}/>
+                <div className="col-md-4 mb-2">
+                  <FormSelect
+                    label="Who are you requesting for?"
+                    value={requestFor}
+                    onChange={setRequestFor}
+                    options={REQUEST_FOR_OPTIONS}
+                    required
+                    disabled={isReadOnly}
+                  />
+                </div>
+
+                {requestFor === "another" && (
+                  <div className="col-md-4 mb-2">
+                    <FormSelect
+                      label="Request For"
+                      value={formData.requestedFor}
+                      onChange={(value) => handleFormChange("requestedFor", value)}
+                      options={employees.map((item) => ({
+                        code: item.number,
+                        description: employeeName(item),
+                      }))}
+                      required
+                      disabled={isReadOnly}
+                      isSearchable={true}
+                    />
+                  </div>
+                )}
+
+                <div className="col-md-4 mb-2">
+                  <FormInput
+                    type="date"
+                    label="Due Date"
+                    value={formData.dueDate}
+                    min={minDate}
+                    onChange={(value) => handleFormChange("dueDate", value)}
+                    required
+                    disabled={isReadOnly}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="col-md-12">
+              <DimensionsSection
+                formData={formData}
+                isReadOnly={isReadOnly}
+                handleFormChange={handleFormChange}
+              />
+            </div>
+
+            <div className="col-md-12">
+              <ItemsTable items={items}/>
+            </div>
+          </div>
         </div>
 
         <div className="col-md-3">

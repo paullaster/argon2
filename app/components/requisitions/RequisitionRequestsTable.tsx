@@ -116,7 +116,6 @@ export default function RequisitionRequestsTable({
         </div>
       ),
       ignoreRowClick: true,
-      style: {minWidth: "120px"},
     },
   ];
 

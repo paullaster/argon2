@@ -57,6 +57,7 @@ export interface BillingItem {
   oneClickItem: boolean;
   unitOfMeasure: string;
   type: string;
+  quantity?: number;
   [key: string]: any;
 }
 

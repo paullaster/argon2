@@ -147,6 +147,18 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     setAttachments(attachments);
   }, [employee.number]);
 
+  const loadRequisitionLines = useCallback(async (requisitionNo: string) => {
+    const res = await getResource("requisitionLines", {
+      params: {
+        filters: {documentNo: requisitionNo},
+      },
+    });
+
+    if (res.error) throw new Error(res.error.message);
+
+    setRequisitionLines(res.value);
+  }, []);
+
   const hydrateRequisitionLine = (
     line: Record<string, any>,
     requisition: Record<string, any>
@@ -318,6 +330,9 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       throw new Error(res.error.message);
     }
 
+    // Fetch lines
+    await loadRequisitionLines(res.no);
+
     return res;
   };
 
@@ -374,9 +389,9 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
         if (res.error) throw new Error(res.error.message);
 
-        toast.success("Requisition has been sent for approval");
+        toast.success(`Requisition ${reqResponse.no} has been sent for approval`);
       } else {
-        toast.success("Requisition has been saved successfully");
+        toast.success(`Requisition ${reqResponse.no} has been saved successfully`);
       }
 
       if (onSuccess) {

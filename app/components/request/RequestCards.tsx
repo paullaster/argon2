@@ -6,7 +6,7 @@ import { usePageLoader } from "../../context/PageLoaderContext";
 import { useSidebarContext } from "../../context/SidebarContext";
 import AdvanceCard from "./AdvanceCard";
 import ExpenseClaimCard from "./ExpenseClaimCard";
-// import RequisitionCard from "@/app/components/request/RequisitionCard";
+import RequisitionCard from "@/app/components/request/RequisitionCard";
 
 export default function RequestCards() {
   const router = useRouter();
@@ -72,7 +72,7 @@ export default function RequestCards() {
     >
       <AdvanceCard handleNavigate={handleNavigate}/>
       <ExpenseClaimCard handleNavigate={handleNavigate}/>
-      {/*<RequisitionCard handleNavigate={handleNavigate}/>*/}
+      <RequisitionCard handleNavigate={handleNavigate}/>
     </div>
   );
 }

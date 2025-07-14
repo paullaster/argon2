@@ -4,7 +4,7 @@ import React, { useState, useCallback } from "react";
 import { XCircle } from "lucide-react";
 import Swal from "sweetalert2";
 import {codeUnit, createResource, deleteResource} from "@/app/lib/api/http";
-import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
+import { downloadFileFromBase64 } from "@/app/utils/downloadBase64";
 import { Profile } from "@/app/types/profiles";
 import SectionLoader from "@/app/components/loaders/SectionLoader";
 

@@ -62,7 +62,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
   );
 
   return (
-    <div className="card" style={{height: "95%"}}>
+    <div className="card">
       <div className="card-header pb-0 border-bottom border-1">
         <div className="d-flex justify-content-between">
           <div>
@@ -92,7 +92,7 @@ const QuickItemsList: React.FC<QuickItemsListProps> = (
           {/*</ul>*/}
         </div>
 
-        <div className="" style={{maxHeight: '305px', overflowY: 'scroll'}}>
+        <div className="" style={{maxHeight: '235px', overflowY: 'scroll'}}>
           {loading ? (
             <SkeletonLoader count={5}/>
           ) : (

@@ -11,7 +11,7 @@ import {
   removeNullAndUndefinedFromObject
 } from "@/app/utils/helpers";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
-import { codeUnit, createResource } from "@/app/lib/api/http";
+import { codeUnit, createResource, getResource } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
 import { format } from "date-fns";
@@ -113,12 +113,12 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
         throw new Error(res.error.message);
       }
 
-      if (res.error) {
-        throw new Error(res.error.message);
-      }
+      const lines = await loadRequisitionLines(res.no);
+
+      setFormData((prev) => ({...prev, ...res, requisitionLines: lines}));
 
       const approvalRes = await codeUnit("sendRequisitionForApproval", {
-        data: {headerNo: res.no},
+        data: {headerNo: 'res.no'},
       });
 
       if (approvalRes.error) throw new Error(approvalRes.error.message);
@@ -156,6 +156,18 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
   const handleFormChange = (field: keyof Requisition, value: any) => {
     setFormData((prev) => ({...prev, [field]: value}));
   };
+
+  const loadRequisitionLines = useCallback(async (requisitionNo: string) => {
+    const res = await getResource("requisitionLines", {
+      params: {
+        filters: {documentNo: requisitionNo},
+      },
+    });
+
+    if (res.error) throw new Error(res.error.message);
+
+    return res.value;
+  }, []);
 
   return (
     <div className="container-fluid d-flex flex-column">

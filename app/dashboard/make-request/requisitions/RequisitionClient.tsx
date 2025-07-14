@@ -72,7 +72,7 @@ export default function RequisitionClient() {
         const res = await getResource("requisitions", {
           params: {
             $filter: `contains(requestedByFor, '${session?.user?.profile?.no || ""}')`,
-            $orderby: 'no desc'
+            $orderby: 'orderDate desc'
           },
         });
 

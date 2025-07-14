@@ -25,7 +25,7 @@ const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
     onClickView(status);
   }
   return (
-    <div className="card" style={{height: "95%"}}>
+    <div className="card">
       <div className="card-header pb-0 border-bottom border-1">
         <div className="d-flex justify-content-between">
           <div>
@@ -36,8 +36,8 @@ const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
       </div>
 
       <div className="card-body py-2">
-        <div className="card border-start border-4 border-primary">
-          <div className="card-body p-2">
+        <div className="card border-start border-4 border-primary mb-2">
+          <div className="card-body px-2 py-1">
             <div className="d-flex justify-content-between">
               <div>
                 <h5 className="card-title fs-20">Released</h5>
@@ -57,8 +57,8 @@ const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
           </div>
         </div>
 
-        <div className="card border-start border-4 border-warning">
-          <div className="card-body p-2">
+        <div className="card border-start border-4 border-warning mb-2">
+          <div className="card-body px-2 py-1">
             <div className="d-flex justify-content-between">
               <div>
                 <h5 className="card-title fs-20">In Progress</h5>
@@ -78,8 +78,8 @@ const RequisitionSummary: React.FC<Props> = ({ statistics, onClickView }) => {
           </div>
         </div>
 
-        <div className="card border-start border-4 border-info">
-          <div className="card-body p-2">
+        <div className="card border-start border-4 border-info mb-2">
+          <div className="card-body px-2 py-1">
             <div className="d-flex justify-content-between">
               <div>
                 <h5 className="card-title fs-20">Open</h5>

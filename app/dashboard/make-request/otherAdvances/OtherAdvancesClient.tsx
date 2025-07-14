@@ -382,7 +382,7 @@ export default function OtherAdvancesClient() {
             <div className="col-md-12">
               <OperationalAdvanceForm
                 closeModalHandler={handleCloseModal}
-                openSettlmentModalFactory={handleSetSelectedRow}
+                openSettlementModalFactory={handleSetSelectedRow}
               />
             </div>
           </div>

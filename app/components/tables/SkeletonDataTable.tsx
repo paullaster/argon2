@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import DataTable from "react-data-table-component";
-import { Search, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import { Button } from "react-bootstrap";
 import Papa from "papaparse";
 import { saveAs } from "file-saver";
 import "./datatable-custom.css";
+import FormSearchInput from "@/app/components/inputs/FormSearchInput";
 
 interface SkeletonDataTableProps {
   title?: string;
@@ -17,6 +18,7 @@ interface SkeletonDataTableProps {
   actions?: React.ReactNode;
   searchPlaceholder?: string;
   loading?: boolean;
+  isSearchable?: boolean;
 }
 
 export default function SkeletonDataTable({
@@ -27,6 +29,7 @@ export default function SkeletonDataTable({
   actions,
   searchPlaceholder = "Search...",
   loading = false,
+  isSearchable = true,
 }: SkeletonDataTableProps) {
   const { data: session } = useSession();
   const [searchTerm, setSearchTerm] = useState("");
@@ -78,20 +81,14 @@ export default function SkeletonDataTable({
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
         <div className="d-flex align-items-center">
           <div className="d-flex gap-2 align-items-center flex-grow-1">
-            <div className="position-relative">
-              <Search
-                className="position-absolute top-50 start-0 translate-middle-y ms-2 text-muted"
-                size={16}
-              />
-              <input
-                type="text"
-                className="form-control ps-4"
-                placeholder={searchPlaceholder}
+            {isSearchable && (
+              <FormSearchInput
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder={searchPlaceholder}
                 disabled={loading}
+                onChange={(value) => setSearchTerm(value)}
               />
-            </div>
+            )}
             {filters}
             {actions}
           </div>

@@ -111,7 +111,7 @@ export default function OperationalHeaderStep({
   };
 
   const updatedBanks = [...banks, newBank];
-    const updatedProjects = [newProject, ...PROJECT];
+    const updatedProjects = [...PROJECT, newProject];
     const allUserProfiles = [newProfiles, ...userProfiles];
 
   const renderViewByTypes = (method: string) => {

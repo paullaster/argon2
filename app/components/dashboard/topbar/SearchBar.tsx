@@ -328,7 +328,7 @@ export default function SearchBar() {
           />
           <button
             type="submit"
-            className="position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3"
+            className="position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3 m-0 py-0"
             style={{ zIndex: 5 }}
           >
             <Search size={16} className="text-muted" />

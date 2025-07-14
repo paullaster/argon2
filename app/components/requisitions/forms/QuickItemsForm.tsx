@@ -118,7 +118,7 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
       setFormData((prev) => ({...prev, ...res, requisitionLines: lines}));
 
       const approvalRes = await codeUnit("sendRequisitionForApproval", {
-        data: {headerNo: 'res.no'},
+        data: {headerNo: res.no},
       });
 
       if (approvalRes.error) throw new Error(approvalRes.error.message);

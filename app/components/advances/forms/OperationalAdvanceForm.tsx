@@ -47,10 +47,10 @@ interface ValidateLine {
 
 export default function OperationalAdvanceForm({
   closeModalHandler,
-  openSettlmentModalFactory,
+  openSettlementModalFactory,
 }: {
   closeModalHandler?: () => void;
-  openSettlmentModalFactory?: (data: FormData, ...args: any) => void;
+  openSettlementModalFactory?: (data: FormData, ...args: any) => void;
 }) {
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
   const {
@@ -839,7 +839,7 @@ export default function OperationalAdvanceForm({
   };
   const handleSettlementButton = () => {
     closeModalHandler()
-    openSettlmentModalFactory(formData, "isSettlement");
+    openSettlementModalFactory(formData, "isSettlement");
   };
   const getConditionButtons = (condtion: any) => {
     const conditionalButtons = {

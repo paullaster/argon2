@@ -42,7 +42,7 @@ import ChecklistForm from "../../components/advances/forms/Travel/ChecklistForm"
 import TravelDestinations from "../advances/forms/Travel/TravelDestinations";
 import TravellersForm from "../advances/forms/Travel/TravellersForm";
 import ServiceProvidersList from "../advances/forms/Travel/ServiceProvidersList";
-import { downloadFileFromBase64 } from "../../utils/downloadBas64";
+import { downloadFileFromBase64 } from "../../utils/downloadBase64";
 import TravelDocuments from "../advances/forms/Travel/TravelDocuments";
 import { usePageLoader } from "../../context/PageLoaderContext";
 import WelcomePackageModal from "../advances/forms/Travel/WelcomePackageDownload";

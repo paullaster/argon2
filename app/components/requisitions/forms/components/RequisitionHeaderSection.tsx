@@ -15,7 +15,6 @@ interface RequisitionHeaderSectionProps {
   isReadOnly: boolean;
   isEdit: boolean;
   employees: any[];
-  locations: any[];
   handleFormChange: (field: keyof Requisition, value: any) => void;
   setRequestFor: (value: string) => void;
   setAttachments: (files: Attachment[]) => void;
@@ -30,7 +29,6 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
                                                                              isReadOnly,
                                                                              isEdit,
                                                                              employees,
-                                                                             locations,
                                                                              handleFormChange,
                                                                              setRequestFor,
                                                                              setAttachments,
@@ -86,6 +84,7 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
             }))}
             required
             disabled={isReadOnly}
+            isSearchable={true}
           />
         </div>
       )}
@@ -97,21 +96,6 @@ const RequisitionHeaderSection: React.FC<RequisitionHeaderSectionProps> = ({
           value={formData.dueDate}
           min={minDate}
           onChange={(value) => handleFormChange("dueDate", value)}
-          required
-          disabled={isReadOnly}
-        />
-      </div>
-
-      <div className="col-md-4 mb-2">
-        <FormSelect
-          label="Location"
-          value={formData.locationCode}
-          placeholder="-- Select Location --"
-          onChange={(value) => handleFormChange("locationCode", value)}
-          options={locations.map((item) => ({
-            code: item.code,
-            description: item.name,
-          }))}
           required
           disabled={isReadOnly}
         />

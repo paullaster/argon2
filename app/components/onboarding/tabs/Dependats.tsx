@@ -8,7 +8,7 @@ import CustomModal from "../../modals/CustomModal";
 import DependantForm from "../../profile/tabs/DependantForm";
 import SanitizedDataTable from "../../tables/SanitizedDataTable";
 import { codeUnit, createResource } from "@/app/lib/api/http";
-import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
+import { downloadFileFromBase64 } from "@/app/utils/downloadBase64";
 import { Dependant } from "@/app/types/profiles";
 import SectionLoader from "@/app/components/loaders/SectionLoader";
 

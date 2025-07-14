@@ -1,15 +1,14 @@
-import React from "react";
+import React, { useEffect, useMemo } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { Requisition, RequisitionLine } from "@/app/types/requisition";
+import { BillingItem, Requisition, RequisitionLine, UnitOfMeasure } from "@/app/types/requisition";
 import FormSelect from "@/app/components/inputs/FormSelect";
 import { formatCurrency } from "@/app/utils/helpers";
 import FormNumberInput from "@/app/components/inputs/FormNumberInput";
+import { useMySetups } from "@/app/context/SetupContext";
 
 interface BillingItemsSectionProps {
   requisitionLines: RequisitionLine[];
   formData: Requisition;
-  billingItems: any[];
-  unitsOfMeasure: any[];
   totalAmount: number;
   isReadOnly: boolean;
   handleRequisitionLineChange: (
@@ -25,143 +24,257 @@ interface BillingItemsSectionProps {
 const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
                                                                    requisitionLines,
                                                                    formData,
-                                                                   billingItems,
-                                                                   unitsOfMeasure,
                                                                    totalAmount,
                                                                    isReadOnly,
                                                                    handleRequisitionLineChange,
                                                                    getRequisitionLineAmount,
                                                                    addRequisitionLine,
                                                                    removeRequisitionLine,
-                                                                 }) => (
-  <div className="mb-3">
-    <div
-      className="p-2 mb-3 bg-light d-flex justify-content-between align-items-center"
-      style={{background: "#f43434"}}
-    >
-      <h5 className="mb-0 text-dark">Billing Items</h5>
-      {!isReadOnly && (
-        <button
-          type="button"
-          className="btn btn-success d-flex align-items-center gap-1"
-          onClick={addRequisitionLine}
-        >
-          <Plus size={16}/>
-          Add Billing Item
-        </button>
-      )}
-    </div>
+                                                                 }) => {
+  const {
+    billingItems,
+    billingItemCategories,
+    unitsOfMeasure,
+    itemUnitOfMeasures,
+    fetchSetups,
+  } = useMySetups();
 
-    <div className="table-responsive">
-      <table className="table table-bordered mb-0 align-middle">
-        <thead className="table-light">
-        <tr>
-          <th className="w-25">Item</th>
-          <th className="w-25">Units</th>
-          <th>Quantity</th>
-          <th>Unit Cost</th>
-          <th>Amount</th>
-          {!isReadOnly && (
-            <th>Actions</th>
-          )}
-        </tr>
-        </thead>
-        <tbody>
-        {requisitionLines.map((line, idx) => (
-          <tr key={idx}>
-            <td>
-              <FormSelect
-                value={line.billingItemCode}
-                onChange={(value) => {
-                  const selectedItem = billingItems.find(item => item.code === value);
-                  handleRequisitionLineChange(idx, "billingItemCode", value);
-                  if (selectedItem) {
-                    handleRequisitionLineChange(idx, "unitCost", selectedItem.unitCost);
-                    handleRequisitionLineChange(idx, "unitOfMeasure", selectedItem.unitOfMeasure);
-                  }
-                }}
-                options={billingItems.map((item) => ({
-                  code: item.code,
-                  description: item.description,
-                }))}
-                required
-                disabled={isReadOnly}
-                styles="mb-0"
-                isSearchable={true}
-              />
-            </td>
-            <td>
-              <FormSelect
-                value={line.unitOfMeasure}
-                onChange={(value) =>
-                  handleRequisitionLineChange(
-                    idx,
-                    "unitOfMeasure",
-                    value
-                  )
-                }
-                options={unitsOfMeasure.map((item) => ({
-                  code: item.code,
-                  description: item.displayName,
-                }))}
-                required
-                disabled={isReadOnly}
-                styles="mb-0"
-                isSearchable={true}
-              />
-            </td>
-            <td>
-              <FormNumberInput
-                value={line.quantity}
-                onChange={(value) => handleRequisitionLineChange(idx, "quantity", value)}
-                required
-                disabled={isReadOnly}
-                styles="mb-0"
-              />
-            </td>
-            <td>
-              <FormNumberInput
-                value={line.unitCost}
-                onChange={(value) =>
-                  handleRequisitionLineChange(
-                    idx,
-                    "unitCost",
-                    value
-                  )
-                }
-                required
-                disabled={isReadOnly}
-                styles="mb-0"
-              />
-            </td>
-            <td>
-              {getRequisitionLineAmount(line.unitCost, line.quantity)}
-            </td>
+  useEffect(() => {
+    const loadSetups = async () => {
+      try {
+        await fetchSetups([
+          "unitsOfMeasure",
+          "itemUnitOfMeasures",
+          "billingItems",
+          "billingItemCategories",
+        ]);
+      } catch (error: any) {
+        console.error("Dimensions fetching error:", error);
+      }
+    };
+
+    loadSetups();
+  }, [fetchSetups]);
+  return (
+    <div className="mb-3">
+      <div
+        className="p-2 mb-3 bg-light d-flex justify-content-between align-items-center"
+        style={{background: "#f43434"}}
+      >
+        <h5 className="mb-0 text-dark">Billing Items</h5>
+        {!isReadOnly && (
+          <button
+            type="button"
+            className="btn btn-success d-flex align-items-center gap-1"
+            onClick={addRequisitionLine}
+          >
+            <Plus size={16}/>
+            Add Billing Item
+          </button>
+        )}
+      </div>
+
+      <div>
+        <table className="table table-bordered mb-0 align-middle">
+          <thead className="table-light">
+          <tr>
+            <th style={{width: "20%"}}>Category</th>
+            <th style={{width: "20%"}}>Item</th>
+            <th style={{width: "20%"}}>Units</th>
+            <th style={{width: "10%"}}>Quantity</th>
+            <th style={{width: "10%"}}>Unit Cost</th>
+            <th style={{width: "10%"}}>Amount</th>
             {!isReadOnly && (
-              <td>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-danger"
-                  onClick={() => removeRequisitionLine(idx, line)}
-                >
-                  <Trash2 size={16}/>
-                </button>
-              </td>
+              <th>Actions</th>
             )}
           </tr>
-        ))}
-        </tbody>
-        <tfoot className="bg-light">
-        <tr>
-          <td>Total Amount</td>
-          <td colSpan={5} className="text-end">
-            {formatCurrency(totalAmount, formData.currencyCode)}
-          </td>
-        </tr>
-        </tfoot>
-      </table>
+          </thead>
+          <tbody>
+          {requisitionLines.map((line, idx) => (
+            <BillingItemRow
+              key={idx}
+              line={line}
+              idx={idx}
+              isReadOnly={isReadOnly}
+              billingItemCategories={billingItemCategories}
+              billingItems={billingItems}
+              unitsOfMeasure={unitsOfMeasure}
+              itemUnitOfMeasures={itemUnitOfMeasures}
+              handleRequisitionLineChange={handleRequisitionLineChange}
+              getRequisitionLineAmount={getRequisitionLineAmount}
+              removeRequisitionLine={removeRequisitionLine}
+            />
+          ))}
+          </tbody>
+          <tfoot className="bg-light">
+          <tr>
+            <td>Total Amount</td>
+            <td colSpan={6} className="text-end">
+              {formatCurrency(totalAmount, formData.currencyCode)}
+            </td>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
     </div>
-  </div>
-);
+  );
+};
+
+interface BillingItemRowProps {
+  line: RequisitionLine;
+  idx: number;
+  isReadOnly: boolean;
+  billingItemCategories: any[];
+  billingItems: BillingItem[];
+  unitsOfMeasure: UnitOfMeasure[];
+  itemUnitOfMeasures: UnitOfMeasure[];
+  handleRequisitionLineChange: (
+    index: number,
+    field: keyof RequisitionLine,
+    value: any
+  ) => void;
+  getRequisitionLineAmount: (unitCost: number, quantity: number) => string;
+  removeRequisitionLine: (index: number, line: RequisitionLine) => void;
+}
+
+const BillingItemRow: React.FC<BillingItemRowProps> = ({
+                                                         line,
+                                                         idx,
+                                                         isReadOnly,
+                                                         billingItemCategories,
+                                                         billingItems,
+                                                         unitsOfMeasure,
+                                                         itemUnitOfMeasures,
+                                                         handleRequisitionLineChange,
+                                                         getRequisitionLineAmount,
+                                                         removeRequisitionLine,
+
+                                                       }) => {
+  const filteredBillingItems = useMemo(() => {
+    if (!line.commodityCategory) return [];
+
+    return billingItems.filter((item: BillingItem) => item.category === line.commodityCategory);
+  }, [billingItems, line.commodityCategory]);
+
+  const filteredUnitsOfMeasure = useMemo(() => {
+    const billingItem = billingItems.find(
+      (item) => item.billingItem === line.billingItemCode
+    )
+
+    if (!billingItem) return [];
+
+    if (billingItem.type !== 'Item') return unitsOfMeasure
+
+    return itemUnitOfMeasures.filter((unit: UnitOfMeasure) => unit.itemNo === billingItem.no);
+  }, [billingItems, itemUnitOfMeasures, line.billingItemCode, unitsOfMeasure]);
+
+  const resetBillingItem = () => {
+    handleRequisitionLineChange(idx, 'billingItemCode', '');
+    handleRequisitionLineChange(idx, 'unitOfMeasure', '');
+  };
+
+  const initializeBillingItem = (billingItemCode: string) => {
+    const billingItem = filteredBillingItems.find(
+      (item) => item.billingItem === billingItemCode
+    );
+
+    if (billingItem) {
+      handleRequisitionLineChange(idx, "unitCost", billingItem.unitCost);
+      handleRequisitionLineChange(
+        idx,
+        "unitOfMeasure",
+        billingItem.unitOfMeasure
+      );
+    }
+  };
+  return (
+    <tr key={idx}>
+      <td>
+        <FormSelect
+          value={line.commodityCategory}
+          onChange={(value) => {
+            handleRequisitionLineChange(idx, "commodityCategory", value);
+            resetBillingItem();
+          }}
+          options={billingItemCategories.map((category) => ({
+            code: category.code,
+            description: category.description,
+          }))}
+          required
+          disabled={isReadOnly}
+          styles="mb-0"
+          isSearchable={true}
+        />
+      </td>
+      <td>
+        <FormSelect
+          value={line.billingItemCode}
+          onChange={(value) => {
+            handleRequisitionLineChange(idx, "billingItemCode", value);
+            initializeBillingItem(value);
+          }}
+          options={filteredBillingItems.map((item) => ({
+            code: item.billingItem,
+            description: item.description,
+          }))}
+          required
+          disabled={isReadOnly}
+          styles="mb-0"
+          isSearchable={true}
+        />
+      </td>
+      <td>
+        <FormSelect
+          value={line.unitOfMeasure}
+          onChange={(value) =>
+            handleRequisitionLineChange(idx, "unitOfMeasure", value)
+          }
+          options={filteredUnitsOfMeasure.map((item) => ({
+            code: item.code,
+            description: item.displayName,
+          }))}
+          required
+          disabled={isReadOnly}
+          styles="mb-0"
+          isSearchable={true}
+        />
+      </td>
+      <td>
+        <FormNumberInput
+          value={line.quantity}
+          onChange={(value) =>
+            handleRequisitionLineChange(idx, "quantity", value)
+          }
+          required
+          disabled={isReadOnly}
+          styles="mb-0"
+        />
+      </td>
+      <td>
+        <FormNumberInput
+          value={line.unitCost}
+          onChange={(value) =>
+            handleRequisitionLineChange(idx, "unitCost", value)
+          }
+          required
+          disabled={isReadOnly}
+          styles="mb-0"
+        />
+      </td>
+      <td>{getRequisitionLineAmount(line.unitCost, line.quantity)}</td>
+      {!isReadOnly && (
+        <td>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-danger"
+            onClick={() => removeRequisitionLine(idx, line)}
+          >
+            <Trash2 size={16} />
+          </button>
+        </td>
+      )}
+    </tr>
+  );
+};
 
 export default BillingItemsSection;

@@ -67,7 +67,7 @@ export default function OperationalLineStep({
     };
 
     const createAddExpenseButton = () => {
-        const isDisabled = !['Draft', undefined, null, ""].includes(formData?.imprestStatus);
+        const isDisabled = !['Draft', "Rejected", undefined, null, ""].includes(formData?.imprestStatus);
 
         return (
             <button
@@ -85,12 +85,12 @@ export default function OperationalLineStep({
     const buttonSet = buttonsArray(
         isNew ? 'isNew'
             : formData?.imprestStatus === 'Issued' ? 'Issued'
-                : formData?.status === 'Open' || formData?.status === 'Pending Approval'
+                : formData?.status === 'Open' || formData?.status === 'Rejected' || formData?.status === 'Pending Approval'
                     ? formData?.status
                     : 'default'
     );
 
-    const isEditable = ['Draft', undefined, null, ""].includes(formData?.imprestStatus);
+    const isEditable = ['Draft', "Rejected", undefined, null, ""].includes(formData?.imprestStatus);
 
     return (
         <>

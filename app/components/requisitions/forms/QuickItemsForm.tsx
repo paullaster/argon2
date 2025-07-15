@@ -124,7 +124,7 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
       if (approvalRes.error) throw new Error(approvalRes.error.message);
 
       onSubmit();
-      toast.success('Requisition submitted successfully');
+      toast.success(`Requisition ${res.no} submitted successfully`);
     } catch (error: any) {
       Swal.fire("Error submitting request", error.message, "error");
     } finally {

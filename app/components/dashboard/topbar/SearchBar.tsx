@@ -313,7 +313,7 @@ export default function SearchBar() {
             ref={inputRef}
             type="search"
             name="search"
-            className="form-control top-search mb-0 pe-5"
+            className="form-control top-search mb-0 pe-1"
             placeholder={placeholderText}
             value={query}
             onChange={(e) => handleChange(e.target.value)}

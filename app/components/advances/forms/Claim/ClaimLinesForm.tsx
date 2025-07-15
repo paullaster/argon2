@@ -40,7 +40,7 @@ export default function ClaimLinesForm({
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
   const [deletingLineId, setDeletingLineId] = useState<string | null>(null);
   const [refetching, setRefetching] = useState(false);
-  const isEditable = !status || status.toLowerCase() === "open";
+  const isEditable = !status || ["open", "rejected"].includes(status.toLowerCase());
   const [expenseDate, setExpenseDate] = useState<string>("");
 
   const { expenseCodes, fetchSetups } = useMySetups();

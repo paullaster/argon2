@@ -693,21 +693,21 @@ export default function ExpenseHeaderForm({
 
         <div className="row">
           {/* Purpose */}
-          {/*<div className="col-sm-6">*/}
-          {/*  <label className="form-label">Purpose</label>*/}
-          {/*  <input*/}
-          {/*      type="text"*/}
-          {/*      className="form-control"*/}
-          {/*      id="purpose"*/}
-          {/*      value={purpose || ""}*/}
-          {/*      onChange={(e) => {*/}
-          {/*        setPurpose(e.target.value);*/}
-          {/*      }}*/}
-          {/*      placeholder="Enter Purpose"*/}
-          {/*      style={compactInputStyles}*/}
-          {/*      disabled={!isEditable}*/}
-          {/*  />*/}
-          {/*</div>*/}
+          <div className="col-sm-6">
+            <label className="form-label">Purpose</label>
+            <input
+                type="text"
+                className="form-control"
+                id="purpose"
+                value={purpose || ""}
+                onChange={(e) => {
+                  setPurpose(e.target.value);
+                }}
+                placeholder="Enter Purpose"
+                style={compactInputStyles}
+                disabled={!isEditable}
+            />
+          </div>
           {/* Description */}
           <div className="col-sm-6">
             <label className="form-label">Description</label>

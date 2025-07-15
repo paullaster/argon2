@@ -426,6 +426,11 @@ export default function OperationalAdvanceForm({
         "operationCenter",
         "costCenter",
         "project",
+        "totalAmount",
+        "totalAmountLCY",
+        "amountToPayLCY",
+        "status",
+        "createdAt",
       ]);
       const isMissingRequiredProp = checkIfMissingRequiredProperty(
         knownSchema,
@@ -877,6 +882,37 @@ export default function OperationalAdvanceForm({
         },
       ],
       Open: [
+        {
+          id: "ggjifojoiejfefocnnei",
+          action: async () => await handleSubmit(),
+          label: "Update and Submit for Approval",
+          classes:
+            "btn btn-outline-primary d-flex align-items-center gap-2 fw-semibold",
+          icon: <RefreshCw size={16} />,
+          stepOne: true,
+          stepTwo: true,
+        },
+        // {
+        //   id: 'rsgrthpokpoktr',
+        //   action: async () => handleSendForApproval(),
+        //   label: 'Send For Approval',
+        //   classes: 'btn btn-info d-flex align-items-center gap-2 fw-semibold',
+        //   icon: <ArrowRightCircle size={16} />,
+        //   stepOne: true,
+        //   stepTwo: true,
+        // },
+        {
+          id: "hoiyhjtoigjfoieje",
+          action: async () => await handleNext(),
+          label: "View Expense(s)",
+          icon: <ArrowDown size={16} />,
+          classes:
+            "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
+          stepOne: true,
+          stepTwo: false,
+        },
+      ],
+      Rejected: [
         {
           id: "ggjifojoiejfefocnnei",
           action: async () => await handleSubmit(),

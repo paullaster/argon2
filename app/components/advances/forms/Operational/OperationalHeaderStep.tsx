@@ -54,18 +54,18 @@ export default function OperationalHeaderStep({
           ? "isNew"
           : formData?.imprestStatus === "Issued"
               ? "Issued"
-              : formData?.status === "Open" || formData?.status === "Pending Approval"
+              : formData?.status === "Open" || formData?.status === "Rejected" || formData?.status === "Pending Approval"
                   ? formData?.status
                   : "default"
   );
 
   const readOnlyStyle =
-      !["Open", ""].includes(status)
+      !["Open", "Rejected", ""].includes(status)
           ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
           : {};
 
     const getDisabledStyle = (status: string | undefined | null) => {
-        return !["Draft", undefined, null, ""].includes(status)
+        return !["Draft", "Rejected", undefined, null, ""].includes(status)
             ? {
                 backgroundColor: "#f1f1f1",
                 color: "#6b7280",
@@ -74,7 +74,7 @@ export default function OperationalHeaderStep({
             : {};
     };
 
-    const isEditable = ["Draft", undefined, null, ""].includes(formData?.imprestStatus);
+    const isEditable = ["Draft", "Rejected", undefined, null, ""].includes(formData?.imprestStatus);
   const handleBankChange = (selectedOption: any) => {
     // Clear bank-related fields when bank changes
     onFormChange("bankCode", selectedOption?.no ?? "");
@@ -133,7 +133,7 @@ export default function OperationalHeaderStep({
                         type="tel"
                         className="form-control"
                         style={
-                          !["Draft", undefined, null, ""].includes(
+                          !["Draft", "Rejected", undefined, null, ""].includes(
                               formData?.imprestStatus
                           )
                               ? {
@@ -148,7 +148,7 @@ export default function OperationalHeaderStep({
                         onChange={(e) => onFormChange("phoneNo", e.target.value)}
                         maxLength={25}
                         disabled={
-                          !["Draft", undefined, null, ""].includes(
+                          !["Draft", "Rejected", undefined, null, ""].includes(
                               formData?.imprestStatus
                           )
                         }
@@ -163,7 +163,7 @@ export default function OperationalHeaderStep({
                       type="text"
                       className="form-control"
                       style={
-                        !["Draft", undefined, null, ""].includes(
+                        !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         )
                             ? {
@@ -180,7 +180,7 @@ export default function OperationalHeaderStep({
                       }
                       placeholder="Enter ID or Passport number"
                       disabled={
-                        !["Draft", undefined, null, ""].includes(
+                        !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         )
                       }
@@ -222,7 +222,7 @@ export default function OperationalHeaderStep({
                             isSearchable
                             placeholder="--Select bank--"
                             isDisabled={
-                                !["Draft", undefined, null, ""].includes(
+                                !["Draft", "Rejected", undefined, null, ""].includes(
                                     formData?.imprestStatus
                                 )
                             }
@@ -268,7 +268,7 @@ export default function OperationalHeaderStep({
                             placeholder="--Select branch--"
                             noOptionsMessage={() => "No branches available"}
                             isDisabled={
-                                !["Draft", undefined, null, ""].includes(
+                                !["Draft", "Rejected", undefined, null, ""].includes(
                                     formData?.imprestStatus
                                 )
                             }
@@ -284,14 +284,14 @@ export default function OperationalHeaderStep({
                       type="text"
                       className="form-control"
                       style={
-                        !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                        !['Draft', 'Rejected', undefined, null, ""].includes(formData?.imprestStatus)
                             ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
                             : {}
                       }
                       id="account-no"
                       value={formData?.collectingAccountName}
                       onChange={(e) => onFormChange("collectingAccountName", e.target.value)}
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                      disabled={!['Draft', 'Rejected', undefined, null, ""].includes(formData?.imprestStatus)}
                   />
                 </div>
               </div>
@@ -304,7 +304,7 @@ export default function OperationalHeaderStep({
                       type="text"
                       className="form-control"
                       style={
-                        !["Draft", undefined, null, ""].includes(
+                        !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         )
                             ? {
@@ -318,7 +318,7 @@ export default function OperationalHeaderStep({
                       value={formData?.accountNo}
                       onChange={(e) => onFormChange("accountNo", e.target.value)}
                       disabled={
-                        !["Draft", undefined, null, ""].includes(
+                        !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         )
                       }
@@ -332,14 +332,14 @@ export default function OperationalHeaderStep({
                       type="text"
                       className="form-control"
                       style={
-                        !['Draft', undefined, null, ""].includes(formData?.imprestStatus)
+                        !['Draft', 'Rejected', undefined, null, ""].includes(formData?.imprestStatus)
                             ? { backgroundColor: '#f1f1f1', color: '#6b7280', cursor: 'not-allowed' }
                             : {}
                       }
                       id="swift-code"
                       value={formData?.swiftCode}
                       onChange={(e) => onFormChange("swiftCode", e.target.value)}
-                      disabled={!['Draft', undefined, null, ""].includes(formData?.imprestStatus)}
+                      disabled={!['Draft', 'Rejected', undefined, null, ""].includes(formData?.imprestStatus)}
                   />
                 </div>
               </div>
@@ -399,7 +399,7 @@ export default function OperationalHeaderStep({
                       id="cash-collection-date"
                       className="form-control"
                       style={
-                        !["Draft", undefined, null, ""].includes(
+                        !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         )
                             ? {
@@ -415,7 +415,7 @@ export default function OperationalHeaderStep({
                       }
                       min={new Date().toISOString().split("T")[0]}
                       disabled={
-                        !["Draft", undefined, null, ""].includes(
+                        !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         )
                       }
@@ -430,7 +430,7 @@ export default function OperationalHeaderStep({
                       id="cash-hours"
                       className="form-select"
                       style={
-                        !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                        !["Draft", "Rejected", undefined, null, ""].includes(formData?.imprestStatus)
                             ? {
                               backgroundColor: "#f1f1f1",
                               color: "#6b7280",
@@ -489,7 +489,7 @@ export default function OperationalHeaderStep({
                     value={formData?.imprestType}
                     onChange={(e) => onFormChange("imprestType", e.target.value)}
                     disabled={
-                      !["Draft", undefined, null, ""].includes(
+                      !["Draft", "Rejected", undefined, null, ""].includes(
                           formData?.imprestStatus
                       )
                     }
@@ -513,7 +513,7 @@ export default function OperationalHeaderStep({
                     id="payment-method"
                     className="form-select"
                     style={
-                      !["Draft", undefined, null, ""].includes(
+                      !["Draft", "Rejected", undefined, null, ""].includes(
                           formData?.imprestStatus
                       )
                           ? {
@@ -526,7 +526,7 @@ export default function OperationalHeaderStep({
                     value={formData?.paymentMethod}
                     onChange={(e) => onFormChange("paymentMethod", e.target.value)}
                     disabled={
-                      !["Draft", undefined, null, ""].includes(
+                      !["Draft", "Rejected", undefined, null, ""].includes(
                           formData?.imprestStatus
                       )
                     }
@@ -558,7 +558,7 @@ export default function OperationalHeaderStep({
                     }
                     onChange={(e) => onFormChange("currencyCode", e.target.value)}
                     disabled={
-                        !["Draft", undefined, null, ""].includes(
+                        !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         ) ||
                         findObjectFromArray(
@@ -592,7 +592,7 @@ export default function OperationalHeaderStep({
                         value={formData?.relatedDocNo}
                         onChange={(e) => onFormChange("relatedDocNo", e.target.value)}
                         disabled={
-                          !["Draft", undefined, null, ""].includes(
+                          !["Draft", "Rejected", undefined, null, ""].includes(
                               formData?.imprestStatus
                           )
                         }
@@ -636,14 +636,14 @@ export default function OperationalHeaderStep({
                       options={OC}
                       styles={{
                         ...customSelectStyles,
-                        ...( !["Draft", undefined, null, ""].includes(
+                        ...( !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         ) ? readOnlyStyle : {}),
                       }}
                       isSearchable
                       placeholder="Search and select OC/Section"
                       isDisabled={
-                        !["Draft", undefined, null, ""].includes(
+                        !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         )
                       }
@@ -672,14 +672,14 @@ export default function OperationalHeaderStep({
                       options={DEPARTMENTS}
                       styles={{
                         ...customSelectStyles,
-                        ...( !["Draft", undefined, null, ""].includes(
+                        ...( !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         ) ? readOnlyStyle : {}),
                       }}
                       isSearchable
                       placeholder="Search and select  Cost Center"
                       isDisabled={
-                        !["Draft", undefined, null, ""].includes(
+                        !["Draft", "Rejected", undefined, null, ""].includes(
                             formData?.imprestStatus
                         )
                       }
@@ -740,7 +740,7 @@ export default function OperationalHeaderStep({
                             options={updatedProjects}
                             styles={{
                                 ...customSelectStyles,
-                                ...( !["Draft", undefined, null, ""].includes(
+                                ...( !["Draft", "Rejected", undefined, null, ""].includes(
                                     formData?.imprestStatus
                                 ) ? readOnlyStyle : {}),
                             }}
@@ -770,7 +770,7 @@ export default function OperationalHeaderStep({
                                 id="travel-purpose"
                                 className="form-select"
                                 style={
-                                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                    !["Draft", "Rejected", undefined, null, ""].includes(formData?.imprestStatus)
                                         ? {
                                             backgroundColor: "#f1f1f1",
                                             color: "#6b7280",
@@ -796,7 +796,7 @@ export default function OperationalHeaderStep({
                                 id="purpose"
                                 className="form-control"
                                 style={
-                                    !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                    !["Draft", "Rejected", undefined, null, ""].includes(formData?.imprestStatus)
                                         ? {
                                             backgroundColor: "#f1f1f1",
                                             color: "#6b7280",
@@ -846,7 +846,7 @@ export default function OperationalHeaderStep({
                                             id="visitor"
                                             className="form-control"
                                             style={
-                                                !["Draft", undefined, null, ""].includes(formData?.imprestStatus)
+                                                !["Draft", "Rejected", undefined, null, ""].includes(formData?.imprestStatus)
                                                     ? {
                                                         backgroundColor: "#f1f1f1",
                                                         color: "#6b7280",
@@ -881,10 +881,10 @@ export default function OperationalHeaderStep({
                                             }))}
                                             isSearchable
                                             placeholder="Search and select recipient"
-                                            isDisabled={!["Draft", undefined, null, ""].includes(formData?.imprestStatus)}
+                                            isDisabled={!["Draft", "Rejected", undefined, null, ""].includes(formData?.imprestStatus)}
                                             styles={{
                                                 ...customSelectStyles,
-                                                ...( !["Draft", undefined, null, ""].includes(
+                                                ...( !["Draft", "Rejected", undefined, null, ""].includes(
                                                     formData?.imprestStatus
                                                 ) ? readOnlyStyle : {}),
                                             }}

@@ -52,7 +52,7 @@ const ClaimAttachmentsUpload: React.FC<Props> = ({
   const [downloadingFileId, setDownloadingFileId] = useState<number | null>(
     null
   );
-  const isEditable = canEdit && (!status || status.toLowerCase() === "open");
+  const isEditable = canEdit && (!status || ["open", "rejected"].includes(status.toLowerCase()));
 
   // Upload helper
   const uploadFile = async (file: File) => {

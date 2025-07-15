@@ -933,9 +933,9 @@ export default function AdvanceClaimForm({
     existingClaim?.status ||
     ""
   ).toLowerCase();
-  const isEditable = !currentStatus || currentStatus === "open";
+  const isEditable = !currentStatus || ["open", "rejected"].includes(currentStatus);
   const isEditingExistingClaim =
-    existingClaim && existingClaim.status?.toLowerCase() === "open";
+    existingClaim && ["open", "rejected"].includes(existingClaim.status?.toLowerCase());
 
   if (initialDataLoading && existingClaim) {
     return (

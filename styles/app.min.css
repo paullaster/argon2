@@ -1929,13 +1929,13 @@ html[data-startbar="dark"] .logo-dark {
   box-shadow: 0 3px 16px rgba(142, 134, 171, 0.05);
   width: 300px;
   border-radius: 30px;
-  padding-left: 48px;
+  padding-left: 2.5rem;
   margin: 0 8px;
 }
 .topbar .app-search form button {
   position: absolute;
   width: 30px;
-  height: 30px;
+  /*height: 30px;*/
   left: 16px;
   top: 50%;
   font-size: 22px;

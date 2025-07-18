@@ -48,6 +48,7 @@ export default function OperationalHeaderStep({
 
   const { isNew, showAssociatedTravelRequestControl } = useAdvance();
     const [showOtherProjectInput, setShowOtherProjectInput] = useState(false);
+    const [showPurposeInput, setShowPurposeInput] = useState(false);
 
   const buttonSet = buttonsArray(
       isNew
@@ -110,7 +111,14 @@ export default function OperationalHeaderStep({
     lastName: "",
   };
 
-  const updatedBanks = [...banks, newBank];
+    const newPurpose = {
+        entryNo: 100,
+        description	: "Other",
+    };
+
+    const allPurposes = [...travelPurpose, newPurpose]
+
+    const updatedBanks = [...banks, newBank];
     const updatedProjects = [...PROJECT, newProject];
     const allUserProfiles = [newProfiles, ...userProfiles];
 
@@ -765,7 +773,7 @@ export default function OperationalHeaderStep({
                             Purpose
                         </label>
 
-                        {imprestTypes.some(type => type.isTravel && type.code === formData.imprestType) ? (
+                        {imprestTypes.some(type => type.isTravel && type.code === formData.imprestType) && !showPurposeInput ? (
                             <select
                                 id="travel-purpose"
                                 className="form-select"
@@ -779,12 +787,20 @@ export default function OperationalHeaderStep({
                                         : {}
                                 }
                                 value={formData?.Purpose}
-                                onChange={(e) => onFormChange("Purpose", e.target.value)}
+                                onChange={(e) => {
+                                    if (e.target.value === "Other") {
+                                        onFormChange("Purpose", "")
+                                        setShowPurposeInput(true);
+                                    } else {
+                                        setShowPurposeInput(false);
+                                        onFormChange("Purpose", e.target.value)
+                                    }
+                                } }
                                 disabled={!isEditable}
                                 required
                             >
                                 <option value="">Select travel purpose</option>
-                                {travelPurpose.map((item) => (
+                                {allPurposes.map((item) => (
                                     <option key={item.entryNo} value={item.description}>
                                         {item.description}
                                     </option>

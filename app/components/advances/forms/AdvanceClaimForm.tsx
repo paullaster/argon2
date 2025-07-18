@@ -388,6 +388,7 @@ export default function AdvanceClaimForm({
               expenseCode: line.expenseCode,
               amount: line.amount,
               expenseDate: line.expenseDate,
+              expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
             };
 
             const lineRes = await createResource("advanceClaimsLines", {

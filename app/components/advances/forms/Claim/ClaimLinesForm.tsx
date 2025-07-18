@@ -35,6 +35,7 @@ export default function ClaimLinesForm({
 }: ClaimLinesFormProps) {
   const [expenseCode, setExpenseCode] = useState<string | null>(null);
   const [amount, setAmount] = useState<number | string>("");
+  const [currencyCode, setCurrencyCode] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingLineId, setEditingLineId] = useState<string | null>(null);
@@ -43,7 +44,7 @@ export default function ClaimLinesForm({
   const isEditable = !status || ["open", "rejected"].includes(status.toLowerCase());
   const [expenseDate, setExpenseDate] = useState<string>("");
 
-  const { expenseCodes, fetchSetups } = useMySetups();
+  const { expenseCodes, currencies, fetchSetups } = useMySetups();
   const setupsLoading = expenseCodes.length === 0;
 
   function decodeDocumentType(value: string): string {
@@ -51,7 +52,7 @@ export default function ClaimLinesForm({
   }
 
   useEffect(() => {
-    fetchSetups(["expenseCodes"]);
+    fetchSetups(["expenseCodes", "currencies"]);
   }, [fetchSetups]);
 
   const filteredExpenseCodes = expenseCodes.filter((code) => {
@@ -63,6 +64,7 @@ export default function ClaimLinesForm({
   const resetForm = () => {
     setExpenseCode(null);
     setAmount("");
+    setCurrencyCode("");
     setExpenseDate("");
     setShowAddForm(false);
     setEditingLineId(null);
@@ -110,8 +112,10 @@ export default function ClaimLinesForm({
         documentNo: claimNo,
         expenseCode,
         amount: Number(amount),
+        expenseCurrencyCode	: currencyCode,
         expenseDate: expenseDate,
       };
+      console.log('basePayload', basePayload)
 
       if (editingLine?.lineNo) {
         // Editing existing line
@@ -220,6 +224,7 @@ export default function ClaimLinesForm({
   const startEdit = (line: any) => {
     setExpenseCode(line.expenseCode || null);
     setAmount(line.amount || "");
+    setCurrencyCode(line.expenseCurrencyCode || "");
     setExpenseDate(line.expenseDate || "");
     setEditingLineId(line.lineNo);
   };
@@ -427,7 +432,7 @@ export default function ClaimLinesForm({
             <div className="card-body p-2">
               <form onSubmit={handleSubmit}>
                 <div className="row g-1">
-                  <div className="col-5">
+                  <div className="col-3">
                     <label className="form-label mb-1 small">Category</label>
                     <Select
                       options={expenseOptions}
@@ -502,7 +507,7 @@ export default function ClaimLinesForm({
                       }}
                     />
                   </div>
-                  <div className="col-3">
+                  <div className="col-2">
                     <label className="form-label mb-1 small">Amount</label>
                     <input
                       type="number"
@@ -514,6 +519,30 @@ export default function ClaimLinesForm({
                       disabled={submitting}
                       style={{ fontSize: "14px" }}
                     />
+                  </div>
+                  <div className="col-3">
+                    <label className="form-label mb-1 small">Currency Code *</label>
+                    <select
+                        className="form-select"
+                        value={currencyCode}
+                        onChange={(e) => setCurrencyCode(e.target.value)}
+                        disabled={submitting}
+                        required
+                        style={{minHeight: "31px",
+                          height: "31px",
+                          fontSize: "14px",
+                          borderRadius: "0.375rem",}}
+                    >
+                      <option value="">-- Select Currency --</option>
+                      <option value="KES">Kenyan Shilling</option>
+                      {currencies
+                          .filter((c: any) => c.code !== "KES")
+                          .map((c: any) => (
+                              <option key={c.code} value={c.code}>
+                                {c.description}
+                              </option>
+                          ))}
+                    </select>
                   </div>
                   <div className="col-3">
                     <label className="form-label mb-1 small">

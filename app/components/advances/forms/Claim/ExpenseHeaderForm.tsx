@@ -41,7 +41,7 @@ export default function ExpenseHeaderForm({
                                             existingClaim,
                                             onChange,
                                           }: Props) {
-  const { dimensions, userProfiles, fetchSetups } = useMySetups();
+  const { dimensions, userProfiles, imprestTypes, travelPurpose, fetchSetups } = useMySetups();
   const { data: session } = useSession();
   const profileNo = session?.user?.profile?.no;
   const profile = session?.user?.profile;
@@ -69,6 +69,7 @@ export default function ExpenseHeaderForm({
   const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
   const [loadingPettyCash, setLoadingPettyCash] = useState(false);
   const [showOtherProjectInput, setShowOtherProjectInput] = useState(false);
+  const [showPurposeInput, setShowPurposeInput] = useState(false);
   const MAX_RETRIES = 3;
 
   // Fetch petty cash types directly using getResource
@@ -110,6 +111,8 @@ export default function ExpenseHeaderForm({
         await fetchSetups(
             [
                 "dimensions",
+                "imprestTypes",
+                "travelPurpose",
                 {
                   userProfiles: {filters: {type: "Visitor"}}
                 }
@@ -407,9 +410,16 @@ export default function ExpenseHeaderForm({
     label: "",
   };
 
+  const newPurpose = {
+    entryNo: 100,
+    description	: "Other",
+  };
+
   const updatedProjects = [newProject,...dimensionGroups["PROJECT"]];
 
   const allUserProfiles = [newProfiles,...userProfiles];
+
+  const allPurposes = [...travelPurpose, newPurpose]
 
   // Check if data is loading
   const isDataLoading =
@@ -695,18 +705,46 @@ export default function ExpenseHeaderForm({
           {/* Purpose */}
           <div className="col-sm-6">
             <label className="form-label">Purpose</label>
-            <input
-                type="text"
-                className="form-control"
-                id="purpose"
-                value={purpose || ""}
-                onChange={(e) => {
-                  setPurpose(e.target.value);
-                }}
-                placeholder="Enter Purpose"
-                style={compactInputStyles}
-                disabled={!isEditable}
-            />
+
+            {imprestTypes.some(type => type?.isTravel && type?.code === expenseType?.value) && !showPurposeInput ? (
+                <select
+                    id="travel-purpose"
+                    className="form-select"
+                    style={compactInputStyles}
+                    value={purpose || ""}
+                    onChange={(e) => {
+                      if (e.target.value === "Other") {
+                        setPurpose("")
+                        setShowPurposeInput(true);
+                      } else {
+                        setShowPurposeInput(false);
+                        setPurpose(e.target.value)
+                      }
+                    } }
+                    disabled={!isEditable}
+                    required
+                >
+                  <option value="">Select travel purpose</option>
+                  {allPurposes.map((item) => (
+                      <option key={item.entryNo} value={item.description}>
+                        {item.description}
+                      </option>
+                  ))}
+                </select>
+            ) : (
+                <input
+                    type="text"
+                    className="form-control"
+                    id="purpose"
+                    value={purpose || ""}
+                    onChange={(e) => {
+                      setPurpose(e.target.value);
+                    }}
+                    placeholder="Enter Purpose"
+                    style={compactInputStyles}
+                    disabled={!isEditable}
+                />
+            )}
           </div>
           {/* Description */}
           <div className="col-sm-6">
@@ -725,7 +763,7 @@ export default function ExpenseHeaderForm({
             />
           </div>
 
-          <div className="col-md-3">
+          <div className="col-md-3 mt-1">
             <label htmlFor="purpose" className="form-label">
               Visitor Request
             </label>

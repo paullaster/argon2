@@ -422,6 +422,7 @@ export default function OperationalAdvanceForm({
         ...presets,
       });
       const knownSchema = removeObjectProps(strippedPayLoad, [
+        "amountToPay",
         "amountToPayHeader",
         "operationCenter",
         "costCenter",
@@ -632,6 +633,16 @@ export default function OperationalAdvanceForm({
           "operationCenter",
           "costCenter",
           "project",
+          "amountToPay",
+          "balance",
+          "accountedAmount",
+          "budgetMTD",
+          "budgetYTD",
+          "Surrender",
+          "Purchase",
+          "DimensionSetID",
+          "isCashBack",
+          "currencyCode",
         ]);
         const validateRequiredProps = checkIfMissingRequiredProperty(
           validSchema,

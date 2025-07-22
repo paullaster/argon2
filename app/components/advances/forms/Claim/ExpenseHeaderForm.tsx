@@ -29,7 +29,7 @@ interface Props {
     visitorNo?: string | null;
     isVisitor?: boolean | false;
     visitorName?: string | null;
-    projectCode?: string | null;
+    projectCode?: string;
     visitorEmail?: string | null;
   }) => void;
 }
@@ -59,7 +59,7 @@ export default function ExpenseHeaderForm({
   const [visitorNo, setVisitorNo] = useState<string | null>(null);
   const [isVisitor, setIsVisitor] = useState(false);
   const [visitorName, setVisitorName] = useState<string | null>(null);
-  const [projectCode, setProjectCode] = useState<string | null>(null);
+  const [projectCode, setProjectCode] = useState<string>('');
   const [visitorEmail, setVisitorEmail] = useState<string | null>(null);
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
@@ -199,7 +199,7 @@ export default function ExpenseHeaderForm({
       if (!grouped[key]) grouped[key] = [];
       grouped[key].push({
         value: dim.code,
-        label: `${dim.code} - ${dim.name}`,
+        label: dim.description,
       });
     });
     return grouped;
@@ -407,7 +407,7 @@ export default function ExpenseHeaderForm({
 
   const newProject = {
     value: "OTHER",
-    label: "",
+    label: "OTHER",
   };
 
   const newPurpose = {
@@ -654,8 +654,6 @@ export default function ExpenseHeaderForm({
                         setProjectCode("");
                       }
                     }}
-                    getOptionLabel={(option) => `${option.value} ${option.label}`}
-                    getOptionValue={(option) => option.value}
                     options={updatedProjects  || []}
                     styles={compactSelectStyles}
                     isSearchable

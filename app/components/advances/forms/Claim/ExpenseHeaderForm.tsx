@@ -29,7 +29,7 @@ interface Props {
     visitorNo?: string | null;
     isVisitor?: boolean | false;
     visitorName?: string | null;
-    projectCode?: string | null;
+    projectCode?: string;
     visitorEmail?: string | null;
   }) => void;
 }
@@ -41,7 +41,7 @@ export default function ExpenseHeaderForm({
                                             existingClaim,
                                             onChange,
                                           }: Props) {
-  const { dimensions, userProfiles, imprestTypes, travelPurpose, fetchSetups } = useMySetups();
+  const { dimensions, userProfiles, imprestTypes, cashRequestPurposes, fetchSetups } = useMySetups();
   const { data: session } = useSession();
   const profileNo = session?.user?.profile?.no;
   const profile = session?.user?.profile;
@@ -59,7 +59,7 @@ export default function ExpenseHeaderForm({
   const [visitorNo, setVisitorNo] = useState<string | null>(null);
   const [isVisitor, setIsVisitor] = useState(false);
   const [visitorName, setVisitorName] = useState<string | null>(null);
-  const [projectCode, setProjectCode] = useState<string | null>(null);
+  const [projectCode, setProjectCode] = useState<string>('');
   const [visitorEmail, setVisitorEmail] = useState<string | null>(null);
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
@@ -112,7 +112,7 @@ export default function ExpenseHeaderForm({
             [
                 "dimensions",
                 "imprestTypes",
-                "travelPurpose",
+                "cashRequestPurposes",
                 {
                   userProfiles: {filters: {type: "Visitor"}}
                 }
@@ -199,7 +199,7 @@ export default function ExpenseHeaderForm({
       if (!grouped[key]) grouped[key] = [];
       grouped[key].push({
         value: dim.code,
-        label: `${dim.code} - ${dim.name}`,
+        label: dim.description,
       });
     });
     return grouped;
@@ -407,7 +407,7 @@ export default function ExpenseHeaderForm({
 
   const newProject = {
     value: "OTHER",
-    label: "",
+    label: "OTHER",
   };
 
   const newPurpose = {
@@ -419,7 +419,7 @@ export default function ExpenseHeaderForm({
 
   const allUserProfiles = [newProfiles,...userProfiles];
 
-  const allPurposes = [...travelPurpose, newPurpose]
+  const allPurposes = [...cashRequestPurposes, newPurpose]
 
   // Check if data is loading
   const isDataLoading =
@@ -654,8 +654,6 @@ export default function ExpenseHeaderForm({
                         setProjectCode("");
                       }
                     }}
-                    getOptionLabel={(option) => `${option.value} ${option.label}`}
-                    getOptionValue={(option) => option.value}
                     options={updatedProjects  || []}
                     styles={compactSelectStyles}
                     isSearchable
@@ -743,6 +741,7 @@ export default function ExpenseHeaderForm({
                     placeholder="Enter Purpose"
                     style={compactInputStyles}
                     disabled={!isEditable}
+                    required
                 />
             )}
           </div>
@@ -760,6 +759,7 @@ export default function ExpenseHeaderForm({
                 placeholder="Enter Description"
                 style={compactInputStyles}
                 disabled={!isEditable}
+                required
             />
           </div>
 
@@ -888,8 +888,6 @@ export default function ExpenseHeaderForm({
             )}
           </div>
         )}
-
-
       </div>
   );
 }

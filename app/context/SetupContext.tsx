@@ -52,11 +52,11 @@ const state = {
   userProfiles: [],
   missionTypes: [],
   cashHours: [],
-  travelPurpose: [],
+  cashRequestPurposes: [],
 };
 
 type MySetupsState = typeof state;
-const initialState: MySetupsState = { ...state };
+const initialState: MySetupsState = {...state};
 
 type Action =
   | { type: "PATCH"; payload: Partial<MySetupsState> }
@@ -65,18 +65,13 @@ type Action =
 function reducer(state: MySetupsState, action: Action): MySetupsState {
   switch (action.type) {
     case "PATCH": {
-      const payload = { ...action.payload };
+      const payload = {...action.payload};
       if (payload.dimensions) {
-        payload.PROJECT = payload.dimensions.filter(
-          (d) => d.dimensionCode === "PROJECT"
-        );
-        payload.DEPARTMENTS = payload.dimensions.filter(
-          (d) => d.dimensionCode === "DEPARTMENTS"
-        );
-        payload.OC = payload.dimensions.filter((d) => d.dimensionCode === "OC");
-        payload.COUNTRY = payload.dimensions.filter(
-          (d) => d.dimensionCode === "COUNTRY"
-        );
+        payload.dimensions = payload.dimensions.map((d: Record<string, any>) => ({...d, description: `${d.code} - ${d.name}`}));
+        payload.PROJECT = payload.dimensions.filter((d: Record<string, any>) => d.dimensionCode === "PROJECT");
+        payload.DEPARTMENTS = payload.dimensions.filter((d) => d.dimensionCode === "DEPARTMENTS");
+        payload.OC = payload.dimensions.filter((d) => d.dimensionCode === "OC")
+        payload.COUNTRY = payload.dimensions.filter((d) => d.dimensionCode === "COUNTRY");
       }
 
       if (payload.billingItems) {
@@ -85,7 +80,7 @@ function reducer(state: MySetupsState, action: Action): MySetupsState {
         );
       }
 
-      return { ...state, ...payload };
+      return {...state, ...payload};
     }
     case "RESET":
       return initialState;
@@ -108,7 +103,7 @@ const MySetupsContext = createContext<MySetupsContextValue | undefined>(
   undefined
 );
 
-export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
+export const MySetupsProvider = ({children}: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
   const fetchSetups = useCallback(
@@ -130,11 +125,11 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
         const missingEndpoints = ignoreCache
           ? setupsArray
           : setupsArray.filter((setup) => {
-              const key =
-                typeof setup === "string" ? setup : Object.keys(setup)[0];
-              const cached = localSetupCache.get(key);
-              return !cached || now > cached.expiresAt;
-            });
+            const key =
+              typeof setup === "string" ? setup : Object.keys(setup)[0];
+            const cached = localSetupCache.get(key);
+            return !cached || now > cached.expiresAt;
+          });
 
         if (missingEndpoints.length === 0) {
           return;
@@ -142,17 +137,17 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
 
         const res = await fetch("/api/setups", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoints: missingEndpoints, resolveAll }),
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({endpoints: missingEndpoints, resolveAll}),
         });
 
         const json = await res.json();
 
-        dispatch({ type: "PATCH", payload: json });
+        dispatch({type: "PATCH", payload: json});
 
         const expiresAt = Date.now() + CACHE_TTL_MS;
         for (const key of Object.keys(json)) {
-          localSetupCache.set(key, { data: json[key], expiresAt });
+          localSetupCache.set(key, {data: json[key], expiresAt});
         }
       } catch (err) {
         console.error(err);
@@ -163,7 +158,7 @@ export const MySetupsProvider = ({ children }: { children: ReactNode }) => {
   );
 
   return (
-    <MySetupsContext.Provider value={{ ...state, fetchSetups }}>
+    <MySetupsContext.Provider value={{...state, fetchSetups}}>
       {children}
     </MySetupsContext.Provider>
   );

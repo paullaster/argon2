@@ -37,7 +37,7 @@ export default function OperationalHeaderStep({
     banks,
     bankBranches,
     paymentMethods,
-    currencies,
+    globalCurrencies,
     PROJECT,
     DEPARTMENTS,
     OC,
@@ -476,7 +476,7 @@ export default function OperationalHeaderStep({
               <div className="badge text-dark fs-6">
                 Total Advance:{" "}
                 {(findObjectFromArray(
-                    currencies,
+                    globalCurrencies,
                     "code",
                     formData?.currencyCode
                 )?.description as string) || "KES"}{" "}
@@ -577,7 +577,7 @@ export default function OperationalHeaderStep({
                     }
                 >
                   <option defaultValue="KES"> Kenya Shillings </option>
-                  {currencies.filter((c: Record<string, any>) => !c.isPayrollCurrency).map((currency: Record<string, any>) => {
+                  {globalCurrencies.map((currency: Record<string, any>) => {
                     return (
                         <option value={currency.code} key={currency.code}>
                           {currency.description}

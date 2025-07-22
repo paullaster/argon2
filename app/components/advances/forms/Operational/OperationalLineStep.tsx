@@ -1,11 +1,11 @@
 "use client";
 
-import {Trash2, Plus, ArrowUp, DollarSign} from "lucide-react";
+import { ArrowUp, DollarSign, Plus, Trash2 } from "lucide-react";
 import { ExpenseItem } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
-import React, {useEffect, useMemo} from "react";
+import React, { useMemo } from "react";
 import Select from "react-select";
 
 interface OperationalLineStepProps {
@@ -34,13 +34,9 @@ export default function OperationalLineStep({
                                                 currency,
                                                 advanceTpe,
                                             }: OperationalLineStepProps) {
-    const { expenseCodes, currencies, missionTypes, countriesRegions } = useMySetups();
+    const { expenseCodes, globalCurrencies, missionTypes, countriesRegions } = useMySetups();
     const { formData, isNew } = useAdvance();
     const showMileageColumn = expenses.some((e) => e.category === "Transport");
-    // Debug logging to verify prop changes
-    useEffect(() => {
-        console.log('advanceTpe changed:', advanceTpe);
-    }, [advanceTpe]);
 
     // Memoize isTravel calculation
     // const isTravel = useMemo(() => {
@@ -50,13 +46,11 @@ export default function OperationalLineStep({
     // }, [advanceTpe, imprestTypes]);
 
     const isTravel = useMemo(() => {
-        const travelStatus = advanceTpe?.toUpperCase().includes('TRAVEL') ?? false;
-        console.log('Recalculated isTravel:', travelStatus); // Debug log
-        return travelStatus;
+        return advanceTpe?.toUpperCase().includes('TRAVEL') ?? false;
     }, [advanceTpe]);
 
 
-    const selectedCurrency = findObjectFromArray(currencies, "code", currency)?.description as string;
+    const selectedCurrency = findObjectFromArray(globalCurrencies, "code", currency)?.description as string;
 
     // Get all selected expense codes from other expense lines
     const getSelectedExpenseCodes = (currentIndex: number) => {

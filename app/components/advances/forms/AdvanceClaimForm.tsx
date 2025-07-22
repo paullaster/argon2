@@ -958,101 +958,99 @@ export default function AdvanceClaimForm({
         <div className="pt-4 bg-white">
           <div className="card shadow-sm">
             <div className="card-body">
-              <div>
-                <div className="row">
-                  <div style={{ marginTop: "-3rem" }}>
-                    <ClaimAttachmentsAccordion
-                      claimNo={claimHeader?.no || existingClaim?.no || ""}
-                      status={
-                        claimHeader?.status || existingClaim?.status || ""
-                      }
-                      canEdit={isEditable}
-                      uploadedFiles={uploadedFiles}
-                      setUploadedFiles={setUploadedFiles}
-                      onAttachmentCountChange={(count) =>
-                        setAttachmentCount(count)
-                      }
-                      loading={attachmentsLoading}
-                      onAccordionOpen={handleAttachmentsAccordionOpen}
+              <form onSubmit={handleSubmit} className="row">
+                <div style={{ marginTop: "-3rem" }}>
+                  <ClaimAttachmentsAccordion
+                    claimNo={claimHeader?.no || existingClaim?.no || ""}
+                    status={
+                      claimHeader?.status || existingClaim?.status || ""
+                    }
+                    canEdit={isEditable}
+                    uploadedFiles={uploadedFiles}
+                    setUploadedFiles={setUploadedFiles}
+                    onAttachmentCountChange={(count) =>
+                      setAttachmentCount(count)
+                    }
+                    loading={attachmentsLoading}
+                    onAccordionOpen={handleAttachmentsAccordionOpen}
+                  />
+                  <>
+                    <ExpenseHeaderAccordion
+                      isEditable={isEditable}
+                      onChange={setExpenseHeaderData}
+                      loading={initialDataLoading}
+                      existingClaim={claimHeader || existingClaim}
                     />
-                    <>
-                      <ExpenseHeaderAccordion
-                        isEditable={isEditable}
-                        onChange={setExpenseHeaderData}
-                        loading={initialDataLoading}
-                        existingClaim={claimHeader || existingClaim}
+                    {shouldShowClaimLines && (
+                      <ClaimLinesAccordion
+                        key={`claim-lines-${forceUpdateKey}`}
+                        claimNo={claimHeader?.no || existingClaim?.no || ""}
+                        existingLines={displayedLines}
+                        loading={linesLoading}
+                        refetchClaimData={refetchClaimData}
+                        status={claimHeader?.status || existingClaim?.status}
+                        saveTemporaryLine={(line) =>
+                          setTemporaryLines((prev) => [...prev, line])
+                        }
+                        attachmentCount={attachmentCount}
+                        expenseType={expenseHeaderData.expenseType}
+                        currencyCode={currencyCode}
+                        totalAmount={existingClaim?.totalAmount || 0}
                       />
-                      {shouldShowClaimLines && (
-                        <ClaimLinesAccordion
-                          key={`claim-lines-${forceUpdateKey}`}
-                          claimNo={claimHeader?.no || existingClaim?.no || ""}
-                          existingLines={displayedLines}
-                          loading={linesLoading}
-                          refetchClaimData={refetchClaimData}
-                          status={claimHeader?.status || existingClaim?.status}
-                          saveTemporaryLine={(line) =>
-                            setTemporaryLines((prev) => [...prev, line])
-                          }
-                          attachmentCount={attachmentCount}
-                          expenseType={expenseHeaderData.expenseType}
-                          currencyCode={currencyCode}
-                        />
-                      )}
-                      {shouldShowPaymentOptions && (
-                        <PaymentOptionsAccordion
-                          currencyCode={currencyCode}
-                          setCurrencyCode={setCurrencyCode}
-                          paymentMethod={paymentMethod}
-                          setPaymentMethod={setPaymentMethod}
-                          currencies={displayedCurrencies}
-                          paymentMethods={localPaymentMethods}
-                          selectedMethod={selectedMethod}
-                          isEditable={isEditable}
-                          phone={phone}
-                          setPhone={setPhone}
-                          idNumber={idNumber}
-                          setIdNumber={setIdNumber}
-                          accountNo={accountNo}
-                          setAccountNo={setAccountNo}
-                          bank={bank}
-                          setBank={setBank}
-                          branch={branch}
-                          setBranch={setBranch}
-                          chequeName={chequeName}
-                          setChequeName={setChequeName}
-                          swiftCode={swiftCode}
-                          setSwiftCode={setSwiftCode}
-                          banks={localBanks}
-                          filteredBranches={filteredBranches}
-                          cashCollectionDate={cashCollectionDate}
-                          setCollectionDate={setCollectionDate}
-                          cashHour={cashHour}
-                          setCashHour={setCashHour}
-                          cashHourOptions={localCashHours}
-                          loading={paymentDataLoading || !criticalApisCompleted}
-                          onManualBankChange={handleManualBankChange}
-                          currenciesApiCompleted={currenciesApiCompleted}
-                          paymentMethodsApiCompleted={
-                            paymentMethodsApiCompleted
-                          }
-                          banksApiCompleted={banksApiCompleted}
-                          employeeBanksApiCompleted={!isEmployeeBanksLoading}
-                          status={
-                            claimHeader?.status || existingClaim?.status || ""
-                          }
-                        />
-                      )}
+                    )}
+                    {shouldShowPaymentOptions && (
+                      <PaymentOptionsAccordion
+                        currencyCode={currencyCode}
+                        setCurrencyCode={setCurrencyCode}
+                        paymentMethod={paymentMethod}
+                        setPaymentMethod={setPaymentMethod}
+                        currencies={displayedCurrencies}
+                        paymentMethods={localPaymentMethods}
+                        selectedMethod={selectedMethod}
+                        isEditable={isEditable}
+                        phone={phone}
+                        setPhone={setPhone}
+                        idNumber={idNumber}
+                        setIdNumber={setIdNumber}
+                        accountNo={accountNo}
+                        setAccountNo={setAccountNo}
+                        bank={bank}
+                        setBank={setBank}
+                        branch={branch}
+                        setBranch={setBranch}
+                        chequeName={chequeName}
+                        setChequeName={setChequeName}
+                        swiftCode={swiftCode}
+                        setSwiftCode={setSwiftCode}
+                        banks={localBanks}
+                        filteredBranches={filteredBranches}
+                        cashCollectionDate={cashCollectionDate}
+                        setCollectionDate={setCollectionDate}
+                        cashHour={cashHour}
+                        setCashHour={setCashHour}
+                        cashHourOptions={localCashHours}
+                        loading={paymentDataLoading || !criticalApisCompleted}
+                        onManualBankChange={handleManualBankChange}
+                        currenciesApiCompleted={currenciesApiCompleted}
+                        paymentMethodsApiCompleted={
+                          paymentMethodsApiCompleted
+                        }
+                        banksApiCompleted={banksApiCompleted}
+                        employeeBanksApiCompleted={!isEmployeeBanksLoading}
+                        status={
+                          claimHeader?.status || existingClaim?.status || ""
+                        }
+                      />
+                    )}
 
-                      <ClaimFormActions
-                        isEditable={isEditable}
-                        submitting={submitting}
-                        handleSubmit={handleSubmit}
-                        isApprovalPending={currentStatus === "pending approval"}
-                      />
-                    </>
-                  </div>
+                    <ClaimFormActions
+                      isEditable={isEditable}
+                      submitting={submitting}
+                      isApprovalPending={currentStatus === "pending approval"}
+                    />
+                  </>
                 </div>
-              </div>
+              </form>
             </div>
           </div>
         </div>

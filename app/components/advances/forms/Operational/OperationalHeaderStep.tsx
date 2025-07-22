@@ -42,7 +42,7 @@ export default function OperationalHeaderStep({
     DEPARTMENTS,
     OC,
     cashHours,
-    travelPurpose,
+    cashRequestPurposes,
     userProfiles,
   } = useMySetups();
 
@@ -101,7 +101,7 @@ export default function OperationalHeaderStep({
 
   const newProject = {
     code: "OTHER",
-    name: "",
+    description: "OTHER",
   };
 
   const newProfiles = {
@@ -116,7 +116,7 @@ export default function OperationalHeaderStep({
         description	: "Other",
     };
 
-    const allPurposes = [...travelPurpose, newPurpose]
+    const allPurposes = [...cashRequestPurposes, newPurpose]
 
     const updatedBanks = [...banks, newBank];
     const updatedProjects = [...PROJECT, newProject];
@@ -639,7 +639,7 @@ export default function OperationalHeaderStep({
                           );
                         }
                       }}
-                      getOptionLabel={(option) => `${option.code}-${option.name}`}
+                      getOptionLabel={(option) => option.description}
                       getOptionValue={(option) => option.code}
                       options={OC}
                       styles={{
@@ -675,7 +675,7 @@ export default function OperationalHeaderStep({
                           );
                         }
                       }}
-                      getOptionLabel={(option) => `${option.code}-${option.name}`}
+                      getOptionLabel={(option) => option.description}
                       getOptionValue={(option) => option.code}
                       options={DEPARTMENTS}
                       styles={{
@@ -743,7 +743,7 @@ export default function OperationalHeaderStep({
                                     );
                                 }
                             }}
-                            getOptionLabel={(option) => `${option.code} ${option.name}`}
+                            getOptionLabel={(option) => option.description}
                             getOptionValue={(option) => option.code}
                             options={updatedProjects}
                             styles={{

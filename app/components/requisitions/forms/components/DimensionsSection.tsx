@@ -65,7 +65,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
             }
             options={OC.map((d) => ({
               code: d.code,
-              description: `${d.code} - ${d.name}`
+              description: d.description
             }))}
             required
             disabled={isReadOnly}
@@ -83,7 +83,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
               }
               options={costCenters.map((d) => ({
                 code: d.code,
-                description: `${d.code} - ${d.name}`,
+                description: d.description,
               }))}
               required
               disabled={isReadOnly}
@@ -110,7 +110,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
             }
             options={COUNTRY.map((d) => ({
               code: d.code,
-              description: d.name,
+              description: d.description,
             }))}
             disabled={isReadOnly}
             isSearchable={true}
@@ -127,7 +127,7 @@ const DimensionsSection: React.FC<DimensionsSectionProps> = ({
               }
               options={PROJECT.map((d) => ({
                 code: d.code,
-                description: `${d.code} - ${d.name}`,
+                description: d.description,
               }))}
               disabled={isReadOnly}
               isSearchable={true}

@@ -8,6 +8,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import ClaimLinesForm from "./ClaimLinesForm";
+import { formatCurrency } from "@/app/utils/helpers";
 
 interface Props {
   claimNo: string;
@@ -19,6 +20,7 @@ interface Props {
   attachmentCount?: number;
   expenseType: { label: string; value: string } | null;
   currencyCode?: string;
+  totalAmount?: number;
 }
 
 export default function ClaimLinesAccordion({
@@ -31,13 +33,10 @@ export default function ClaimLinesAccordion({
   attachmentCount,
   expenseType,
   currencyCode,
+  totalAmount = 0,
 }: Props) {
   const hasLines = existingLines.length > 0;
   const isCompleted = hasLines && !loading;
-  const totalAmount = existingLines.reduce(
-    (sum, line) => sum + (Number(line.amount) || 0),
-    0
-  );
 
   return (
     <div className="mb-3">
@@ -258,11 +257,7 @@ export default function ClaimLinesAccordion({
                     </span>
                     {totalAmount > 0 && (
                       <span className="total-amount">
-                        <span className="me-1">{currencyCode}</span>
-                        {totalAmount.toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}
+                        {formatCurrency(totalAmount, currencyCode)}
                       </span>
                     )}
                   </>

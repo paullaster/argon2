@@ -391,6 +391,8 @@ export default function AdvanceClaimForm({
               expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
             };
 
+            console.log(lineData);
+
             const lineRes = await createResource("advanceClaimsLines", {
               data: lineData,
             });
@@ -996,6 +998,7 @@ export default function AdvanceClaimForm({
                           attachmentCount={attachmentCount}
                           expenseType={expenseHeaderData.expenseType}
                           currencyCode={currencyCode}
+                          totalAmount={existingClaim?.totalAmount || 0}
                         />
                       )}
                       {shouldShowPaymentOptions && (

@@ -12,6 +12,7 @@ import {
 import { Pencil, Trash, Plus, X, Check, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { formatCurrency, pluralize } from "@/app/utils/helpers";
 
 interface ClaimLinesFormProps {
   claimNo: string;
@@ -314,12 +315,6 @@ export default function ClaimLinesForm({
     }
   };
 
-  // Calculate total including temporary lines
-  const totalAmount = existingLines.reduce(
-    (sum, line) => sum + (Number(line.amount) || 0),
-    0
-  );
-
   // Don't show the form if no expense type is selected
   if (!expenseType) {
     return (
@@ -357,7 +352,7 @@ export default function ClaimLinesForm({
               Expense Type: <span className="fw-bold">{expenseType.label}</span>
             </small>
             <small className="text-muted ms-auto">
-              {filteredExpenseCodes.length} categories available
+              {pluralize(filteredExpenseCodes.length, 'category', 'categories')} available
             </small>
           </div>
         </div>
@@ -374,15 +369,6 @@ export default function ClaimLinesForm({
           <div className="d-flex justify-content-between align-items-center">
             <small className="text-muted">
               Items: <span className="fw-bold">{existingLines.length}</span>
-            </small>
-            <small className="text-muted">
-              Total:{" "}
-              <span className="fw-bold text-success">
-                {totalAmount.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </span>
             </small>
             {/* Small Add Button in top right corner */}
             {isEditable && !showAddForm && (
@@ -529,7 +515,7 @@ export default function ClaimLinesForm({
                         disabled={submitting}
                         required
                         style={{minHeight: "31px",
-                          height: "31px",
+                          height: "34px",
                           fontSize: "14px",
                           borderRadius: "0.375rem",}}
                     >
@@ -798,10 +784,7 @@ export default function ClaimLinesForm({
                         </div>
                         <div className="text-end me-2">
                           <div className="fw-bold small">
-                            {Number(line.amount).toLocaleString(undefined, {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })}
+                            {formatCurrency(line.amount, line.expenseCurrencyCode)}
                           </div>
                         </div>
                         {isEditable && !line.isTemporary && (

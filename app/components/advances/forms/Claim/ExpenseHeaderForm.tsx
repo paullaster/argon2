@@ -41,7 +41,7 @@ export default function ExpenseHeaderForm({
                                             existingClaim,
                                             onChange,
                                           }: Props) {
-  const { dimensions, userProfiles, imprestTypes, cashRequestPurposes, fetchSetups } = useMySetups();
+  const { dimensions, userProfiles, cashRequestPurposes, fetchSetups } = useMySetups();
   const { data: session } = useSession();
   const profileNo = session?.user?.profile?.no;
   const profile = session?.user?.profile;
@@ -111,7 +111,6 @@ export default function ExpenseHeaderForm({
         await fetchSetups(
             [
                 "dimensions",
-                "imprestTypes",
                 "cashRequestPurposes",
                 {
                   userProfiles: {filters: {type: "Visitor"}}
@@ -207,13 +206,12 @@ export default function ExpenseHeaderForm({
 
   // Create expense type options from petty cash types
   const expenseTypeOptions = useMemo(() => {
-    const options = pettyCashTypes
-        .filter((t) => !t.blockApplication) // Only exclude blocked types
-        .map((t) => ({
-          value: t.code,
-          label: t.description?.replace(/advance/i, "").trim() || t.code,
-        }));
-    return options;
+    return pettyCashTypes
+      .filter((t) => !t.blockApplication) // Only exclude blocked types
+      .map((t) => ({
+        value: t.code,
+        label: t.description?.replace(/advance/i, "").trim() || t.code,
+      }));
   }, [pettyCashTypes]);
 
   // Helper function to find option by value in dimension groups
@@ -222,8 +220,7 @@ export default function ExpenseHeaderForm({
       value: string
   ): Option | null => {
     const options = dimensionGroups[dimensionCode] || [];
-    const found = options.find((opt) => opt.value === value) || null;
-    return found;
+    return options.find((opt) => opt.value === value) || null;
   };
 
   useEffect(() => {
@@ -704,45 +701,45 @@ export default function ExpenseHeaderForm({
           <div className="col-sm-6">
             <label className="form-label">Purpose</label>
 
-            {imprestTypes.some(type => type?.isTravel && type?.code === expenseType?.value) && !showPurposeInput ? (
-                <select
-                    id="travel-purpose"
-                    className="form-select"
-                    style={compactInputStyles}
-                    value={purpose || ""}
-                    onChange={(e) => {
-                      if (e.target.value === "Other") {
-                        setPurpose("")
-                        setShowPurposeInput(true);
-                      } else {
-                        setShowPurposeInput(false);
-                        setPurpose(e.target.value)
-                      }
-                    } }
-                    disabled={!isEditable}
-                    required
-                >
-                  <option value="">Select travel purpose</option>
-                  {allPurposes.map((item) => (
-                      <option key={item.entryNo} value={item.description}>
-                        {item.description}
-                      </option>
-                  ))}
-                </select>
-            ) : (
+            {showPurposeInput ? (
                 <input
-                    type="text"
-                    className="form-control"
-                    id="purpose"
-                    value={purpose || ""}
-                    onChange={(e) => {
-                      setPurpose(e.target.value);
-                    }}
-                    placeholder="Enter Purpose"
-                    style={compactInputStyles}
-                    disabled={!isEditable}
-                    required
+                  type="text"
+                  className="form-control"
+                  id="purpose"
+                  value={purpose || ""}
+                  onChange={(e) => {
+                    setPurpose(e.target.value);
+                  }}
+                  placeholder="Enter Purpose"
+                  style={compactInputStyles}
+                  disabled={!isEditable}
+                  required
                 />
+            ) : (
+              <select
+                id="travel-purpose"
+                className="form-select"
+                style={compactInputStyles}
+                value={purpose || ""}
+                onChange={(e) => {
+                  if (e.target.value === "Other") {
+                    setPurpose("")
+                    setShowPurposeInput(true);
+                  } else {
+                    setShowPurposeInput(false);
+                    setPurpose(e.target.value)
+                  }
+                } }
+                disabled={!isEditable}
+                required
+              >
+                <option value="">Select purpose</option>
+                {allPurposes.map((item) => (
+                  <option key={item.entryNo} value={item.description}>
+                    {item.description}
+                  </option>
+                ))}
+              </select>
             )}
           </div>
           {/* Description */}

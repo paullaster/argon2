@@ -26,16 +26,16 @@ interface ClaimLinesFormProps {
 }
 
 export default function ClaimLinesForm({
-  claimNo,
-  existingLines,
-  loading,
-  refetchClaimData,
-  status,
-  saveTemporaryLine,
-  expenseType,
-}: ClaimLinesFormProps) {
+                                         claimNo,
+                                         existingLines,
+                                         loading,
+                                         refetchClaimData,
+                                         status,
+                                         saveTemporaryLine,
+                                         expenseType,
+                                       }: ClaimLinesFormProps) {
   const [expenseCode, setExpenseCode] = useState<string | null>(null);
-  const [amount, setAmount] = useState<number | string>("");
+  const [expenseCurrencyAmount, setExpenseCurrencyAmount] = useState<number | string>("");
   const [currencyCode, setCurrencyCode] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -45,7 +45,7 @@ export default function ClaimLinesForm({
   const isEditable = !status || ["open", "rejected"].includes(status.toLowerCase());
   const [expenseDate, setExpenseDate] = useState<string>("");
 
-  const { expenseCodes, currencies, fetchSetups } = useMySetups();
+  const {expenseCodes, globalCurrencies, fetchSetups} = useMySetups();
   const setupsLoading = expenseCodes.length === 0;
 
   function decodeDocumentType(value: string): string {
@@ -53,7 +53,10 @@ export default function ClaimLinesForm({
   }
 
   useEffect(() => {
-    fetchSetups(["expenseCodes", "currencies"]);
+    fetchSetups([
+      "expenseCodes",
+      "globalCurrencies",
+    ], true);
   }, [fetchSetups]);
 
   const filteredExpenseCodes = expenseCodes.filter((code) => {
@@ -64,7 +67,7 @@ export default function ClaimLinesForm({
   // Enhanced reset function that only clears form state (not temporary lines)
   const resetForm = () => {
     setExpenseCode(null);
-    setAmount("");
+    setExpenseCurrencyAmount("");
     setCurrencyCode("");
     setExpenseDate("");
     setShowAddForm(false);
@@ -87,7 +90,7 @@ export default function ClaimLinesForm({
   const handleSubmit = async (e?: React.FormEvent, editingLine?: any) => {
     e?.preventDefault();
 
-    if (!expenseCode || !amount || !expenseDate || !currencyCode) {
+    if (!expenseCode || !expenseCurrencyAmount || !expenseDate || !currencyCode) {
       Swal.fire("Missing Info", "Fill all required fields", "warning");
       return;
     }
@@ -112,8 +115,8 @@ export default function ClaimLinesForm({
       const basePayload = {
         documentNo: claimNo,
         expenseCode,
-        amount: Number(amount),
-        expenseCurrencyCode	: currencyCode,
+        expenseCurrencyAmount: Number(expenseCurrencyAmount),
+        expenseCurrencyCode: currencyCode,
         expenseDate: expenseDate,
       };
 
@@ -165,7 +168,7 @@ export default function ClaimLinesForm({
         }
 
         // Save directly to API if we have a valid claim number and existing data
-        res = await createResource("advanceClaimsLines", { data: basePayload });
+        res = await createResource("advanceClaimsLines", {data: basePayload});
       }
 
       // Check for API errors
@@ -223,7 +226,7 @@ export default function ClaimLinesForm({
 
   const startEdit = (line: any) => {
     setExpenseCode(line.expenseCode || null);
-    setAmount(line.amount || "");
+    setExpenseCurrencyAmount(line.expenseCurrencyAmount || "");
     setCurrencyCode(line.expenseCurrencyCode || "");
     setExpenseDate(line.expenseDate || "");
     setEditingLineId(line.lineNo);
@@ -334,7 +337,7 @@ export default function ClaimLinesForm({
     return (
       <div className="text-center py-4">
         <div className="d-flex flex-column align-items-center">
-          <Loader2 size={24} className="mb-2 text-primary animate-spin" />
+          <Loader2 size={24} className="mb-2 text-primary animate-spin"/>
           <p className="mt-1 text-muted small mb-0">Loading claim lines...</p>
         </div>
       </div>
@@ -360,8 +363,9 @@ export default function ClaimLinesForm({
       {/* Compact Summary with refetch loading overlay */}
       <div className="card bg-light border-0 mb-2 position-relative">
         {refetching && (
-          <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-75 rounded">
-            <Loader2 size={16} className="text-primary animate-spin" />
+          <div
+            className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-75 rounded">
+            <Loader2 size={16} className="text-primary animate-spin"/>
           </div>
         )}
         <div className="card-body p-2">
@@ -375,18 +379,18 @@ export default function ClaimLinesForm({
                 className="btn btn-outline-primary btn-sm py-1 px-2 ms-2"
                 onClick={() => setShowAddForm(true)}
                 disabled={setupsLoading || filteredExpenseCodes.length === 0}
-                style={{ fontSize: "12px" }}
+                style={{fontSize: "12px"}}
               >
                 {setupsLoading ? (
                   <>
-                    <Loader2 size={12} className="me-1 animate-spin" />
+                    <Loader2 size={12} className="me-1 animate-spin"/>
                     Loading...
                   </>
                 ) : filteredExpenseCodes.length === 0 ? (
                   <>No Categories</>
                 ) : (
                   <>
-                    <Plus size={12} className="me-1" />
+                    <Plus size={12} className="me-1"/>
                     Add
                   </>
                 )}
@@ -407,10 +411,10 @@ export default function ClaimLinesForm({
                   type="button"
                   className="btn btn-sm p-0 text-white"
                   onClick={resetForm}
-                  style={{ fontSize: "12px" }}
+                  style={{fontSize: "12px"}}
                   disabled={submitting}
                 >
-                  <X size={14} />
+                  <X size={14}/>
                 </button>
               </div>
             </div>
@@ -497,11 +501,11 @@ export default function ClaimLinesForm({
                     type="number"
                     className="form-control form-control-sm"
                     required
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                    value={expenseCurrencyAmount}
+                    onChange={(e) => setExpenseCurrencyAmount(e.target.value)}
                     placeholder="0.00"
                     disabled={submitting}
-                    style={{ fontSize: "14px" }}
+                    style={{fontSize: "14px"}}
                   />
                 </div>
                 <div className="col-3">
@@ -512,15 +516,16 @@ export default function ClaimLinesForm({
                     onChange={(e) => setCurrencyCode(e.target.value)}
                     disabled={submitting}
                     required
-                    style={{minHeight: "31px",
+                    style={{
+                      minHeight: "31px",
                       height: "34px",
                       fontSize: "14px",
-                      borderRadius: "0.375rem"}}
+                      borderRadius: "0.375rem"
+                    }}
                   >
                     <option value="">-- Select Currency --</option>
                     <option value="KES">Kenyan Shilling</option>
-                    {currencies
-                      .filter((c: any) => c.code !== "KES")
+                    {globalCurrencies
                       .map((c: any) => (
                         <option key={c.code} value={c.code}>
                           {c.description}
@@ -540,7 +545,7 @@ export default function ClaimLinesForm({
                     max={new Date().toISOString().split("T")[0]}
                     required
                     disabled={submitting}
-                    style={{ fontSize: "14px" }}
+                    style={{fontSize: "14px"}}
                   />
                 </div>
                 <div className="col-1">
@@ -553,17 +558,17 @@ export default function ClaimLinesForm({
                       submitting ||
                       setupsLoading ||
                       !expenseCode ||
-                      !amount ||
+                      !expenseCurrencyAmount ||
                       !expenseDate ||
                       !currencyCode
                     }
-                    style={{ fontSize: "12px", height: "31px" }}
+                    style={{fontSize: "12px", height: "31px"}}
                   >
                     {submitting ? (
-                      <Loader2 size={12} className="animate-spin" />
+                      <Loader2 size={12} className="animate-spin"/>
                     ) : (
                       <>
-                        <Check size={12} />
+                        <Check size={12}/>
                         Save
                       </>
                     )}
@@ -579,7 +584,7 @@ export default function ClaimLinesForm({
       <div>
         {existingLines.length === 0 ? (
           <div className="text-center py-2 text-muted">
-            <Plus size={20} className="mb-1 opacity-50" />
+            <Plus size={20} className="mb-1 opacity-50"/>
             <p className="mb-0 small">No expenses added</p>
           </div>
         ) : (
@@ -596,7 +601,7 @@ export default function ClaimLinesForm({
                           onClick={resetForm}
                           disabled={submitting}
                         >
-                          <X size={14} />
+                          <X size={14}/>
                         </button>
                       </div>
                     </div>
@@ -684,11 +689,11 @@ export default function ClaimLinesForm({
                               type="number"
                               className="form-control form-control-sm"
                               required
-                              value={amount}
-                              onChange={(e) => setAmount(e.target.value)}
+                              value={expenseCurrencyAmount}
+                              onChange={(e) => setExpenseCurrencyAmount(e.target.value)}
                               placeholder="0.00"
                               disabled={submitting}
-                              style={{ fontSize: "14px" }}
+                              style={{fontSize: "14px"}}
                             />
                           </div>
                           <div className="col-3">
@@ -703,7 +708,7 @@ export default function ClaimLinesForm({
                               max={new Date().toISOString().split("T")[0]}
                               required
                               disabled={submitting}
-                              style={{ fontSize: "14px" }}
+                              style={{fontSize: "14px"}}
                             />
                           </div>
                           <div className="col-2">
@@ -717,15 +722,15 @@ export default function ClaimLinesForm({
                                 disabled={
                                   submitting ||
                                   !expenseCode ||
-                                  !amount ||
+                                  !expenseCurrencyAmount ||
                                   !expenseDate
                                 }
-                                style={{ fontSize: "12px", height: "31px" }}
+                                style={{fontSize: "12px", height: "31px"}}
                               >
                                 {submitting ? (
-                                  <Loader2 size={12} className="animate-spin" />
+                                  <Loader2 size={12} className="animate-spin"/>
                                 ) : (
-                                  <Check size={12} />
+                                  <Check size={12}/>
                                 )}
                               </button>
                               <button
@@ -733,9 +738,9 @@ export default function ClaimLinesForm({
                                 type="button"
                                 onClick={resetForm}
                                 disabled={submitting}
-                                style={{ fontSize: "12px", height: "31px" }}
+                                style={{fontSize: "12px", height: "31px"}}
                               >
-                                <X size={12} />
+                                <X size={12}/>
                               </button>
                             </div>
                           </div>
@@ -751,7 +756,8 @@ export default function ClaimLinesForm({
                     }`}
                   >
                     {deletingLineId === line.lineNo && (
-                      <div className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-75 rounded">
+                      <div
+                        className="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-75 rounded">
                         <Loader2
                           size={16}
                           className="text-danger animate-spin"
@@ -766,7 +772,7 @@ export default function ClaimLinesForm({
                             {line.expenseDate && (
                               <span
                                 className="text-muted ms-2"
-                                style={{ fontSize: "11px" }}
+                                style={{fontSize: "11px"}}
                               >
                                 | Expense Date: {formatDate(line.expenseDate)}
                               </span>
@@ -774,7 +780,7 @@ export default function ClaimLinesForm({
                             {line.isTemporary && (
                               <span
                                 className="badge bg-warning text-dark ms-2"
-                                style={{ fontSize: "10px" }}
+                                style={{fontSize: "10px"}}
                               >
                                 Pending
                               </span>
@@ -783,7 +789,7 @@ export default function ClaimLinesForm({
                         </div>
                         <div className="text-end me-2">
                           <div className="fw-bold small">
-                            {formatCurrency(line.amount, line.expenseCurrencyCode)}
+                            {formatCurrency(line.expenseCurrencyAmount, line.expenseCurrencyCode)}
                           </div>
                         </div>
                         {isEditable && !line.isTemporary && (
@@ -795,9 +801,9 @@ export default function ClaimLinesForm({
                               disabled={
                                 deletingLineId === line.lineNo || submitting
                               }
-                              style={{ width: "24px", height: "24px" }}
+                              style={{width: "24px", height: "24px"}}
                             >
-                              <Pencil size={12} />
+                              <Pencil size={12}/>
                             </button>
                             <button
                               className="btn btn-sm btn-light text-danger border-0 p-1"
@@ -806,12 +812,12 @@ export default function ClaimLinesForm({
                               disabled={
                                 deletingLineId === line.lineNo || submitting
                               }
-                              style={{ width: "24px", height: "24px" }}
+                              style={{width: "24px", height: "24px"}}
                             >
                               {deletingLineId === line.lineNo ? (
-                                <Loader2 size={12} className="animate-spin" />
+                                <Loader2 size={12} className="animate-spin"/>
                               ) : (
-                                <Trash size={12} />
+                                <Trash size={12}/>
                               )}
                             </button>
                           </div>

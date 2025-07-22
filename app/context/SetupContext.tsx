@@ -80,6 +80,12 @@ function reducer(state: MySetupsState, action: Action): MySetupsState {
         );
       }
 
+      if (payload.globalCurrencies) {
+        payload.globalCurrencies = payload.globalCurrencies
+          .filter((currency: Record<string, any>) => currency.code !== 'EURO PAY')
+          .map((currency: Record<string, any>) => ({...currency, description: currency.displayName}));
+      }
+
       return {...state, ...payload};
     }
     case "RESET":

@@ -1,11 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import {
-  createResource,
-  getResource,
-  patchResource,
-  codeUnit,
-} from "@/app/lib/api/http";
+import { codeUnit, createResource, getResource, patchResource, } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { AdvanceClaim } from "@/app/types/advanceClaim";
 import "./Claim/AdvanceClaimForm.css";
@@ -16,6 +11,7 @@ import ClaimLinesAccordion from "./Claim/ClaimLinesAccordion";
 import ClaimAttachmentsAccordion from "./Claim/ClaimAttachmentsAccordion";
 import PaymentOptionsAccordion from "./Claim/PaymentOptionsAccordion";
 import { Loader2 } from "lucide-react";
+import { usePageLoader } from "@/app/context/PageLoaderContext";
 
 export interface Option {
   label: string;
@@ -114,9 +110,14 @@ export default function AdvanceClaimForm({
   const [phone, setPhone] = useState(
     profile?.phoneNo?.replace("+254", "") || ""
   );
+
   const [idNumber, setIdNumber] = useState(
     profile?.identificationDocumentNo || ""
   );
+
+  const {
+    actions: {dispatcher},
+  } = usePageLoader();
 
   function decodeDocumentType(value: string): string {
     return value.replace(/_x0020_/g, " ");
@@ -137,9 +138,7 @@ export default function AdvanceClaimForm({
     const otherCurrencies = localCurrencies.filter(
       (c: Record<string, any>) => c.code !== "KES"
     );
-    const finalCurrencies = [baseKES, ...otherCurrencies];
-
-    return finalCurrencies;
+    return [baseKES, ...otherCurrencies];
   }, [localCurrencies, currenciesApiCompleted]);
 
   const shouldShowClaimLines = expenseHeaderData.expenseType !== null;
@@ -150,8 +149,7 @@ export default function AdvanceClaimForm({
 
   const displayedLines = useMemo(() => {
     const hasClaimNo = claimHeader?.no || existingClaim?.no;
-    const result = hasClaimNo ? claimLines : temporaryLines;
-    return result;
+    return hasClaimNo ? claimLines : temporaryLines;
   }, [claimHeader?.no, existingClaim?.no, claimLines, temporaryLines]);
 
   const uploadPendingAttachments = async (claimNo: string) => {
@@ -253,6 +251,14 @@ export default function AdvanceClaimForm({
     let headerWasCreated = false;
 
     try {
+      dispatcher({
+        type: "PATCH_LOADING_STATE",
+        payload: {
+          loading: true,
+          message: "Submitting expense",
+        },
+      });
+
       const currentStatus = (claimHeader?.status || "").toLowerCase();
 
       if (currentStatus === "pending approval") {
@@ -386,7 +392,7 @@ export default function AdvanceClaimForm({
             const lineData = {
               documentNo: claimNo,
               expenseCode: line.expenseCode,
-              amount: line.amount,
+              expenseCurrencyAmount: line.expenseCurrencyAmount,
               expenseDate: line.expenseDate,
               expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
             };
@@ -451,6 +457,10 @@ export default function AdvanceClaimForm({
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
+      dispatcher({
+        type: "PATCH_LOADING_STATE",
+        payload: {loading: false, message: ""},
+      });
       onClose?.();
     }
   };
@@ -806,7 +816,7 @@ export default function AdvanceClaimForm({
       return;
     }
 
-    let filteredEmployeeBanks = localEmployeeBanks;
+    let filteredEmployeeBanks: any[];
 
     if (currencyCode === "EUR") {
       filteredEmployeeBanks = localEmployeeBanks.filter(

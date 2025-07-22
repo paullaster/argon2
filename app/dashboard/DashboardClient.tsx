@@ -11,7 +11,7 @@ import Swal from "sweetalert2";
 import { signOut } from "next-auth/react";
 import "./DashboardClient.css";
 import { getResource } from "../../app/lib/api/http";
-import { OnboardingRequest } from "../../app/types/profiles";
+// import { OnboardingRequest } from "../../app/types/profiles";
 import QuickStatsCard from "../components/dashboard/cards/QuickStatsCard";
 import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
 
@@ -20,8 +20,8 @@ export default function DashboardClient() {
 
   const [showModal, setShowModal] = useState(false);
   const [isFirstVisit] = useState(false);
-  const [onboardingRequest, setOnboardingRequest] =
-    useState<OnboardingRequest | null>(null);
+  // const [onboardingRequest, setOnboardingRequest] =
+  //   useState<OnboardingRequest | null>(null);
 
   const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
   const { setBreadcrumb } = useBreadcrumb();
@@ -41,28 +41,28 @@ export default function DashboardClient() {
       setShowModal(true);
     }
 
-    const fetchOnboardingRequest = async () => {
-      try {
-        const res = await getResource("nonResidentOnboarding", {
-          params: {
-            filters: { employeeNo: employeeData.number },
-          },
-        });
-
-        if (res?.error) {
-          throw new Error(res.error.message);
-        }
-
-        setOnboardingRequest(res.value?.at(0) ?? null);
-        console.log("nonResidentOnboarding", res.value?.at(0));
-      } catch (error) {
-        console.error("Error fetching onboarding request:", error);
-      }
-    };
-
-    if (employeeData.number) {
-      fetchOnboardingRequest();
-    }
+    // const fetchOnboardingRequest = async () => {
+    //   try {
+    //     const res = await getResource("nonResidentOnboarding", {
+    //       params: {
+    //         filters: { employeeNo: employeeData.number },
+    //       },
+    //     });
+    //
+    //     if (res?.error) {
+    //       throw new Error(res.error.message);
+    //     }
+    //
+    //     setOnboardingRequest(res.value?.at(0) ?? null);
+    //     console.log("nonResidentOnboarding", res.value?.at(0));
+    //   } catch (error) {
+    //     console.error("Error fetching onboarding request:", error);
+    //   }
+    // };
+    //
+    // if (employeeData.number) {
+    //   fetchOnboardingRequest();
+    // }
   }, [session, employeeData.number]);
 
   useEffect(() => {
@@ -139,14 +139,14 @@ export default function DashboardClient() {
               </div>
             )}
 
-            {onboardingRequest?.currentStage && (
-              <div className="alert alert-danger" role="alert">
-                You have an onboarding request, click{" "}
-                <a href="/dashboard/onboarding" className="text-danger ms-1">
-                  here to upload documents
-                </a>
-              </div>
-            )}
+            {/*{onboardingRequest?.currentStage && (*/}
+            {/*  <div className="alert alert-danger" role="alert">*/}
+            {/*    You have an onboarding request, click{" "}*/}
+            {/*    <a href="/dashboard/onboarding" className="text-danger ms-1">*/}
+            {/*      here to upload documents*/}
+            {/*    </a>*/}
+            {/*  </div>*/}
+            {/*)}*/}
             <div className="row my-2 justify-content-center">
               <div className="col-12 col-lg-6 mb-3">
                 <QuickActionsCard imprestTypes={pettyCashTypes} />
@@ -200,14 +200,14 @@ export default function DashboardClient() {
             </div>
           )}
 
-          {onboardingRequest?.currentStage && (
-            <div className="alert alert-danger" role="alert">
-              You have an onboarding request, click{" "}
-              <a href="/dashboard/onboarding" className="text-danger ms-1">
-                here to upload documents
-              </a>
-            </div>
-          )}
+          {/*{onboardingRequest?.currentStage && (*/}
+          {/*  <div className="alert alert-danger" role="alert">*/}
+          {/*    You have an onboarding request, click{" "}*/}
+          {/*    <a href="/dashboard/onboarding" className="text-danger ms-1">*/}
+          {/*      here to upload documents*/}
+          {/*    </a>*/}
+          {/*  </div>*/}
+          {/*)}*/}
           <div className="row my-2 justify-content-center gx-2 gx-md-3">
             <div className="col-12 col-md-6 col-lg-4 mb-3">
               <AdvanceStatsCard employee={employeeData} />

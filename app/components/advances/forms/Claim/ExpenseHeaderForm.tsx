@@ -41,7 +41,7 @@ export default function ExpenseHeaderForm({
                                             existingClaim,
                                             onChange,
                                           }: Props) {
-  const { dimensions, userProfiles, imprestTypes, travelPurpose, fetchSetups } = useMySetups();
+  const { dimensions, userProfiles, imprestTypes, cashRequestPurposes, fetchSetups } = useMySetups();
   const { data: session } = useSession();
   const profileNo = session?.user?.profile?.no;
   const profile = session?.user?.profile;
@@ -112,7 +112,7 @@ export default function ExpenseHeaderForm({
             [
                 "dimensions",
                 "imprestTypes",
-                "travelPurpose",
+                "cashRequestPurposes",
                 {
                   userProfiles: {filters: {type: "Visitor"}}
                 }
@@ -419,7 +419,7 @@ export default function ExpenseHeaderForm({
 
   const allUserProfiles = [newProfiles,...userProfiles];
 
-  const allPurposes = [...travelPurpose, newPurpose]
+  const allPurposes = [...cashRequestPurposes, newPurpose]
 
   // Check if data is loading
   const isDataLoading =
@@ -741,6 +741,7 @@ export default function ExpenseHeaderForm({
                     placeholder="Enter Purpose"
                     style={compactInputStyles}
                     disabled={!isEditable}
+                    required
                 />
             )}
           </div>
@@ -758,6 +759,7 @@ export default function ExpenseHeaderForm({
                 placeholder="Enter Description"
                 style={compactInputStyles}
                 disabled={!isEditable}
+                required
             />
           </div>
 
@@ -886,8 +888,6 @@ export default function ExpenseHeaderForm({
             )}
           </div>
         )}
-
-
       </div>
   );
 }

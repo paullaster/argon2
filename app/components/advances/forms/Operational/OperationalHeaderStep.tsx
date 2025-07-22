@@ -42,7 +42,7 @@ export default function OperationalHeaderStep({
     DEPARTMENTS,
     OC,
     cashHours,
-    travelPurpose,
+    cashRequestPurposes,
     userProfiles,
   } = useMySetups();
 
@@ -116,7 +116,7 @@ export default function OperationalHeaderStep({
         description	: "Other",
     };
 
-    const allPurposes = [...travelPurpose, newPurpose]
+    const allPurposes = [...cashRequestPurposes, newPurpose]
 
     const updatedBanks = [...banks, newBank];
     const updatedProjects = [...PROJECT, newProject];

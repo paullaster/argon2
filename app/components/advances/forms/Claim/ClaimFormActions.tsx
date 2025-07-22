@@ -2,13 +2,11 @@ import { Check, Loader, X } from "lucide-react";
 
 export default function ClaimFormActions({
   submitting,
-  handleSubmit,
   isEditable,
   isApprovalPending,
 }: {
   isEditable: boolean;
   submitting: boolean;
-  handleSubmit: (e: React.FormEvent) => Promise<void>;
   isApprovalPending: boolean;
 }) {
   if (!isEditable && !isApprovalPending) return null;
@@ -19,7 +17,7 @@ export default function ClaimFormActions({
         className={`btn ${
           isApprovalPending ? "btn-outline-danger" : "btn-primary"
         } px-4`}
-        onClick={handleSubmit}
+        type="submit"
         disabled={submitting}
       >
         {submitting ? (

@@ -87,7 +87,7 @@ export default function ClaimLinesForm({
   const handleSubmit = async (e?: React.FormEvent, editingLine?: any) => {
     e?.preventDefault();
 
-    if (!expenseCode || !amount || !expenseDate) {
+    if (!expenseCode || !amount || !expenseDate || !currencyCode) {
       Swal.fire("Missing Info", "Fill all required fields", "warning");
       return;
     }
@@ -116,7 +116,6 @@ export default function ClaimLinesForm({
         expenseCurrencyCode	: currencyCode,
         expenseDate: expenseDate,
       };
-      console.log('basePayload', basePayload)
 
       if (editingLine?.lineNo) {
         // Editing existing line
@@ -416,161 +415,161 @@ export default function ClaimLinesForm({
               </div>
             </div>
             <div className="card-body p-2">
-              <form onSubmit={handleSubmit}>
-                <div className="row g-1">
-                  <div className="col-3">
-                    <label className="form-label mb-1 small">Category</label>
-                    <Select
-                      options={expenseOptions}
-                      value={expenseOptions.find(
-                        (opt) => opt.value === expenseCode
-                      )}
-                      onChange={(selected) =>
-                        setExpenseCode(selected?.value || null)
-                      }
-                      isClearable
-                      isSearchable
-                      isLoading={setupsLoading}
-                      isDisabled={submitting || setupsLoading}
-                      placeholder={
-                        setupsLoading ? "Loading..." : "Select category"
-                      }
-                      noOptionsMessage={() =>
-                        "No categories available for this expense type"
-                      }
-                      key={`add-form-${showAddForm}`}
-                      styles={{
-                        control: (provided, state) => ({
-                          ...provided,
-                          minHeight: "31px",
-                          height: "31px",
-                          fontSize: "14px",
-                          borderRadius: "0.375rem",
-                          borderColor: state.isFocused ? "#86b7fe" : "#ced4da",
-                          boxShadow: state.isFocused
-                            ? "0 0 0 0.25rem rgba(13, 110, 253, 0.25)"
-                            : "none",
-                          "&:hover": {
-                            borderColor: "#ced4da",
-                          },
-                          opacity: submitting || setupsLoading ? 0.6 : 1,
-                        }),
-                        valueContainer: (provided) => ({
-                          ...provided,
-                          height: "29px",
-                          padding: "0 8px",
-                        }),
-                        input: (provided) => ({
-                          ...provided,
-                          margin: "0px",
-                          padding: "0px",
-                        }),
-                        indicatorsContainer: (provided) => ({
-                          ...provided,
-                          height: "31px",
-                        }),
-                        indicatorSeparator: () => ({
-                          display: "none",
-                        }),
-                        dropdownIndicator: (provided) => ({
-                          ...provided,
-                          padding: "4px",
-                        }),
-                        clearIndicator: (provided) => ({
-                          ...provided,
-                          padding: "4px",
-                        }),
-                        menu: (provided) => ({
-                          ...provided,
-                          fontSize: "14px",
-                          zIndex: 9999,
-                        }),
-                        option: (provided) => ({
-                          ...provided,
-                          fontSize: "14px",
-                          padding: "8px 12px",
-                        }),
-                      }}
-                    />
-                  </div>
-                  <div className="col-2">
-                    <label className="form-label mb-1 small">Amount</label>
-                    <input
-                      type="number"
-                      className="form-control form-control-sm"
-                      required
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      placeholder="0.00"
-                      disabled={submitting}
-                      style={{ fontSize: "14px" }}
-                    />
-                  </div>
-                  <div className="col-3">
-                    <label className="form-label mb-1 small">Currency Code *</label>
-                    <select
-                        className="form-select"
-                        value={currencyCode}
-                        onChange={(e) => setCurrencyCode(e.target.value)}
-                        disabled={submitting}
-                        required
-                        style={{minHeight: "31px",
-                          height: "34px",
-                          fontSize: "14px",
-                          borderRadius: "0.375rem",}}
-                    >
-                      <option value="">-- Select Currency --</option>
-                      <option value="KES">Kenyan Shilling</option>
-                      {currencies
-                          .filter((c: any) => c.code !== "KES")
-                          .map((c: any) => (
-                              <option key={c.code} value={c.code}>
-                                {c.description}
-                              </option>
-                          ))}
-                    </select>
-                  </div>
-                  <div className="col-3">
-                    <label className="form-label mb-1 small">
-                      Expense Date
-                    </label>
-                    <input
-                      type="date"
-                      className="form-control form-control-sm"
-                      value={expenseDate}
-                      onChange={(e) => setExpenseDate(e.target.value)}
-                      max={new Date().toISOString().split("T")[0]}
-                      required
-                      disabled={submitting}
-                      style={{ fontSize: "14px" }}
-                    />
-                  </div>
-                  <div className="col-1">
-                    <label className="form-label mb-1 small">&nbsp;</label>
-                    <button
-                      className="btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
-                      type="submit"
-                      disabled={
-                        submitting ||
-                        setupsLoading ||
-                        !expenseCode ||
-                        !amount ||
-                        !expenseDate
-                      }
-                      style={{ fontSize: "12px", height: "31px" }}
-                    >
-                      {submitting ? (
-                        <Loader2 size={12} className="animate-spin" />
-                      ) : (
-                        <>
-                          <Check size={12} />
-                          Save
-                        </>
-                      )}
-                    </button>
-                  </div>
+              <div className="row g-1">
+                <div className="col-3">
+                  <label className="form-label mb-1 small">Category</label>
+                  <Select
+                    options={expenseOptions}
+                    value={expenseOptions.find(
+                      (opt) => opt.value === expenseCode
+                    )}
+                    onChange={(selected) =>
+                      setExpenseCode(selected?.value || null)
+                    }
+                    isClearable
+                    isSearchable
+                    isLoading={setupsLoading}
+                    isDisabled={submitting || setupsLoading}
+                    placeholder={
+                      setupsLoading ? "Loading..." : "Select category"
+                    }
+                    noOptionsMessage={() =>
+                      "No categories available for this expense type"
+                    }
+                    key={`add-form-${showAddForm}`}
+                    styles={{
+                      control: (provided, state) => ({
+                        ...provided,
+                        minHeight: "31px",
+                        height: "31px",
+                        fontSize: "14px",
+                        borderRadius: "0.375rem",
+                        borderColor: state.isFocused ? "#86b7fe" : "#ced4da",
+                        boxShadow: state.isFocused
+                          ? "0 0 0 0.25rem rgba(13, 110, 253, 0.25)"
+                          : "none",
+                        "&:hover": {
+                          borderColor: "#ced4da",
+                        },
+                        opacity: submitting || setupsLoading ? 0.6 : 1,
+                      }),
+                      valueContainer: (provided) => ({
+                        ...provided,
+                        height: "29px",
+                        padding: "0 8px",
+                      }),
+                      input: (provided) => ({
+                        ...provided,
+                        margin: "0px",
+                        padding: "0px",
+                      }),
+                      indicatorsContainer: (provided) => ({
+                        ...provided,
+                        height: "31px",
+                      }),
+                      indicatorSeparator: () => ({
+                        display: "none",
+                      }),
+                      dropdownIndicator: (provided) => ({
+                        ...provided,
+                        padding: "4px",
+                      }),
+                      clearIndicator: (provided) => ({
+                        ...provided,
+                        padding: "4px",
+                      }),
+                      menu: (provided) => ({
+                        ...provided,
+                        fontSize: "14px",
+                        zIndex: 9999,
+                      }),
+                      option: (provided) => ({
+                        ...provided,
+                        fontSize: "14px",
+                        padding: "8px 12px",
+                      }),
+                    }}
+                  />
                 </div>
-              </form>
+                <div className="col-2">
+                  <label className="form-label mb-1 small">Amount</label>
+                  <input
+                    type="number"
+                    className="form-control form-control-sm"
+                    required
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="0.00"
+                    disabled={submitting}
+                    style={{ fontSize: "14px" }}
+                  />
+                </div>
+                <div className="col-3">
+                  <label className="form-label mb-1 small">Currency Code</label>
+                  <select
+                    className="form-select"
+                    value={currencyCode}
+                    onChange={(e) => setCurrencyCode(e.target.value)}
+                    disabled={submitting}
+                    required
+                    style={{minHeight: "31px",
+                      height: "34px",
+                      fontSize: "14px",
+                      borderRadius: "0.375rem"}}
+                  >
+                    <option value="">-- Select Currency --</option>
+                    <option value="KES">Kenyan Shilling</option>
+                    {currencies
+                      .filter((c: any) => c.code !== "KES")
+                      .map((c: any) => (
+                        <option key={c.code} value={c.code}>
+                          {c.description}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                <div className="col-3">
+                  <label className="form-label mb-1 small">
+                    Expense Date
+                  </label>
+                  <input
+                    type="date"
+                    className="form-control form-control-sm"
+                    value={expenseDate}
+                    onChange={(e) => setExpenseDate(e.target.value)}
+                    max={new Date().toISOString().split("T")[0]}
+                    required
+                    disabled={submitting}
+                    style={{ fontSize: "14px" }}
+                  />
+                </div>
+                <div className="col-1">
+                  <label className="form-label mb-1 small">&nbsp;</label>
+                  <button
+                    className="btn btn-success btn-sm w-100 d-flex align-items-center justify-content-center gap-1"
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={
+                      submitting ||
+                      setupsLoading ||
+                      !expenseCode ||
+                      !amount ||
+                      !expenseDate ||
+                      !currencyCode
+                    }
+                    style={{ fontSize: "12px", height: "31px" }}
+                  >
+                    {submitting ? (
+                      <Loader2 size={12} className="animate-spin" />
+                    ) : (
+                      <>
+                        <Check size={12} />
+                        Save
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>

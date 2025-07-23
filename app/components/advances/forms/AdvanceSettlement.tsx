@@ -550,8 +550,8 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
         cashBackPayload["receivingEmployeeNo"] = selectedRecipient;
         cashBackPayload["receivingAccountDetails"] = descriptionRef?.current?.value;
         cashBackPayload["cashBackAmount"] = overspent
-            ? -Math.abs(totalBalanceAmount)
-            : totalBalanceAmount;
+          ? -Math.abs(totalBalanceAmount)
+          : totalBalanceAmount;
 
         const cashBackLine = async (cashBackPayload) => {
           try {
@@ -719,7 +719,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 DetailedLineMgtLineNo: line.lineNo,
               },
               $select:
-                "entryNo, DetailedLineMgtDocType, DetailedLineMgtDocNo, DetailedLineMgtLineNo, description, amount, financeAmount, attachmentName",
+                "entryNo, DetailedLineMgtDocType, DetailedLineMgtDocNo, DetailedLineMgtLineNo, description, amount, financeAmount, attachmentName, expenseCurrencyCode",
             },
           });
         }
@@ -1004,208 +1004,208 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 )} */}
 
                 {expenses.filter(line => line.isCashBack).length > 0 ? (
-                    <>
-                      <h5 className="mb-3">{claimOverspent === 'Yes' ? "Expense Claim" : "Cashback Requests"}</h5>
-                      {expenses
-                          .filter(line => line.isCashBack)
-                          .map((exp, idx) => (
-                              <div key={exp.lineNo} className="border-0 border-bottom">
-                                <div className="" id={`heading-${idx}`}>
-                                  <div className="accordion-button collapsed bg-white text-black fw-medium py-2 px-3 border-0 shadow-none">
-                                    <div className="d-flex align-items-center justify-content-between w-100 me-2">
-                                      <div className="d-flex align-items-center flex-grow-1">
-                                        <div className="bg-danger rounded-circle p-1 me-2">
-                                          <DollarSign size={12} className="text-white" />
-                                        </div>
-                                        <div className="me-3">
-                                          <div className="fw-bold text-black small">
-                                            {exp.description || exp.expenseCode}
-                                          </div>
-                                          <small className="text-black-50">
-                                            Line #{exp.lineNo}
-                                          </small>
-                                        </div>
-                                      </div>
-                                      <div className="d-flex align-items-center gap-3 flex-shrink-0">
-                                        <div className="text-center">
-                                          <div className="small text-black-50">Payment Reference</div>
-                                          <div className="fw-medium small text-black">
-                                            {exp.paymentReference}
-                                          </div>
-                                        </div>
-                                        <div className="text-center">
-                                          <div className="small text-black-50">Payment Method</div>
-                                          <div className="fw-medium small text-black">
-                                            {exp.paymentMethod}
-                                          </div>
-                                        </div>
-                                        <div className="text-center">
-                                          <div className="small text-black-50">Amount</div>
-                                          <span className="badge bg-danger text-white small">
-                                            {exp.currencyCode === "" ? "KES" : exp.currencyCode} {exp.cashBackAmount?.toLocaleString()}
-                                          </span>
-                                        </div>
-                                      </div>
+                  <>
+                    <h5 className="mb-3">{claimOverspent === 'Yes' ? "Expense Claim" : "Cashback Requests"}</h5>
+                    {expenses
+                      .filter(line => line.isCashBack)
+                      .map((exp, idx) => (
+                        <div key={exp.lineNo} className="border-0 border-bottom">
+                          <div className="" id={`heading-${idx}`}>
+                            <div className="accordion-button collapsed bg-white text-black fw-medium py-2 px-3 border-0 shadow-none">
+                              <div className="d-flex align-items-center justify-content-between w-100 me-2">
+                                <div className="d-flex align-items-center flex-grow-1">
+                                  <div className="bg-danger rounded-circle p-1 me-2">
+                                    <DollarSign size={12} className="text-white" />
+                                  </div>
+                                  <div className="me-3">
+                                    <div className="fw-bold text-black small">
+                                      {exp.description || exp.expenseCode}
+                                    </div>
+                                    <small className="text-black-50">
+                                      Line #{exp.lineNo}
+                                    </small>
+                                  </div>
+                                </div>
+                                <div className="d-flex align-items-center gap-3 flex-shrink-0">
+                                  <div className="text-center">
+                                    <div className="small text-black-50">Payment Reference</div>
+                                    <div className="fw-medium small text-black">
+                                      {exp.paymentReference}
                                     </div>
                                   </div>
-                                </div>
-                              </div>
-                          ))}
-                    </>
-                ) : (
-                    <div className="row g-4 mt-3 d-flex align-items-center">
-                      {showAdvannceSettlementForm && underspent && (
-                          <>
-                            <div className="col-md-6">
-                              <label className="form-label fw-medium">
-                                Return Advance Balance?
-                              </label>
-                              <select
-                                  className="form-select"
-                                  value={returnAdvanceBalance}
-                                  onChange={(e) => setReturnAdvanceBalance(e.target.value)}
-                              >
-                                <option value="No">No</option>
-                                <option value="Yes">Yes</option>
-                              </select>
-                            </div>
-                            {returnAdvanceBalance === "Yes" && (
-                                <div className="col-md-6">
-                                  <label className="form-label fw-medium">
-                                    Deliverer to Return Balance
-                                  </label>
-                                  <Select
-                                      value={userProfiles.find(u => u.no === selectedDeliverer) || null}
-                                      onChange={(selectedOption) => setSelectedDeliverer(selectedOption?.no)}
-                                      getOptionLabel={(option) => `${option.firstName} ${option.secondName} ${option.lastName}`}
-                                      getOptionValue={(option) => option.no}
-                                      options={userProfiles}
-                                      styles={customSelectStyles}
-                                      isSearchable
-                                      placeholder="Search and select deliverer"
-                                  />
-                                </div>
-                            )}
-                          </>
-                      )}
-
-                      {showAdvannceSettlementForm && overspent && (
-                          <>
-                            <div className="col-md-6">
-                              <label className="form-label fw-medium">
-                                Claim Overspent Amount?
-                              </label>
-                              <select
-                                  className="form-select"
-                                  value={claimOverspent}
-                                  onChange={(e) => setClaimOverspent(e.target.value)}
-                              >
-                                <option value="Yes">Yes</option>
-                                <option value="No">No, Convert to Donation</option>
-                              </select>
-                            </div>
-
-                            {claimOverspent === "Yes" && (
-                                <div className="col-md-6">
-                                  <label className="form-label fw-medium">Recipient</label>
-                                  <Select
-                                      value={userProfiles.find(u => u.no === selectedRecipient) || null}
-                                      onChange={(selectedOption) => setSelectedRecipient(selectedOption?.no)}
-                                      getOptionLabel={(option) => `${option.firstName} ${option.secondName} ${option.lastName}`}
-                                      getOptionValue={(option) => option.no}
-                                      options={userProfiles}
-                                      styles={customSelectStyles}
-                                      isSearchable
-                                      placeholder="Search and select recipient"
-                                  />
-                                </div>
-                            )}
-                          </>
-                      )}
-
-                      {(returnAdvanceBalance === "Yes" || claimOverspent === "Yes") && (
-                          <>
-
-                            <div className="row g-3 mt-2">
-                              <div className="col-md-6">
-                                <label className="form-label fw-medium">Payment method</label>
-                                <select
-                                    className="form-select"
-                                    onChange={(e) => setPaymentMethod(e.target.value)}
-                                >
-                                  <option value="">--select payment method--</option>
-                                  {paymentMethods?.map((item: Record<string, any>) => (
-                                      <option key={item?.code} value={item?.code}>
-                                        {item.description}
-                                      </option>
-                                  ))}
-                                </select>
-                              </div>
-
-                              {returnAdvanceBalance === "Yes" && (
-                                  <div className="col-md-6">
-                                    <label className="form-label fw-medium">Payment Reference</label>
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        ref={paymentRef}
-                                        placeholder="Enter description"
-                                    />
+                                  <div className="text-center">
+                                    <div className="small text-black-50">Payment Method</div>
+                                    <div className="fw-medium small text-black">
+                                      {exp.paymentMethod}
+                                    </div>
                                   </div>
-                              )}
-
-                              <div className="col-md-6">
-                                <label className="form-label fw-medium">Payment Description</label>
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    ref={descriptionRef}
-                                    placeholder="Enter description"
-                                />
+                                  <div className="text-center">
+                                    <div className="small text-black-50">Amount</div>
+                                    <span className="badge bg-danger text-white small">
+                                      {exp.currencyCode === "" ? "KES" : exp.currencyCode} {exp.cashBackAmount?.toLocaleString()}
+                                    </span>
+                                  </div>
+                                </div>
                               </div>
                             </div>
-                            <div className="mt-3 d-flex justify-content-end">
-                              <button
-                                  type="button"
-                                  className="btn btn-outline-warning d-flex align-items-center gap-1"
-                                  onClick={handleSubmitCashBack}
-                                  disabled={loading}
-                              >
-                                <Check size={16} />
-                                {claimOverspent === 'Yes' ? 'Submit Claim' : 'Submit Cashback'}
-                              </button>
+                          </div>
+                        </div>
+                      ))}
+                  </>
+                ) : (
+                  <div className="row g-4 mt-3 d-flex align-items-center">
+                    {showAdvannceSettlementForm && underspent && (
+                      <>
+                        <div className="col-md-6">
+                          <label className="form-label fw-medium">
+                            Return Advance Balance?
+                          </label>
+                          <select
+                            className="form-select"
+                            value={returnAdvanceBalance}
+                            onChange={(e) => setReturnAdvanceBalance(e.target.value)}
+                          >
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                          </select>
+                        </div>
+                        {returnAdvanceBalance === "Yes" && (
+                          <div className="col-md-6">
+                            <label className="form-label fw-medium">
+                              Deliverer to Return Balance
+                            </label>
+                            <Select
+                              value={userProfiles.find(u => u.no === selectedDeliverer) || null}
+                              onChange={(selectedOption) => setSelectedDeliverer(selectedOption?.no)}
+                              getOptionLabel={(option) => `${option.firstName} ${option.secondName} ${option.lastName}`}
+                              getOptionValue={(option) => option.no}
+                              options={userProfiles}
+                              styles={customSelectStyles}
+                              isSearchable
+                              placeholder="Search and select deliverer"
+                            />
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {showAdvannceSettlementForm && overspent && (
+                      <>
+                        <div className="col-md-6">
+                          <label className="form-label fw-medium">
+                            Claim Overspent Amount?
+                          </label>
+                          <select
+                            className="form-select"
+                            value={claimOverspent}
+                            onChange={(e) => setClaimOverspent(e.target.value)}
+                          >
+                            <option value="Yes">Yes</option>
+                            <option value="No">No, Convert to Donation</option>
+                          </select>
+                        </div>
+
+                        {claimOverspent === "Yes" && (
+                          <div className="col-md-6">
+                            <label className="form-label fw-medium">Recipient</label>
+                            <Select
+                              value={userProfiles.find(u => u.no === selectedRecipient) || null}
+                              onChange={(selectedOption) => setSelectedRecipient(selectedOption?.no)}
+                              getOptionLabel={(option) => `${option.firstName} ${option.secondName} ${option.lastName}`}
+                              getOptionValue={(option) => option.no}
+                              options={userProfiles}
+                              styles={customSelectStyles}
+                              isSearchable
+                              placeholder="Search and select recipient"
+                            />
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {(returnAdvanceBalance === "Yes" || claimOverspent === "Yes") && (
+                      <>
+
+                        <div className="row g-3 mt-2">
+                          <div className="col-md-6">
+                            <label className="form-label fw-medium">Payment method</label>
+                            <select
+                              className="form-select"
+                              onChange={(e) => setPaymentMethod(e.target.value)}
+                            >
+                              <option value="">--select payment method--</option>
+                              {paymentMethods?.map((item: Record<string, any>) => (
+                                <option key={item?.code} value={item?.code}>
+                                  {item.description}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          {returnAdvanceBalance === "Yes" && (
+                            <div className="col-md-6">
+                              <label className="form-label fw-medium">Payment Reference</label>
+                              <input
+                                type="text"
+                                className="form-control"
+                                ref={paymentRef}
+                                placeholder="Enter description"
+                              />
                             </div>
-                          </>
-                      )}
-                    </div>
+                          )}
+
+                          <div className="col-md-6">
+                            <label className="form-label fw-medium">Payment Description</label>
+                            <input
+                              type="text"
+                              className="form-control"
+                              ref={descriptionRef}
+                              placeholder="Enter description"
+                            />
+                          </div>
+                        </div>
+                        <div className="mt-3 d-flex justify-content-end">
+                          <button
+                            type="button"
+                            className="btn btn-outline-warning d-flex align-items-center gap-1"
+                            onClick={handleSubmitCashBack}
+                            disabled={loading}
+                          >
+                            <Check size={16} />
+                            {claimOverspent === 'Yes' ? 'Submit Claim' : 'Submit Cashback'}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 )}
               </>
 
               <div className="d-flex justify-content-between mt-4">
                 {showAdvannceSettlementForm && (
-                    <div className="d-flex gap-2">
-                      {formData.imprestStatus === "Issued" ? (
-                          <button
-                              type="button"
-                              className="btn btn-success d-flex align-items-center gap-1"
-                              onClick={handleSendSettlementForApproval}
-                          >
-                            <Check size={16} />
-                            Send Settlement For Approval
-                          </button>
-                      ) : formData.imprestStatus === "Accounted" ? (
-                          <button
-                              type="button"
-                              className="btn btn-outline-danger d-flex align-items-center gap-2 fw-semibold"
-                              onClick={handleCancelSettlementApprovalRequest}
-                          >
-                            <XCircle size={16} />
-                            Cancel Settlement Approval Request
-                          </button>
-                      ) : (
-                          ""
-                      )}
-                    </div>
+                  <div className="d-flex gap-2">
+                    {formData.imprestStatus === "Issued" ? (
+                      <button
+                        type="button"
+                        className="btn btn-success d-flex align-items-center gap-1"
+                        onClick={handleSendSettlementForApproval}
+                      >
+                        <Check size={16} />
+                        Send Settlement For Approval
+                      </button>
+                    ) : formData.imprestStatus === "Accounted" ? (
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger d-flex align-items-center gap-2 fw-semibold"
+                        onClick={handleCancelSettlementApprovalRequest}
+                      >
+                        <XCircle size={16} />
+                        Cancel Settlement Approval Request
+                      </button>
+                    ) : (
+                      ""
+                    )}
+                  </div>
                 )}
               </div>
             </div>

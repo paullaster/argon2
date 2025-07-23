@@ -49,6 +49,7 @@ export default function OperationalLineStep({
         return advanceTpe?.toUpperCase().includes('TRAVEL') ?? false;
     }, [advanceTpe]);
 
+    const perdiemType = ["Full Board","Half Board","Bed & Breakfast"];
 
     const selectedCurrency = findObjectFromArray(globalCurrencies, "code", currency)?.description as string;
 
@@ -98,6 +99,9 @@ export default function OperationalLineStep({
                         <thead className="table-light">
                         <tr>
                             <th>Category</th>
+                            {isTravel && (
+                                <th>Type</th>
+                            )}
                             <th>Amount ({formData.currencyCode === "KES" || formData.currencyCode === "Kenya Shillings" ? 'KES' : formData.currencyCode})</th>
                             {showMileageColumn && <th>Mileage</th>}
                             {isTravel && (
@@ -144,11 +148,35 @@ export default function OperationalLineStep({
                                             ))}
                                         </select>
                                     </td>
+                                    {isTravel && (
+                                        <td>
+                                            <select
+                                                className="form-select"
+                                                value={exp.perdiemType}
+                                                onChange={(e) => onExpenseChange(idx, "perdiemType", e.target.value)}
+                                                disabled={!isEditable || exp.expenseCode !== "PERDIEM"}
+                                                style={
+                                                    !isEditable || exp.expenseCode !== "PERDIEM"
+                                                        ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                                        : {}
+                                                }
+                                            >
+                                                <option value="">-- Select Mission Type --</option>
+                                                {perdiemType.map((type) => (
+                                                    <option key={type} value={type}>
+                                                        {type} {exp.perdiemType}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </td>
+                                    )}
                                     <td>
                                         {(() => {
                                             const expenseItem = expenseCodes.find(item => item.code === exp.expenseCode);
                                             const maxAmount = expenseItem?.maximumAmount;
-                                            const isDisabled = !isEditable || exp.expenseCode === "PERDIEM";
+                                            const isPerdiem = exp.expenseCode === "PERDIEM";
+                                            const isFullBoard = exp.perdiemType === "Full Board";
+                                            const isDisabled = !isEditable || (isPerdiem && isFullBoard);
                                             const disabledStyle = isDisabled
                                                 ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
                                                 : {};

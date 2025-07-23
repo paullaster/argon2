@@ -13,7 +13,7 @@ export interface Advance {
   employeeName?: string;
   advanceType?: AdvanceType;
   applicationAmount?: number;
-  status?: "Open" | "Pending Approval" | "Released" | "Pending Liquidation" | "Settled" | "Accounted" | "Rejected" | "Issued" | "Liquidation Rejected" | "Surrendered" | "Partially Settled";
+  status?: "Open" | "Pending Approval" | "Released" | "Pending Liquidation" | "Settled" | "Accounted" | "Rejected" | "Issued" | "Liquidation_x0020_Rejected" | "Liquidation Rejected" | "Surrendered" | "Partially Settled";
   documentStatus?: string;
   preferredDisbursementDate?: string;
   repaymentAmount?: number;

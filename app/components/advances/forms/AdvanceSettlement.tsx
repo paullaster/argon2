@@ -229,6 +229,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
     | "Pending Liquidation"
     | "Rejected"
     | "Liquidation Rejected"
+    | "Liquidation_x0020_Rejected"
     | "Reversed" {
     return [
       "Open",
@@ -239,6 +240,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
       "Pending Liquidation",
       "Rejected",
       "Liquidation Rejected",
+      "Liquidation_x0020_Rejected",
       "Reversed",
     ].includes(status);
   }
@@ -466,6 +468,9 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           });
           return;
         } else {
+          if (exp.expenseCurrencyCode && exp.expenseCurrencyCode === "KES") {
+            exp.expenseCurrencyCode = "";
+          }
           response = await createResource("imprestDetailedLine", {
             data: exp,
           });

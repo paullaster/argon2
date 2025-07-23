@@ -89,15 +89,16 @@ export default function AccountingExpenseDetailsForm({
               <td>
                 <select
                   className="form-select"
-                  value={String(findObjectFromArray(currencies, 'code', exp.expenseCurrencyCode)?.description || "")}
+                  value={String(findObjectFromArray(currencies, 'code', exp.expenseCurrencyCode)?.description || "KES")}
                   onChange={(e) => handleChange(idx, "expenseCurrencyCode", e.target.value)}
                 >
                   <option value="">-- Select Currency --</option>
-                  {currencies.filter((c) => c.isGlobalCurrency).map((currency) => (
-                    <option key={currency.code} value={currency.code}>
-                      {currency.description}
-                    </option>
-                  ))}
+                  {[{ code: "KES", description: "KES" }, ...currencies.filter((c) => !c.isPayrollCurrency)]
+                    .map((currency) => (
+                      <option key={currency.code} value={currency.code}>
+                        {currency.description}
+                      </option>
+                    ))}
                 </select>
               </td>
               <td>

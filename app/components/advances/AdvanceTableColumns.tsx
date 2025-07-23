@@ -30,6 +30,7 @@ export const GetColumnByType = (
     "Pending Liquidation",
     "Rejected",
     "Liquidation Rejected",
+    "Liquidation_x0020_Rejected",
     "Reversed",
   ];
 
@@ -114,11 +115,10 @@ export const GetColumnByType = (
         sortable: true,
         cell: (row: Advance) => (
           <span
-            className={`badge ${
-              row.disbursed
-                ? "bg-success-subtle text-success"
-                : "bg-secondary-subtle text-muted"
-            }`}
+            className={`badge ${row.disbursed
+              ? "bg-success-subtle text-success"
+              : "bg-secondary-subtle text-muted"
+              }`}
           >
             {row.disbursed ? "Yes" : "No"}
           </span>
@@ -216,9 +216,8 @@ export const GetColumnByType = (
     {
       name: "Amount",
       selector: (row: Advance) =>
-        `${
-          findObjectFromArray(currencies, "code", row.currencyCode)
-            ?.description || "KES"
+        `${findObjectFromArray(currencies, "code", row.currencyCode)
+          ?.description || "KES"
         } ${row.totalAmount.toLocaleString()}`,
       sortable: true,
     },
@@ -234,11 +233,10 @@ export const GetColumnByType = (
       sortable: true,
       cell: (row: Advance) => (
         <span
-          className={`badge ${
-            issuedStatus.includes(row.imprestStatus)
-              ? "bg-success-subtle text-success"
-              : "bg-secondary-subtle text-muted"
-          }`}
+          className={`badge ${issuedStatus.includes(row.imprestStatus)
+            ? "bg-success-subtle text-success"
+            : "bg-secondary-subtle text-muted"
+            }`}
         >
           {issuedStatus.includes(row.imprestStatus) ? "Yes" : "No"}
         </span>
@@ -259,12 +257,21 @@ export const GetColumnByType = (
           )}
           {(row.imprestStatus === "Issued" ||
             row.imprestStatus === "Accounted") && (
+              <button
+                className="text-danger border-0 bg-transparent"
+                onClick={() => cb(row, "isSettlement")}
+                title="Settle"
+              >
+                <i className="las la-wallet fs-18" /> Settle
+              </button>
+            )}
+          {(row.imprestStatus === "Liquidation_x0020_Rejected" || row.imprestStatus === "Liquidation Rejected") && (
             <button
-              className="text-danger border-0 bg-transparent"
-              onClick={() => cb(row, "isSettlement")}
-              title="Settle"
+              className="text-info border-0 bg-transparent"
+              onClick={() => cb(row, "re-open-rejected-settlement")}
+              title="Reopen Settlement"
             >
-              <i className="las la-wallet fs-18" /> Settle
+              <i className="las la-undo fs-18" /> Re-Open
             </button>
           )}
           <button

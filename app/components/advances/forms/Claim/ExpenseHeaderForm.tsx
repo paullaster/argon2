@@ -701,7 +701,8 @@ export default function ExpenseHeaderForm({
           <div className="col-sm-6">
             <label className="form-label">Purpose</label>
 
-            {showPurposeInput ? (
+            {showPurposeInput && !allPurposes.some(p => p.description === purpose) ||
+            (purpose && !allPurposes.some(p => p.description === purpose))? (
                 <input
                   type="text"
                   className="form-control"

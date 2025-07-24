@@ -313,7 +313,7 @@ export default function SearchBar() {
             ref={inputRef}
             type="search"
             name="search"
-            className="form-control top-search mb-0 pe-5"
+            className="form-control top-search mb-0 pe-1"
             placeholder={placeholderText}
             value={query}
             onChange={(e) => handleChange(e.target.value)}
@@ -328,7 +328,7 @@ export default function SearchBar() {
           />
           <button
             type="submit"
-            className="position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3"
+            className="position-absolute end-0 top-50 translate-middle-y border-0 bg-transparent pe-3 m-0 py-0"
             style={{ zIndex: 5 }}
           >
             <Search size={16} className="text-muted" />

@@ -81,7 +81,6 @@ export default function AdvancesClient() {
       const json = await res.json();
 
       const newAdvance = json["data"]?.["value"] || [];
-      console.log("Fetched data: advance client", newAdvance);
 
       const open = newAdvance.filter(
         (entry: Advance) => entry.status === "Open"

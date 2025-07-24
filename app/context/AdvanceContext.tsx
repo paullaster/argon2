@@ -78,6 +78,13 @@ const initialState = {
     operationCenter: "",
     costCenter: "",
     project: "",
+    visitorNo: "",
+    mission: "",
+    visitorRole: "",
+    projectCode: "",
+    isVisitor: false,
+    visitorName: "",
+    visitorEmail: "",
   } satisfies FormData,
   expenses: [] as ExpenseItem[],
   advanceCounts: {
@@ -335,11 +342,11 @@ export const AdvanceContextProvider = ({
         "missionTypes",
         "countriesRegions",
         "dimensions",
-        "currencies",
+        "globalCurrencies",
         "cashHours",
         "banks",
         "bankBranches",
-        "travelPurpose",
+        "cashRequestPurposes",
         {
           paymentMethods: {
             filters: {
@@ -361,6 +368,9 @@ export const AdvanceContextProvider = ({
             },
           },
         },
+        {
+          userProfiles: {filters: {type: "Visitor"}}
+        }
       ],
       true
     );

@@ -20,8 +20,7 @@ export default function DashboardClient() {
 
   const [showModal, setShowModal] = useState(false);
   const [isFirstVisit] = useState(false);
-  const [onboardingRequest, setOnboardingRequest] =
-    useState<OnboardingRequest | null>(null);
+  const [onboardingRequest, setOnboardingRequest] = useState<OnboardingRequest | null>(null);
 
   const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
   const { setBreadcrumb } = useBreadcrumb();

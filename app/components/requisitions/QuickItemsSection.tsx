@@ -2,7 +2,7 @@ import QuickItemsList from "@/app/components/requisitions/QuickItemsList";
 import AddedQuickItemsList from "@/app/components/requisitions/AddedQuickItemsList";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PlusCircle } from "lucide-react";
-import PreApprovedItemsForm from "@/app/components/requisitions/forms/PreApprovedItemsForm";
+import QuickItemsForm from "@/app/components/requisitions/forms/QuickItemsForm";
 import CustomModal from "@/app/components/modals/CustomModal";
 import { BillingItem } from "@/app/types/requisition";
 import { getResource } from "@/app/lib/api/http";
@@ -19,19 +19,19 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
       try {
         setLoading(true);
 
-        const res = await getResource("billingItems", {
-          params: {
-            filters: {
-              oneClickItem: true,
-            }
-          }
-        });
+        const res = await getResource("billingItems", {params: {}});
 
         if (res.error) {
           throw new Error(res.error.message);
         }
 
-        setBillingItemOptions(res.value.map((item: Record<string, any>) => ({...item, quantity: 0})));
+        const filteredBillingItems: BillingItem[] = [...new Map(
+          res.value.map((item: BillingItem) => [item.billingItem, item])
+        ).values()]
+          .filter((item: BillingItem) => item.oneClickItem)
+          .map((item: BillingItem) => ({ ...item, quantity: 0 }));
+
+        setBillingItemOptions(filteredBillingItems);
       } catch (error: any) {
         console.log('Error fetching setups', error);
       } finally {
@@ -45,10 +45,14 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
   const handleUpdateSelectedItems = useCallback((updatedItem: BillingItem) => {
     setSelectedItems(prevItems => {
       if (updatedItem.quantity <= 0) {
-        return prevItems.filter(item => item.code !== updatedItem.code);
+        return prevItems.filter(
+          item => item.billingItem !== updatedItem.billingItem
+        );
       }
 
-      const existingItemIndex = prevItems.findIndex(item => item.code === updatedItem.code);
+      const existingItemIndex = prevItems.findIndex(
+        item => item.billingItem === updatedItem.billingItem && item.category === updatedItem.category
+      );
 
       return existingItemIndex >= 0
         ? prevItems.map((item, idx) =>
@@ -100,7 +104,7 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
       >
         <div className="row">
           <div className="col-md-12">
-            <PreApprovedItemsForm
+            <QuickItemsForm
               items={selectedItems}
               onSubmit={handleSubmitted}
               onClose={modalHandlers.close}

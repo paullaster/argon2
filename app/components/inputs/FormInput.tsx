@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 
 const FormInput = ({
                      label,
@@ -28,6 +28,12 @@ const FormInput = ({
   // Show placeholder only for date inputs when empty and not focused
   const showDatePlaceholder = type === "date" && !value && !isFocused;
 
+  const inputStyles: Record<string, any> = useMemo(() => {
+    return showDatePlaceholder
+      ? {position: "relative", zIndex: 1, color: "transparent"}
+      : {position: "relative", zIndex: 1};
+  }, [showDatePlaceholder]);
+
   return (
     <div className={`form-group ${styles || 'input'}`}>
       {label && (
@@ -35,7 +41,7 @@ const FormInput = ({
           {label} {required && <span className="text-danger">*</span>}
         </label>
       )}
-      <div style={{ position: "relative" }}>
+      <div style={{position: "relative"}}>
         <input
           type={type}
           className="form-control"
@@ -48,11 +54,7 @@ const FormInput = ({
           disabled={disabled}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          style={{
-            position: "relative",
-            zIndex: 1,
-            color: showDatePlaceholder ? "transparent" : "inherit",
-          }}
+          style={inputStyles}
         />
         {showDatePlaceholder && (
           <div

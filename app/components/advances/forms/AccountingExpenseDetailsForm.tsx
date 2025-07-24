@@ -3,8 +3,9 @@
 import React from "react";
 import { Save, Trash2 } from "lucide-react";
 import { useAdvance } from "../../../context/AdvanceContext";
-import { safeTypechecker } from "../../../utils/helpers";
+import { findObjectFromArray, safeTypechecker } from "../../../utils/helpers";
 import FormNumberInput from "@/app/components/inputs/FormNumberInput";
+import { useMySetups } from "@/app/context/SetupContext";
 
 interface Props {
   saveAccountingLine?: (
@@ -21,6 +22,7 @@ export default function AccountingExpenseDetailsForm({
   saveAccountingLine,
   deleteDetailedExpesneLine,
 }: Props) {
+  const { currencies } = useMySetups();
   const {
     actions,
     selectedAdvanceLineForViewAccountingDetails,
@@ -40,7 +42,7 @@ export default function AccountingExpenseDetailsForm({
     ];
     const updatedLine = draftAccountingLines[index];
     if (safeTypechecker(updatedLine) === "Object") {
-      if(field === "amount") {
+      if (field === "amount") {
         updatedLine[field] = Number(value);
       } else {
         updatedLine[field] = value;
@@ -59,6 +61,7 @@ export default function AccountingExpenseDetailsForm({
         <tr>
           <th>Entry No.</th>
           <th>Description</th>
+          <th>Currency</th>
           <th>Amount Surrendered</th>
           <th>Action</th>
         </tr>
@@ -68,9 +71,8 @@ export default function AccountingExpenseDetailsForm({
         {selectedAdvanceLineForViewAccountingDetails.map(
           (exp: Record<string, any>, idx: number) => (
             <tr
-              key={`${selectedAdvanceLineForView?.expenseCode}-${
-                selectedAdvanceLineForView?.lineNo
-              }-${exp?.entryNo || idx}`}
+              key={`${selectedAdvanceLineForView?.expenseCode}-${selectedAdvanceLineForView?.lineNo
+                }-${exp?.entryNo || idx}`}
             >
               <td>#{exp.entryNo?.toLocaleString()}</td>
               <td>
@@ -84,14 +86,28 @@ export default function AccountingExpenseDetailsForm({
                   placeholder="Enter description"
                 />
               </td>
-
+              <td>
+                <select
+                  className="form-select"
+                  value={String(findObjectFromArray(currencies, 'code', exp.expenseCurrencyCode)?.description || "KES")}
+                  onChange={(e) => handleChange(idx, "expenseCurrencyCode", e.target.value)}
+                >
+                  <option value="">-- Select Currency --</option>
+                  {[{ code: "KES", description: "KES" }, ...currencies.filter((c) => !c.isPayrollCurrency)]
+                    .map((currency) => (
+                      <option key={currency.code} value={currency.code}>
+                        {currency.description}
+                      </option>
+                    ))}
+                </select>
+              </td>
               <td>
                 <FormNumberInput
-                    value={exp.amount}
-                    onChange={(value) => handleChange(idx, "amount", value)}
-                    required
-                    styles="mb-0"
-                    placeholder="Enter amount"
+                  value={exp.amount}
+                  onChange={(value) => handleChange(idx, "amount", value)}
+                  required
+                  styles="mb-0"
+                  placeholder="Enter amount"
                 />
               </td>
               <td className="d-flex justify-content-center align-items-center">

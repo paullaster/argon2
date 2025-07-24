@@ -27,7 +27,7 @@ export default function MpesaDetails({
     isViewMode || status === "Pending Approval" || status === "Released";
 
   const readOnlyStyle =
-    !["Open", ""].includes(status) || isDisabled
+    !["Open", "Rejected", ""].includes(status) || isDisabled
       ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
       : {};
 

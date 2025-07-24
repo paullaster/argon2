@@ -3,12 +3,12 @@ export const endpointMap = {
   imprestTypes: "/api/KineticTechnology/CashMgt/v2.0/imprestTypeApi",
   currencies: "/api/KineticTechnology/Payroll/v2.0/currencies",
   globalCurrencies: "api/v2.0/currencies",
-  dimensions: "/api/KineticTechnology/CashMgt/v2.0/dimensionValuesApi",
+  dimensions: "/api/kinetics/cosmos/v1.0/dimensionValuesApi",
   expenseCodes: "/api/KineticTechnology/CashMgt/v2.0/expenseCodes",
   projectActivities: "/api/kinetics/timeSheet/v1.0/projects",
   modesOfTransport: "/api/KineticTechnology/CashMgt/v2.0/modeOfTransport",
   unitsOfMeasure: "/api/v2.0/unitsOfMeasure",
-  dimensionSpeedKeys: "/api/KineticTechnology/Amber/v1.0/dimensionSpeedKeyApi",
+  itemUnitOfMeasures: "/api/kinetics/requisition/v1.0/itemUnitOfMeasures",
   projects: "/api/kinetics/timeSheet/v1.0/projects",
   approvalEntries: "/api/Kinetics/voyager/v1.0/approvalEntries",
   approvalEntriesReport: "/api/kinetics/voyager/v1.0/approvalEntriesReport",
@@ -19,8 +19,8 @@ export const endpointMap = {
   SendAdvanceForApproval: "/ODATAV4/CashManagement_SendApprovalRequest",
   CancelAdvanceApprovalRequest: "/ODATAV4/CashManagement_CancelApprovalRequest",
   AdvnaceLiquidation: "/ODATAV4/CashManagement_LiquidateImprest",
-  requisitionDimensions: "/api/kinetics/requisition/v1.0/dimensionValues",
-  billingItems: "/api/kinetics/requisition/v1.0/billingItems",
+  billingItemCategories: "/api/kinetics/requisition/v1.0/itemCategories",
+  billingItems: "/api/kinetics/requisition/v1.0/categoryItems",
   locations: "/api/kinetics/requisition/v1.0/locations",
   employees: "/api/KineticTechnology/ESS/v1.0/leavemployees",
   SendRequisitionForApproval: "/ODataV4/Requisition_SendApprovalRequest",
@@ -94,7 +94,8 @@ export const endpointMap = {
   cancelCashClaimApprovals:
     "/ODataV4/CashManagement_CancelPettyCashApprovalRequest",
   pettyCashTypes: "/api/KineticTechnology/CashMgt/v2.0/imprestTypeApi",
-  travelPurpose: "/api/KineticTechnology/CashMgt/v2.0/cashRequestPurpose",
+  cashRequestPurposes: "/api/KineticTechnology/CashMgt/v2.0/cashRequestPurpose",
+  CashManagementReopenDocument: "/ODataV4/CashManagement_ReopenDocument",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

@@ -21,6 +21,7 @@ import { usePageLoader } from "../../../context/PageLoaderContext";
 import { useSearchParams } from "next/navigation";
 import { findObjectFromArray } from "../../../utils/helpers";
 import { useSession } from "next-auth/react";
+import { codeUnit } from "@/app/lib/api/http";
 
 const ReusableSalaryAdvanceTabs = dynamic(
   () => import("../../../components/tables/ReusableSalaryAdvanceTabs"),
@@ -185,11 +186,31 @@ export default function OtherAdvancesClient() {
         });
 
         if (args.length && args[0].length) {
-          const [isSettlement] = args[0];
-          if (isSettlement) {
-            dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
-            await fetchAdvanceLines(advance?.no, true);
+          console.log('args: ', args, args[0]);
+          // const [isSettlement] = args[0][0];
+          switch (args[0][0]) {
+            case 'isSettlement': {
+              dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
+              await fetchAdvanceLines(advance?.no, true);
+              break;
+            };
+            case 're-open-rejected-settlement': {
+              await codeUnit("CashManagementReopenDocument", {
+                data: {
+                  docNo: advance?.no
+                }
+              });
+              await fetchAdvances();
+              break;
+            }
+            default: {
+              setShowModal(true);
+            }
           }
+          // if (isSettlement) {
+          //   dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
+          //   await fetchAdvanceLines(advance?.no, true);
+          // }
         } else {
           setShowModal(true);
         }
@@ -382,7 +403,7 @@ export default function OtherAdvancesClient() {
             <div className="col-md-12">
               <OperationalAdvanceForm
                 closeModalHandler={handleCloseModal}
-                openSettlmentModalFactory={handleSetSelectedRow}
+                openSettlementModalFactory={handleSetSelectedRow}
               />
             </div>
           </div>

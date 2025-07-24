@@ -153,10 +153,10 @@ export default function ReusableSalaryAdvanceTabs({
         released,
         settled: advanceByStatus.get("Settled") || [],
         rejected: advanceByStatus.get("Rejected") || [],
-        surrenderRejected: advanceByStatus.get("Surrender Rejected") || [],
+        surrenderRejected: advanceByStatus.get("Liquidation_x0020_Rejected") || advanceByStatus.get("Liquidation Rejected") || [],
         issued: advanceByStatus.get("Issued") || [],
         pendingVerification:
-          advanceByStatus.get("Pending_x0020_Liquidation") || [],
+          advanceByStatus.get("Pending Liquidation") || [],
         surrendered: advanceByStatus.get("Surrendered") || [],
         disbursed,
       };
@@ -172,7 +172,7 @@ export default function ReusableSalaryAdvanceTabs({
       settled: advancesByImprestStatus.get("Settled") || [],
       rejected: advancesByImprestStatus.get("Rejected") || [],
       surrenderRejected:
-        advancesByImprestStatus.get("Surrender Rejected") || [],
+        advancesByImprestStatus.get("Liquidation_x0020_Rejected") || advancesByImprestStatus.get("Liquidation Rejected") || [],
       issued: advancesByImprestStatus.get("Issued") || [],
       pendingVerification:
         advancesByImprestStatus.get("Pending Liquidation") || [],
@@ -181,7 +181,7 @@ export default function ReusableSalaryAdvanceTabs({
         ...(advancesByImprestStatus.get("Approved") || []),
         ...(advancesByImprestStatus.get("Posted") || []),
         ...(advancesByImprestStatus.get("Pending Liquidation") || []),
-        ...(advancesByImprestStatus.get("Liquidation Rejected") || []),
+        // ...(advancesByImprestStatus.get("Liquidation Rejected") || []),
         ...(advancesByImprestStatus.get("Reversed") || []),
       ],
       disbursed,

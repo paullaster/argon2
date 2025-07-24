@@ -47,10 +47,10 @@ interface ValidateLine {
 
 export default function OperationalAdvanceForm({
   closeModalHandler,
-  openSettlmentModalFactory,
+  openSettlementModalFactory,
 }: {
   closeModalHandler?: () => void;
-  openSettlmentModalFactory?: (data: FormData, ...args: any) => void;
+  openSettlementModalFactory?: (data: FormData, ...args: any) => void;
 }) {
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
   const {
@@ -257,6 +257,7 @@ export default function OperationalAdvanceForm({
       type: "ADD_NEW_ADVANCE_LINE",
       payload: {
         expenseCode: "",
+        perdiemType: "",
         unitCost: NaN,
         description: "",
         Quantity: 1,
@@ -422,10 +423,16 @@ export default function OperationalAdvanceForm({
         ...presets,
       });
       const knownSchema = removeObjectProps(strippedPayLoad, [
+        "amountToPay",
         "amountToPayHeader",
         "operationCenter",
         "costCenter",
         "project",
+        "totalAmount",
+        "totalAmountLCY",
+        "amountToPayLCY",
+        "status",
+        "createdAt",
       ]);
       const isMissingRequiredProp = checkIfMissingRequiredProperty(
         knownSchema,
@@ -627,6 +634,16 @@ export default function OperationalAdvanceForm({
           "operationCenter",
           "costCenter",
           "project",
+          "amountToPay",
+          "balance",
+          "accountedAmount",
+          "budgetMTD",
+          "budgetYTD",
+          "Surrender",
+          "Purchase",
+          "DimensionSetID",
+          "isCashBack",
+          "currencyCode",
         ]);
         const validateRequiredProps = checkIfMissingRequiredProperty(
           validSchema,
@@ -645,11 +662,11 @@ export default function OperationalAdvanceForm({
           (isEditing || formData?.status === "Open") &&
           validSchema?.lineNo >= 0
         ) {
-          const { documentNo, documentType, lineNo, expenseCode, missionType, missionCountry, Quantity } = validSchema;
+          const { documentNo, documentType, lineNo, expenseCode, missionType, missionCountry, Quantity, perdiemType } = validSchema;
           patchBatchRequestOptions.push(
             patchResource("imprestLine", {
               primaryKey: ["documentNo", "documentType", "lineNo"],
-              data: { documentNo, documentType, lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && { missionType, missionCountry }), Quantity },
+              data: { documentNo, documentType, lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && { perdiemType, missionType, missionCountry }), Quantity },
             })
           );
         } else {
@@ -839,7 +856,7 @@ export default function OperationalAdvanceForm({
   };
   const handleSettlementButton = () => {
     closeModalHandler()
-    openSettlmentModalFactory(formData, "isSettlement");
+    openSettlementModalFactory(formData, "isSettlement");
   };
   const getConditionButtons = (condtion: any) => {
     const conditionalButtons = {
@@ -877,6 +894,37 @@ export default function OperationalAdvanceForm({
         },
       ],
       Open: [
+        {
+          id: "ggjifojoiejfefocnnei",
+          action: async () => await handleSubmit(),
+          label: "Update and Submit for Approval",
+          classes:
+            "btn btn-outline-primary d-flex align-items-center gap-2 fw-semibold",
+          icon: <RefreshCw size={16} />,
+          stepOne: true,
+          stepTwo: true,
+        },
+        // {
+        //   id: 'rsgrthpokpoktr',
+        //   action: async () => handleSendForApproval(),
+        //   label: 'Send For Approval',
+        //   classes: 'btn btn-info d-flex align-items-center gap-2 fw-semibold',
+        //   icon: <ArrowRightCircle size={16} />,
+        //   stepOne: true,
+        //   stepTwo: true,
+        // },
+        {
+          id: "hoiyhjtoigjfoieje",
+          action: async () => await handleNext(),
+          label: "View Expense(s)",
+          icon: <ArrowDown size={16} />,
+          classes:
+            "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
+          stepOne: true,
+          stepTwo: false,
+        },
+      ],
+      Rejected: [
         {
           id: "ggjifojoiejfefocnnei",
           action: async () => await handleSubmit(),

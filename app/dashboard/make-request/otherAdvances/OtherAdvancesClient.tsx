@@ -186,7 +186,7 @@ export default function OtherAdvancesClient() {
         });
 
         if (args.length && args[0].length) {
-          let flatArgs = args.flat(Infinity)
+          const flatArgs = args.flat(Infinity)
           switch (flatArgs[0]) {
             case 'isSettlement': {
               dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });

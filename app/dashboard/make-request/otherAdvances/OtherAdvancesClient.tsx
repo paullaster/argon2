@@ -186,9 +186,8 @@ export default function OtherAdvancesClient() {
         });
 
         if (args.length && args[0].length) {
-          console.log('args: ', args, args[0]);
-          // const [isSettlement] = args[0][0];
-          switch (args[0][0]) {
+          let flatArgs = args.flat(Infinity)
+          switch (flatArgs[0]) {
             case 'isSettlement': {
               dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
               await fetchAdvanceLines(advance?.no, true);

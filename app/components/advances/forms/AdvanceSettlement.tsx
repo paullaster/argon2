@@ -130,7 +130,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           filters: {
             no: formData?.no,
           },
-          $expand: `imprestLinesAPI($expand=detailedImprestLines($select=entryNo,DetailedLineMgtDocType,DetailedLineMgtDocNo,DetailedLineMgtLineNo,description,amount,financeAmount,attachmentName))`,
+          $expand: `imprestLinesAPI($expand=detailedImprestLines($select=entryNo,DetailedLineMgtDocType,DetailedLineMgtDocNo,DetailedLineMgtLineNo,description,amount,financeAmount,attachmentName,expenseCurrencyCode))`,
         },
       });
       if (res.error) {

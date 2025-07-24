@@ -168,6 +168,10 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
                     </button>
                 </div>
 
+                <div className="row">
+
+                </div>
+
                 {onboardingRequest.stageDocumentChecklist?.map((item) => {
                     const documentAttachments = uploadedAttachments[item.documentIDCode] || [];
 

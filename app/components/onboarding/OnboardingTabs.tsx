@@ -24,6 +24,7 @@ export default function OnboardingTabs({
     const availableTabs: Tab[] = useMemo(
         () => [
             { id: "profile-attachments", label: "Profile Attachments" },
+            { id: "profile-experiences", label: "Profile Experiences" },
             { id: "dependants", label: "Dependants" },
         ],
         []
@@ -40,6 +41,15 @@ export default function OnboardingTabs({
     const renderTabContent = () => {
         switch (activeTab) {
             case "profile-attachments":
+                return (
+                    <Attachments
+                        onboardingRequest={onboardingRequest}
+                        profile={profile}
+                        uploadedAttachments={uploadedAttachments}
+                        onSubmit={onSubmit}
+                    />
+                );
+            case "profile-experiences":
                 return (
                     <Attachments
                         onboardingRequest={onboardingRequest}

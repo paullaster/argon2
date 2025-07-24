@@ -43,6 +43,7 @@ export interface ExpenseItem {
   project: string;
   Quantity: number;
   missionType: string;
+  perdiemType: string;
   missionCountry: string;
   [key: string]: any;
 }

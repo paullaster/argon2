@@ -606,9 +606,9 @@ export default function ClaimLinesForm({
                       </div>
                     </div>
                     <div className="card-body p-2">
-                      <form onSubmit={(e) => handleSubmit(e, line)}>
+                      <div>
                         <div className="row g-1">
-                          <div className="col-5">
+                          <div className="col-3">
                             <label className="form-label mb-1 small">
                               Category
                             </label>
@@ -697,6 +697,31 @@ export default function ClaimLinesForm({
                             />
                           </div>
                           <div className="col-3">
+                            <label className="form-label mb-1 small">Currency Code</label>
+                            <select
+                              className="form-select"
+                              value={currencyCode}
+                              onChange={(e) => setCurrencyCode(e.target.value)}
+                              disabled={submitting}
+                              required
+                              style={{
+                                minHeight: "31px",
+                                height: "34px",
+                                fontSize: "14px",
+                                borderRadius: "0.375rem"
+                              }}
+                            >
+                              <option value="">-- Select Currency --</option>
+                              <option value="KES">Kenyan Shilling</option>
+                              {globalCurrencies
+                                .map((c: any) => (
+                                  <option key={c.code} value={c.code}>
+                                    {c.description}
+                                  </option>
+                                ))}
+                            </select>
+                          </div>
+                          <div className="col-3">
                             <label className="form-label mb-1 small">
                               Expense Date
                             </label>
@@ -711,19 +736,21 @@ export default function ClaimLinesForm({
                               style={{fontSize: "14px"}}
                             />
                           </div>
-                          <div className="col-2">
+                          <div className="col-1">
                             <label className="form-label mb-1 small">
                               &nbsp;
                             </label>
                             <div className="d-flex gap-1">
                               <button
                                 className="btn btn-warning btn-sm flex-fill"
-                                type="submit"
+                                type="button"
+                                onClick={(e) => handleSubmit(e, line)}
                                 disabled={
                                   submitting ||
                                   !expenseCode ||
                                   !expenseCurrencyAmount ||
-                                  !expenseDate
+                                  !expenseDate ||
+                                  !currencyCode
                                 }
                                 style={{fontSize: "12px", height: "31px"}}
                               >
@@ -745,7 +772,7 @@ export default function ClaimLinesForm({
                             </div>
                           </div>
                         </div>
-                      </form>
+                      </div>
                     </div>
                   </div>
                 ) : (

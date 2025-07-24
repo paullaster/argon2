@@ -257,6 +257,7 @@ export default function OperationalAdvanceForm({
       type: "ADD_NEW_ADVANCE_LINE",
       payload: {
         expenseCode: "",
+        perdiemType: "",
         unitCost: NaN,
         description: "",
         Quantity: 1,
@@ -661,11 +662,11 @@ export default function OperationalAdvanceForm({
           (isEditing || formData?.status === "Open") &&
           validSchema?.lineNo >= 0
         ) {
-          const { documentNo, documentType, lineNo, expenseCode, missionType, missionCountry, Quantity } = validSchema;
+          const { documentNo, documentType, lineNo, expenseCode, missionType, missionCountry, Quantity, perdiemType } = validSchema;
           patchBatchRequestOptions.push(
             patchResource("imprestLine", {
               primaryKey: ["documentNo", "documentType", "lineNo"],
-              data: { documentNo, documentType, lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && { missionType, missionCountry }), Quantity },
+              data: { documentNo, documentType, lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && { perdiemType, missionType, missionCountry }), Quantity },
             })
           );
         } else {

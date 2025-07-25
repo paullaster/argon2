@@ -773,7 +773,10 @@ export default function OperationalHeaderStep({
                   Purpose
                 </label>
 
-                {imprestTypes.some(type => type.isTravel && type.code === formData.imprestType) && !showPurposeInput ? (
+                {(imprestTypes.some(type => type.isTravel && type.code === formData.imprestType) &&
+                    (!showPurposeInput && (allPurposes.some(p => p.description === formData.Purpose) || !formData.Purpose))) ||
+                (!imprestTypes.some(type => type.isTravel && type.code === formData.imprestType) &&
+                    allPurposes.some(p => p.description === formData.Purpose)) ? (
                   <select
                     id="travel-purpose"
                     className="form-select"
@@ -828,7 +831,7 @@ export default function OperationalHeaderStep({
                 )}
               </div>
               <div className="col-md-3">
-                <label htmlFor="purpose" className="form-label">
+                <label htmlFor="isVisitor" className="form-label">
                   Visitor Request
                 </label>
                 <FormSwitch

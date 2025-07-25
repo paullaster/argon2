@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
-import { usePageLoader } from "../../../context/PageLoaderContext";
+import { usePageLoader } from "@/app/context/PageLoaderContext";
 import { useSession } from "next-auth/react";
-import { getResource } from "../../../lib/api/http";
+import { getResource } from "@/app/lib/api/http";
 import { useThemeContext } from "@/app/context/ThemeContext";
 import "./Cards.css";
 
@@ -80,6 +80,12 @@ export default function QuickActionsCard({ imprestTypes }: { imprestTypes }) {
         bgColor: "bg-blue text-white",
       },
       {
+        href: "/dashboard/make-request/travel",
+        icon: "iconoir-airplane",
+        title: "Admin & Travel",
+        bgColor: "bg-warning text-white",
+      },
+      {
         href: "/dashboard/approvals",
         icon: "iconoir-clipboard-check",
         title: "Approvals",
@@ -91,7 +97,7 @@ export default function QuickActionsCard({ imprestTypes }: { imprestTypes }) {
 
   const LoadingSkeleton = () => (
     <div className="row g-2">
-      {[...Array(isExternalUser ? 1 : 5)].map((_, index) => (
+      {[...Array(isExternalUser ? 1 : 6)].map((_, index) => (
         <div key={index} className={isExternalUser ? "col-12" : "col-6"}>
           <div
             className="bg-light bg-opacity-50 rounded-3 p-3 text-center"

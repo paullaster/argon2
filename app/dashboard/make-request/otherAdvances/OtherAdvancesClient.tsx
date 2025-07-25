@@ -180,15 +180,14 @@ export default function OtherAdvancesClient() {
           type: "ADVANCE_CREATION_STATUSES",
           payload: {
             isNew: false,
-            isEditing: ['Draft'].includes(advance.imprestStatus),
+            isEditing: ['Draft', 'Rejected'].includes(advance.imprestStatus),
             setForView: true,
           },
         });
 
         if (args.length && args[0].length) {
-          console.log('args: ', args, args[0]);
-          // const [isSettlement] = args[0][0];
-          switch (args[0][0]) {
+          const flatArgs = args.flat(Infinity)
+          switch (flatArgs[0]) {
             case 'isSettlement': {
               dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
               await fetchAdvanceLines(advance?.no, true);

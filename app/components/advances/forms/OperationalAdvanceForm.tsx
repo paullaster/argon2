@@ -380,7 +380,7 @@ export default function OperationalAdvanceForm({
       }
 
       let savedLines = [];
-      if (!expenses.length && (isEditing || formData?.status === "Open")) {
+      if (!expenses.length && (isEditing || ["Open", "Rejected"].includes(formData?.status) )) {
         const res = await getResource("imprestLine", {
           params: {
             filters: {

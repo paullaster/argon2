@@ -7,6 +7,7 @@ import SanitizedDataTable from "../../tables/SanitizedDataTable";
 import { Experience } from "@/app/types/profiles";
 import CustomModal from "@/app/components/modals/CustomModal";
 import ExperienceForm from "@/app/components/onboarding/forms/ExperienceForm";
+import {deleteResource} from "@/app/lib/api/http";
 
 interface ExperiencesProps {
     experiences: Experience[];
@@ -36,19 +37,13 @@ export default function Experiences({
         if (!confirmed.isConfirmed) return;
 
         try {
-            const res = await fetch("/api/kinetics/enigma/v1.0/profileExperiences", {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    profileNo: row.profileNo,
-                    lineNo: row.lineNo,
-                }),
+            const res = await deleteResource("profileExperiences", {
+                data: { keyID: row.lineNo },
+                primaryKey: ["lineNo"],
             });
 
-            const result = await res.json();
-
-            if (!res.ok) {
-                throw new Error(result.error?.message || "Failed to delete experience");
+            if (res.error) {
+                throw new Error(res.error?.message || "Failed to delete experience");
             }
 
             Swal.fire("Deleted!", "Experience removed successfully", "success");

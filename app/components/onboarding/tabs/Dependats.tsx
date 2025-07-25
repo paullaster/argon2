@@ -82,40 +82,40 @@ export default function Attachments({
         }
     }, [profileNo, setDependants]);
 
-    const handleSaveDependant = useCallback(async () => {
-        if (!profileNo) return;
-
-        const payload: Dependant = {
-            ...newDependant,
-            profileNo,
-        };
-
-        try {
-            setLoading(true);
-            const res = await fetch("/api/bc/users/dependants/create", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
-
-            const result = await res.json();
-
-            if (!res.ok) {
-                const errorMessage = result.error?.message || "Failed to save dependant";
-                throw new Error(errorMessage);
-            }
-
-            await refreshDependants();
-            setShowModal(false);
-            setNewDependant(initialDependantState);
-            Swal.fire("Success", "Dependant saved successfully", "success");
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Something went wrong";
-            Swal.fire("Error", message, "error");
-        } finally {
-            setLoading(false);
-        }
-    }, [newDependant, profileNo, refreshDependants]);
+    // const handleSaveDependant = useCallback(async () => {
+    //     if (!profileNo) return;
+    //
+    //     const payload: Dependant = {
+    //         ...newDependant,
+    //         profileNo,
+    //     };
+    //
+    //     try {
+    //         setLoading(true);
+    //         const res = await fetch("/api/bc/users/dependants/create", {
+    //             method: "POST",
+    //             headers: { "Content-Type": "application/json" },
+    //             body: JSON.stringify(payload),
+    //         });
+    //
+    //         const result = await res.json();
+    //
+    //         if (!res.ok) {
+    //             const errorMessage = result.error?.message || "Failed to save dependant";
+    //             throw new Error(errorMessage);
+    //         }
+    //
+    //         await refreshDependants();
+    //         setShowModal(false);
+    //         setNewDependant(initialDependantState);
+    //         Swal.fire("Success", "Dependant saved successfully", "success");
+    //     } catch (error: unknown) {
+    //         const message = error instanceof Error ? error.message : "Something went wrong";
+    //         Swal.fire("Error", message, "error");
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // }, [newDependant, profileNo, refreshDependants]);
 
     const removeDependant = useCallback(async (dependant: Dependant) => {
         if (!dependant?.profileNo || dependant.lineNo === undefined) return;

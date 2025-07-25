@@ -23,6 +23,7 @@ export default function Experiences({
     const [loading, setLoading] = useState(false);
 
     const removeExperience = useCallback(async (row: Experience) => {
+        setLoading(true)
         if (!row?.profileNo || row.lineNo === undefined) return;
 
         const confirmed = await Swal.fire({
@@ -51,6 +52,8 @@ export default function Experiences({
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Deletion failed";
             Swal.fire("Error", message, "error");
+        } finally {
+            setLoading(false)
         }
     }, [experiences, onSubmit]);
 
@@ -154,7 +157,6 @@ export default function Experiences({
                         setShowModal(false);
                         setSelectedExperience(null);
                     }}
-                    loading={loading}
                 />
             </CustomModal>
         </div>

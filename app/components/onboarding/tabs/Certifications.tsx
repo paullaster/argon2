@@ -23,6 +23,7 @@ export default function Certifications({
     const [loading, setLoading] = useState(false);
 
     const removeCertifications = useCallback(async (row: Certification) => {
+        setLoading(true)
         if (!row.lineNo === undefined) return;
 
         const confirmed = await Swal.fire({
@@ -51,6 +52,8 @@ export default function Certifications({
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Deletion failed";
             Swal.fire("Error", message, "error");
+        } finally {
+            setLoading(false)
         }
     }, [certifications, onSubmit]);
 

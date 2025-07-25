@@ -22,14 +22,12 @@ const initialExperienceState: Experience = {
 interface ExperienceFormProps {
     onCancel: () => void;
     onSubmitSuccess: () => void;
-    loading?: boolean;
     experience?: Experience | null;
 }
 
 export default function ExperienceForm({
                                            onCancel,
                                            onSubmitSuccess,
-                                           loading = false,
                                            experience = null,
                                        }: ExperienceFormProps) {
     const { data: session } = useSession();

@@ -37,3 +37,17 @@ export interface Experience {
     profileNo?: string;
     lineNo?: number;
 }
+export interface Certification {
+    lineNo?: number;
+    profileNo?: string;
+    institution	 : string
+    completionYear: string;
+    certificateAwarded: string;
+    qualificationCode: string;
+    qualificationDescription: string;
+    type: string;
+    areaOfSpecialization?: string;
+    examiningBody?: string;
+    startDate?: string;
+    endDate?: string;
+}

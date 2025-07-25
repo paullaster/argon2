@@ -39,9 +39,12 @@ const initialDependantState: Dependant = {
     countryOfOrigin: "",
     dob: "",
     gender: "",
-    id: "",
     lineNo: 0,
-    profileNo: ""
+    profileNo: "",
+    passportNo: "",
+    passportIssueDate: "",
+    passportExpiryDate: "",
+    passportPlaceofIssue: ""
 };
 
 export default function Attachments({
@@ -53,6 +56,7 @@ export default function Attachments({
     const { data: session } = useSession();
     const [showModal, setShowModal] = useState(false);
     const [newDependant, setNewDependant] = useState<Dependant>(initialDependantState);
+    const [selectedDependant, setSelectedDependant] = useState<Dependant>(null);
     const [loading, setLoading] = useState(false);
 
     const profileNo = session?.user?.profile?.no;
@@ -113,8 +117,7 @@ export default function Attachments({
         }
     }, [newDependant, profileNo, refreshDependants]);
 
-    const removeDependant = useCallback(async (index: number) => {
-        const dependant = dependants[index];
+    const removeDependant = useCallback(async (dependant: Dependant) => {
         if (!dependant?.profileNo || dependant.lineNo === undefined) return;
 
         const confirmed = await Swal.fire({
@@ -144,7 +147,7 @@ export default function Attachments({
                 throw new Error(result.error?.message || "Failed to delete dependant");
             }
 
-            setDependants(prev => prev.filter((_, i) => i !== index));
+            setDependants(prev => prev.filter(d => d.lineNo !== dependant.lineNo));
             Swal.fire("Deleted!", "Dependant removed successfully", "success");
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Deletion failed";
@@ -230,6 +233,12 @@ export default function Attachments({
         await handleFileUpload(file, dependant);
     }, [handleFileUpload]);
 
+    const editDependant = (row: Dependant) => {
+        console.log('Dependant', row)
+        setSelectedDependant(row)
+        setShowModal(true)
+    }
+
     const columns = useMemo(() => [
         {
             name: "Name",
@@ -267,15 +276,18 @@ export default function Attachments({
         {
             name: "Form 28",
             cell: (row: Dependant) => (
-                <button
-                    type="button"
-                    onClick={() => downloadForm(row)}
-                    className="btn btn-outline-danger btn-sm"
-                    disabled={loading}
-                >
-                    {loading && <SectionLoader size={16} />}
-                    Download Form 28
-                </button>
+                <>
+                    <button
+                        type="button"
+                        onClick={() => downloadForm(row)}
+                        className="btn btn-outline-danger btn-sm"
+                        disabled={loading}
+                    >
+                        {loading && <SectionLoader size={16} />}
+                        Download Form 28
+                    </button>
+                </>
+
             ),
             ignoreRowClick: true,
         },
@@ -283,15 +295,25 @@ export default function Attachments({
 
         {
             name: "Action",
-            cell: (_: unknown, index: number) => (
-                <button
-                    className="btn btn-sm btn-primary"
-                    onClick={() => removeDependant(index)}
-                    title="Delete"
-                    disabled={loading}
-                >
-                    <Trash2 size={16} />
-                </button>
+            cell: (row: Dependant) => (
+                <>
+                    <button
+                        className="text-primary border-0 bg-transparent"
+                        onClick={() => editDependant(row)}
+                        title="Edit"
+                    >
+                        <i className="las la-pen fs-18" />
+                    </button>
+                    <button
+                        className="btn btn-sm btn-primary ms-2"
+                        onClick={() => removeDependant(row)}
+                        title="Delete"
+                        disabled={loading}
+                    >
+                        <Trash2 size={16} />
+                    </button>
+                </>
+
             ),
             ignoreRowClick: true,
             width: "100px",
@@ -323,17 +345,29 @@ export default function Attachments({
 
             <CustomModal
                 show={showModal}
-                onClose={() => setShowModal(false)}
-                title="Add Dependant"
+                onClose={() => {
+                    setShowModal(false);
+                    setSelectedDependant(null);
+                }}
+                title={selectedDependant ? "Edit Dependant" : "Add Dependant"}
                 size="lg"
                 titleIcon={<User size={18} className="text-white" />}
             >
                 <DependantForm
-                    form={newDependant}
+                    form={selectedDependant || newDependant}
                     onChange={handleNewFieldChange}
-                    onSave={handleSaveDependant}
-                    onCancel={() => setShowModal(false)}
+                    onCancel={() => {
+                        setShowModal(false);
+                        setSelectedDependant(null);
+                    }}
+                    onSubmitSuccess={() => {
+                        refreshDependants();
+                        setShowModal(false);
+                        setSelectedDependant(null);
+                        setNewDependant(initialDependantState);
+                    }}
                     loading={loading}
+                    dependant={selectedDependant}
                 />
             </CustomModal>
         </div>

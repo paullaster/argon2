@@ -1,11 +1,15 @@
 export interface Dependant {
-    id: string
+    id?: string
     name: string;
     relation: string;
     countryOfOrigin: string;
     dob?: string;
     gender?: string;
     profileNo?: string;
+    passportNo?: string;
+    passportIssueDate?: string;
+    passportExpiryDate?: string;
+    passportPlaceofIssue?: string;
     lineNo?: number;
 }
 

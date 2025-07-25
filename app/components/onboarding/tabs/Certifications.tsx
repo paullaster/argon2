@@ -99,7 +99,7 @@ export default function Certifications({
                         <i className="las la-pen fs-18" />
                     </button>
                     <button
-                        className="btn btn-sm btn-danger"
+                        className="btn btn-sm btn-danger ms-2"
                         onClick={() => removeCertifications(row)}
                         title="Delete"
                         disabled={loading}

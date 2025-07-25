@@ -8,6 +8,7 @@ import FormSelect from "../../../../components/inputs/FormSelect";
 import FormInput from "../../../../components/inputs/FormInput";
 import FormSwitch from "@/app/components/inputs/FormSwitch";
 import DimensionsInput from "@/app/components/inputs/DimensionsInput";
+import { format } from "date-fns";
 
 // Constants moved outside the component
 const TRAVEL_TYPES = [
@@ -56,6 +57,8 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
   } = useMySetups();
 
   const [originCities, setOriginCities] = useState([]);
+
+  const minDate = format(new Date(), 'yyyy-MM-dd');
 
   const fetchCities = useCallback(async (countryCode: string) => {
     try {
@@ -125,7 +128,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
     <>
       <div className="border rounded p-3 bg-light-subtle mt-3">
         <h6 className="text-dark fw-bold">General information</h6>
-        <div className="row g-3">
+        <div className="row gx-2">
           {requiredFields.includes('originCountryCode') && (
             <div className="col-md-4">
               <FormSelect
@@ -216,7 +219,6 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 value={formData.passportNo}
                 onChange={(value) => onFormChange("passportNo", value)}
                 placeholder="Enter ID or Passport number"
-                required
                 disabled={isReadOnly}
               />
             </div>
@@ -229,6 +231,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 value={formData.departureDate}
                 onChange={(value) => onFormChange('departureDate', value)}
                 type="date"
+                min={minDate}
                 required
                 disabled={isReadOnly}
               />
@@ -242,6 +245,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 value={formData.arrivalDate}
                 onChange={(value) => onFormChange('arrivalDate', value)}
                 type="date"
+                min={formData.departureDate || minDate}
                 required
                 disabled={isReadOnly}
               />
@@ -268,6 +272,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 value={formData.returnDate}
                 onChange={(value) => onFormChange('returnDate', value)}
                 type="date"
+                min={formData.departureDate || formData.arrivalDate || minDate}
                 required
                 disabled={isReadOnly}
               />
@@ -286,6 +291,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
             fieldClasses="col-md-4"
             fieldNames={{dimension1: 'shortcutDimension1Code', dimension2: 'shortcutDimension2Code', budget: 'budgetCode'}}
             onFormChange={onFormChange}
+            isReadOnly={isReadOnly}
           />
         </div>
       </div>

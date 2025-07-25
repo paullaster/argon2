@@ -180,7 +180,7 @@ export default function OtherAdvancesClient() {
           type: "ADVANCE_CREATION_STATUSES",
           payload: {
             isNew: false,
-            isEditing: ['Draft'].includes(advance.imprestStatus),
+            isEditing: ['Draft', 'Rejected'].includes(advance.imprestStatus),
             setForView: true,
           },
         });

@@ -4,7 +4,8 @@ import React, { useState, useMemo } from "react";
 import classNames from "classnames";
 import Attachments from "./tabs/Attachments";
 import DependantsTab from "./tabs/Dependats";
-import {Dependant, OnboardingRequest, Profile} from "@/app/types/profiles";
+import {Dependant, Experience, OnboardingRequest, Profile} from "@/app/types/profiles";
+import Experiences from "@/app/components/onboarding/tabs/Experiences";
 
 interface Tab {
     id: string;
@@ -13,6 +14,7 @@ interface Tab {
 
 export default function OnboardingTabs({
                                            dependants,
+                                           experiences,
                                            setDependants,
                                            onboardingRequest,
                                            profile,
@@ -51,10 +53,8 @@ export default function OnboardingTabs({
                 );
             case "profile-experiences":
                 return (
-                    <Attachments
-                        onboardingRequest={onboardingRequest}
-                        profile={profile}
-                        uploadedAttachments={uploadedAttachments}
+                    <Experiences
+                        experiences={experiences}
                         onSubmit={onSubmit}
                     />
                 );
@@ -100,6 +100,7 @@ export default function OnboardingTabs({
 
 interface OnboardingTabsProps {
     dependants: Dependant[];
+    experiences: Experience[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
     onboardingRequest: OnboardingRequest;
     profile: Profile;

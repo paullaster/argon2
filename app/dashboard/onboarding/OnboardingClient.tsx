@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import { getResource } from "@/app/lib/api/http";
 import { toast } from "react-toastify";
 import OnboardingTabs from "@/app/components/onboarding/OnboardingTabs";
-import { Dependant, OnboardingRequest, Profile } from "@/app/types/profiles";
+import {Dependant, Experience, OnboardingRequest, Profile} from "@/app/types/profiles";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
@@ -14,6 +14,7 @@ export default function OnboardingClient() {
     const { setBreadcrumb } = useBreadcrumb();
     const { data: session, status: sessionStatus } = useSession();
     const [dependants, setDependants] = useState<Dependant[]>([]);
+    const [experiences, setExperiences] = useState<Experience[]>([]);
     const [onboardingRequest, setOnboardingRequest] = useState<OnboardingRequest>({
         travelRequestNo: '',
         currentStage: '',
@@ -73,6 +74,24 @@ export default function OnboardingClient() {
         }
     };
 
+    const fetchExperiences = async () => {
+        try {
+            const res = await getResource('profileExperiences', {
+                params: { filters: { profileNo } }
+            });
+
+            if (res?.error) {
+                throw new Error(res.error.message);
+            }
+
+            return Array.isArray(res?.value) ? res.value : [];
+        } catch (error) {
+            console.error("Error fetching experiences:", error);
+            toast.error("Failed to load experiences");
+            return [];
+        }
+    };
+
     const fetchAttachments = async (documentIDCode: string) => {
         if (!profileId) return [];
 
@@ -121,13 +140,15 @@ export default function OnboardingClient() {
         try {
             setLoading(true);
 
-            const [deps, onboardingReq] = await Promise.all([
+            const [deps, onboardingReq, experience] = await Promise.all([
                 fetchDependants(),
-                fetchOnboardingRequest()
+                fetchOnboardingRequest(),
+                fetchExperiences()
             ]);
 
             setDependants(deps);
             setOnboardingRequest(onboardingReq);
+            setExperiences(experience)
 
             // Fetch attachments only after onboarding request is set
             if (onboardingReq?.stageDocumentChecklist) {
@@ -168,6 +189,7 @@ export default function OnboardingClient() {
                 <div className="row mt-4">
                     <OnboardingTabs
                         dependants={dependants}
+                        experiences={experiences}
                         setDependants={setDependants}
                         onboardingRequest={onboardingRequest}
                         profile={profile}

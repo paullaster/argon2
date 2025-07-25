@@ -25,3 +25,29 @@ export interface OnboardingRequest {
     employeeNo?: string;
     no?: string;// Example optional property
 }
+
+export interface Experience {
+    profileType: string
+    nameOfFirm: string;
+    fromDate: string;
+    toDate: string;
+    sector: string;
+    responsibilitiesDescription: string;
+    positionHeld?: string;
+    profileNo?: string;
+    lineNo?: number;
+}
+export interface Certification {
+    lineNo?: number;
+    profileNo?: string;
+    institution	 : string
+    completionYear: string;
+    certificateAwarded: string;
+    qualificationCode: string;
+    qualificationDescription: string;
+    type: string;
+    areaOfSpecialization?: string;
+    examiningBody?: string;
+    startDate?: string;
+    endDate?: string;
+}

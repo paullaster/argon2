@@ -4,7 +4,9 @@ import React, { useState, useMemo } from "react";
 import classNames from "classnames";
 import Attachments from "./tabs/Attachments";
 import DependantsTab from "./tabs/Dependats";
-import {Dependant, OnboardingRequest, Profile} from "@/app/types/profiles";
+import {Certification, Dependant, Experience, OnboardingRequest, Profile} from "@/app/types/profiles";
+import Experiences from "@/app/components/onboarding/tabs/Experiences";
+import Certifications from "@/app/components/onboarding/tabs/Certifications";
 
 interface Tab {
     id: string;
@@ -13,6 +15,8 @@ interface Tab {
 
 export default function OnboardingTabs({
                                            dependants,
+                                           experiences,
+                                           certifications,
                                            setDependants,
                                            onboardingRequest,
                                            profile,
@@ -24,7 +28,8 @@ export default function OnboardingTabs({
     const availableTabs: Tab[] = useMemo(
         () => [
             { id: "profile-attachments", label: "Profile Attachments" },
-            { id: "profile-experiences", label: "Profile Experiences" },
+            { id: "profile-experiences", label: "Work Experiences" },
+            { id: "profile-certifications", label: "Certifications" },
             { id: "dependants", label: "Dependants" },
         ],
         []
@@ -51,10 +56,15 @@ export default function OnboardingTabs({
                 );
             case "profile-experiences":
                 return (
-                    <Attachments
-                        onboardingRequest={onboardingRequest}
-                        profile={profile}
-                        uploadedAttachments={uploadedAttachments}
+                    <Experiences
+                        experiences={experiences}
+                        onSubmit={onSubmit}
+                    />
+                );
+            case "profile-certifications":
+                return (
+                    <Certifications
+                        certifications={certifications}
                         onSubmit={onSubmit}
                     />
                 );
@@ -100,6 +110,8 @@ export default function OnboardingTabs({
 
 interface OnboardingTabsProps {
     dependants: Dependant[];
+    experiences: Experience[];
+    certifications: Certification[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
     onboardingRequest: OnboardingRequest;
     profile: Profile;

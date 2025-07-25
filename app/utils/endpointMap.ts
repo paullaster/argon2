@@ -82,6 +82,7 @@ export const endpointMap = {
     "/ODataV4/Requisition_CancelApprovalRequest",
   profileAttachments: "/api/kinetics/enigma/v1.0/documentAttachments",
   profileCertifications: "/api/kinetics/enigma/v1.0/profileCertifications",
+  profileExperiences: "/api/kinetics/enigma/v1.0/profileExperiences",
   documentAttachmentTypeCodes:
     "/api/kinetics/adminTravel/v1.0/documentAttachmentTypeCodes",
   nonResidentOnboarding: "/api/kinetics/adminTravel/v1.0/nonResidentOnboarding",

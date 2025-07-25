@@ -4,7 +4,7 @@ import { useState } from "react";
 import { EyeIcon, Pencil } from "lucide-react";
 import SkeletonDataTable from "../tables/SkeletonDataTable";
 import { formatDate } from "../../utils/dateFormats";
-import { decodeValue, formatCurrency, pluralize } from "../../utils/helpers";
+import { decodeValue, formatCurrency } from "../../utils/helpers";
 import RequisitionForm from "../../components/requisitions/forms/RequisitionForm";
 import CustomModal from "../../components/modals/CustomModal";
 import RequisitionFilters from "./RequisitionFilters";
@@ -67,8 +67,7 @@ export default function RequisitionRequestsTable({
     },
     {
       name: "Lead Time",
-      sortable: true,
-      selector: (row: Record<string, any>) => pluralize(row.leadTime, 'day', 'days'),
+      selector: (row: Record<string, any>) => row.leadTime || 'N/A',
     },
     {
       name: "Type",

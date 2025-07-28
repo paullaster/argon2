@@ -27,7 +27,7 @@ export default function OnboardingTabs({
 
     const availableTabs: Tab[] = useMemo(
         () => [
-            { id: "profile-attachments", label: "Profile Attachments" },
+            { id: "profile-attachments", label: "Onboarding Details" },
             { id: "profile-experiences", label: "Work Experiences" },
             { id: "profile-certifications", label: "Certifications" },
             { id: "dependants", label: "Dependants" },

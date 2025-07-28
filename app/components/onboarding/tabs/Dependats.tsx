@@ -7,10 +7,8 @@ import Swal from "sweetalert2";
 import CustomModal from "../../modals/CustomModal";
 import DependantForm from "../../profile/tabs/DependantForm";
 import SanitizedDataTable from "../../tables/SanitizedDataTable";
-import { codeUnit, createResource } from "@/app/lib/api/http";
-import { downloadFileFromBase64 } from "@/app/utils/downloadBase64";
+import { createResource } from "@/app/lib/api/http";
 import { Dependant } from "@/app/types/profiles";
-import SectionLoader from "@/app/components/loaders/SectionLoader";
 
 interface ProfileAttachment {
     no: string;
@@ -82,41 +80,6 @@ export default function Attachments({
         }
     }, [profileNo, setDependants]);
 
-    // const handleSaveDependant = useCallback(async () => {
-    //     if (!profileNo) return;
-    //
-    //     const payload: Dependant = {
-    //         ...newDependant,
-    //         profileNo,
-    //     };
-    //
-    //     try {
-    //         setLoading(true);
-    //         const res = await fetch("/api/bc/users/dependants/create", {
-    //             method: "POST",
-    //             headers: { "Content-Type": "application/json" },
-    //             body: JSON.stringify(payload),
-    //         });
-    //
-    //         const result = await res.json();
-    //
-    //         if (!res.ok) {
-    //             const errorMessage = result.error?.message || "Failed to save dependant";
-    //             throw new Error(errorMessage);
-    //         }
-    //
-    //         await refreshDependants();
-    //         setShowModal(false);
-    //         setNewDependant(initialDependantState);
-    //         Swal.fire("Success", "Dependant saved successfully", "success");
-    //     } catch (error: unknown) {
-    //         const message = error instanceof Error ? error.message : "Something went wrong";
-    //         Swal.fire("Error", message, "error");
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // }, [newDependant, profileNo, refreshDependants]);
-
     const removeDependant = useCallback(async (dependant: Dependant) => {
         if (!dependant?.profileNo || dependant.lineNo === undefined) return;
 
@@ -154,29 +117,6 @@ export default function Attachments({
             Swal.fire("Error", message, "error");
         }
     }, [dependants, setDependants]);
-
-    const downloadForm = useCallback(async (dependant: Dependant) => {
-        try {
-            setLoading(true);
-            const res = await codeUnit('getForm28', {
-                data: {
-                    docNo: requestDocNo,
-                    employeeNo: profileNo,
-                    dependantLineNo: dependant.lineNo
-                }
-            });
-
-            if (res.error) {
-                throw new Error(res.error.message);
-            }
-            downloadFileFromBase64(res?.value, "Form28");
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Download failed";
-            Swal.fire('Error', message, 'error');
-        } finally {
-            setLoading(false);
-        }
-    }, [requestDocNo, profileNo]);
 
     const fileToBase64 = useCallback((file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -234,7 +174,6 @@ export default function Attachments({
     }, [handleFileUpload]);
 
     const editDependant = (row: Dependant) => {
-        console.log('Dependant', row)
         setSelectedDependant(row)
         setShowModal(true)
     }
@@ -273,24 +212,6 @@ export default function Attachments({
             ),
             ignoreRowClick: true,
         },
-        {
-            name: "Form 28",
-            cell: (row: Dependant) => (
-                <>
-                    <button
-                        type="button"
-                        onClick={() => downloadForm(row)}
-                        className="btn btn-outline-danger btn-sm"
-                        disabled={loading}
-                    >
-                        {loading && <SectionLoader size={16} />}
-                        Download Form 28
-                    </button>
-                </>
-
-            ),
-            ignoreRowClick: true,
-        },
         ] : []),
 
         {
@@ -318,7 +239,7 @@ export default function Attachments({
             ignoreRowClick: true,
             width: "100px",
         },
-    ], [handleFileChange, downloadForm, removeDependant, loading, loading]);
+    ], [handleFileChange, removeDependant, loading, loading]);
 
     return (
         <div className="card">

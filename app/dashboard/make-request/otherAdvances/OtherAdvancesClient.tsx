@@ -193,23 +193,21 @@ export default function OtherAdvancesClient() {
               await fetchAdvanceLines(advance?.no, true);
               break;
             };
-            case 're-open-rejected-settlement': {
-              await codeUnit("CashManagementReopenDocument", {
-                data: {
-                  docNo: advance?.no
-                }
-              });
-              await fetchAdvances();
-              break;
-            }
+            case 're-open-rejected-settlement':
+            case 're-open-rejected-imprest-document':
+              {
+                await codeUnit("CashManagementReopenDocument", {
+                  data: {
+                    docNo: advance?.no
+                  }
+                });
+                await fetchAdvances();
+                break;
+              }
             default: {
               setShowModal(true);
             }
           }
-          // if (isSettlement) {
-          //   dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
-          //   await fetchAdvanceLines(advance?.no, true);
-          // }
         } else {
           setShowModal(true);
         }

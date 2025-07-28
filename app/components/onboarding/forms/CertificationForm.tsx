@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMySetups } from "../../../context/SetupContext";
 import { Save, XCircle } from "lucide-react";
-import {Certification, Experience} from "@/app/types/profiles";
+import { Certification } from "@/app/types/profiles";
 import { createResource, patchResource } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
@@ -33,7 +33,6 @@ interface CertificationFormProps {
 export default function CertificationForm({
                                               onCancel,
                                               onSubmitSuccess,
-                                              loading = false,
                                               certification = null,
                                           }: CertificationFormProps) {
     const { data: session } = useSession();
@@ -65,7 +64,7 @@ export default function CertificationForm({
     const handleSubmit = async () => {
         setIsSubmitting(true);
         const profileNo = session?.user?.profile?.no;
-        const profileType = session?.user?.profile?.type	;
+        const profileType = session?.user?.profile?.type;
 
         if (!profileNo) {
             Swal.fire('Error', 'No profile found', 'error');

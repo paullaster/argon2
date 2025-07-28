@@ -3,23 +3,18 @@
 import React, { useState, useCallback } from "react";
 import { XCircle } from "lucide-react";
 import Swal from "sweetalert2";
-import {codeUnit, createResource, deleteResource} from "@/app/lib/api/http";
+import { createResource, deleteResource } from "@/app/lib/api/http";
 import { downloadFileFromBase64 } from "@/app/utils/downloadBase64";
 import {OnboardingRequest, Profile} from "@/app/types/profiles";
 import OnboardingForm from "@/app/components/onboarding/forms/OnboardingForm";
 
 interface ProfileAttachment {
     no: string;
-    lineNo: number | null;
+    // lineNo: number | null;
     documentCode: string;
     attachment: string;
     attachedDate: string;
     relatedRecordId: string;
-}
-
-interface StageDocumentChecklistItem {
-    documentIDCode: string;
-    description: string;
 }
 
 interface DependantsTabProps {
@@ -43,6 +38,7 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
 
     const manageAttachment = useCallback(async (attachmentData: ProfileAttachment) => {
         setLoading(true);
+        console.log('attachmentData', attachmentData)
         try {
             const res = await createResource('profileAttachments', {
                 data: attachmentData
@@ -76,9 +72,11 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
                 throw new Error("Invalid file data");
             }
 
+            console.log('profile', profile)
+
             await manageAttachment({
                 no: 'documentNo',
-                lineNo: null,
+                // lineNo: null,
                 documentCode,
                 attachment: base64Data,
                 attachedDate: new Date().toISOString(),
@@ -95,29 +93,6 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
         if (!file) return;
         await handleFileUpload(file, documentCode);
     }, [handleFileUpload]);
-
-    const downloadForm = async ( fileName: string) => {
-        try {
-            setLoading(true)
-            const res = await codeUnit("getForm25", {
-                data: {
-                    "docNo": onboardingRequest.travelRequestNo,
-                    "employeeNo": profile.no,
-                }
-            });
-
-            if (res.error) {
-                throw new Error(res.error.message);
-            }
-            downloadFileFromBase64(res?.value, fileName);
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Failed to download file";
-            console.error("Error downloading file:", message);
-            Swal.fire('Error', message, 'error');
-        } finally {
-            setLoading(false)
-        }
-    };
 
     const handleDownload = async(base64, fileName) => {
         downloadFileFromBase64(base64, fileName);
@@ -145,23 +120,11 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
         }
     }
 
-    const handleDownloadForm25 = () => downloadForm('Form 25');
-
     return (
         <div className="card">
             <div className="card-body pt-2">
                 <div className="d-flex justify-content-between mb-3">
                     <p>Current stage: <strong>{onboardingRequest.currentStage}</strong></p>
-                    {/*<button*/}
-                    {/*    type="button"*/}
-                    {/*    className="btn btn-outline-danger btn-sm me-4"*/}
-                    {/*    title="Download attachment"*/}
-                    {/*    onClick={handleDownloadForm25}*/}
-                    {/*    disabled={loading}*/}
-                    {/*>*/}
-                    {/*    {loading && <SectionLoader size={16} classes={'button-icon'} />}*/}
-                    {/*    Download Form 25*/}
-                    {/*</button>*/}
                 </div>
 
                 <div className="row">
@@ -198,7 +161,7 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
                                                         <div className="btn-group">
                                                             <button
                                                                 type="button"
-                                                                onClick={() => handleDownload(attachment, item.documentIDCode)}
+                                                                onClick={() => handleDownload(attachment.attachment, item.documentIDCode)}
                                                                 className="btn btn-outline-danger btn-sm"
                                                                 title="Download attachment"
                                                                 disabled={loading}

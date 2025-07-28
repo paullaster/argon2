@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMySetups } from "../../../context/SetupContext";
 import { Save, XCircle } from "lucide-react";
-import {Experience, OnboardingRequest} from "@/app/types/profiles";
+import { Experience } from "@/app/types/profiles";
 import {createResource, patchResource} from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";

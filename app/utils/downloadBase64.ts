@@ -25,6 +25,7 @@ export const downloadFileFromBase64 = async (
   fileNameWithoutExt: string = "download"
 ): Promise<void> => {
     try {
+        console.log('base64', base64)
         // Validate input
         if (!base64 || typeof base64 !== 'string') {
             throw new Error('Invalid base64 input');

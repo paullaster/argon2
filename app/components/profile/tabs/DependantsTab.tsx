@@ -28,7 +28,6 @@ export default function DependantsTab({
 }) {
   const { data: session } = useSession();
   const [showModal, setShowModal] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [newDependant, setNewDependant] = useState<Dependant>({
     name: "",
     relation: "",
@@ -57,64 +56,6 @@ export default function DependantsTab({
       }
     } catch (error) {
       console.error("❌ Error fetching updated dependants:", error);
-    }
-  };
-
-  const handleSaveDependant = async () => {
-    if (!profileNo) return;
-
-    const payload = {
-      ...newDependant,
-      profileNo,
-    };
-
-    try {
-      setIsSaving(true);
-      const res = await fetch("/api/bc/users/dependants/create", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const result = await res.json();
-
-      if (!res.ok || result.error || result.rawResponse?.error) {
-        const message =
-          result.rawResponse?.error?.message ||
-          result.error?.message ||
-          result.message ||
-          "Failed to save dependant.";
-
-        console.error("❌ API Error:", result);
-
-        await Swal.fire({
-          icon: "error",
-          title: "Failed to Save Dependant",
-          text: message,
-        });
-        return;
-      }
-
-      await refreshDependants();
-      setShowModal(false);
-      setNewDependant({
-        name: "",
-        relation: "",
-        countryOfOrigin: "",
-        dob: "",
-        gender: "",
-      });
-
-      Swal.fire({
-        icon: "success",
-        title: "Success",
-        text: "Dependant saved successfully.",
-      });
-    } catch (error: any) {
-      console.error("❌ Unexpected error:", error);
-      Swal.fire("Error", error?.message || "Something went wrong", "error");
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -254,9 +195,8 @@ export default function DependantsTab({
         <DependantForm
           form={newDependant}
           onChange={handleNewFieldChange}
-          onSave={handleSaveDependant}
+          onSubmitSuccess={refreshDependants}
           onCancel={() => setShowModal(false)}
-          loading={isSaving}
         />
       </CustomModal>
     </>

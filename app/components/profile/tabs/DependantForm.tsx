@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, {useEffect, useState} from "react";
 import { useMySetups } from "../../../context/SetupContext";
 import { Save, XCircle } from "lucide-react";
 import { Dependant } from "@/app/types/profiles";
@@ -15,7 +15,6 @@ interface DependantFormProps {
   // onSave: () => void;
   onCancel: () => void;
   onSubmitSuccess: () => void;
-  loading?: boolean;
   dependant?: Dependant;
 }
 
@@ -24,13 +23,14 @@ export default function DependantForm({
                                         onChange,
                                         onCancel,
                                         onSubmitSuccess,
-                                        loading = false,
                                         dependant = null,
                                       }: DependantFormProps) {
   const { data: session } = useSession();
   const { genders, countries, fetchSetups } = useMySetups();
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
+    setLoading(true)
     const profileNo = session?.user?.profile?.no;
     if (!profileNo) {
       Swal.fire('Error', 'No profile found', 'error');
@@ -69,6 +69,8 @@ export default function DependantForm({
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : (dependant ? "Update failed" : "Save failed");
       Swal.fire('Error', message, 'error');
+    } finally {
+      setLoading(false)
     }
   };
 

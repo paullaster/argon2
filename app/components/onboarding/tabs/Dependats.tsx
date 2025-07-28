@@ -154,7 +154,7 @@ export default function Attachments({
             console.log('dependentDocuments', dependentDocuments)
 
             await manageAttachment({
-                no: "documentNo",
+                no: dependant.profileNo,
                 lineNo: dependant.lineNo,
                 documentCode: dependant.relation === "Child" ? "BIRTH/GUARDIAN" : "MARRIAGE CERTS",
                 attachment: base64Data,

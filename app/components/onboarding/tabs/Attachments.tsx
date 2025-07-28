@@ -10,7 +10,6 @@ import OnboardingForm from "@/app/components/onboarding/forms/OnboardingForm";
 
 interface ProfileAttachment {
     no: string;
-    // lineNo: number | null;
     documentCode: string;
     attachment: string;
     attachedDate: string;
@@ -75,8 +74,7 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
             console.log('profile', profile)
 
             await manageAttachment({
-                no: 'documentNo',
-                // lineNo: null,
+                no: profile.no,
                 documentCode,
                 attachment: base64Data,
                 attachedDate: new Date().toISOString(),

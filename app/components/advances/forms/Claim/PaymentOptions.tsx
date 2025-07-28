@@ -4,45 +4,49 @@ import BankDetails from "../components/BankDetails";
 import CashDetails from "../components/CashDetails";
 
 export default function PaymentOptions({
-  currencyCode,
-  setCurrencyCode,
-  paymentMethod,
-  setPaymentMethod,
-  currencies,
-  paymentMethods,
-  selectedMethod,
-  isEditable,
-  phone,
-  setPhone,
-  idNumber,
-  setIdNumber,
-  accountNo,
-  setAccountNo,
-  bank,
-  setBank,
-  branch,
-  setBranch,
-  chequeName,
-  setChequeName,
-  swiftCode,
-  setSwiftCode,
-  banks,
-  filteredBranches,
-  // Cash props
-  cashCollectionDate,
-  setCollectionDate,
-  cashHour,
-  setCashHour,
-  cashHourOptions,
-  status,
-  loading,
-  onManualBankChange,
-  // API completion states
-  currenciesApiCompleted = false,
-  paymentMethodsApiCompleted = false,
-  banksApiCompleted = false,
-  employeeBanksApiCompleted = false,
-}: {
+                                         currencyCode,
+                                         setCurrencyCode,
+                                         paymentMethod,
+                                         setPaymentMethod,
+                                         currencies,
+                                         paymentMethods,
+                                         selectedMethod,
+                                         isEditable,
+                                         phone,
+                                         setPhone,
+                                         idNumber,
+                                         setIdNumber,
+                                         accountNo,
+                                         setAccountNo,
+                                         bank,
+                                         setBank,
+                                         bankName,
+                                         setBankName,
+                                         branch,
+                                         setBranch,
+                                         branchName,
+                                         setBranchName,
+                                         chequeName,
+                                         setChequeName,
+                                         swiftCode,
+                                         setSwiftCode,
+                                         banks,
+                                         filteredBranches,
+                                         // Cash props
+                                         cashCollectionDate,
+                                         setCollectionDate,
+                                         cashHour,
+                                         setCashHour,
+                                         cashHourOptions,
+                                         status,
+                                         loading,
+                                         onManualBankChange,
+                                         // API completion states
+                                         currenciesApiCompleted = false,
+                                         paymentMethodsApiCompleted = false,
+                                         banksApiCompleted = false,
+                                         employeeBanksApiCompleted = false,
+                                       }: {
   currencyCode: string;
   setCurrencyCode: (value: string) => void;
   paymentMethod: string;
@@ -59,8 +63,12 @@ export default function PaymentOptions({
   setAccountNo: (value: string) => void;
   bank: string;
   setBank: (value: string) => void;
+  bankName: string;
+  setBankName: (value: string) => void;
   branch: string;
   setBranch: (value: string) => void;
+  branchName: string;
+  setBranchName: (value: string) => void;
   chequeName: string;
   setChequeName: (value: string) => void;
   swiftCode: string;
@@ -86,17 +94,17 @@ export default function PaymentOptions({
   if (isStillLoading) {
     return (
       <div className="text-center py-3">
-        <Loader2 size={20} className="text-primary animate-spin mb-2" />
+        <Loader2 size={20} className="text-primary animate-spin mb-2"/>
         <p className="text-muted small mb-0">Loading payment options...</p>
       </div>
     );
   }
 
   const EmptyStateAlert = ({
-    title,
-    message,
-    type = "info",
-  }: {
+                             title,
+                             message,
+                             type = "info",
+                           }: {
     title: string;
     message: string;
     type?: "info" | "warning";
@@ -108,13 +116,13 @@ export default function PaymentOptions({
     >
       <div className="d-flex align-items-center">
         {type === "warning" ? (
-          <AlertCircle size={16} className="me-2 text-warning" />
+          <AlertCircle size={16} className="me-2 text-warning"/>
         ) : (
-          <Info size={16} className="me-2 text-info" />
+          <Info size={16} className="me-2 text-info"/>
         )}
         <div>
           <small className="fw-medium">{title}</small>
-          <br />
+          <br/>
           <small className="text-muted">{message}</small>
         </div>
       </div>
@@ -214,8 +222,12 @@ export default function PaymentOptions({
             setAccountNo={setAccountNo}
             bank={bank}
             setBank={setBank}
+            bankName={bankName}
+            setBankName={setBankName}
             branch={branch}
             setBranch={setBranch}
+            branchName={branchName}
+            setBranchName={setBranchName}
             chequeName={chequeName}
             setChequeName={setChequeName}
             swiftCode={swiftCode}
@@ -226,10 +238,11 @@ export default function PaymentOptions({
             isViewMode={!isEditable}
             status={status}
             onManualBankChange={onManualBankChange}
+            addOther={true}
           />
           {!banksApiCompleted && (
             <div className="text-center py-2">
-              <Loader2 size={16} className="text-primary animate-spin me-2" />
+              <Loader2 size={16} className="text-primary animate-spin me-2"/>
               <small className="text-muted">Loading bank options...</small>
             </div>
           )}
@@ -245,7 +258,7 @@ export default function PaymentOptions({
           {selectedMethod?.type?.includes("Bank") &&
             !employeeBanksApiCompleted && (
               <div className="text-center py-2">
-                <Loader2 size={16} className="text-primary animate-spin me-2" />
+                <Loader2 size={16} className="text-primary animate-spin me-2"/>
                 <small className="text-muted">
                   Loading your saved bank details...
                 </small>

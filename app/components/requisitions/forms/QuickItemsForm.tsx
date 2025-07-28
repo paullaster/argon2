@@ -17,9 +17,9 @@ import { useSession } from "next-auth/react";
 import { format } from "date-fns";
 import { toast } from "react-toastify";
 import { useMySetups } from "@/app/context/SetupContext";
-import DimensionsSection from "@/app/components/requisitions/forms/components/DimensionsSection";
 import FormInput from "@/app/components/inputs/FormInput";
 import FormSelect from "@/app/components/inputs/FormSelect";
+import DimensionsInput from "@/app/components/inputs/DimensionsInput";
 
 interface PreApprovedItemsFormProps {
   items: BillingItem[],
@@ -229,11 +229,22 @@ const QuickItemsForm: React.FC<PreApprovedItemsFormProps> = ({items, onSubmit, o
               </div>
             </div>
             <div className="col-md-12">
-              <DimensionsSection
-                formData={formData}
-                isReadOnly={isReadOnly}
-                handleFormChange={handleFormChange}
-              />
+              <div className="mb-3">
+                <label className="form-label">Specify Dimensions</label>
+                <div className="row flex-grow-1 mb-2">
+                  <DimensionsInput
+                    globalDimension1Code={formData.globalDimension1Code}
+                    globalDimension2Code={formData.globalDimension2Code}
+                    globalDimension3Code={formData.globalDimension3Code}
+                    globalDimension4Code={formData.globalDimension4Code}
+                    budgetCode={formData.budgetCode}
+                    projectCode={formData.projectCode}
+                    isReadOnly={isReadOnly}
+                    fieldClasses="col-md-6 mb-2"
+                    onFormChange={handleFormChange}
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="col-md-12">

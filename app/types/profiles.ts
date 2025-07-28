@@ -29,12 +29,12 @@ export interface OnboardingRequest {
     // Other known required properties
     employeeNo?: string;
     no?: string;// Example optional property
-    passportNo: string;
-    passportIssueDate: string;
-    passportExpiryDate: string;
-    passportPlaceofIssue: string;
-    mothersName: string;
-    requireDLConversion: boolean;
+    passportNo?: string;
+    passportIssueDate?: string;
+    passportExpiryDate?: string;
+    passportPlaceofIssue?: string;
+    mothersName?: string;
+    requireDLConversion?: boolean;
 }
 
 export interface Experience {

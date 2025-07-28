@@ -16,11 +16,7 @@ export default function OnboardingClient() {
     const [dependants, setDependants] = useState<Dependant[]>([]);
     const [experiences, setExperiences] = useState<Experience[]>([]);
     const [certifications, setCertifications] = useState<Certification[]>([]);
-    const [onboardingRequest, setOnboardingRequest] = useState<OnboardingRequest>({
-        travelRequestNo: '',
-        currentStage: '',
-        stageDocumentChecklist: [],
-    });
+    const [onboardingRequest, setOnboardingRequest] = useState<OnboardingRequest>({});
     const [loading, setLoading] = useState(true);
     const [uploadedAttachments, setUploadedAttachments] = useState<Record<string, any>>({});
 

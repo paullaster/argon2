@@ -37,7 +37,7 @@ import {
   RequestResponse,
 } from "../../../types/options";
 import { useAdvance } from "../../../context/AdvanceContext";
-import { ArrowDown, Check, RefreshCw, Undo2, XCircle } from "lucide-react";
+import { ArrowDown, Check, RefreshCw, Undo2, XCircle, Repeat } from "lucide-react";
 import { usePageLoader } from "../../../context/PageLoaderContext";
 
 interface ValidateLine {
@@ -324,6 +324,7 @@ export default function OperationalAdvanceForm({
     handlePrev();
   };
 
+
   const handleSubmit = async () => {
     try {
       loaderDispatcher({
@@ -380,7 +381,7 @@ export default function OperationalAdvanceForm({
       }
 
       let savedLines = [];
-      if (!expenses.length && (isEditing || ["Open", "Rejected"].includes(formData?.status) )) {
+      if (!expenses.length && (isEditing || ["Open"].includes(formData?.status))) {
         const res = await getResource("imprestLine", {
           params: {
             filters: {
@@ -854,9 +855,9 @@ export default function OperationalAdvanceForm({
       Swal.fire("Error", error.message, "error");
     }
   };
-  const handleSettlementButton = () => {
+  const handleSettlementButton = (intent: string) => {
     closeModalHandler()
-    openSettlementModalFactory(formData, "isSettlement");
+    openSettlementModalFactory(formData, intent);
   };
   const getConditionButtons = (condtion: any) => {
     const conditionalButtons = {
@@ -927,11 +928,11 @@ export default function OperationalAdvanceForm({
       Rejected: [
         {
           id: "ggjifojoiejfefocnnei",
-          action: async () => await handleSubmit(),
-          label: "Update and Submit for Approval",
+          action: async () => handleSettlementButton("re-open-rejected-imprest-document"),
+          label: "Reopen",
           classes:
             "btn btn-outline-primary d-flex align-items-center gap-2 fw-semibold",
-          icon: <RefreshCw size={16} />,
+          icon: <Repeat size={16} />,
           stepOne: true,
           stepTwo: true,
         },
@@ -980,7 +981,7 @@ export default function OperationalAdvanceForm({
       Issued: [
         {
           id: "yiourwivenunnuw",
-          action: () => handleSettlementButton(),
+          action: () => handleSettlementButton("isSettlement"),
           label: "Settle Advance",
           icon: <Undo2 size={16} />,
           classes: "btn btn-outline-warning d-flex align-items-center gap-2",

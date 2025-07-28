@@ -42,7 +42,7 @@ const FormSelect = ({
   isSearchable?: boolean;
 }) => {
   const handleSelectChange = (selectedOption: Option) => {
-    onChange(selectedOption.code);
+    onChange(selectedOption?.code || "");
   }
   return (
     <div className={`form-group ${styles || ''}`}>
@@ -60,6 +60,7 @@ const FormSelect = ({
         getOptionValue={(option) => option.code}
         options={options}
         isSearchable={isSearchable}
+        isClearable
         placeholder={placeholder}
         required={required}
         isDisabled={disabled}

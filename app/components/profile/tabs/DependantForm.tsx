@@ -3,125 +3,216 @@
 import { useEffect } from "react";
 import { useMySetups } from "../../../context/SetupContext";
 import { Save, XCircle } from "lucide-react";
-
-interface Dependant {
-  name: string;
-  relation: string;
-  countryOfOrigin: string;
-  dob?: string;
-  gender?: string;
-}
+import { Dependant } from "@/app/types/profiles";
+import { createResource, patchResource } from "@/app/lib/api/http";
+import Swal from "sweetalert2";
+import { useSession } from "next-auth/react";
 
 interface DependantFormProps {
   form: Dependant;
   onChange: (field: keyof Dependant, value: string) => void;
-  onSave: () => void;
+  // onSave: () => void;
   onCancel: () => void;
+  onSubmitSuccess: () => void;
   loading?: boolean;
+  dependant?: Dependant;
 }
 
 export default function DependantForm({
-  form,
-  onChange,
-  onSave,
-  onCancel,
-  loading = false,
-}: DependantFormProps) {
+                                        form,
+                                        onChange,
+                                        onCancel,
+                                        onSubmitSuccess,
+                                        loading = false,
+                                        dependant = null,
+                                      }: DependantFormProps) {
+  const { data: session } = useSession();
   const { genders, countries, fetchSetups } = useMySetups();
+
+  const handleSubmit = async () => {
+    const profileNo = session?.user?.profile?.no;
+    if (!profileNo) {
+      Swal.fire('Error', 'No profile found', 'error');
+      return;
+    }
+
+    const payload: Dependant = {
+      ...form,
+      profileNo,
+    };
+
+    try {
+      let res;
+      if (dependant) {
+        // Update existing dependant
+        res = await patchResource("profileDependants", {
+          primaryKey: ["profileNo", "lineNo"],
+          data: {
+            ...payload,
+            lineNo: dependant.lineNo,
+          }
+        });
+      } else {
+        // Create new dependant
+        res = await createResource('profileDependants', {
+          data: payload
+        });
+      }
+
+      if (res?.error) throw new Error(res.error.message);
+      if (!res) throw new Error(dependant ? "Update failed" : "Save failed");
+
+      Swal.fire("Success", `Dependant ${dependant ? 'updated' : 'saved'} successfully`, "success");
+      onSubmitSuccess();
+      onCancel();
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : (dependant ? "Update failed" : "Save failed");
+      Swal.fire('Error', message, 'error');
+    }
+  };
 
   useEffect(() => {
     fetchSetups(["genders", "countries"]);
   }, [fetchSetups]);
 
   return (
-    <div className="px-1">
-      <div className="row">
-        <div className="mb-3 col-md-12">
-          <label className="form-label">Full Name</label>
-          <input
-            type="text"
-            className="form-control"
-            value={form.name}
-            onChange={(e) => onChange("name", e.target.value)}
-          />
+      <div className="px-1">
+        <div className="row">
+          <div className="mb-3 col-md-12">
+            <label className="form-label">Full Name</label>
+            <input
+                type="text"
+                className="form-control"
+                value={form.name || ""}
+                onChange={(e) => onChange("name", e.target.value)}
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="row">
-        <div className="mb-3 col-md-6">
-          <label className="form-label">Relationship</label>
-          <select
-            className="form-select"
-            value={form.relation}
-            onChange={(e) => onChange("relation", e.target.value)}
+        <div className="row">
+          <div className="mb-3 col-md-6">
+            <label className="form-label">Relationship</label>
+            <select
+                className="form-select"
+                value={form.relation || ""}
+                onChange={(e) => onChange("relation", e.target.value)}
+            >
+              <option value="">Select Relationship</option>
+              <option value="Spouse">Spouse</option>
+              <option value="Child">Child</option>
+            </select>
+          </div>
+
+          <div className="mb-3 col-md-6">
+            <label className="form-label">Date of Birth</label>
+            <input
+                type="date"
+                className="form-control"
+                value={form.dob || ""}
+                onChange={(e) => onChange("dob", e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="mb-3 col-md-6">
+            <label className="form-label">Gender</label>
+            <select
+                className="form-select"
+                value={form.gender || ""}
+                onChange={(e) => onChange("gender", e.target.value)}
+            >
+              <option value="">Select Gender</option>
+              {genders?.map((g) => (
+                  <option key={g.code} value={g.code}>
+                    {g.description}
+                  </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mb-3 col-md-6">
+            <label className="form-label">Nationality</label>
+            <select
+                className="form-select"
+                value={form.countryOfOrigin || ""}
+                onChange={(e) => onChange("countryOfOrigin", e.target.value)}
+            >
+              <option value="">Select Country</option>
+              {countries?.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="mb-3 col-md-6">
+            <label className="form-label">Passport Number</label>
+            <input
+                type="text"
+                className="form-control"
+                value={form.passportNo || ""}
+                placeholder="Enter passport number"
+                onChange={(e) => onChange("passportNo", e.target.value)}
+            />
+          </div>
+          <div className="mb-3 col-md-6">
+            <label className="form-label">Passport Place of Issue</label>
+            <input
+                type="text"
+                className="form-control"
+                value={form.passportPlaceofIssue || ""}
+                placeholder="Enter place of issue"
+                onChange={(e) => onChange("passportPlaceofIssue", e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="mb-3 col-md-6">
+            <label className="form-label">Passport Issue Date</label>
+            <input
+                type="date"
+                className="form-control"
+                value={form.passportIssueDate || ""}
+                onChange={(e) => onChange("passportIssueDate", e.target.value)}
+            />
+          </div>
+          <div className="mb-3 col-md-6">
+            <label className="form-label">Passport Expiry Date</label>
+            <input
+                type="date"
+                className="form-control"
+                value={form.passportExpiryDate || ""}
+                onChange={(e) => onChange("passportExpiryDate", e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="d-flex justify-content-end mt-3">
+          <button
+              className="btn btn-secondary me-2 d-flex align-items-center gap-1"
+              onClick={onCancel}
+              disabled={loading}
           >
-            <option value="">Select Relationship</option>
-            <option value="Spouse">Spouse</option>
-            <option value="Child">Child</option>
-          </select>
-        </div>
-
-        <div className="mb-3 col-md-6">
-          <label className="form-label">Date of Birth</label>
-          <input
-            type="date"
-            className="form-control"
-            value={form.dob ?? ""}
-            onChange={(e) => onChange("dob", e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="row">
-        <div className="mb-3 col-md-6">
-          <label className="form-label">Gender</label>
-          <select
-            className="form-select"
-            value={form.gender ?? ""}
-            onChange={(e) => onChange("gender", e.target.value)}
+            <XCircle size={16} /> Cancel
+          </button>
+          <button
+              className="btn btn-primary d-flex align-items-center gap-1"
+              onClick={handleSubmit}
+              disabled={loading}
           >
-            <option value="">Select Gender</option>
-            {genders?.map((g) => (
-              <option key={g.code} value={g.code}>
-                {g.description}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="mb-3 col-md-6">
-          <label className="form-label">Nationality</label>
-          <select
-            className="form-select"
-            value={form.countryOfOrigin}
-            onChange={(e) => onChange("countryOfOrigin", e.target.value)}
-          >
-            <option value="">Select Country</option>
-            {countries?.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            <Save size={16} />
+            {loading
+                ? "Saving..."
+                : dependant
+                    ? "Update Dependant"
+                    : "Save Dependant"}
+          </button>
         </div>
       </div>
-
-      <div className="d-flex justify-content-end mt-3">
-        <button
-          className="btn btn-secondary me-2 d-flex align-items-center gap-1"
-          onClick={onCancel}
-        >
-          <XCircle size={16} /> Cancel
-        </button>
-        <button
-          className="btn btn-primary d-flex align-items-center gap-1"
-          onClick={onSave}
-          disabled={loading}
-        >
-          <Save size={16} />
-          {loading ? "Saving..." : "Save Dependant"}
-        </button>
-      </div>
-    </div>
   );
 }

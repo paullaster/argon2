@@ -160,7 +160,7 @@ const AccommodationForm: React.FC<Props> = ({travelHeaderRequest, isReadOnly = f
 
             <div className="col-md-6">
               <FormSelect
-                label="Type of Mission"
+                label="Per Diem Type"
                 value={formData.missionType}
                 onChange={(value) => handleFormChange("missionType", value)}
                 options={missionTypes.map(item => ({ code: item.code, description: item.description }))}

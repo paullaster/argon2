@@ -23,8 +23,10 @@ export interface AdvanceClaim {
 
   // Bank details
   bankCode?: string;
+  bankName?: string;
   collectingAccountNo?: string;
   bankBranchCode?: string;
+  bankBranchName?: string;
   collectingAccountName?: string;
   swiftCode?: string;
 

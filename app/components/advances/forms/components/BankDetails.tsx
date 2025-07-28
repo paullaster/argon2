@@ -1,15 +1,20 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Select from "react-select";
+import FormInput from "@/app/components/inputs/FormInput";
+import FormSelect from "@/app/components/inputs/FormSelect";
 
 interface BankDetailsProps {
   accountNo: string;
   setAccountNo: (val: string) => void;
   bank: string;
   setBank: (val: string) => void;
+  bankName?: string;
+  setBankName?: (val: string) => void;
   branch: string;
   setBranch: (val: string) => void;
+  branchName?: string;
+  setBranchName?: (val: string) => void;
   chequeName: string;
   setChequeName: (val: string) => void;
   swiftCode: string;
@@ -21,6 +26,7 @@ interface BankDetailsProps {
   isViewMode?: boolean;
   status?: string;
   onManualBankChange?: () => void;
+  addOther?: boolean,
 }
 
 const SkeletonSelect = () => (
@@ -48,24 +54,29 @@ const SkeletonInput = () => (
 );
 
 export default function BankDetails({
-  accountNo,
-  setAccountNo,
-  bank,
-  setBank,
-  branch,
-  setBranch,
-  chequeName,
-  setChequeName,
-  swiftCode,
-  setSwiftCode,
-  paymentMethod,
-  banks,
-  filteredBranches,
-  isLoading = false,
-  isViewMode = false,
-  status = "",
-  onManualBankChange,
-}: BankDetailsProps) {
+                                      accountNo,
+                                      setAccountNo,
+                                      bank,
+                                      setBank,
+                                      bankName,
+                                      setBankName,
+                                      branch,
+                                      setBranch,
+                                      branchName,
+                                      setBranchName,
+                                      chequeName,
+                                      setChequeName,
+                                      swiftCode,
+                                      setSwiftCode,
+                                      paymentMethod,
+                                      banks,
+                                      filteredBranches,
+                                      isLoading = false,
+                                      isViewMode = false,
+                                      status = "",
+                                      onManualBankChange,
+                                      addOther = false,
+                                    }: BankDetailsProps) {
   useEffect(() => {
     console.log("📍 [BankDetails] branch prop updated:", branch);
   }, [branch]);
@@ -80,27 +91,32 @@ export default function BankDetails({
 
   const readOnlyStyle =
     !["Open", "Rejected", ""].includes(status) || isDisabled
-      ? { backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed" }
+      ? {backgroundColor: "#f1f1f1", color: "#6b7280", cursor: "not-allowed"}
       : {};
 
-  const defaultBankOption = { value: "", label: "-- Select Bank --" };
-  const defaultBranchOption = { value: "", label: "-- Select Branch --" };
-
-  const bankOptions = [
-    defaultBankOption,
+  let bankOptions = [
+    {code: "", description: "-- Select Bank --"},
     ...banks.map((b) => ({
-      value: b.no,
-      label: `${b.no} — ${b.name}`,
+      code: b.no,
+      description: `${b.no} — ${b.name}`,
     })),
   ];
 
-  const branchOptions = [
-    defaultBranchOption,
+  if (addOther) {
+    bankOptions = [...bankOptions, {code: "OTHER", description: "Other Bank"}];
+  }
+
+  let branchOptions = [
+    {code: "", description: "-- Select Branch --"},
     ...filteredBranches.map((b) => ({
-      value: b.branchNo,
-      label: `${b.branchNo} — ${b.name}`,
+      code: b.branchNo,
+      description: `${b.branchNo} — ${b.name}`,
     })),
   ];
+
+  if (addOther) {
+    branchOptions = [...branchOptions, {code: "OTHER", description: "Other Branch"}];
+  }
 
   return (
     <div className="fade-in">
@@ -109,7 +125,7 @@ export default function BankDetails({
           <div className="d-flex align-items-center gap-2 text-muted">
             <div
               className="spinner-border spinner-border-sm"
-              style={{ width: "1rem", height: "1rem" }}
+              style={{width: "1rem", height: "1rem"}}
               role="status"
             >
               <span className="visually-hidden">Loading...</span>
@@ -121,60 +137,79 @@ export default function BankDetails({
 
       <div className="row">
         <div className="col-12 col-md-6 mb-3">
-          <label htmlFor="bank" className="form-label">
-            Select Bank {isRequired && <span className="text-danger">*</span>}
-          </label>
           {isLoading ? (
-            <SkeletonSelect />
+            <SkeletonSelect/>
           ) : (
-            <Select
-              id="bank"
-              options={bankOptions}
-              value={
-                bankOptions.find((b) => b.value === bank) || defaultBankOption
-              }
-              onChange={(option) => {
-                setBank(option?.value || "");
-                onManualBankChange?.();
-              }}
-              isDisabled={isDisabled}
-              isClearable
-              placeholder="Select Bank"
-              styles={{ control: (base) => ({ ...base, ...readOnlyStyle }) }}
-            />
+            bank === 'OTHER' || (bank === '' && bankName) ? (
+              <FormInput
+                label="Bank Name"
+                value={bankName}
+                onChange={(value) => {
+                  setBankName(value);
+                }}
+                placeholder="Enter bank name"
+                required
+                disabled={isDisabled}
+              />
+            ) : (
+              <FormSelect
+                id="bank"
+                label="Specify Bank"
+                value={bank}
+                onChange={(value) => {
+                  setBank(value || "");
+                  onManualBankChange?.();
+                  if (value === "OTHER") {
+                    setBranch("OTHER");
+                  }
+                }}
+                options={bankOptions}
+                isSearchable={true}
+                required
+                disabled={isDisabled}
+              />
+            )
           )}
         </div>
 
         <div className="col-12 col-md-6 mb-3">
-          <label htmlFor="branch" className="form-label">
-            Select Branch {isRequired && <span className="text-danger">*</span>}
-          </label>
           {isLoading ? (
-            <SkeletonSelect />
+            <SkeletonSelect/>
           ) : (
-            <Select
-              id="branch"
-              options={branchOptions}
-              value={
-                branch ? branchOptions.find((b) => b.value === branch) : null
-              }
-              onChange={(option) => setBranch(option?.value || "")}
-              isDisabled={!bank || isDisabled}
-              isClearable
-              placeholder="-- Select Branch --"
-              styles={{ control: (base) => ({ ...base, ...readOnlyStyle }) }}
-            />
+            branch === 'OTHER' || (branch === '' && branchName) ? (
+              <FormInput
+                label="Branch Name"
+                value={branchName}
+                onChange={(value) => {
+                  setBranchName(value);
+                }}
+                placeholder="Enter branch name"
+                required
+                disabled={isDisabled}
+              />
+            ) : (
+              <FormSelect
+                id="branch"
+                label="Specify Branch"
+                value={branch}
+                onChange={(value) => {
+                  setBranch(value || "");
+                }}
+                options={branchOptions}
+                isSearchable={true}
+                required
+                disabled={isDisabled}
+              />
+            )
           )}
         </div>
-      </div>
 
-      <div className="row">
         <div className="col-12 col-md-6 mb-3">
           <label htmlFor="account-name" className="form-label">
             Account Name {isRequired && <span className="text-danger">*</span>}
           </label>
           {isLoading ? (
-            <SkeletonInput />
+            <SkeletonInput/>
           ) : (
             <input
               id="account-name"
@@ -194,7 +229,7 @@ export default function BankDetails({
             Account No. {isRequired && <span className="text-danger">*</span>}
           </label>
           {isLoading ? (
-            <SkeletonInput />
+            <SkeletonInput/>
           ) : (
             <input
               id="account-no"
@@ -208,16 +243,14 @@ export default function BankDetails({
             />
           )}
         </div>
-      </div>
 
-      {(isRTGS || isEFT) && (
-        <div className="row">
-          <div className="col-12 mb-3">
+        {(isRTGS || isEFT) && (
+          <div className="col-12 col-md-6 mb-3">
             <label htmlFor="swift-code" className="form-label">
               Swift Code {isRTGS && <span className="text-danger">*</span>}
             </label>
             {isLoading ? (
-              <SkeletonInput />
+              <SkeletonInput/>
             ) : (
               <input
                 id="swift-code"
@@ -231,19 +264,19 @@ export default function BankDetails({
               />
             )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       <style jsx>{`
-        @keyframes pulse {
-          0%,
-          100% {
-            opacity: 1;
+          @keyframes pulse {
+              0%,
+              100% {
+                  opacity: 1;
+              }
+              50% {
+                  opacity: 0.5;
+              }
           }
-          50% {
-            opacity: 0.5;
-          }
-        }
       `}</style>
     </div>
   );

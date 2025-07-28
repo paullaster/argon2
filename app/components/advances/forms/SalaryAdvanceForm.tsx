@@ -599,7 +599,7 @@ export default function SalaryAdvanceForm({
           // Bank payment method
           payload.accountNo = accountNo;
           payload.bankCode = bank;
-          payload.employeeBranchCode = branch;
+          payload.employeeBranchCode = branch === "OTHER" ? "" : branch;
           payload.employeeBranchName =
             effectiveBankBranches.find(
               (b: Record<string, any>) => b.branchNo === branch

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMySetups } from "../../../context/SetupContext";
 import { Save, XCircle } from "lucide-react";
-import { Experience } from "@/app/types/profiles";
+import {Experience, OnboardingRequest} from "@/app/types/profiles";
 import {createResource, patchResource} from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
@@ -37,7 +37,16 @@ export default function ExperienceForm({
 
     useEffect(() => {
         if (experience) {
-            setForm(experience);
+            // For edit mode, only pick fields that exist in initial state
+            const filteredRequest: Experience = {
+                ...initialExperienceState,
+                ...Object.fromEntries(
+                    Object.entries(experience).filter(([key]) =>
+                        key in initialExperienceState
+                    )
+                )
+            };
+            setForm(filteredRequest);
         } else {
             setForm(initialExperienceState);
         }
@@ -50,6 +59,7 @@ export default function ExperienceForm({
     const handleSubmit = async () => {
         setIsSubmitting(true);
         const profileNo = session?.user?.profile?.no;
+        const profileType = session?.user?.profile?.type	;
 
         if (!profileNo) {
             Swal.fire('Error', 'No profile found', 'error');
@@ -60,6 +70,7 @@ export default function ExperienceForm({
         const payload: Experience = {
             ...form,
             profileNo,
+            profileType
         };
 
         try {
@@ -68,8 +79,9 @@ export default function ExperienceForm({
                 // Update existing experience
                 res = await patchResource("profileExperiences", {
                     primaryKey: [
-                        // "profileNo",
+                        "profileNo",
                         "lineNo",
+                        "profileType",
                     ],
                     data: {
                         ...payload,

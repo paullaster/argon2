@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMySetups } from "../../../context/SetupContext";
 import { Save, XCircle } from "lucide-react";
-import { Certification } from "@/app/types/profiles";
+import {Certification, Experience} from "@/app/types/profiles";
 import { createResource, patchResource } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
@@ -20,6 +20,7 @@ const initialCertificationState: Certification = {
     startDate: "",
     endDate: "",
     profileNo: "",
+    profileType: "",
 };
 
 interface CertificationFormProps {
@@ -42,7 +43,16 @@ export default function CertificationForm({
 
     useEffect(() => {
         if (certification) {
-            setForm(certification);
+            // For edit mode, only pick fields that exist in initial state
+            const filteredRequest: Certification = {
+                ...initialCertificationState,
+                ...Object.fromEntries(
+                    Object.entries(certification).filter(([key]) =>
+                        key in initialCertificationState
+                    )
+                )
+            };
+            setForm(filteredRequest);
         } else {
             setForm(initialCertificationState);
         }
@@ -55,6 +65,7 @@ export default function CertificationForm({
     const handleSubmit = async () => {
         setIsSubmitting(true);
         const profileNo = session?.user?.profile?.no;
+        const profileType = session?.user?.profile?.type	;
 
         if (!profileNo) {
             Swal.fire('Error', 'No profile found', 'error');
@@ -64,7 +75,8 @@ export default function CertificationForm({
 
         const payload: Certification = {
             ...form,
-            profileNo
+            profileNo,
+            profileType
         };
 
         try {
@@ -72,7 +84,7 @@ export default function CertificationForm({
             if (certification) {
                 // Update existing certification
                 res = await patchResource("profileCertifications", {
-                    primaryKey: ["profileNo", "lineNo"],
+                    primaryKey: ["profileNo", "profileType", "lineNo"],
                     data: {
                         ...payload,
                         lineNo: certification.lineNo,

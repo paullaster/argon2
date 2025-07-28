@@ -5,8 +5,8 @@ import { XCircle } from "lucide-react";
 import Swal from "sweetalert2";
 import {codeUnit, createResource, deleteResource} from "@/app/lib/api/http";
 import { downloadFileFromBase64 } from "@/app/utils/downloadBase64";
-import { Profile } from "@/app/types/profiles";
-import SectionLoader from "@/app/components/loaders/SectionLoader";
+import {OnboardingRequest, Profile} from "@/app/types/profiles";
+import OnboardingForm from "@/app/components/onboarding/forms/OnboardingForm";
 
 interface ProfileAttachment {
     no: string;
@@ -23,11 +23,7 @@ interface StageDocumentChecklistItem {
 }
 
 interface DependantsTabProps {
-    onboardingRequest: {
-        travelRequestNo: string;
-        currentStage: string;
-        stageDocumentChecklist?: StageDocumentChecklistItem[];
-    };
+    onboardingRequest: OnboardingRequest;
     profile: Profile;
     uploadedAttachments?: Record<string, any>;
     onSubmit: () => void;
@@ -155,78 +151,83 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
         <div className="card">
             <div className="card-body pt-2">
                 <div className="d-flex justify-content-between mb-3">
-                    <p>{onboardingRequest.currentStage}</p>
-                    <button
-                        type="button"
-                        className="btn btn-outline-danger btn-sm me-4"
-                        title="Download attachment"
-                        onClick={handleDownloadForm25}
-                        disabled={loading}
-                    >
-                        {loading && <SectionLoader size={16} classes={'button-icon'} />}
-                        Download Form 25
-                    </button>
+                    <p>Current stage: <strong>{onboardingRequest.currentStage}</strong></p>
+                    {/*<button*/}
+                    {/*    type="button"*/}
+                    {/*    className="btn btn-outline-danger btn-sm me-4"*/}
+                    {/*    title="Download attachment"*/}
+                    {/*    onClick={handleDownloadForm25}*/}
+                    {/*    disabled={loading}*/}
+                    {/*>*/}
+                    {/*    {loading && <SectionLoader size={16} classes={'button-icon'} />}*/}
+                    {/*    Download Form 25*/}
+                    {/*</button>*/}
                 </div>
 
                 <div className="row">
-
+                    <OnboardingForm onboardingRequest={onboardingRequest} onSubmit={onSubmit}/>
                 </div>
 
-                {onboardingRequest.stageDocumentChecklist?.map((item) => {
-                    const documentAttachments = uploadedAttachments[item.documentIDCode] || [];
+                <div className="mt-4 pt-4 border-top border-gray-100">
+                    <p className=""><strong>Onboarding attachments</strong></p>
+                    {onboardingRequest.stageDocumentChecklist?.map((item) => {
+                        const documentAttachments = uploadedAttachments[item.documentIDCode] || [];
 
-                    return (
-                        <div key={item.documentIDCode} className="mb-4 row">
-                            <div className="col-md-4">
-                                <p className="card-title">{item.description}</p>
-                                <div>
-                                    <input
-                                        type="file"
-                                        disabled={loading}
-                                        accept=".pdf,.jpg,.jpeg,.png"
-                                        className="form-control form-control-sm"
-                                        onChange={(e) => handleFileChange(e, item.documentIDCode)}
-                                    />
-                                </div>
-                            </div>
+                        return (
 
-                            <div className="col-md-8">
-                                <p className="card-title">Upload {item.description}</p>
-                                {documentAttachments.length > 0 ? (
-                                    <div className="d-flex flex-wrap gap-2">
-                                        {documentAttachments.map((attachment) => (
-                                            <div key={attachment.id} className="mb-2">
-                                                <div className="btn-group">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDownload(attachment, item.documentIDCode)}
-                                                        className="btn btn-outline-danger btn-sm"
-                                                        title="Download attachment"
-                                                        disabled={loading}
-                                                    >
-                                                        {attachment.fileName || "Download File"}
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleDelete(attachment.keyID)}
-                                                        className="btn btn-danger dropdown-toggle dropdown-toggle-split"
-                                                        title="Delete attachment"
-                                                        disabled={loading}
-                                                    >
-                                                        <span className="me-1">delete</span>
-                                                        <XCircle size={16} />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ))}
+                                <div key={item.documentIDCode} className="mb-4 row">
+                                    <div className="col-md-4">
+                                        <p className="card-title">{item.description}</p>
+                                        <div>
+                                            <input
+                                                type="file"
+                                                disabled={loading}
+                                                accept=".pdf,.jpg,.jpeg,.png"
+                                                className="form-control form-control-sm"
+                                                onChange={(e) => handleFileChange(e, item.documentIDCode)}
+                                            />
+                                        </div>
                                     </div>
-                                ) : (
-                                    <p className="text-muted">No attachments uploaded yet</p>
-                                )}
-                            </div>
-                        </div>
-                    );
-                })}
+
+                                    <div className="col-md-8">
+                                        <p className="card-title">Upload {item.description}</p>
+                                        {documentAttachments.length > 0 ? (
+                                            <div className="d-flex flex-wrap gap-2">
+                                                {documentAttachments.map((attachment) => (
+                                                    <div key={attachment.id} className="mb-2">
+                                                        <div className="btn-group">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleDownload(attachment, item.documentIDCode)}
+                                                                className="btn btn-outline-danger btn-sm"
+                                                                title="Download attachment"
+                                                                disabled={loading}
+                                                            >
+                                                                {attachment.fileName || "Download File"}
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleDelete(attachment.keyID)}
+                                                                className="btn btn-danger dropdown-toggle dropdown-toggle-split"
+                                                                title="Delete attachment"
+                                                                disabled={loading}
+                                                            >
+                                                                <span className="me-1">delete</span>
+                                                                <XCircle size={16} />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="text-muted">No attachments uploaded yet</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                        );
+                    })}
+                </div>
             </div>
         </div>
     );

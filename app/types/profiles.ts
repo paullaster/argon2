@@ -19,15 +19,22 @@ export interface Profile {
 }
 
 export interface OnboardingRequest {
-    travelRequestNo: string;
-    currentStage: string;
-    stageDocumentChecklist: Array<{
+    systemId?: string;
+    travelRequestNo?: string;
+    currentStage?: string;
+    stageDocumentChecklist?: Array<{
         documentIDCode: string;
         description: string;
     }>;
     // Other known required properties
     employeeNo?: string;
     no?: string;// Example optional property
+    passportNo: string;
+    passportIssueDate: string;
+    passportExpiryDate: string;
+    passportPlaceofIssue: string;
+    mothersName: string;
+    requireDLConversion: boolean;
 }
 
 export interface Experience {
@@ -44,6 +51,7 @@ export interface Experience {
 export interface Certification {
     lineNo?: number;
     profileNo?: string;
+    profileType?: string;
     institution	 : string
     completionYear: string;
     certificateAwarded: string;

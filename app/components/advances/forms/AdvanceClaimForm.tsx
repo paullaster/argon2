@@ -58,7 +58,9 @@ export default function AdvanceClaimForm({
 
   const [accountNo, setAccountNo] = useState("");
   const [bank, setBank] = useState("");
+  const [bankName, setBankName] = useState("");
   const [branch, setBranch] = useState("");
+  const [branchName, setBranchName] = useState("");
   const [chequeName, setChequeName] = useState("");
   const [swiftCode, setSwiftCode] = useState("");
   const [cashCollectionDate, setCollectionDate] = useState("");
@@ -339,11 +341,9 @@ export default function AdvanceClaimForm({
         Object.assign(baseData, {
           collectingAccountNo: accountNo,
           bankCode: bank,
-          bankBranchCode: branch,
-          bankName: localBanks.find((b: any) => b.no === bank)?.name || "",
-          bankBranchName:
-            localBankBranches.find((b: any) => b.branchNo === branch)?.name ||
-            "",
+          bankBranchCode: branch === "OTHER" ? "" : branch,
+          bankName: bankName,
+          bankBranchName: branchName,
           collectingAccountName: chequeName,
           swiftCode,
         });
@@ -513,8 +513,10 @@ export default function AdvanceClaimForm({
       setPaymentMethod(existingClaim.paymentMethod || "");
 
       setBank(existingClaim.bankCode || "");
+      setBankName(existingClaim.bankName || "");
       setAccountNo(existingClaim.collectingAccountNo || "");
       setBranch(existingClaim.bankBranchCode || "");
+      setBranchName(existingClaim.bankBranchName || "");
       setChequeName(existingClaim.collectingAccountName || "");
       setSwiftCode(existingClaim.swiftCode || "");
 
@@ -1026,8 +1028,12 @@ export default function AdvanceClaimForm({
                         setAccountNo={setAccountNo}
                         bank={bank}
                         setBank={setBank}
+                        bankName={bankName}
+                        setBankName={setBankName}
                         branch={branch}
                         setBranch={setBranch}
+                        branchName={branchName}
+                        setBranchName={setBranchName}
                         chequeName={chequeName}
                         setChequeName={setChequeName}
                         swiftCode={swiftCode}

@@ -287,7 +287,6 @@ export default function Attachments({
                         setSelectedDependant(null);
                         setNewDependant(initialDependantState);
                     }}
-                    loading={loading}
                     dependant={selectedDependant}
                 />
             </CustomModal>

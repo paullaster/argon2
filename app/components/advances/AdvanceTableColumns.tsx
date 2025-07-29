@@ -23,12 +23,11 @@ export const GetColumnByType = (
   } = options;
 
   const issuedStatus = [
-    "Issued",
     "Accounted",
     "Settled",
     "Posted",
     "Pending Liquidation",
-    "Rejected",
+    "Pending_x0020_Liquidation",
     "Liquidation Rejected",
     "Liquidation_x0020_Rejected",
     "Reversed",

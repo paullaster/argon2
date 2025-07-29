@@ -42,7 +42,7 @@ export default function AccountingExpenseDetailsForm({
     ];
     const updatedLine = draftAccountingLines[index];
     if (safeTypechecker(updatedLine) === "Object") {
-      if (field === "amount") {
+      if (field === "expenseCurrencyAmount") {
         updatedLine[field] = Number(value);
       } else {
         updatedLine[field] = value;
@@ -103,8 +103,8 @@ export default function AccountingExpenseDetailsForm({
               </td>
               <td>
                 <FormNumberInput
-                  value={exp.amount}
-                  onChange={(value) => handleChange(idx, "amount", value)}
+                  value={exp.expenseCurrencyAmount}
+                  onChange={(value) => handleChange(idx, "expenseCurrencyAmount", value)}
                   required
                   styles="mb-0"
                   placeholder="Enter amount"

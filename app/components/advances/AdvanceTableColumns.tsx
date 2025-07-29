@@ -23,12 +23,11 @@ export const GetColumnByType = (
   } = options;
 
   const issuedStatus = [
-    "Issued",
     "Accounted",
     "Settled",
     "Posted",
     "Pending Liquidation",
-    "Rejected",
+    "Pending_x0020_Liquidation",
     "Liquidation Rejected",
     "Liquidation_x0020_Rejected",
     "Reversed",
@@ -265,11 +264,20 @@ export const GetColumnByType = (
                 <i className="las la-wallet fs-18" /> Settle
               </button>
             )}
-          {(row.imprestStatus === "Liquidation_x0020_Rejected" || row.imprestStatus === "Liquidation Rejected") && (
+          {(["Liquidation_x0020_Rejected", "Liquidation Rejected"].includes(row.imprestStatus)) && (
             <button
               className="text-info border-0 bg-transparent"
               onClick={() => cb(row, "re-open-rejected-settlement")}
               title="Reopen Settlement"
+            >
+              <i className="las la-undo fs-18" /> Re-Open
+            </button>
+          )}
+          {(["Rejected"].includes(row.imprestStatus)) && (
+            <button
+              className="text-info border-0 bg-transparent"
+              onClick={() => cb(row, "re-open-rejected-imprest-document")}
+              title="Reopen Imprest Document"
             >
               <i className="las la-undo fs-18" /> Re-Open
             </button>

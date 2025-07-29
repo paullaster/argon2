@@ -130,7 +130,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
           filters: {
             no: formData?.no,
           },
-          $expand: `imprestLinesAPI($expand=detailedImprestLines($select=entryNo,DetailedLineMgtDocType,DetailedLineMgtDocNo,DetailedLineMgtLineNo,description,amount,financeAmount,attachmentName,expenseCurrencyCode))`,
+          $expand: `imprestLinesAPI($expand=detailedImprestLines($select=entryNo,DetailedLineMgtDocType,DetailedLineMgtDocNo,DetailedLineMgtLineNo,description,expenseCurrencyAmount,amount,financeAmount,attachmentName,expenseCurrencyCode))`,
         },
       });
       if (res.error) {
@@ -453,7 +453,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
         safeTypechecker(exp.entryNo) === "Undefined" ||
         safeTypechecker(exp.entryNo) === "Null"
       ) {
-        if (!exp.amount) {
+        if (!exp.expenseCurrencyAmount) {
           Swal.fire(
             "Invalid request!",
             "You must account this line first by adding amount",
@@ -724,7 +724,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 DetailedLineMgtLineNo: line.lineNo,
               },
               $select:
-                "entryNo, DetailedLineMgtDocType, DetailedLineMgtDocNo, DetailedLineMgtLineNo, description, amount, financeAmount, attachmentName, expenseCurrencyCode",
+                "entryNo, DetailedLineMgtDocType, DetailedLineMgtDocNo, DetailedLineMgtLineNo, description, amount, financeAmount, attachmentName, expenseCurrencyCode, expenseCurrencyAmount",
             },
           });
         }

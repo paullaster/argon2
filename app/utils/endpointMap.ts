@@ -55,6 +55,7 @@ export const endpointMap = {
   cancelTravelRequestApprovalRequest:
     "/ODataV4/TravelManager_cancelTravelRequestApprovalRequest",
   travellerChecklist: "/api/kinetics/adminTravel/v1.0/travellerChecklist",
+  visaChecklist: "/api/kinetics/adminTravel/v1.0/visaChecklist",
   travellers: "/api/kinetics/adminTravel/v1.0/travellers",
   genders: "/api/kinetics/enigma/v1.0/genders",
   profileTitles: "/api/kinetics/enigma/v1.0/profileTitles",

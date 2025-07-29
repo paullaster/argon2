@@ -78,13 +78,13 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
                 documentCode,
                 attachment: base64Data,
                 attachedDate: new Date().toISOString(),
-                relatedRecordId: profile.id,
+                relatedRecordId: profile?.id,
             });
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "File upload failed";
             Swal.fire("Error", message, "error");
         }
-    }, [manageAttachment, profile.id]);
+    }, [manageAttachment, profile?.id]);
 
     const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, documentCode: string) => {
         const file = e.target.files?.[0];

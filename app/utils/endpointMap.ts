@@ -100,6 +100,7 @@ export const endpointMap = {
   CashManagementReopenDocument: "/ODataV4/CashManagement_ReopenDocument",
   login: "/ODataV4/ProfileManager_authenticate",
   sendResetPasswordOTP: "/ODataV4/ProfileManager_sendResetPasswordOTP",
+  resetPassword: "/ODataV4/ProfileManager_resetPassword",
 } as const;
 
 export const memoryMap: Map<string, any> = new Map(Object.entries(endpointMap));

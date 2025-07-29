@@ -6,10 +6,12 @@ import "@/app/LandingPage.css"
 import { codeUnit } from "@/app/lib/api/http";
 import { toast } from "react-toastify";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-export default function LoginClient() {
+export default function ForgotPasswordClient() {
   const [email, setEmail] = useState("");
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,8 +27,9 @@ export default function LoginClient() {
         throw new Error(res.error.message);
       }
 
-      // redirect to dashboard
-      console.log(res);
+      toast.success(res.value);
+
+      router.push('/auth/password/reset');
     } catch (error: any) {
       toast.error(error.message);
     } finally {

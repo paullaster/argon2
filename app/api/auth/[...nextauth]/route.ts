@@ -81,6 +81,7 @@ const handler = NextAuth({
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
+        console.log('Credentials', credentials);
         if (!credentials?.email || !credentials?.password) {
           return null;
         }
@@ -101,9 +102,9 @@ const handler = NextAuth({
 
           // Ensure the response contains at least an email to identify the user
           return {
-            id: res.value?.id || credentials.email,
-            email: credentials.email,
-            ...res.value
+            id: res.value?.profileNo || credentials.email,
+            email: res.value?.email || credentials.email,
+            name: res.value?.email || credentials.email,
           };
         } catch (error) {
           console.error('Login error:', error);
@@ -118,10 +119,7 @@ const handler = NextAuth({
     updateAge: 60 * 60, // 1 hour
   },
   pages: {
-    signIn: '/auth/signin',
-    error: '/auth/error',
-    forgotPassword: '/auth/forgot-password', // Custom page
-    resetPassword: '/auth/reset-password'   // Custom page
+    signIn: '/auth/login',
   },
   callbacks: {
     async redirect({ url, baseUrl }) {

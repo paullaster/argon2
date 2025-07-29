@@ -40,14 +40,10 @@ export default function Certifications({
         try {
             const res = await deleteResource("profileCertifications", {
                 data: {
-                    lineNo: row.lineNo,
-                    profileNo: row.profileNo,
-                    profileType: row.profileType
+                    SystemId: row.SystemId,
                 },
                 primaryKey: [
-                    "profileNo",
-                    "lineNo",
-                    "profileType",
+                    "SystemId",
                 ],
             });
 

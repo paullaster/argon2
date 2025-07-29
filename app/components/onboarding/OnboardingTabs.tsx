@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from "react";
 import classNames from "classnames";
 import Attachments from "./tabs/Attachments";
-import DependantsTab from "./tabs/Dependants";
 import {Certification, Dependant, Experience, OnboardingRequest, Profile} from "@/app/types/profiles";
 import Experiences from "@/app/components/onboarding/tabs/Experiences";
 import Certifications from "@/app/components/onboarding/tabs/Certifications";

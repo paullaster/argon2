@@ -48,7 +48,7 @@ export interface Experience {
     positionHeld?: string;
     profileNo?: string;
     lineNo?: number;
-    systemId?: string;
+    SystemId?: string;
 }
 export interface Certification {
     lineNo?: number;
@@ -64,4 +64,5 @@ export interface Certification {
     examiningBody?: string;
     startDate?: string;
     endDate?: string;
+    SystemId?: string;
 }

@@ -73,18 +73,18 @@ export default function QuickActionsCard({ imprestTypes }: { imprestTypes }) {
         bgColor:
           idx % 2 === 0 ? "bg-info text-white" : "bg-primary text-white", // alternate colors
       })),
-      {
-        href: "/dashboard/make-request/requisitions",
-        icon: "iconoir-cart",
-        title: "Requisition",
-        bgColor: "bg-blue text-white",
-      },
-      {
-        href: "/dashboard/make-request/travel",
-        icon: "iconoir-airplane",
-        title: "Admin & Travel",
-        bgColor: "bg-warning text-white",
-      },
+      // {
+      //   href: "/dashboard/make-request/requisitions",
+      //   icon: "iconoir-cart",
+      //   title: "Requisition",
+      //   bgColor: "bg-blue text-white",
+      // },
+      // {
+      //   href: "/dashboard/make-request/travel",
+      //   icon: "iconoir-airplane",
+      //   title: "Admin & Travel",
+      //   bgColor: "bg-warning text-white",
+      // },
       {
         href: "/dashboard/approvals",
         icon: "iconoir-clipboard-check",

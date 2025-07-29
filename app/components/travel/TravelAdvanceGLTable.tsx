@@ -15,7 +15,7 @@ const TravelAdvanceGLTable: React.FC<TravelAdvanceGLTableProps> = ({ advances, l
 
     const handleNav = (e: React.MouseEvent, advanceNo: string) => {
         e.preventDefault();
-        router.push(`/dashboard/make-request/otherAdvances?advanceNo=${advanceNo}`);
+        router.push(`/dashboard/make-request/otherAdvances?query='TRAVEL'&advanceNo=${advanceNo}`);
     };
 
     const columns = [

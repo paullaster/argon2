@@ -342,11 +342,11 @@ export const AdvanceContextProvider = ({
         "missionTypes",
         "countriesRegions",
         "dimensions",
-        "currencies",
+        "globalCurrencies",
         "cashHours",
         "banks",
         "bankBranches",
-        "travelPurpose",
+        "cashRequestPurposes",
         {
           paymentMethods: {
             filters: {

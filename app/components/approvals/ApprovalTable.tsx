@@ -94,7 +94,7 @@ export default function ApprovalDataTable({
       });
 
       if (approvalDocument.error) {
-        throw new Error("Error fetching approval document");
+        throw new Error(approvalDocument.error.message);
       }
 
       dispatch({ type: "MERGE_DOCS", payload: approvalDocument?.value });
@@ -109,7 +109,7 @@ export default function ApprovalDataTable({
 
       dispatch({ type: "MERGE_DOCS", payload: processedAttachments });
     } catch (error: any) {
-      Swal.fire("Error", error.message, "error");
+      Swal.fire("Error fetching approval document", error.message, "error");
       setShowModal(false);
     } finally {
       setOpening(false);

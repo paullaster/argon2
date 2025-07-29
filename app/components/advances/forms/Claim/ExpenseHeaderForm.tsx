@@ -29,7 +29,7 @@ interface Props {
     visitorNo?: string | null;
     isVisitor?: boolean | false;
     visitorName?: string | null;
-    projectCode?: string | null;
+    projectCode?: string;
     visitorEmail?: string | null;
   }) => void;
 }
@@ -41,7 +41,7 @@ export default function ExpenseHeaderForm({
                                             existingClaim,
                                             onChange,
                                           }: Props) {
-  const { dimensions, userProfiles, fetchSetups } = useMySetups();
+  const { dimensions, userProfiles, cashRequestPurposes, fetchSetups } = useMySetups();
   const { data: session } = useSession();
   const profileNo = session?.user?.profile?.no;
   const profile = session?.user?.profile;
@@ -59,7 +59,7 @@ export default function ExpenseHeaderForm({
   const [visitorNo, setVisitorNo] = useState<string | null>(null);
   const [isVisitor, setIsVisitor] = useState(false);
   const [visitorName, setVisitorName] = useState<string | null>(null);
-  const [projectCode, setProjectCode] = useState<string | null>(null);
+  const [projectCode, setProjectCode] = useState<string>('');
   const [visitorEmail, setVisitorEmail] = useState<string | null>(null);
   const [project, setProject] = useState<Option | null>(null);
   const [travelRequests, setTravelRequests] = useState<Option[]>([]);
@@ -69,6 +69,7 @@ export default function ExpenseHeaderForm({
   const [pettyCashTypes, setPettyCashTypes] = useState<any[]>([]);
   const [loadingPettyCash, setLoadingPettyCash] = useState(false);
   const [showOtherProjectInput, setShowOtherProjectInput] = useState(false);
+  const [showPurposeInput, setShowPurposeInput] = useState(false);
   const MAX_RETRIES = 3;
 
   // Fetch petty cash types directly using getResource
@@ -110,6 +111,7 @@ export default function ExpenseHeaderForm({
         await fetchSetups(
             [
                 "dimensions",
+                "cashRequestPurposes",
                 {
                   userProfiles: {filters: {type: "Visitor"}}
                 }
@@ -196,7 +198,7 @@ export default function ExpenseHeaderForm({
       if (!grouped[key]) grouped[key] = [];
       grouped[key].push({
         value: dim.code,
-        label: `${dim.code} - ${dim.name}`,
+        label: dim.description,
       });
     });
     return grouped;
@@ -204,13 +206,12 @@ export default function ExpenseHeaderForm({
 
   // Create expense type options from petty cash types
   const expenseTypeOptions = useMemo(() => {
-    const options = pettyCashTypes
-        .filter((t) => !t.blockApplication) // Only exclude blocked types
-        .map((t) => ({
-          value: t.code,
-          label: t.description?.replace(/advance/i, "").trim() || t.code,
-        }));
-    return options;
+    return pettyCashTypes
+      .filter((t) => !t.blockApplication) // Only exclude blocked types
+      .map((t) => ({
+        value: t.code,
+        label: t.description?.replace(/advance/i, "").trim() || t.code,
+      }));
   }, [pettyCashTypes]);
 
   // Helper function to find option by value in dimension groups
@@ -219,8 +220,7 @@ export default function ExpenseHeaderForm({
       value: string
   ): Option | null => {
     const options = dimensionGroups[dimensionCode] || [];
-    const found = options.find((opt) => opt.value === value) || null;
-    return found;
+    return options.find((opt) => opt.value === value) || null;
   };
 
   useEffect(() => {
@@ -404,12 +404,19 @@ export default function ExpenseHeaderForm({
 
   const newProject = {
     value: "OTHER",
-    label: "",
+    label: "OTHER",
+  };
+
+  const newPurpose = {
+    entryNo: 100,
+    description	: "Other",
   };
 
   const updatedProjects = [newProject,...dimensionGroups["PROJECT"]];
 
   const allUserProfiles = [newProfiles,...userProfiles];
+
+  const allPurposes = [...cashRequestPurposes, newPurpose]
 
   // Check if data is loading
   const isDataLoading =
@@ -644,8 +651,6 @@ export default function ExpenseHeaderForm({
                         setProjectCode("");
                       }
                     }}
-                    getOptionLabel={(option) => `${option.value} ${option.label}`}
-                    getOptionValue={(option) => option.value}
                     options={updatedProjects  || []}
                     styles={compactSelectStyles}
                     isSearchable
@@ -693,21 +698,51 @@ export default function ExpenseHeaderForm({
 
         <div className="row">
           {/* Purpose */}
-          {/*<div className="col-sm-6">*/}
-          {/*  <label className="form-label">Purpose</label>*/}
-          {/*  <input*/}
-          {/*      type="text"*/}
-          {/*      className="form-control"*/}
-          {/*      id="purpose"*/}
-          {/*      value={purpose || ""}*/}
-          {/*      onChange={(e) => {*/}
-          {/*        setPurpose(e.target.value);*/}
-          {/*      }}*/}
-          {/*      placeholder="Enter Purpose"*/}
-          {/*      style={compactInputStyles}*/}
-          {/*      disabled={!isEditable}*/}
-          {/*  />*/}
-          {/*</div>*/}
+          <div className="col-sm-6">
+            <label className="form-label">Purpose</label>
+
+            {showPurposeInput && !allPurposes.some(p => p.description === purpose) ||
+            (purpose && !allPurposes.some(p => p.description === purpose))? (
+                <input
+                  type="text"
+                  className="form-control"
+                  id="purpose"
+                  value={purpose || ""}
+                  onChange={(e) => {
+                    setPurpose(e.target.value);
+                  }}
+                  placeholder="Enter Purpose"
+                  style={compactInputStyles}
+                  disabled={!isEditable}
+                  required
+                />
+            ) : (
+              <select
+                id="travel-purpose"
+                className="form-select"
+                style={compactInputStyles}
+                value={purpose || ""}
+                onChange={(e) => {
+                  if (e.target.value === "Other") {
+                    setPurpose("")
+                    setShowPurposeInput(true);
+                  } else {
+                    setShowPurposeInput(false);
+                    setPurpose(e.target.value)
+                  }
+                } }
+                disabled={!isEditable}
+                required
+              >
+                <option value="">Select purpose</option>
+                {allPurposes.map((item) => (
+                  <option key={item.entryNo} value={item.description}>
+                    {item.description}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
           {/* Description */}
           <div className="col-sm-6">
             <label className="form-label">Description</label>
@@ -722,10 +757,11 @@ export default function ExpenseHeaderForm({
                 placeholder="Enter Description"
                 style={compactInputStyles}
                 disabled={!isEditable}
+                required
             />
           </div>
 
-          <div className="col-md-3">
+          <div className="col-md-3 mt-1">
             <label htmlFor="purpose" className="form-label">
               Visitor Request
             </label>
@@ -850,8 +886,6 @@ export default function ExpenseHeaderForm({
             )}
           </div>
         )}
-
-
       </div>
   );
 }

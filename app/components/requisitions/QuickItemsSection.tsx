@@ -25,11 +25,13 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
           throw new Error(res.error.message);
         }
 
-        setBillingItemOptions(
-          res.value
-            .filter((item: Record<string, any>) => item.oneClickItem)
-            .map((item: Record<string, any>) => ({...item, quantity: 0}))
-        );
+        const filteredBillingItems: BillingItem[] = [...new Map(
+          res.value.map((item: BillingItem) => [item.billingItem, item])
+        ).values()]
+          .filter((item: BillingItem) => item.oneClickItem)
+          .map((item: BillingItem) => ({ ...item, quantity: 0 }));
+
+        setBillingItemOptions(filteredBillingItems);
       } catch (error: any) {
         console.log('Error fetching setups', error);
       } finally {
@@ -44,7 +46,7 @@ const QuickItemsSection = ({onSuccess}: { onSuccess: () => void }) => {
     setSelectedItems(prevItems => {
       if (updatedItem.quantity <= 0) {
         return prevItems.filter(
-          item => item.billingItem !== updatedItem.billingItem && item.category !== updatedItem.category
+          item => item.billingItem !== updatedItem.billingItem
         );
       }
 

@@ -66,9 +66,8 @@ export default function RequisitionRequestsTable({
       selector: (row: Record<string, any>) => formatDate(row.orderDate),
     },
     {
-      name: "Due Date",
-      sortable: true,
-      selector: (row: Record<string, any>) => formatDate(row.dueDate),
+      name: "Lead Time",
+      selector: (row: Record<string, any>) => row.leadTime || 'N/A',
     },
     {
       name: "Type",
@@ -116,7 +115,6 @@ export default function RequisitionRequestsTable({
         </div>
       ),
       ignoreRowClick: true,
-      style: {minWidth: "120px"},
     },
   ];
 
@@ -141,7 +139,7 @@ export default function RequisitionRequestsTable({
       <CustomModal
         show={!!requisitionNo}
         onClose={handleCloseModal}
-        title={`${clickAction} Requisition (${requisitionNo})`}
+        title={`${clickAction} Purchase Requisition (${requisitionNo})`}
         size="xl"
         titleIcon={
           clickAction === "Edit" ? (

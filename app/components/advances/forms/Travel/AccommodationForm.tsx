@@ -25,6 +25,7 @@ interface Props {
 }
 
 interface FormData {
+  systemId: string;
   no: string;
   documentType: string;
   accommodationType: string;
@@ -35,6 +36,7 @@ interface FormData {
 
 const AccommodationForm: React.FC<Props> = ({travelHeaderRequest, isReadOnly = false, onSubmit}) => {
   const initialFormData: FormData = {
+    systemId: travelHeaderRequest.systemId,
     no: travelHeaderRequest.no,
     documentType: travelHeaderRequest.documentType,
     accommodationType: travelHeaderRequest.accommodationType || "",
@@ -80,7 +82,7 @@ const AccommodationForm: React.FC<Props> = ({travelHeaderRequest, isReadOnly = f
 
       const res = await patchResource("travelRequests", {
         data: removeNullAndUndefinedFromObject(formData),
-        primaryKey: ["no", "documentType"],
+        primaryKey: ["systemId"],
       });
 
       if (res.error) {
@@ -160,7 +162,7 @@ const AccommodationForm: React.FC<Props> = ({travelHeaderRequest, isReadOnly = f
 
             <div className="col-md-6">
               <FormSelect
-                label="Type of Mission"
+                label="Per Diem Type"
                 value={formData.missionType}
                 onChange={(value) => handleFormChange("missionType", value)}
                 options={missionTypes.map(item => ({ code: item.code, description: item.description }))}

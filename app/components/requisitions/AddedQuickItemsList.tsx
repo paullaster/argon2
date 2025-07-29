@@ -71,14 +71,14 @@ const TableRow = React.memo(({item}: { item: BillingItem }) => {
   return (
     <tr>
       <td>
-        <h5 className="mb-0 fw-semibold">{item.description}</h5>
-        <p className="mb-0 fw-light">@{formatCurrency(item.unitCost, 'KES', 0)}</p>
+        <h5 className="mb-0 fw-semibold fs-14">{item.description}</h5>
+        <p className="mb-0 fw-light fs-12">@{formatCurrency(item.unitCost, 'KES', 0)}</p>
       </td>
       <td>
-        <p className="fw-semibold text-center">{item.quantity}</p>
+        <p className="fw-semibold text-center fs-14">{item.quantity}</p>
       </td>
       <td>
-        <p className="fw-semibold text-end">{formatCurrency(total)}</p>
+        <p className="fw-semibold text-end fs-14">{formatCurrency(total)}</p>
       </td>
     </tr>
   );
@@ -90,10 +90,10 @@ const TotalPrice = ({total}: { total: number }) => (
   <div className="border-top pt-2 px-2">
     <div className="row">
       <div className="col-8">
-        <p className="fw-semibold mb-0">Total Amount</p>
+        <p className="fw-semibold mb-0 fs-14">Total Amount</p>
       </div>
       <div className="col-4 text-end">
-        <p className="mb-0">{formatCurrency(total)}</p>
+        <p className="mb-0 fs-14">{formatCurrency(total)}</p>
       </div>
     </div>
   </div>

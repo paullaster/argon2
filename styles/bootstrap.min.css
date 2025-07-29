@@ -93,6 +93,7 @@
   --bs-body-font-weight: 400;
   --bs-body-line-height: 1.5;
   --bs-body-color: #2b2d3b;
+  --bs-body-color-disabled: #999999;
   --bs-body-color-rgb: 43, 45, 59;
   --bs-body-bg: #f7f9fb;
   --bs-body-bg-rgb: 247, 249, 251;
@@ -2341,6 +2342,7 @@ progress {
 .form-control:disabled {
   background-color: var(--bs-secondary-bg-disabled);
   opacity: 1;
+  color: var(--bs-body-color-disabled);
 }
 .form-control::-webkit-file-upload-button {
   padding: 0.517rem 0.95rem;

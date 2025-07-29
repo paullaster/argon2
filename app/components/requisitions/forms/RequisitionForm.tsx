@@ -18,10 +18,10 @@ import {
   RequisitionLine
 } from "@/app/types/requisition";
 import RequisitionHeaderSection from "@/app/components/requisitions/forms/components/RequisitionHeaderSection";
-import DimensionsSection from "@/app/components/requisitions/forms/components/DimensionsSection";
 import BillingItemsSection from "@/app/components/requisitions/forms/components/BillingItemsSection";
 import FormActions from "@/app/components/requisitions/forms/components/FormActions";
 import ApprovalSidebar from "@/app/components/approvals/ApprovalSidebar";
+import DimensionsInput from "@/app/components/inputs/DimensionsInput";
 
 interface RequisitionFormProps {
   requisitionNo?: string;
@@ -146,6 +146,18 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     );
     setAttachments(attachments);
   }, [employee.number]);
+
+  const loadRequisitionLines = useCallback(async (requisitionNo: string) => {
+    const res = await getResource("requisitionLines", {
+      params: {
+        filters: {documentNo: requisitionNo},
+      },
+    });
+
+    if (res.error) throw new Error(res.error.message);
+
+    setRequisitionLines(res.value);
+  }, []);
 
   const hydrateRequisitionLine = (
     line: Record<string, any>,
@@ -318,6 +330,9 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       throw new Error(res.error.message);
     }
 
+    // Fetch lines
+    await loadRequisitionLines(res.no);
+
     return res;
   };
 
@@ -374,9 +389,9 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
         if (res.error) throw new Error(res.error.message);
 
-        toast.success("Requisition has been sent for approval");
+        toast.success(`Requisition ${reqResponse.no} has been sent for approval`);
       } else {
-        toast.success("Requisition has been saved successfully");
+        toast.success(`Requisition ${reqResponse.no} has been saved successfully`);
       }
 
       if (onSuccess) {
@@ -470,11 +485,22 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
               handleDeleteAttachment={handleDeleteAttachment}
             />
 
-            <DimensionsSection
-              formData={formData}
-              isReadOnly={isNotOpen}
-              handleFormChange={handleFormChange}
-            />
+            <div className="mb-3">
+              <label className="form-label">Specify Dimensions</label>
+              <div className="row flex-grow-1 mb-2">
+                <DimensionsInput
+                  globalDimension1Code={formData.globalDimension1Code}
+                  globalDimension2Code={formData.globalDimension2Code}
+                  globalDimension3Code={formData.globalDimension3Code}
+                  globalDimension4Code={formData.globalDimension4Code}
+                  budgetCode={formData.budgetCode}
+                  projectCode={formData.projectCode}
+                  isReadOnly={isNotOpen}
+                  fieldClasses="col-md-6 mb-2"
+                  onFormChange={handleFormChange}
+                />
+              </div>
+            </div>
 
             <BillingItemsSection
               requisitionLines={requisitionLines}

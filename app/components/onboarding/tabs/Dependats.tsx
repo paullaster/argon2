@@ -7,10 +7,8 @@ import Swal from "sweetalert2";
 import CustomModal from "../../modals/CustomModal";
 import DependantForm from "../../profile/tabs/DependantForm";
 import SanitizedDataTable from "../../tables/SanitizedDataTable";
-import { codeUnit, createResource } from "@/app/lib/api/http";
-import { downloadFileFromBase64 } from "@/app/utils/downloadBase64";
+import { createResource } from "@/app/lib/api/http";
 import { Dependant } from "@/app/types/profiles";
-import SectionLoader from "@/app/components/loaders/SectionLoader";
 
 interface ProfileAttachment {
     no: string;
@@ -39,9 +37,12 @@ const initialDependantState: Dependant = {
     countryOfOrigin: "",
     dob: "",
     gender: "",
-    id: "",
     lineNo: 0,
-    profileNo: ""
+    profileNo: "",
+    passportNo: "",
+    passportIssueDate: "",
+    passportExpiryDate: "",
+    passportPlaceofIssue: ""
 };
 
 export default function Attachments({
@@ -53,6 +54,7 @@ export default function Attachments({
     const { data: session } = useSession();
     const [showModal, setShowModal] = useState(false);
     const [newDependant, setNewDependant] = useState<Dependant>(initialDependantState);
+    const [selectedDependant, setSelectedDependant] = useState<Dependant>(null);
     const [loading, setLoading] = useState(false);
 
     const profileNo = session?.user?.profile?.no;
@@ -78,43 +80,7 @@ export default function Attachments({
         }
     }, [profileNo, setDependants]);
 
-    const handleSaveDependant = useCallback(async () => {
-        if (!profileNo) return;
-
-        const payload: Dependant = {
-            ...newDependant,
-            profileNo,
-        };
-
-        try {
-            setLoading(true);
-            const res = await fetch("/api/bc/users/dependants/create", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
-
-            const result = await res.json();
-
-            if (!res.ok) {
-                const errorMessage = result.error?.message || "Failed to save dependant";
-                throw new Error(errorMessage);
-            }
-
-            await refreshDependants();
-            setShowModal(false);
-            setNewDependant(initialDependantState);
-            Swal.fire("Success", "Dependant saved successfully", "success");
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Something went wrong";
-            Swal.fire("Error", message, "error");
-        } finally {
-            setLoading(false);
-        }
-    }, [newDependant, profileNo, refreshDependants]);
-
-    const removeDependant = useCallback(async (index: number) => {
-        const dependant = dependants[index];
+    const removeDependant = useCallback(async (dependant: Dependant) => {
         if (!dependant?.profileNo || dependant.lineNo === undefined) return;
 
         const confirmed = await Swal.fire({
@@ -144,36 +110,13 @@ export default function Attachments({
                 throw new Error(result.error?.message || "Failed to delete dependant");
             }
 
-            setDependants(prev => prev.filter((_, i) => i !== index));
+            setDependants(prev => prev.filter(d => d.lineNo !== dependant.lineNo));
             Swal.fire("Deleted!", "Dependant removed successfully", "success");
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Deletion failed";
             Swal.fire("Error", message, "error");
         }
     }, [dependants, setDependants]);
-
-    const downloadForm = useCallback(async (dependant: Dependant) => {
-        try {
-            setLoading(true);
-            const res = await codeUnit('getForm28', {
-                data: {
-                    docNo: requestDocNo,
-                    employeeNo: profileNo,
-                    dependantLineNo: dependant.lineNo
-                }
-            });
-
-            if (res.error) {
-                throw new Error(res.error.message);
-            }
-            downloadFileFromBase64(res?.value, "Form28");
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Download failed";
-            Swal.fire('Error', message, 'error');
-        } finally {
-            setLoading(false);
-        }
-    }, [requestDocNo, profileNo]);
 
     const fileToBase64 = useCallback((file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -211,7 +154,7 @@ export default function Attachments({
             console.log('dependentDocuments', dependentDocuments)
 
             await manageAttachment({
-                no: "documentNo",
+                no: dependant.profileNo,
                 lineNo: dependant.lineNo,
                 documentCode: dependant.relation === "Child" ? "BIRTH/GUARDIAN" : "MARRIAGE CERTS",
                 attachment: base64Data,
@@ -229,6 +172,11 @@ export default function Attachments({
         if (!file) return;
         await handleFileUpload(file, dependant);
     }, [handleFileUpload]);
+
+    const editDependant = (row: Dependant) => {
+        setSelectedDependant(row)
+        setShowModal(true)
+    }
 
     const columns = useMemo(() => [
         {
@@ -264,39 +212,34 @@ export default function Attachments({
             ),
             ignoreRowClick: true,
         },
-        {
-            name: "Form 28",
-            cell: (row: Dependant) => (
-                <button
-                    type="button"
-                    onClick={() => downloadForm(row)}
-                    className="btn btn-outline-danger btn-sm"
-                    disabled={loading}
-                >
-                    {loading && <SectionLoader size={16} />}
-                    Download Form 28
-                </button>
-            ),
-            ignoreRowClick: true,
-        },
         ] : []),
 
         {
             name: "Action",
-            cell: (_: unknown, index: number) => (
-                <button
-                    className="btn btn-sm btn-primary"
-                    onClick={() => removeDependant(index)}
-                    title="Delete"
-                    disabled={loading}
-                >
-                    <Trash2 size={16} />
-                </button>
+            cell: (row: Dependant) => (
+                <>
+                    <button
+                        className="text-primary border-0 bg-transparent"
+                        onClick={() => editDependant(row)}
+                        title="Edit"
+                    >
+                        <i className="las la-pen fs-18" />
+                    </button>
+                    <button
+                        className="btn btn-sm btn-primary ms-2"
+                        onClick={() => removeDependant(row)}
+                        title="Delete"
+                        disabled={loading}
+                    >
+                        <Trash2 size={16} />
+                    </button>
+                </>
+
             ),
             ignoreRowClick: true,
             width: "100px",
         },
-    ], [handleFileChange, downloadForm, removeDependant, loading, loading]);
+    ], [handleFileChange, removeDependant, loading, loading]);
 
     return (
         <div className="card">
@@ -323,17 +266,28 @@ export default function Attachments({
 
             <CustomModal
                 show={showModal}
-                onClose={() => setShowModal(false)}
-                title="Add Dependant"
+                onClose={() => {
+                    setShowModal(false);
+                    setSelectedDependant(null);
+                }}
+                title={selectedDependant ? "Edit Dependant" : "Add Dependant"}
                 size="lg"
                 titleIcon={<User size={18} className="text-white" />}
             >
                 <DependantForm
-                    form={newDependant}
+                    form={selectedDependant || newDependant}
                     onChange={handleNewFieldChange}
-                    onSave={handleSaveDependant}
-                    onCancel={() => setShowModal(false)}
-                    loading={loading}
+                    onCancel={() => {
+                        setShowModal(false);
+                        setSelectedDependant(null);
+                    }}
+                    onSubmitSuccess={() => {
+                        refreshDependants();
+                        setShowModal(false);
+                        setSelectedDependant(null);
+                        setNewDependant(initialDependantState);
+                    }}
+                    dependant={selectedDependant}
                 />
             </CustomModal>
         </div>

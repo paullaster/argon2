@@ -151,7 +151,7 @@ export default function RequisitionCard({handleNavigate}: {
       <CustomModal
         show={showModal}
         onClose={handleCloseModal}
-        title="New Expense Claim"
+        title="New Purchase Requisition"
         size="xxl"
         titleIcon={<PlusCircle size={18} className="text-white"/>}
       >

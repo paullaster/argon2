@@ -37,7 +37,7 @@ import {
   RequestResponse,
 } from "../../../types/options";
 import { useAdvance } from "../../../context/AdvanceContext";
-import { ArrowDown, Check, RefreshCw, Undo2, XCircle } from "lucide-react";
+import { ArrowDown, Check, RefreshCw, Undo2, XCircle, Repeat } from "lucide-react";
 import { usePageLoader } from "../../../context/PageLoaderContext";
 
 interface ValidateLine {
@@ -257,6 +257,7 @@ export default function OperationalAdvanceForm({
       type: "ADD_NEW_ADVANCE_LINE",
       payload: {
         expenseCode: "",
+        perdiemType: "",
         unitCost: NaN,
         description: "",
         Quantity: 1,
@@ -323,6 +324,7 @@ export default function OperationalAdvanceForm({
     handlePrev();
   };
 
+
   const handleSubmit = async () => {
     try {
       loaderDispatcher({
@@ -379,7 +381,7 @@ export default function OperationalAdvanceForm({
       }
 
       let savedLines = [];
-      if (!expenses.length && (isEditing || formData?.status === "Open")) {
+      if (!expenses.length && (isEditing || ["Open"].includes(formData?.status))) {
         const res = await getResource("imprestLine", {
           params: {
             filters: {
@@ -422,10 +424,16 @@ export default function OperationalAdvanceForm({
         ...presets,
       });
       const knownSchema = removeObjectProps(strippedPayLoad, [
+        "amountToPay",
         "amountToPayHeader",
         "operationCenter",
         "costCenter",
         "project",
+        "totalAmount",
+        "totalAmountLCY",
+        "amountToPayLCY",
+        "status",
+        "createdAt",
       ]);
       const isMissingRequiredProp = checkIfMissingRequiredProperty(
         knownSchema,
@@ -627,6 +635,16 @@ export default function OperationalAdvanceForm({
           "operationCenter",
           "costCenter",
           "project",
+          "amountToPay",
+          "balance",
+          "accountedAmount",
+          "budgetMTD",
+          "budgetYTD",
+          "Surrender",
+          "Purchase",
+          "DimensionSetID",
+          "isCashBack",
+          "currencyCode",
         ]);
         const validateRequiredProps = checkIfMissingRequiredProperty(
           validSchema,
@@ -645,11 +663,11 @@ export default function OperationalAdvanceForm({
           (isEditing || formData?.status === "Open") &&
           validSchema?.lineNo >= 0
         ) {
-          const { documentNo, documentType, lineNo, expenseCode, missionType, missionCountry, Quantity } = validSchema;
+          const { documentNo, documentType, lineNo, expenseCode, missionType, missionCountry, Quantity, perdiemType } = validSchema;
           patchBatchRequestOptions.push(
             patchResource("imprestLine", {
               primaryKey: ["documentNo", "documentType", "lineNo"],
-              data: { documentNo, documentType, lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && { missionType, missionCountry }), Quantity },
+              data: { documentNo, documentType, lineNo, expenseCode, ...(formData.imprestType === "TRAVEL" && { perdiemType, missionType, missionCountry }), Quantity },
             })
           );
         } else {
@@ -837,9 +855,9 @@ export default function OperationalAdvanceForm({
       Swal.fire("Error", error.message, "error");
     }
   };
-  const handleSettlementButton = () => {
+  const handleSettlementButton = (intent: string) => {
     closeModalHandler()
-    openSettlementModalFactory(formData, "isSettlement");
+    openSettlementModalFactory(formData, intent);
   };
   const getConditionButtons = (condtion: any) => {
     const conditionalButtons = {
@@ -907,6 +925,37 @@ export default function OperationalAdvanceForm({
           stepTwo: false,
         },
       ],
+      Rejected: [
+        {
+          id: "ggjifojoiejfefocnnei",
+          action: async () => handleSettlementButton("re-open-rejected-imprest-document"),
+          label: "Reopen",
+          classes:
+            "btn btn-outline-primary d-flex align-items-center gap-2 fw-semibold",
+          icon: <Repeat size={16} />,
+          stepOne: true,
+          stepTwo: true,
+        },
+        // {
+        //   id: 'rsgrthpokpoktr',
+        //   action: async () => handleSendForApproval(),
+        //   label: 'Send For Approval',
+        //   classes: 'btn btn-info d-flex align-items-center gap-2 fw-semibold',
+        //   icon: <ArrowRightCircle size={16} />,
+        //   stepOne: true,
+        //   stepTwo: true,
+        // },
+        {
+          id: "hoiyhjtoigjfoieje",
+          action: async () => await handleNext(),
+          label: "View Expense(s)",
+          icon: <ArrowDown size={16} />,
+          classes:
+            "btn btn-primary d-flex align-items-center gap-2 fw-semibold",
+          stepOne: true,
+          stepTwo: false,
+        },
+      ],
       "Pending Approval": [
         {
           id: "poeirtorwfnviwireu",
@@ -932,7 +981,7 @@ export default function OperationalAdvanceForm({
       Issued: [
         {
           id: "yiourwivenunnuw",
-          action: () => handleSettlementButton(),
+          action: () => handleSettlementButton("isSettlement"),
           label: "Settle Advance",
           icon: <Undo2 size={16} />,
           classes: "btn btn-outline-warning d-flex align-items-center gap-2",

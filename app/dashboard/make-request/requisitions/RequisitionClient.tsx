@@ -80,7 +80,7 @@ export default function RequisitionClient() {
           throw new Error(res.error.message);
         }
 
-        setRequisitions([...res.value]);
+        setRequisitions(res.value);
       } catch (error: any) {
         await Swal.fire("Error fetching requisitions", error.message, "error");
       } finally {

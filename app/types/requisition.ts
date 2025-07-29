@@ -16,7 +16,10 @@ export interface Requisition {
   globalDimension2Code?: string;
   globalDimension3Code?: string;
   globalDimension4Code?: string;
+  budgetCode?: string;
+  projectCode?: string;
   oneClickRequisition: boolean;
+  leadTime?: number;
   [key: string]: any;
 }
 
@@ -57,6 +60,7 @@ export interface BillingItem {
   oneClickItem: boolean;
   unitOfMeasure: string;
   type: string;
+  quantity?: number;
   [key: string]: any;
 }
 
@@ -97,6 +101,8 @@ export const INITIAL_REQUEST: Requisition = {
   globalDimension3Code: "",
   globalDimension4Code: "",
   oneClickRequisition: false,
+  budgetCode: "",
+  projectCode: "",
 }
 
 export const INITIAL_REQUEST_LINE: RequisitionLine = {

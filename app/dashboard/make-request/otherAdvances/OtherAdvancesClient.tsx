@@ -21,6 +21,7 @@ import { usePageLoader } from "../../../context/PageLoaderContext";
 import { useSearchParams } from "next/navigation";
 import { findObjectFromArray } from "../../../utils/helpers";
 import { useSession } from "next-auth/react";
+import { codeUnit } from "@/app/lib/api/http";
 
 const ReusableSalaryAdvanceTabs = dynamic(
   () => import("../../../components/tables/ReusableSalaryAdvanceTabs"),
@@ -179,16 +180,33 @@ export default function OtherAdvancesClient() {
           type: "ADVANCE_CREATION_STATUSES",
           payload: {
             isNew: false,
-            isEditing: ['Draft'].includes(advance.imprestStatus),
+            isEditing: ['Draft', 'Rejected'].includes(advance.imprestStatus),
             setForView: true,
           },
         });
 
         if (args.length && args[0].length) {
-          const [isSettlement] = args[0];
-          if (isSettlement) {
-            dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
-            await fetchAdvanceLines(advance?.no, true);
+          const flatArgs = args.flat(Infinity)
+          switch (flatArgs[0]) {
+            case 'isSettlement': {
+              dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
+              await fetchAdvanceLines(advance?.no, true);
+              break;
+            };
+            case 're-open-rejected-settlement':
+            case 're-open-rejected-imprest-document':
+              {
+                await codeUnit("CashManagementReopenDocument", {
+                  data: {
+                    docNo: advance?.no
+                  }
+                });
+                await fetchAdvances();
+                break;
+              }
+            default: {
+              setShowModal(true);
+            }
           }
         } else {
           setShowModal(true);

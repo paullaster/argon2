@@ -13,7 +13,7 @@ export interface Advance {
   employeeName?: string;
   advanceType?: AdvanceType;
   applicationAmount?: number;
-  status?: "Open" | "Pending Approval" | "Released" | "Pending_x0020_Liquidation" | "Settled" | "Accounted" | "Rejected" | "Issued" | "Surrender Rejected" | "Surrendered" | "Partially Settled";
+  status?: "Open" | "Pending Approval" | "Released" | "Pending Liquidation" | "Settled" | "Accounted" | "Rejected" | "Issued" | "Liquidation_x0020_Rejected" | "Liquidation Rejected" | "Surrendered" | "Partially Settled";
   documentStatus?: string;
   preferredDisbursementDate?: string;
   repaymentAmount?: number;
@@ -43,6 +43,7 @@ export interface ExpenseItem {
   project: string;
   Quantity: number;
   missionType: string;
+  perdiemType: string;
   missionCountry: string;
   [key: string]: any;
 }

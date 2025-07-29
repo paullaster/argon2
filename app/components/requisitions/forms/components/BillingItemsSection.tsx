@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { BillingItem, Requisition, RequisitionLine, UnitOfMeasure } from "@/app/types/requisition";
 import FormSelect from "@/app/components/inputs/FormSelect";
 import { formatCurrency } from "@/app/utils/helpers";
 import FormNumberInput from "@/app/components/inputs/FormNumberInput";
 import { useMySetups } from "@/app/context/SetupContext";
+import { useBillingItemLogic } from "@/app/components/requisitions/hooks/useBillingItemLogic";
+import { initializeBillingItem, resetBillingItem } from "@/app/components/requisitions/utils/billingItemUtils";
 
 interface BillingItemsSectionProps {
   requisitionLines: RequisitionLine[];
@@ -74,7 +76,7 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
         )}
       </div>
 
-      <div>
+      <div className="d-none d-lg-block">
         <table className="table table-bordered mb-0 align-middle">
           <thead className="table-light">
           <tr>
@@ -116,6 +118,33 @@ const BillingItemsSection: React.FC<BillingItemsSectionProps> = ({
           </tfoot>
         </table>
       </div>
+
+      <div className="d-block d-lg-none">
+        {requisitionLines.map((line, idx) => (
+          <BillingItemCard
+            key={idx}
+            line={line}
+            idx={idx}
+            isReadOnly={isReadOnly}
+            billingItemCategories={billingItemCategories}
+            billingItems={billingItems}
+            unitsOfMeasure={unitsOfMeasure}
+            itemUnitOfMeasures={itemUnitOfMeasures}
+            handleRequisitionLineChange={handleRequisitionLineChange}
+            getRequisitionLineAmount={getRequisitionLineAmount}
+            removeRequisitionLine={removeRequisitionLine}
+          />
+        ))}
+
+        <div className="card mt-3">
+          <div className="card-body">
+            <div className="d-flex justify-content-between align-items-center">
+              <strong>Total Amount:</strong>
+              <span>{formatCurrency(totalAmount, formData.currencyCode)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
@@ -148,45 +177,13 @@ const BillingItemRow: React.FC<BillingItemRowProps> = ({
                                                          handleRequisitionLineChange,
                                                          getRequisitionLineAmount,
                                                          removeRequisitionLine,
-
                                                        }) => {
-  const filteredBillingItems = useMemo(() => {
-    if (!line.commodityCategory) return [];
-
-    return billingItems.filter((item: BillingItem) => item.category === line.commodityCategory);
-  }, [billingItems, line.commodityCategory]);
-
-  const filteredUnitsOfMeasure = useMemo(() => {
-    const billingItem = billingItems.find(
-      (item) => item.billingItem === line.billingItemCode
-    )
-
-    if (!billingItem) return [];
-
-    if (billingItem.type !== 'Item') return unitsOfMeasure
-
-    return itemUnitOfMeasures.filter((unit: UnitOfMeasure) => unit.itemNo === billingItem.no);
-  }, [billingItems, itemUnitOfMeasures, line.billingItemCode, unitsOfMeasure]);
-
-  const resetBillingItem = () => {
-    handleRequisitionLineChange(idx, 'billingItemCode', '');
-    handleRequisitionLineChange(idx, 'unitOfMeasure', '');
-  };
-
-  const initializeBillingItem = (billingItemCode: string) => {
-    const billingItem = filteredBillingItems.find(
-      (item) => item.billingItem === billingItemCode
-    );
-
-    if (billingItem) {
-      handleRequisitionLineChange(idx, "unitCost", billingItem.unitCost);
-      handleRequisitionLineChange(
-        idx,
-        "unitOfMeasure",
-        billingItem.unitOfMeasure
-      );
-    }
-  };
+  const { filteredBillingItems, filteredUnitsOfMeasure } = useBillingItemLogic(
+    line,
+    billingItems,
+    unitsOfMeasure,
+    itemUnitOfMeasures
+  );
   return (
     <tr key={idx}>
       <td>
@@ -194,7 +191,7 @@ const BillingItemRow: React.FC<BillingItemRowProps> = ({
           value={line.commodityCategory}
           onChange={(value) => {
             handleRequisitionLineChange(idx, "commodityCategory", value);
-            resetBillingItem();
+            resetBillingItem(idx, handleRequisitionLineChange);
           }}
           options={billingItemCategories.map((category) => ({
             code: category.code,
@@ -211,7 +208,7 @@ const BillingItemRow: React.FC<BillingItemRowProps> = ({
           value={line.billingItemCode}
           onChange={(value) => {
             handleRequisitionLineChange(idx, "billingItemCode", value);
-            initializeBillingItem(value);
+            initializeBillingItem(idx, value, filteredBillingItems, handleRequisitionLineChange);
           }}
           options={filteredBillingItems.map((item) => ({
             code: item.billingItem,
@@ -274,6 +271,147 @@ const BillingItemRow: React.FC<BillingItemRowProps> = ({
         </td>
       )}
     </tr>
+  );
+};
+
+interface BillingItemCardProps {
+  line: RequisitionLine;
+  idx: number;
+  isReadOnly: boolean;
+  billingItemCategories: any[];
+  billingItems: BillingItem[];
+  unitsOfMeasure: UnitOfMeasure[];
+  itemUnitOfMeasures: UnitOfMeasure[];
+  handleRequisitionLineChange: (
+    index: number,
+    field: keyof RequisitionLine,
+    value: any
+  ) => void;
+  getRequisitionLineAmount: (unitCost: number, quantity: number) => string;
+  removeRequisitionLine: (index: number, line: RequisitionLine) => void;
+}
+
+const BillingItemCard: React.FC<BillingItemCardProps> = ({
+                                                         line,
+                                                         idx,
+                                                         isReadOnly,
+                                                         billingItemCategories,
+                                                         billingItems,
+                                                         unitsOfMeasure,
+                                                         itemUnitOfMeasures,
+                                                         handleRequisitionLineChange,
+                                                         getRequisitionLineAmount,
+                                                         removeRequisitionLine,
+                                                       }) => {
+  const { filteredBillingItems, filteredUnitsOfMeasure } = useBillingItemLogic(
+    line,
+    billingItems,
+    unitsOfMeasure,
+    itemUnitOfMeasures
+  );
+  return (
+    <div className="card mb-3 border border-gray">
+      <div className="card-body">
+        <div className="row g-3">
+          <div className="col-lg-6 col-sm-12">
+            <FormSelect
+              label="Category"
+              value={line.commodityCategory}
+              onChange={(value) => {
+                handleRequisitionLineChange(idx, "commodityCategory", value);
+                resetBillingItem(idx, handleRequisitionLineChange);
+              }}
+              options={billingItemCategories.map((category) => ({
+                code: category.code,
+                description: category.description,
+              }))}
+              required
+              disabled={isReadOnly}
+              styles="mb-0"
+              isSearchable={true}
+            />
+          </div>
+
+          <div className="col-lg-6 col-sm-12">
+            <FormSelect
+              label="Billing Item"
+              value={line.billingItemCode}
+              onChange={(value) => {
+                handleRequisitionLineChange(idx, "billingItemCode", value);
+                initializeBillingItem(idx, value, filteredBillingItems, handleRequisitionLineChange);
+              }}
+              options={filteredBillingItems.map((item) => ({
+                code: item.billingItem,
+                description: item.description,
+              }))}
+              required
+              disabled={isReadOnly}
+              styles="mb-0"
+              isSearchable={true}
+            />
+          </div>
+          <div className="col-lg-6 col-sm-12">
+            <FormSelect
+              label="Unit of Measure"
+              value={line.unitOfMeasure}
+              onChange={(value) =>
+                handleRequisitionLineChange(idx, "unitOfMeasure", value)
+              }
+              options={filteredUnitsOfMeasure.map((item) => ({
+                code: item.code,
+                description: item.displayName,
+              }))}
+              required
+              disabled={isReadOnly}
+              styles="mb-0"
+              isSearchable={true}
+            />
+          </div>
+          <div className="col-lg-6 col-sm-12">
+            <FormNumberInput
+              label="Quantity"
+              value={line.quantity}
+              onChange={(value) =>
+                handleRequisitionLineChange(idx, "quantity", value)
+              }
+              required
+              disabled={isReadOnly}
+              styles="mb-0"
+            />
+          </div>
+          <div className="col-lg-6 col-sm-12">
+            <FormNumberInput
+              label="Unit Cost"
+              value={line.unitCost}
+              onChange={(value) =>
+                handleRequisitionLineChange(idx, "unitCost", value)
+              }
+              required
+              disabled={isReadOnly}
+              styles="mb-0"
+            />
+          </div>
+          <div className="col-lg-6 col-sm-12">
+            <div className="d-flex flex-column">
+              <div className="mb-1">Amount</div>
+              <div className="p-2 bg-light rounded">{getRequisitionLineAmount(line.unitCost, line.quantity)}</div>
+            </div>
+          </div>
+          {!isReadOnly && (
+            <div className="col-12 text-end">
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-danger"
+                onClick={() => removeRequisitionLine(idx, line)}
+              >
+                <Trash2 size={16} className="me-1" />
+                Remove Item
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };
 

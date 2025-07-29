@@ -40,7 +40,7 @@ export default function Experiences({
         try {
             const res = await deleteResource("profileExperiences", {
                 data: {
-                    systemId: row.SystemId,
+                    SystemId: row.SystemId,
                 },
                 primaryKey: [
                     "SystemId",

@@ -103,7 +103,7 @@ export default function AccountingExpenseDetailsForm({
               </td>
               <td>
                 <FormNumberInput
-                  value={exp.amount}
+                  value={exp.expenseCurrencyAmount}
                   onChange={(value) => handleChange(idx, "expenseCurrencyAmount", value)}
                   required
                   styles="mb-0"

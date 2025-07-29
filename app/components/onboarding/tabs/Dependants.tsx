@@ -7,7 +7,7 @@ import Swal from "sweetalert2";
 import CustomModal from "../../modals/CustomModal";
 import DependantForm from "../../profile/tabs/DependantForm";
 import SanitizedDataTable from "../../tables/SanitizedDataTable";
-import { createResource } from "@/app/lib/api/http";
+import {createResource, deleteResource} from "@/app/lib/api/http";
 import { Dependant } from "@/app/types/profiles";
 
 interface ProfileAttachment {
@@ -45,7 +45,7 @@ const initialDependantState: Dependant = {
     passportPlaceofIssue: ""
 };
 
-export default function Attachments({
+export default function Dependants({
                                         dependants,
                                         setDependants,
                                         dependentDocuments,
@@ -54,7 +54,7 @@ export default function Attachments({
     const { data: session } = useSession();
     const [showModal, setShowModal] = useState(false);
     const [newDependant, setNewDependant] = useState<Dependant>(initialDependantState);
-    const [selectedDependant, setSelectedDependant] = useState<Dependant>(null);
+    // const [newDependant, setNewDependant] = useState<Dependant>(null);
     const [loading, setLoading] = useState(false);
 
     const profileNo = session?.user?.profile?.no;
@@ -95,19 +95,17 @@ export default function Attachments({
         if (!confirmed.isConfirmed) return;
 
         try {
-            const res = await fetch("/api/bc/users/dependants/delete", {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    profileNo: dependant.profileNo,
-                    lineNo: dependant.lineNo,
-                }),
+            const res = await deleteResource("profileDependants", {
+                data: {
+                    systemId: dependant.systemId,
+                },
+                primaryKey: [
+                    "systemId",
+                ],
             });
 
-            const result = await res.json();
-
-            if (!res.ok) {
-                throw new Error(result.error?.message || "Failed to delete dependant");
+            if (res.error) {
+                throw new Error(res.error?.message || "Failed to delete certification");
             }
 
             setDependants(prev => prev.filter(d => d.lineNo !== dependant.lineNo));
@@ -174,7 +172,7 @@ export default function Attachments({
     }, [handleFileUpload]);
 
     const editDependant = (row: Dependant) => {
-        setSelectedDependant(row)
+        setNewDependant(row)
         setShowModal(true)
     }
 
@@ -268,26 +266,26 @@ export default function Attachments({
                 show={showModal}
                 onClose={() => {
                     setShowModal(false);
-                    setSelectedDependant(null);
+                    setNewDependant(null);
                 }}
-                title={selectedDependant ? "Edit Dependant" : "Add Dependant"}
+                title={newDependant ? "Edit Dependant" : "Add Dependant"}
                 size="lg"
                 titleIcon={<User size={18} className="text-white" />}
             >
                 <DependantForm
-                    form={selectedDependant || newDependant}
+                    form={newDependant}
                     onChange={handleNewFieldChange}
                     onCancel={() => {
                         setShowModal(false);
-                        setSelectedDependant(null);
+                        setNewDependant(null);
                     }}
                     onSubmitSuccess={() => {
                         refreshDependants();
                         setShowModal(false);
-                        setSelectedDependant(null);
+                        setNewDependant(null);
                         setNewDependant(initialDependantState);
                     }}
-                    dependant={selectedDependant}
+                    dependant={newDependant}
                 />
             </CustomModal>
         </div>

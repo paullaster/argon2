@@ -36,10 +36,18 @@ export default function DependantForm({
       Swal.fire('Error', 'No profile found', 'error');
       return;
     }
-
     const payload: Dependant = {
-      ...form,
-      profileNo,
+      name: form.name,
+      relation: form.relation,
+      countryOfOrigin: form.countryOfOrigin,
+      dob: form.dob,
+      gender: form.gender,
+      lineNo: form.lineNo,
+      profileNo: profileNo,
+      passportNo: form.passportNo,
+      passportIssueDate: form.passportIssueDate,
+      passportExpiryDate: form.passportExpiryDate,
+      passportPlaceofIssue: form.passportPlaceofIssue,
     };
 
     try {
@@ -47,10 +55,10 @@ export default function DependantForm({
       if (dependant) {
         // Update existing dependant
         res = await patchResource("profileDependants", {
-          primaryKey: ["profileNo", "lineNo"],
+          primaryKey: ["systemId"],
           data: {
             ...payload,
-            lineNo: dependant.lineNo,
+            systemId: dependant.systemId,
           }
         });
       } else {
@@ -86,7 +94,7 @@ export default function DependantForm({
             <input
                 type="text"
                 className="form-control"
-                value={form.name || ""}
+                value={form?.name || ""}
                 onChange={(e) => onChange("name", e.target.value)}
             />
           </div>
@@ -97,7 +105,7 @@ export default function DependantForm({
             <label className="form-label">Relationship</label>
             <select
                 className="form-select"
-                value={form.relation || ""}
+                value={form?.relation || ""}
                 onChange={(e) => onChange("relation", e.target.value)}
             >
               <option value="">Select Relationship</option>
@@ -111,7 +119,7 @@ export default function DependantForm({
             <input
                 type="date"
                 className="form-control"
-                value={form.dob || ""}
+                value={form?.dob || ""}
                 onChange={(e) => onChange("dob", e.target.value)}
             />
           </div>
@@ -122,7 +130,7 @@ export default function DependantForm({
             <label className="form-label">Gender</label>
             <select
                 className="form-select"
-                value={form.gender || ""}
+                value={form?.gender || ""}
                 onChange={(e) => onChange("gender", e.target.value)}
             >
               <option value="">Select Gender</option>
@@ -139,7 +147,7 @@ export default function DependantForm({
             <Select
                 className="basic-single"
                 classNamePrefix="select"
-                value={countries.find((c) => c.code === form.countryOfOrigin) || null}
+                value={countries.find((c) => c.code === form?.countryOfOrigin) || null}
                 onChange={(selectedOption) =>
                     onChange("countryOfOrigin", selectedOption?.code || "")
                 }
@@ -159,7 +167,7 @@ export default function DependantForm({
             <input
                 type="text"
                 className="form-control"
-                value={form.passportNo || ""}
+                value={form?.passportNo || ""}
                 placeholder="Enter passport number"
                 onChange={(e) => onChange("passportNo", e.target.value)}
             />
@@ -169,7 +177,7 @@ export default function DependantForm({
             <input
                 type="text"
                 className="form-control"
-                value={form.passportPlaceofIssue || ""}
+                value={form?.passportPlaceofIssue || ""}
                 placeholder="Enter place of issue"
                 onChange={(e) => onChange("passportPlaceofIssue", e.target.value)}
             />
@@ -182,7 +190,7 @@ export default function DependantForm({
             <input
                 type="date"
                 className="form-control"
-                value={form.passportIssueDate || ""}
+                value={form?.passportIssueDate || ""}
                 onChange={(e) => onChange("passportIssueDate", e.target.value)}
             />
           </div>
@@ -191,7 +199,7 @@ export default function DependantForm({
             <input
                 type="date"
                 className="form-control"
-                value={form.passportExpiryDate || ""}
+                value={form?.passportExpiryDate || ""}
                 onChange={(e) => onChange("passportExpiryDate", e.target.value)}
             />
           </div>

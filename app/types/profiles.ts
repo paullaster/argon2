@@ -11,6 +11,7 @@ export interface Dependant {
     passportExpiryDate?: string;
     passportPlaceofIssue?: string;
     lineNo?: number;
+    systemId?: number;
 }
 
 export interface Profile {
@@ -47,6 +48,7 @@ export interface Experience {
     positionHeld?: string;
     profileNo?: string;
     lineNo?: number;
+    SystemId?: string;
 }
 export interface Certification {
     lineNo?: number;
@@ -62,4 +64,5 @@ export interface Certification {
     examiningBody?: string;
     startDate?: string;
     endDate?: string;
+    SystemId?: string;
 }

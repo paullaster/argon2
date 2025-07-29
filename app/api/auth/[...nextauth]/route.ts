@@ -66,6 +66,11 @@ const handler = NextAuth({
       clientId: process.env.AZURE_AD_CLIENT_ID!,
       clientSecret: process.env.AZURE_AD_CLIENT_SECRET!,
       tenantId: process.env.AZURE_AD_TENANT_ID!,
+      authorization: {
+        params: {
+          scope: "openid profile email",
+        },
+      },
     }),
     CredentialsProvider({
       id: "email",
@@ -75,33 +80,61 @@ const handler = NextAuth({
         email: { label: "Email", type: "email", placeholder: "Your email address" },
         password: { label: "Password", type: "password" }
       },
-      async authorize(credentials, req) {
-        const res = await codeUnit('login', {
-          data: {
-            email: credentials.email,
-            password: credentials.password,
-          }
-        });
-
-        console.log('Login res', res);
-
-        if (res.error || res.value === false) {
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
           return null;
         }
 
-        return res.value;
+        try {
+          const res = await codeUnit('login', {
+            data: {
+              email: credentials.email,
+              password: credentials.password,
+            }
+          });
+
+          console.log('Login res', res);
+
+          if (res.error || res.value === false) {
+            return null;
+          }
+
+          // Ensure the response contains at least an email to identify the user
+          return {
+            id: res.value?.id || credentials.email,
+            email: credentials.email,
+            ...res.value
+          };
+        } catch (error) {
+          console.error('Login error:', error);
+          return null;
+        }
       }
     })
   ],
   session: {
-    maxAge: 24 * 60 * 60, 
+    strategy: "jwt",
+    maxAge: 24 * 60 * 60, // 24 hours
+    updateAge: 60 * 60, // 1 hour
+  },
+  pages: {
+    signIn: '/auth/signin',
+    error: '/auth/error',
+    forgotPassword: '/auth/forgot-password', // Custom page
+    resetPassword: '/auth/reset-password'   // Custom page
   },
   callbacks: {
+    async redirect({ url, baseUrl }) {
+      return url.startsWith(baseUrl) ? url : baseUrl;
+    },
     async session({ session, token }) {
       const profile = token.profile;
 
       session.user.profile = isValidProfile(profile) ? profile : null;
       session.needsProfileSetup = Boolean(token.needsProfileSetup);
+      if (typeof token.accessToken === 'string') {
+        session.accessToken = token.accessToken;
+      }
 
       if (typeof token.error === "string") {
         session.error = token.error;
@@ -109,25 +142,33 @@ const handler = NextAuth({
 
       return session;
     },
-    async jwt({ token, account, profile }) {
-      if (account) {
+    async jwt({ token, account, profile, user }) {
+      if (account && (account.type === "oauth" || account.type === "credentials")) {
         token.accessToken = account.access_token;
 
-        const azureProfile = profile as {
+        const authProfile = profile as {
           email?: string;
           preferred_username?: string;
         };
 
-        const email =
-          azureProfile?.email?.toLowerCase() ||
-          azureProfile?.preferred_username?.toLowerCase() ||
-          "";
+        const email = (
+          authProfile?.email?.toLowerCase() ||
+          authProfile?.preferred_username?.toLowerCase() ||
+          user?.email?.toLowerCase() ||
+          ""
+        );
+
+        if (!email) {
+          token.error = "No email found in profile";
+          token.apiError = true;
+          return token;
+        }
 
         try {
           const rawResponse = await transport.get(
             "/api/kinetics/enigma/v1.0/userProfiles",
             {
-              $filter: `eMail eq '${email}' and eMail ne ''`,
+              $filter: `eMail eq '${email}'`,
               company: process.env.BC_COMPANY_NAME,
             }
           );
@@ -167,6 +208,7 @@ const handler = NextAuth({
       return token;
     },
   },
+  debug: process.env.NODE_ENV === 'development',
 } satisfies NextAuthOptions);
 
 export { handler as GET, handler as POST };

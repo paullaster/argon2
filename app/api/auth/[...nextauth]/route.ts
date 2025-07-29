@@ -73,7 +73,6 @@ const handler = NextAuth({
       },
     }),
     CredentialsProvider({
-      id: "email",
       name: 'Email',
       type: "credentials",
       credentials: {
@@ -81,7 +80,6 @@ const handler = NextAuth({
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
-        console.log('Credentials', credentials);
         if (!credentials?.email || !credentials?.password) {
           return null;
         }
@@ -94,11 +92,12 @@ const handler = NextAuth({
             }
           });
 
-          if (res.error || res.value === false) {
+          const response = JSON.parse(res.value);
+          const isAuthenticated = Boolean(response.isAuthenticated);
+
+          if (res.error || !isAuthenticated) {
             return null;
           }
-
-          console.log('Login value', res.value);
 
           // Ensure the response contains at least an email to identify the user
           return {
@@ -123,8 +122,6 @@ const handler = NextAuth({
   },
   callbacks: {
     async session({ session, token }) {
-      console.log('token', token)
-      console.log('session', session)
       const profile = token.profile;
 
       session.user.profile = isValidProfile(profile) ? profile : null;
@@ -141,10 +138,6 @@ const handler = NextAuth({
       return session;
     },
     async jwt({ token, account, profile, user }) {
-      console.log('token', token)
-      console.log('user', user)
-      console.log('profile', profile)
-      console.log('account', account)
       if (account && (account.type === "oauth" || account.type === "credentials")) {
         token.accessToken = account.access_token;
 

@@ -6,12 +6,14 @@ import "@/app/LandingPage.css"
 import { toast } from "react-toastify";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 export default function LoginClient() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSSORedirecting, setIsSSORedirecting] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const router = useRouter();
 
   const handleSSORedirect = async () => {
     sessionStorage.setItem("loginAttempt", "true");
@@ -34,11 +36,15 @@ export default function LoginClient() {
       const res = await signIn("credentials", {
         email,
         password,
+        redirect: false,
         callbackUrl: "/auth/callback",
       });
+
       if (res && res.error) {
-        throw new Error(res.error);
+        throw new Error('Email or password is incorrect');
       }
+
+      router.push(res.url);
     } catch (error: any) {
       toast.error(error.message);
     } finally {

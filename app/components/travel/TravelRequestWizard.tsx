@@ -237,7 +237,8 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       const res = await getResource("imprest", {
         params: {
           filters: {
-            referenceNo: travelRequestHeader.no,
+            relatedDocNo: travelRequestHeader?.no,
+            employeeNo: profile?.no,
           },
         },
       });

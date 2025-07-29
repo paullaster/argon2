@@ -79,13 +79,11 @@ export default function ExperienceForm({
                 // Update existing experience
                 res = await patchResource("profileExperiences", {
                     primaryKey: [
-                        "profileNo",
-                        "lineNo",
-                        "profileType",
+                        "SystemId",
                     ],
                     data: {
                         ...payload,
-                        lineNo: experience.lineNo,
+                        SystemId: experience.SystemId,
                     }
                 });
             } else {

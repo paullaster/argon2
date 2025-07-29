@@ -3,10 +3,10 @@
 import React, { useState, useMemo } from "react";
 import classNames from "classnames";
 import Attachments from "./tabs/Attachments";
-import DependantsTab from "./tabs/Dependats";
 import {Certification, Dependant, Experience, OnboardingRequest, Profile} from "@/app/types/profiles";
 import Experiences from "@/app/components/onboarding/tabs/Experiences";
 import Certifications from "@/app/components/onboarding/tabs/Certifications";
+import Dependants from "./tabs/Dependants";
 
 interface Tab {
     id: string;
@@ -70,7 +70,7 @@ export default function OnboardingTabs({
                 );
             case "dependants":
                 return (
-                    <DependantsTab
+                    <Dependants
                         dependants={dependants}
                         setDependants={setDependants}
                         requestDocNo={onboardingRequest.no}

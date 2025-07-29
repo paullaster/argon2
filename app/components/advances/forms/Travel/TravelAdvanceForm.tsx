@@ -141,7 +141,6 @@ export default function TravelAdvanceForm({
                             className="primary-button ms-2 w-100"
                             onClick={() => handleAddLine(index)}
                             disabled={
-                                !travelInfo.bookingComplete ||
                                 !line.billingCode ||
                                 !line.amount ||
                                 loading
@@ -174,7 +173,6 @@ export default function TravelAdvanceForm({
                     className="primary-button ms-2"
                     onClick={createVisaAdvance}
                     disabled={
-                        !travelInfo.bookingComplete ||
                         loading ||
                         lines.some((line) => !line.billingCode || !line.amount)
                     }

@@ -47,10 +47,10 @@ export default function DependantForm({
       if (dependant) {
         // Update existing dependant
         res = await patchResource("profileDependants", {
-          primaryKey: ["profileNo", "lineNo"],
+          primaryKey: ["systemId"],
           data: {
             ...payload,
-            lineNo: dependant.lineNo,
+            systemId: dependant.systemId,
           }
         });
       } else {

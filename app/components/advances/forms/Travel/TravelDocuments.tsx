@@ -18,6 +18,7 @@ interface TravelDocumentsProps {
 }
 
 interface Traveller {
+  systemId: string;
   travellerType: string;
   documentType: string;
   documentNo: string;
@@ -67,6 +68,7 @@ const TravelDocuments: React.FC<TravelDocumentsProps> = ({
       setUpdatingLineNo(traveller.lineNo);
 
       const payload = {
+        systemId: traveller.systemId,
         documentType: traveller.documentType,
         documentNo: traveller.documentNo,
         lineNo: traveller.lineNo,
@@ -75,7 +77,7 @@ const TravelDocuments: React.FC<TravelDocumentsProps> = ({
       };
 
       const res = await patchResource("travellers", {
-        primaryKey: ["documentType", "documentNo", "lineNo"],
+        primaryKey: ["systemId"],
         data: payload,
       });
 

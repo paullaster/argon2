@@ -120,7 +120,7 @@ const DimensionsInput: React.FC<DimensionsInputProps> = ({
           />
         </div>
       )}
-      {showBudgetCode || costCenters.length === 0 && (
+      {(showBudgetCode || costCenters.length === 0) && (
         <div className={fieldClasses}>
           <FormInput
             label="Budget Code"

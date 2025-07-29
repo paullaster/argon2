@@ -180,7 +180,7 @@ export default function ReusableSalaryAdvanceTabs({
       released: [
         ...(advancesByImprestStatus.get("Approved") || []),
         ...(advancesByImprestStatus.get("Posted") || []),
-        ...(advancesByImprestStatus.get("Pending Liquidation") || []),
+        ...(advancesByImprestStatus.get("Pending Liquidation") || advancesByImprestStatus.get("Pending_x0020_Liquidation") || []),
         // ...(advancesByImprestStatus.get("Liquidation Rejected") || []),
         ...(advancesByImprestStatus.get("Reversed") || []),
       ],

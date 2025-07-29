@@ -94,11 +94,11 @@ const handler = NextAuth({
             }
           });
 
-          console.log('Login res', res);
-
           if (res.error || res.value === false) {
             return null;
           }
+
+          console.log('Login value', res.value);
 
           // Ensure the response contains at least an email to identify the user
           return {
@@ -122,14 +122,14 @@ const handler = NextAuth({
     signIn: '/auth/login',
   },
   callbacks: {
-    async redirect({ url, baseUrl }) {
-      return url.startsWith(baseUrl) ? url : baseUrl;
-    },
     async session({ session, token }) {
+      console.log('token', token)
+      console.log('session', session)
       const profile = token.profile;
 
       session.user.profile = isValidProfile(profile) ? profile : null;
       session.needsProfileSetup = Boolean(token.needsProfileSetup);
+
       if (typeof token.accessToken === 'string') {
         session.accessToken = token.accessToken;
       }
@@ -141,6 +141,10 @@ const handler = NextAuth({
       return session;
     },
     async jwt({ token, account, profile, user }) {
+      console.log('token', token)
+      console.log('user', user)
+      console.log('profile', profile)
+      console.log('account', account)
       if (account && (account.type === "oauth" || account.type === "credentials")) {
         token.accessToken = account.access_token;
 

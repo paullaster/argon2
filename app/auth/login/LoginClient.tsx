@@ -31,7 +31,11 @@ export default function LoginClient() {
     e.preventDefault();
     try {
       setIsAuthenticating(true);
-      const res = await signIn("credentials", {email, password});
+      const res = await signIn("credentials", {
+        email,
+        password,
+        callbackUrl: "/auth/callback",
+      });
       if (res && res.error) {
         throw new Error(res.error);
       }

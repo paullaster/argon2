@@ -58,6 +58,12 @@ export default function QuickActionsCard({ imprestTypes }: { imprestTypes }) {
           theme === "dark" ? "bg-warning text-dark" : "bg-dark text-white",
         badge: approvalCount,
       },
+      {
+        href: "/dashboard/make-request/travel",
+        icon: "iconoir-airplane",
+        title: "Admin & Travel",
+        bgColor: "bg-warning text-white",
+      },
     ]
     : [
       {

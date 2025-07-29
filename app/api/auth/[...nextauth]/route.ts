@@ -1,6 +1,8 @@
 import { transport } from "@brainspore/hypernexus";
 import NextAuth, { type NextAuthOptions } from "next-auth";
 import AzureAD from "next-auth/providers/azure-ad";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { codeUnit } from "@/app/lib/api/http";
 
 interface UserProfile {
   no: string;
@@ -65,6 +67,31 @@ const handler = NextAuth({
       clientSecret: process.env.AZURE_AD_CLIENT_SECRET!,
       tenantId: process.env.AZURE_AD_TENANT_ID!,
     }),
+    CredentialsProvider({
+      id: "email",
+      name: 'Email',
+      type: "credentials",
+      credentials: {
+        email: { label: "Email", type: "email", placeholder: "Your email address" },
+        password: { label: "Password", type: "password" }
+      },
+      async authorize(credentials, req) {
+        const res = await codeUnit('login', {
+          data: {
+            email: credentials.email,
+            password: credentials.password,
+          }
+        });
+
+        console.log('Login res', res);
+
+        if (res.error || res.value === false) {
+          return null;
+        }
+
+        return res.value;
+      }
+    })
   ],
   session: {
     maxAge: 24 * 60 * 60, 

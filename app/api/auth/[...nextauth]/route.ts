@@ -92,18 +92,21 @@ const handler = NextAuth({
             }
           });
 
-          const response = JSON.parse(res.value);
-          const isAuthenticated = Boolean(response.isAuthenticated);
+          if (res.error) {
+            return null;
+          }
 
-          if (res.error || !isAuthenticated) {
+          const response = JSON.parse(res.value);
+
+          if (!response.isAuthenticated) {
             return null;
           }
 
           // Ensure the response contains at least an email to identify the user
           return {
-            id: res.value?.profileNo || credentials.email,
-            email: res.value?.email || credentials.email,
-            name: res.value?.email || credentials.email,
+            id: response.profileNo || credentials.email,
+            email: response.email || credentials.email,
+            name: response.email || credentials.email,
           };
         } catch (error) {
           console.error('Login error:', error);

@@ -70,6 +70,7 @@ interface Props {
 }
 
 const INITIAL_TRAVEL_REQUEST: TravelRequest = {
+  systemId: "",
   documentType: "",
   no: "",
   travellerNo: "",
@@ -390,7 +391,7 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       const res = knownSchema.no
         ? await patchResource("travelRequests", {
             data: knownSchema,
-            primaryKey: ["no", "documentType"],
+            primaryKey: ["systemId"],
           })
         : await createResource("travelRequests", { data: knownSchema });
 

@@ -139,7 +139,7 @@ export default function RequisitionRequestsTable({
       <CustomModal
         show={!!requisitionNo}
         onClose={handleCloseModal}
-        title={`${clickAction} Requisition (${requisitionNo})`}
+        title={`${clickAction} Purchase Requisition (${requisitionNo})`}
         size="xl"
         titleIcon={
           clickAction === "Edit" ? (

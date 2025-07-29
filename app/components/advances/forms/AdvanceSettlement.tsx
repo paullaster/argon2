@@ -724,7 +724,7 @@ export default function AdvanceSettlement({ closeSettlementDialog }: Props) {
                 DetailedLineMgtLineNo: line.lineNo,
               },
               $select:
-                "entryNo, DetailedLineMgtDocType, DetailedLineMgtDocNo, DetailedLineMgtLineNo, description, amount, financeAmount, attachmentName, expenseCurrencyCode",
+                "entryNo, DetailedLineMgtDocType, DetailedLineMgtDocNo, DetailedLineMgtLineNo, description, amount, financeAmount, attachmentName, expenseCurrencyCode, expenseCurrencyAmount",
             },
           });
         }

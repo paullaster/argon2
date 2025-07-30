@@ -16,7 +16,7 @@ interface DependantFormProps {
   onCancel: () => void;
   onSubmitSuccess: () => void;
   dependant?: Dependant;
-  isEditing: boolean;
+  isEditing?: boolean;
 }
 
 export default function DependantForm({

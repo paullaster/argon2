@@ -14,6 +14,8 @@ interface Tab {
 }
 
 export default function OnboardingTabs({
+                                           activeTab,
+                                           setActiveTab,
                                            dependants,
                                            experiences,
                                            certifications,
@@ -23,8 +25,6 @@ export default function OnboardingTabs({
                                            uploadedAttachments,
                                            onSubmit
                                        }: OnboardingTabsProps) {
-    const [activeTab, setActiveTab] = useState<string>("profile-attachments");
-
     const availableTabs: Tab[] = useMemo(
         () => [
             { id: "profile-attachments", label: "Onboarding Details" },
@@ -34,14 +34,6 @@ export default function OnboardingTabs({
         ],
         []
     );
-
-    // const dependentDocuments = useMemo(
-    //     () =>
-    //         onboardingRequest?.stageDocumentChecklist?.filter(
-    //             (doc) => doc.documentIDCode === "PHOTO"
-    //         ) || [],
-    //     [onboardingRequest?.stageDocumentChecklist]
-    // );
 
     const renderTabContent = () => {
         switch (activeTab) {
@@ -109,6 +101,8 @@ export default function OnboardingTabs({
 }
 
 interface OnboardingTabsProps {
+    activeTab,
+    setActiveTab,
     dependants: Dependant[];
     experiences: Experience[];
     certifications: Certification[];

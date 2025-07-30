@@ -35,13 +35,13 @@ export default function OnboardingTabs({
         []
     );
 
-    const dependentDocuments = useMemo(
-        () =>
-            onboardingRequest?.stageDocumentChecklist?.filter(
-                (doc) => doc.documentIDCode === "PHOTO"
-            ) || [],
-        [onboardingRequest?.stageDocumentChecklist]
-    );
+    // const dependentDocuments = useMemo(
+    //     () =>
+    //         onboardingRequest?.stageDocumentChecklist?.filter(
+    //             (doc) => doc.documentIDCode === "PHOTO"
+    //         ) || [],
+    //     [onboardingRequest?.stageDocumentChecklist]
+    // );
 
     const renderTabContent = () => {
         switch (activeTab) {
@@ -74,7 +74,7 @@ export default function OnboardingTabs({
                         dependants={dependants}
                         setDependants={setDependants}
                         requestDocNo={onboardingRequest.no}
-                        dependentDocuments={dependentDocuments}
+                        onSubmit={onSubmit}
                     />
                 );
             default:

@@ -11,7 +11,7 @@ export interface Dependant {
     passportExpiryDate?: string;
     passportPlaceofIssue?: string;
     lineNo?: number;
-    systemId?: number;
+    systemId?: string;
 }
 
 export interface Profile {

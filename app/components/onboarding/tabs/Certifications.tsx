@@ -8,6 +8,7 @@ import {Certification} from "@/app/types/profiles";
 import CustomModal from "@/app/components/modals/CustomModal";
 import {deleteResource} from "@/app/lib/api/http";
 import CertificationForm from "@/app/components/onboarding/forms/CertificationForm";
+import {formatDate} from "@/app/utils/dateFormats";
 
 interface CertificationsProps {
     certifications: Certification[];
@@ -88,11 +89,11 @@ export default function Certifications({
         },
         {
             name: "From Date",
-            selector: (row: Certification) => row.startDate,
+            selector: (row: Certification) => formatDate(row.startDate),
         },
         {
             name: "To Date",
-            selector: (row: Certification) => row.endDate || "Present",
+            selector: (row: Certification) => formatDate(row.endDate) || "Present",
         },
         {
             name: "Action",

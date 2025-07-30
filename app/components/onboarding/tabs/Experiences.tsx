@@ -8,6 +8,7 @@ import { Experience } from "@/app/types/profiles";
 import CustomModal from "@/app/components/modals/CustomModal";
 import ExperienceForm from "@/app/components/onboarding/forms/ExperienceForm";
 import {deleteResource} from "@/app/lib/api/http";
+import {formatDate} from "@/app/utils/dateFormats";
 
 interface ExperiencesProps {
     experiences: Experience[];
@@ -40,7 +41,7 @@ export default function Experiences({
         try {
             const res = await deleteResource("profileExperiences", {
                 data: {
-                    systemId: row.SystemId,
+                    SystemId: row.SystemId,
                 },
                 primaryKey: [
                     "SystemId",
@@ -84,11 +85,11 @@ export default function Experiences({
         },
         {
             name: "From Date",
-            selector: (row: Experience) => row.fromDate,
+            selector: (row: Experience) => formatDate(row.fromDate),
         },
         {
             name: "To Date",
-            selector: (row: Experience) => row.toDate || "Present",
+            selector: (row: Experience) => formatDate(row.toDate) || "Present",
         },
         {
             name: "Action",

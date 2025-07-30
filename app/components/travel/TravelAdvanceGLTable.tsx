@@ -13,9 +13,9 @@ interface TravelAdvanceGLTableProps {
 const TravelAdvanceGLTable: React.FC<TravelAdvanceGLTableProps> = ({ advances, loading, type }) => {
     const router = useRouter();
 
-    const handleNav = (e: React.MouseEvent, advanceNo: string) => {
+    const handleNav = (e: React.MouseEvent, advance) => {
         e.preventDefault();
-        router.push(`/dashboard/make-request/otherAdvances?query='TRAVEL'&advanceNo=${advanceNo}`);
+        router.push(`/dashboard/make-request/otherAdvances?query=${advance.imprestType}&advanceNo=${advance.no}`);
     };
 
     const columns = [
@@ -31,7 +31,7 @@ const TravelAdvanceGLTable: React.FC<TravelAdvanceGLTableProps> = ({ advances, l
             cell: (row: Advance) => (
                 <button
                     className="btn btn-sm btn-success"
-                    onClick={(e) => handleNav(e, row.no)}
+                    onClick={(e) => handleNav(e, row)}
                     title="View"
                 >
                     <Eye size={16} />

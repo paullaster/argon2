@@ -149,6 +149,14 @@ export default function OtherAdvancesClient() {
   // Handlers
   const resetAdvanceState = useCallback(() => {
     setShowModal(false);
+
+    // Clear advanceNo from URL without page refresh
+    if (typeof window !== 'undefined' && window.location.search.includes('advanceNo')) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('advanceNo');
+      window.history.replaceState({}, '', url.toString());
+    }
+
     dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: DEFAULT_FORM_DATA });
     dispatcher({
       type: "ADVANCE_CREATION_STATUSES",
@@ -221,6 +229,7 @@ export default function OtherAdvancesClient() {
       });
     },
     [
+      formData?.no,
       loaderDispatcher,
       handleFetchingSetup,
       fetchLineSetup,
@@ -273,11 +282,14 @@ export default function OtherAdvancesClient() {
   };
 
   useEffect(() => {
-    if (advanceNo && advanceData.length) {
+    // Only run this effect if advanceNo exists and we haven't processed it yet
+    if (advanceNo && !formData?.no) {
       const advance = advanceData.find((a) => a.no === advanceNo);
-      if (advance) handleSetSelectedRow(advance as FormData);
+      if (advance) {
+        handleSetSelectedRow(advance as FormData);
+      }
     }
-  }, [advanceNo, advanceData, handleSetSelectedRow]);
+  }, [advanceNo, advanceData, formData?.no, handleSetSelectedRow]);
 
   useEffect(() => {
     const abortController = new AbortController();

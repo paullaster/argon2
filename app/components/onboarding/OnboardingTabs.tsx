@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import classNames from "classnames";
 import Attachments from "./tabs/Attachments";
 import {Certification, Dependant, Experience, OnboardingRequest, Profile} from "@/app/types/profiles";

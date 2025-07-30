@@ -16,6 +16,7 @@ interface DependantFormProps {
   onCancel: () => void;
   onSubmitSuccess: () => void;
   dependant?: Dependant;
+  isEditing: boolean;
 }
 
 export default function DependantForm({
@@ -24,6 +25,7 @@ export default function DependantForm({
                                         onCancel,
                                         onSubmitSuccess,
                                         dependant = null,
+                                        isEditing,
                                       }: DependantFormProps) {
   const { data: session } = useSession();
   const { genders, countries, fetchSetups } = useMySetups();
@@ -52,7 +54,7 @@ export default function DependantForm({
 
     try {
       let res;
-      if (dependant) {
+      if (isEditing) {
         // Update existing dependant
         res = await patchResource("profileDependants", {
           primaryKey: ["systemId"],
@@ -221,7 +223,7 @@ export default function DependantForm({
             <Save size={16} />
             {loading
                 ? "Saving..."
-                : dependant
+                : isEditing
                     ? "Update Dependant"
                     : "Save Dependant"}
           </button>

@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useState, useCallback, useMemo } from "react";
-import { useSession } from "next-auth/react";
 import { Trash2, User } from "lucide-react";
 import Swal from "sweetalert2";
 import CustomModal from "../../modals/CustomModal";
 import DependantForm from "../../profile/tabs/DependantForm";
 import SanitizedDataTable from "../../tables/SanitizedDataTable";
-import {createResource, deleteResource} from "@/app/lib/api/http";
+import { createResource, deleteResource } from "@/app/lib/api/http";
 import { Dependant } from "@/app/types/profiles";
 
 interface ProfileAttachment {
@@ -19,16 +18,11 @@ interface ProfileAttachment {
     relatedRecordId: string;
 }
 
-interface DependentDocument {
-    // Define the structure of your dependentDocuments prop
-    [key: string]: any;
-}
-
 interface AttachmentsProps {
     dependants: Dependant[];
     setDependants: React.Dispatch<React.SetStateAction<Dependant[]>>;
-    dependentDocuments?: DependentDocument[];
     requestDocNo?: string;
+    onSubmit: () => void;
 }
 
 const initialDependantState: Dependant = {
@@ -46,39 +40,21 @@ const initialDependantState: Dependant = {
 };
 
 export default function Dependants({
-                                        dependants,
-                                        setDependants,
-                                        dependentDocuments,
-                                        requestDocNo,
-                                    }: AttachmentsProps) {
-    const { data: session } = useSession();
+                                       dependants,
+                                       setDependants,
+                                       requestDocNo,
+                                       onSubmit
+                                   }: AttachmentsProps) {
     const [showModal, setShowModal] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
     const [newDependant, setNewDependant] = useState<Dependant>(initialDependantState);
-    // const [newDependant, setNewDependant] = useState<Dependant>(null);
+    const [selectedDependant, setSelectedDependant] = useState<Dependant | null>(null);
     const [loading, setLoading] = useState(false);
 
-    const profileNo = session?.user?.profile?.no;
 
     const handleNewFieldChange = (field: keyof Dependant, value: string) => {
         setNewDependant(prev => ({ ...prev, [field]: value }));
     };
-
-    const refreshDependants = useCallback(async () => {
-        if (!profileNo) return;
-        try {
-            const res = await fetch(`/api/bc/users/dependants?employeeNo=${profileNo}`);
-            const result = await res.json();
-            if (res.ok && Array.isArray(result?.data?.value)) {
-                setDependants(result.data.value);
-            } else {
-                console.warn("Failed to reload dependants:", result?.error);
-                throw new Error(result?.error?.message || "Failed to load dependants");
-            }
-        } catch (error) {
-            console.error("Error fetching updated dependants:", error);
-            Swal.fire("Error", "Failed to refresh dependants", "error");
-        }
-    }, [profileNo, setDependants]);
 
     const removeDependant = useCallback(async (dependant: Dependant) => {
         if (!dependant?.profileNo || dependant.lineNo === undefined) return;
@@ -114,7 +90,7 @@ export default function Dependants({
             const message = error instanceof Error ? error.message : "Deletion failed";
             Swal.fire("Error", message, "error");
         }
-    }, [dependants, setDependants]);
+    }, [setDependants]);
 
     const fileToBase64 = useCallback((file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -149,7 +125,6 @@ export default function Dependants({
             const base64String = await fileToBase64(file);
             const base64Data = base64String.split(",")[1];
             if (!base64Data) throw new Error("Invalid file data");
-            console.log('dependentDocuments', dependentDocuments)
 
             await manageAttachment({
                 no: dependant.profileNo,
@@ -157,7 +132,7 @@ export default function Dependants({
                 documentCode: dependant.relation === "Child" ? "BIRTH/GUARDIAN" : "MARRIAGE CERTS",
                 attachment: base64Data,
                 attachedDate: new Date().toISOString(),
-                relatedRecordId: dependant.id,
+                relatedRecordId: dependant.id || "",
             });
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Upload failed";
@@ -172,9 +147,22 @@ export default function Dependants({
     }, [handleFileUpload]);
 
     const editDependant = (row: Dependant) => {
-        setNewDependant(row)
-        setShowModal(true)
-    }
+        // Create a new object with only the fields from initialDependantState
+        const updatedDependant: Dependant = { ...initialDependantState };
+
+        // Copy only the fields that exist in initialDependantState
+        (Object.keys(initialDependantState) as Array<keyof Dependant>).forEach(key => {
+            if (row[key] !== undefined) {
+                // @ts-expect-error - TypeScript doesn't infer the key types correctly here
+                updatedDependant[key] = row[key];
+            }
+        });
+
+        setNewDependant(updatedDependant);
+        setSelectedDependant(row);
+        setIsEditing(true);
+        setShowModal(true);
+    };
 
     const columns = useMemo(() => [
         {
@@ -197,21 +185,20 @@ export default function Dependants({
             selector: (row: Dependant) => row.gender ?? "-",
         },
         ...(requestDocNo ? [
-        {
-            name: "Upload Attachment",
-            cell: (row: Dependant) => (
-                <input
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png"
-                    className="form-control form-control-sm"
-                    onChange={(e) => handleFileChange(e, row)}
-                    disabled={loading}
-                />
-            ),
-            ignoreRowClick: true,
-        },
+            {
+                name: "Upload Attachment",
+                cell: (row: Dependant) => (
+                    <input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        className="form-control form-control-sm"
+                        onChange={(e) => handleFileChange(e, row)}
+                        disabled={loading}
+                    />
+                ),
+                ignoreRowClick: true,
+            },
         ] : []),
-
         {
             name: "Action",
             cell: (row: Dependant) => (
@@ -232,12 +219,11 @@ export default function Dependants({
                         <Trash2 size={16} />
                     </button>
                 </>
-
             ),
             ignoreRowClick: true,
             width: "100px",
         },
-    ], [handleFileChange, removeDependant, loading, loading]);
+    ], [handleFileChange, removeDependant, loading, requestDocNo]);
 
     return (
         <div className="card">
@@ -245,7 +231,12 @@ export default function Dependants({
                 <h4 className="card-title mb-0">Dependants</h4>
                 <button
                     className="btn btn-sm btn-danger"
-                    onClick={() => setShowModal(true)}
+                    onClick={() => {
+                        setNewDependant(initialDependantState);
+                        setSelectedDependant(null);
+                        setIsEditing(false);
+                        setShowModal(true);
+                    }}
                     disabled={loading}
                 >
                     + Add Dependant
@@ -266,26 +257,29 @@ export default function Dependants({
                 show={showModal}
                 onClose={() => {
                     setShowModal(false);
-                    setNewDependant(null);
+                    setNewDependant(initialDependantState);
+                    setSelectedDependant(null);
                 }}
-                title={newDependant ? "Edit Dependant" : "Add Dependant"}
+                title={isEditing ? "Edit Dependant" : "Add Dependant"}
                 size="lg"
                 titleIcon={<User size={18} className="text-white" />}
             >
                 <DependantForm
-                    form={newDependant}
+                    form={newDependant} // Always use newDependant
                     onChange={handleNewFieldChange}
                     onCancel={() => {
                         setShowModal(false);
-                        setNewDependant(null);
+                        setNewDependant(initialDependantState);
+                        setSelectedDependant(null);
                     }}
                     onSubmitSuccess={() => {
-                        refreshDependants();
+                        onSubmit();
                         setShowModal(false);
-                        setNewDependant(null);
                         setNewDependant(initialDependantState);
+                        setSelectedDependant(null);
                     }}
-                    dependant={newDependant}
+                    dependant={selectedDependant} // Always use selectedDependant when available
+                    isEditing={isEditing}
                 />
             </CustomModal>
         </div>

@@ -83,10 +83,10 @@ export default function CertificationForm({
             if (certification) {
                 // Update existing certification
                 res = await patchResource("profileCertifications", {
-                    primaryKey: ["profileNo", "profileType", "lineNo"],
+                    primaryKey: ["SystemId"],
                     data: {
                         ...payload,
-                        lineNo: certification.lineNo,
+                        SystemId: certification.SystemId,
                     }
                 });
             } else {

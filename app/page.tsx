@@ -1,9 +1,9 @@
-import LoginClient from "./LoginClient";
+import WelcomeClient from "./WelcomeClient";
 
 export const metadata = {
-  title: "Médecins Sans Frontières - Login",
+  title: "Home - Médecins Sans Frontières",
 };
 
-export default function HomePage() {
-  return <LoginClient />;
+export default function Page() {
+  return  <WelcomeClient />;
 }

@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import classNames from "classnames";
 import Attachments from "./tabs/Attachments";
-import DependantsTab from "./tabs/Dependats";
 import {Certification, Dependant, Experience, OnboardingRequest, Profile} from "@/app/types/profiles";
 import Experiences from "@/app/components/onboarding/tabs/Experiences";
 import Certifications from "@/app/components/onboarding/tabs/Certifications";
+import Dependants from "./tabs/Dependants";
 
 interface Tab {
     id: string;
@@ -14,6 +14,8 @@ interface Tab {
 }
 
 export default function OnboardingTabs({
+                                           activeTab,
+                                           setActiveTab,
                                            dependants,
                                            experiences,
                                            certifications,
@@ -23,8 +25,6 @@ export default function OnboardingTabs({
                                            uploadedAttachments,
                                            onSubmit
                                        }: OnboardingTabsProps) {
-    const [activeTab, setActiveTab] = useState<string>("profile-attachments");
-
     const availableTabs: Tab[] = useMemo(
         () => [
             { id: "profile-attachments", label: "Onboarding Details" },
@@ -33,14 +33,6 @@ export default function OnboardingTabs({
             { id: "dependants", label: "Dependants" },
         ],
         []
-    );
-
-    const dependentDocuments = useMemo(
-        () =>
-            onboardingRequest?.stageDocumentChecklist?.filter(
-                (doc) => doc.documentIDCode === "PHOTO"
-            ) || [],
-        [onboardingRequest?.stageDocumentChecklist]
     );
 
     const renderTabContent = () => {
@@ -70,11 +62,11 @@ export default function OnboardingTabs({
                 );
             case "dependants":
                 return (
-                    <DependantsTab
+                    <Dependants
                         dependants={dependants}
                         setDependants={setDependants}
                         requestDocNo={onboardingRequest.no}
-                        dependentDocuments={dependentDocuments}
+                        onSubmit={onSubmit}
                     />
                 );
             default:
@@ -109,6 +101,8 @@ export default function OnboardingTabs({
 }
 
 interface OnboardingTabsProps {
+    activeTab,
+    setActiveTab,
     dependants: Dependant[];
     experiences: Experience[];
     certifications: Certification[];

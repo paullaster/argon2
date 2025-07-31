@@ -187,6 +187,7 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
         "documentType",
         "passportNo",
         "travellerNo",
+        "shortcutDimension1Code",
       ];
 
       if (profile.type === "Employee") {
@@ -198,7 +199,6 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
           "returnDate",
           "annualTrip",
           "accommodationType",
-          "shortcutDimension1Code",
           "shortcutDimension2Code",
         ]);
       } else if (profile.type === "Visitor") {
@@ -237,8 +237,10 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       const res = await getResource("imprest", {
         params: {
           filters: {
-            referenceNo: travelRequestHeader.no,
+            relatedDocNo: travelRequestHeader?.no,
+            employeeNo: profile?.no,
           },
+          $orderby: "no desc",
         },
       });
 

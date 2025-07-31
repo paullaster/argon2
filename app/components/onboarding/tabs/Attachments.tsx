@@ -13,6 +13,7 @@ interface ProfileAttachment {
     documentCode: string;
     attachment: string;
     attachedDate: string;
+    fileName: string;
     relatedRecordId: string;
 }
 
@@ -71,20 +72,20 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
                 throw new Error("Invalid file data");
             }
 
-            console.log('profile', profile)
-
             await manageAttachment({
                 no: profile.no,
                 documentCode,
                 attachment: base64Data,
+                fileName: file.name,
                 attachedDate: new Date().toISOString(),
-                relatedRecordId: profile.id,
+                relatedRecordId: profile?.id,
+
             });
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "File upload failed";
             Swal.fire("Error", message, "error");
         }
-    }, [manageAttachment, profile.id]);
+    }, [manageAttachment, profile?.id]);
 
     const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, documentCode: string) => {
         const file = e.target.files?.[0];

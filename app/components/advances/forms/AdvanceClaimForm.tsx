@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import { useSession } from "next-auth/react";
 import { codeUnit, createResource, getResource, patchResource, } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
@@ -383,22 +383,78 @@ export default function AdvanceClaimForm({
 
       await uploadPendingAttachments(claimNo);
 
+      // if (temporaryLines.length > 0) {
+      //   let allLinesSaved = true;
+      //   const savedLines = [];
+      //
+      //   for (const line of temporaryLines) {
+      //     try {
+      //       const lineData = {
+      //         documentNo: claimNo,
+      //         expenseCode: line.expenseCode,
+      //         expenseCurrencyAmount: line.expenseCurrencyAmount,
+      //         expenseDate: line.expenseDate,
+      //         missionType: line.missionType,
+      //         missionCountry: line.missionCountry,
+      //         Quantity: line.Quantity,
+      //         expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
+      //       };
+      //
+      //       const lineRes = await createResource("advanceClaimsLines", {
+      //         data: lineData,
+      //       });
+      //
+      //       if (lineRes?.error) {
+      //         allLinesSaved = false;
+      //         throw new Error(
+      //           lineRes.error.message || "Failed to save expense line"
+      //         );
+      //       }
+      //       savedLines.push(lineRes);
+      //     } catch (lineError: any) {
+      //       allLinesSaved = false;
+      //       throw new Error(
+      //         `Failed to save expense line: ${lineError.message}`
+      //       );
+      //     }
+      //   }
+      //
+      //   if (allLinesSaved) {
+      //     setTemporaryLines([]);
+      //   }
+      // }
+
       if (temporaryLines.length > 0) {
         let allLinesSaved = true;
         const savedLines = [];
 
         for (const line of temporaryLines) {
           try {
-            const lineData = {
+            // Create base line data without amount initially
+            const lineData: any = {
               documentNo: claimNo,
               expenseCode: line.expenseCode,
-              expenseCurrencyAmount: line.expenseCurrencyAmount,
               expenseDate: line.expenseDate,
-              missionType: line.missionType,
-              missionCountry: line.missionCountry,
-              Quantity: line.Quantity,
               expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
             };
+
+            // Only add amount if no mission data exists
+            if (!line.missionType && !line.missionCountry) {
+              lineData.expenseCurrencyAmount = line.expenseCurrencyAmount;
+            }
+
+            // Add mission data if it exists
+            if (line.missionType) {
+              lineData.missionType = line.missionType;
+            }
+            if (line.missionCountry) {
+              lineData.missionCountry = line.missionCountry;
+            }
+
+            // Add quantity if it exists
+            if (line.Quantity) {
+              lineData.Quantity = line.Quantity;
+            }
 
             const lineRes = await createResource("advanceClaimsLines", {
               data: lineData,
@@ -407,14 +463,14 @@ export default function AdvanceClaimForm({
             if (lineRes?.error) {
               allLinesSaved = false;
               throw new Error(
-                lineRes.error.message || "Failed to save expense line"
+                  lineRes.error.message || "Failed to save expense line"
               );
             }
             savedLines.push(lineRes);
           } catch (lineError: any) {
             allLinesSaved = false;
             throw new Error(
-              `Failed to save expense line: ${lineError.message}`
+                `Failed to save expense line: ${lineError.message}`
             );
           }
         }
@@ -934,6 +990,26 @@ export default function AdvanceClaimForm({
   const isEditingExistingClaim =
     existingClaim && ["open", "rejected"].includes(existingClaim.status?.toLowerCase());
 
+  const saveTemporaryLine = useCallback((line: any) => {
+    setTemporaryLines((prev) => {
+      // Preserve the amount value when switching between line types
+      const newLine = {
+        ...line,
+        // Only keep amount if no mission data exists
+        ...(line.missionType || line.missionCountry ? {
+          expenseCurrencyAmount: undefined
+        } : {})
+      };
+
+      // Filter out any existing line with the same temp ID or expense code
+      const filtered = prev.filter(l =>
+          !(l.lineNo === line.lineNo ||
+              (l.isTemporary && l.expenseCode === line.expenseCode))
+      );
+      return [...filtered, newLine];
+    });
+  }, []);
+
   if (initialDataLoading && existingClaim) {
     return (
       <div
@@ -985,9 +1061,7 @@ export default function AdvanceClaimForm({
                         loading={linesLoading}
                         refetchClaimData={refetchClaimData}
                         status={claimHeader?.status || existingClaim?.status}
-                        saveTemporaryLine={(line) =>
-                          setTemporaryLines((prev) => [...prev, line])
-                        }
+                        saveTemporaryLine={(line) => saveTemporaryLine(line)}
                         attachmentCount={attachmentCount}
                         expenseType={expenseHeaderData.expenseType}
                         currencyCode={currencyCode}

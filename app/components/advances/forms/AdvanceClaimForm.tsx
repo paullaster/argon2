@@ -394,6 +394,9 @@ export default function AdvanceClaimForm({
               expenseCode: line.expenseCode,
               expenseCurrencyAmount: line.expenseCurrencyAmount,
               expenseDate: line.expenseDate,
+              missionType: line.missionType,
+              missionCountry: line.missionCountry,
+              Quantity: line.Quantity,
               expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
             };
 
@@ -895,25 +898,6 @@ export default function AdvanceClaimForm({
     paymentMethodsApiCompleted,
   ]);
 
-  // useEffect(() => {
-  //   if (currencyCode === "USD" && paymentMethod) {
-  //     const selectedMethodData = localPaymentMethods.find(
-  //       (pm) => pm.code === paymentMethod
-  //     );
-  //     if (
-  //       selectedMethodData &&
-  //       (selectedMethodData.type === "Mpesa" ||
-  //         selectedMethodData.type === "Cash")
-  //     ) {
-  //       const bankMethod = localPaymentMethods.find((pm) =>
-  //         pm.type?.includes("Bank")
-  //       );
-  //       if (bankMethod) {
-  //         setPaymentMethod(bankMethod.code);
-  //       }
-  //     }
-  //   }
-  // }, [currencyCode, paymentMethod, localPaymentMethods]);
 
   useEffect(() => {
     if (paymentMethod === "MPESA" && currencyCode !== "KES") {

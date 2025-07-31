@@ -99,16 +99,6 @@ export default function ClaimLinesForm({
   const handleSubmit = async (e?: React.FormEvent, editingLine?: any) => {
     e?.preventDefault();
 
-    // if (
-    //     !expenseCode ||
-    //     (expenseCode !== "PERDIEM" && !expenseCurrencyAmount) || // Only check amount if NOT PERDIEM
-    //     !expenseDate ||
-    //     !currencyCode
-    // ) {
-    //   Swal.fire("Missing Info", "Fill all required fields", "warning");
-    //   return;
-    // }
-
     if (
         !expenseCode ||
         (!Quantity && !expenseCurrencyAmount) || // Require amount only if Quantity is null
@@ -139,14 +129,14 @@ export default function ClaimLinesForm({
       const basePayload = {
         documentNo: claimNo,
         expenseCode,
-        expenseCurrencyCode: currencyCode,
+        expenseCurrencyCode: currencyCode === "KES" ? "" : currencyCode,
         expenseDate,
-        missionType,
-        missionCountry,
-        ...(Quantity
-                ? { Quantity }
-                : { expenseCurrencyAmount: Number(expenseCurrencyAmount) }
-        )
+        ...(missionType || missionCountry ? {} : {
+          ...(!Quantity && { expenseCurrencyAmount: Number(expenseCurrencyAmount) })
+        }),
+        ...(missionType && { missionType }),
+        ...(missionCountry && { missionCountry }),
+        ...(Quantity && { Quantity })
       };
 
       if (editingLine?.lineNo) {
@@ -255,7 +245,12 @@ export default function ClaimLinesForm({
 
   const startEdit = (line: any) => {
     setExpenseCode(line.expenseCode || null);
-    setExpenseCurrencyAmount(line.expenseCurrencyAmount || "");
+    // Only set amount if no mission data exists
+    setExpenseCurrencyAmount(
+        (line.missionType || line.missionCountry || line.Quantity)
+            ? ""
+            : line.expenseCurrencyAmount || ""
+    );
     setCurrencyCode(line.expenseCurrencyCode || "");
     setExpenseDate(line.expenseDate || "");
     setMissionType(line.missionType || "");
@@ -348,6 +343,12 @@ export default function ClaimLinesForm({
       return dateString;
     }
   };
+
+  useEffect(() => {
+    if (missionType || missionCountry || Quantity) {
+      setExpenseCurrencyAmount("");
+    }
+  }, [missionType, missionCountry, Quantity]);
 
   // Don't show the form if no expense type is selected
   if (!expenseType) {
@@ -644,7 +645,7 @@ export default function ClaimLinesForm({
                         required
                         styles="mb-0"
                         disabled={
-                            !isEditable ||
+                            !isEditable || expenseCode !== "PERDIEM" ||
                             (expenseCodes?.find(item => item.code === expenseCode)?.isSecurityMoney ?? false)
                         }
                         placeholder="Enter amount"
@@ -784,7 +785,7 @@ export default function ClaimLinesForm({
                               }}
                             />
                           </div>
-                          <div className="col-2">
+                          <div className="col-3">
                             <label className="form-label mb-1 small">
                               Amount
                             </label>
@@ -793,7 +794,10 @@ export default function ClaimLinesForm({
                               className="form-control form-control-sm"
                               required
                               value={expenseCurrencyAmount}
-                              onChange={(e) => setExpenseCurrencyAmount(e.target.value)}
+                              onChange={(e) => {
+                                setExpenseCurrencyAmount(e.target.value)
+                                console.log('expenseCurrencyAmount', expenseCurrencyAmount)
+                              }}
                               placeholder="0.00"
                               disabled={submitting}
                               style={{fontSize: "14px"}}
@@ -839,40 +843,109 @@ export default function ClaimLinesForm({
                               style={{fontSize: "14px"}}
                             />
                           </div>
-                          <div className="col-1">
-                            <label className="form-label mb-1 small">
-                              &nbsp;
-                            </label>
-                            <div className="d-flex gap-1">
-                              <button
+                          <div className="col-4 mb-3">
+                            <label className="form-label mb-1 small">Select Mission</label>
+                            <select
+                                className="form-select"
+                                value={missionType}
+                                onChange={(e) => setMissionType(e.target.value)}
+                                disabled={!isEditable || expenseCode !== "PERDIEM"}
+                                style={
+                                  !isEditable || expenseCode !== "PERDIEM"
+                                      ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                      : {}
+                                }
+                            >
+                              <option value="">-- Select Mission Type --</option>
+                              {missionTypes.map((mission) => (
+                                  <option key={mission.code} value={mission.code}>
+                                    {mission.description}
+                                  </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="col-4 mb-3">
+                            <label className="form-label mb-1 small">Select Country</label>
+                            <Select
+                                className="basic-single"
+                                classNamePrefix="select"
+                                value={countriesRegions.find(country => country.code === missionCountry) || null}
+                                onChange={(selectedOption) => {
+                                  setMissionCountry(selectedOption?.code || "")
+                                }}
+                                options={countriesRegions}
+                                getOptionLabel={(option) => option.name}
+                                getOptionValue={(option) => option.code}
+                                isSearchable
+                                placeholder="Select Country"
+                                isDisabled={!isEditable || expenseCode !== "PERDIEM"}
+                                styles={{
+                                  control: (provided) => ({
+                                    ...provided,
+                                    minHeight: '38px',
+                                  }),
+                                  option: (provided, state) => ({
+                                    ...provided,
+                                    color: '#1F2937',
+                                    backgroundColor: state.isSelected ? '#E5E7EB' : state.isFocused ? '#F3F4F6' : 'white',
+                                  }),
+                                  singleValue: (provided) => ({
+                                    ...provided,
+                                    color: !isEditable ? '#6B7280' : provided.color,
+                                  }),
+                                }}
+                            />
+                          </div>
+                          <div className="col-4 mb-3">
+                            <label className="form-label mb-1 small">Number of Days</label>
+                            <FormNumberInput
+                                value={Quantity}
+                                onChange={(value) => {
+                                  setQuantity(value)
+                                }}
+                                required
+                                styles="mb-0"
+                                disabled={
+                                    !isEditable || expenseCode !== "PERDIEM" ||
+                                    (expenseCodes?.find(item => item.code === expenseCode)?.isSecurityMoney ?? false)
+                                }
+                                placeholder="Enter amount"
+                            />
+                          </div>
+                        </div>
+                        <div className="d-flex justify-content-end">
+                          <label className="form-label mb-1 small">
+                            &nbsp;
+                          </label>
+                          <div className="d-flex gap-1">
+                            <button
                                 className="btn btn-warning btn-sm flex-fill"
                                 type="button"
                                 onClick={(e) => handleSubmit(e, line)}
                                 disabled={
-                                  submitting ||
-                                  !expenseCode ||
-                                  !expenseCurrencyAmount ||
-                                  !expenseDate ||
-                                  !currencyCode
+                                    submitting ||
+                                    !expenseCode ||
+                                    !expenseCurrencyAmount ||
+                                    !expenseDate ||
+                                    !currencyCode
                                 }
                                 style={{fontSize: "12px", height: "31px"}}
-                              >
-                                {submitting ? (
+                            >
+                              {submitting ? (
                                   <Loader2 size={12} className="animate-spin"/>
-                                ) : (
+                              ) : (
                                   <Check size={12}/>
-                                )}
-                              </button>
-                              <button
+                              )}
+                            </button>
+                            <button
                                 className="btn btn-outline-secondary btn-sm"
                                 type="button"
                                 onClick={resetForm}
                                 disabled={submitting}
                                 style={{fontSize: "12px", height: "31px"}}
-                              >
-                                <X size={12}/>
-                              </button>
-                            </div>
+                            >
+                              <X size={12}/>
+                            </button>
                           </div>
                         </div>
                       </div>

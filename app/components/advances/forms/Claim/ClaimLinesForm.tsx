@@ -992,7 +992,9 @@ export default function ClaimLinesForm({
                         </div>
                         <div className="text-end me-2">
                           <div className="fw-bold small">
-                            {formatCurrency(line.expenseCurrencyAmount, line.expenseCurrencyCode)}
+                            {isNaN(Number(line.expenseCurrencyAmount))
+                                ? "-"
+                                : formatCurrency(line.expenseCurrencyAmount, line.expenseCurrencyCode)}
                           </div>
                         </div>
                         {isEditable && !line.isTemporary && (

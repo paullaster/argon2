@@ -6,17 +6,8 @@ import Swal from "sweetalert2";
 import CustomModal from "../../modals/CustomModal";
 import DependantForm from "../../profile/tabs/DependantForm";
 import SanitizedDataTable from "../../tables/SanitizedDataTable";
-import { createResource, deleteResource } from "@/app/lib/api/http";
+import { deleteResource } from "@/app/lib/api/http";
 import { Dependant } from "@/app/types/profiles";
-
-interface ProfileAttachment {
-    no: string;
-    lineNo: number;
-    documentCode: string;
-    attachment: string;
-    attachedDate: string;
-    relatedRecordId: string;
-}
 
 interface AttachmentsProps {
     dependants: Dependant[];
@@ -57,6 +48,7 @@ export default function Dependants({
     };
 
     const removeDependant = useCallback(async (dependant: Dependant) => {
+        setLoading(true)
         if (!dependant?.profileNo || dependant.lineNo === undefined) return;
 
         const confirmed = await Swal.fire({
@@ -89,62 +81,10 @@ export default function Dependants({
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Deletion failed";
             Swal.fire("Error", message, "error");
+        } finally {
+            setLoading(false)
         }
     }, [setDependants]);
-
-    const fileToBase64 = useCallback((file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = error => reject(error);
-        });
-    }, []);
-
-    const manageAttachment = useCallback(async (attachmentData: ProfileAttachment) => {
-        setLoading(true);
-        try {
-            const res = await createResource('travelAttachments', {
-                data: attachmentData
-            });
-
-            if (res.error) throw new Error(res.error.message);
-            if (!res) throw new Error("Attachment not saved");
-
-            Swal.fire("Success", "Document uploaded successfully", "success");
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Upload failed";
-            Swal.fire('Error', message, 'error');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    const handleFileUpload = useCallback(async (file: File, dependant: Dependant) => {
-        try {
-            const base64String = await fileToBase64(file);
-            const base64Data = base64String.split(",")[1];
-            if (!base64Data) throw new Error("Invalid file data");
-
-            await manageAttachment({
-                no: dependant.profileNo,
-                lineNo: dependant.lineNo,
-                documentCode: dependant.relation === "Child" ? "BIRTH/GUARDIAN" : "MARRIAGE CERTS",
-                attachment: base64Data,
-                attachedDate: new Date().toISOString(),
-                relatedRecordId: dependant.id || "",
-            });
-        } catch (error: unknown) {
-            const message = error instanceof Error ? error.message : "Upload failed";
-            Swal.fire("Error", message, "error");
-        }
-    }, [fileToBase64, manageAttachment]);
-
-    const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>, dependant: Dependant) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        await handleFileUpload(file, dependant);
-    }, [handleFileUpload]);
 
     const editDependant = (row: Dependant) => {
         // Create a new object with only the fields from initialDependantState
@@ -184,21 +124,6 @@ export default function Dependants({
             name: "Gender",
             selector: (row: Dependant) => row.gender ?? "-",
         },
-        ...(requestDocNo ? [
-            {
-                name: "Upload Attachment",
-                cell: (row: Dependant) => (
-                    <input
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        className="form-control form-control-sm"
-                        onChange={(e) => handleFileChange(e, row)}
-                        disabled={loading}
-                    />
-                ),
-                ignoreRowClick: true,
-            },
-        ] : []),
         {
             name: "Action",
             cell: (row: Dependant) => (
@@ -223,7 +148,7 @@ export default function Dependants({
             ignoreRowClick: true,
             width: "100px",
         },
-    ], [handleFileChange, removeDependant, loading, requestDocNo]);
+    ], [removeDependant, loading, requestDocNo]);
 
     return (
         <div className="card">

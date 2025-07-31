@@ -84,34 +84,29 @@ const handler = NextAuth({
           return null;
         }
 
-        try {
-          const res = await codeUnit('login', {
-            data: {
-              email: credentials.email,
-              password: credentials.password,
-            }
-          });
-
-          if (res.error) {
-            return null;
+        const res = await codeUnit('login', {
+          data: {
+            email: credentials.email,
+            password: credentials.password,
           }
+        });
 
-          const response = JSON.parse(res.value);
-
-          if (!response.isAuthenticated) {
-            return null;
-          }
-
-          // Ensure the response contains at least an email to identify the user
-          return {
-            id: response.profileNo || credentials.email,
-            email: response.email || credentials.email,
-            name: response.email || credentials.email,
-          };
-        } catch (error) {
-          console.error('Login error:', error);
-          return null;
+        if (res.error) {
+          throw new Error(res.error.message);
         }
+
+        const response = JSON.parse(res.value);
+
+        if (!response.isAuthenticated) {
+          throw new Error(response.message);
+        }
+
+        // Ensure the response contains at least an email to identify the user
+        return {
+          id: response.profileNo || credentials.email,
+          email: response.email || credentials.email,
+          name: response.email || credentials.email,
+        };
       }
     })
   ],

@@ -40,8 +40,8 @@ export default function LoginClient() {
         callbackUrl: "/auth/callback",
       });
 
-      if (res && res.error) {
-        throw new Error('Email or password is incorrect');
+      if (!res.ok) {
+        throw new Error(res.error);
       }
 
       router.push(res.url);

@@ -144,7 +144,7 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
                                             <input
                                                 type="file"
                                                 disabled={loading}
-                                                accept=".pdf,.jpg,.jpeg,.png"
+                                                accept=".pdf,.jpg,.jpeg,.png, .docx"
                                                 className="form-control form-control-sm"
                                                 onChange={(e) => handleFileChange(e, item.documentIDCode)}
                                             />
@@ -160,7 +160,7 @@ export default function DependantsTab({ onboardingRequest, profile, uploadedAtta
                                                         <div className="btn-group">
                                                             <button
                                                                 type="button"
-                                                                onClick={() => handleDownload(attachment.attachment, item.documentIDCode)}
+                                                                onClick={() => handleDownload(attachment.attachment, attachment.fileName)}
                                                                 className="btn btn-outline-danger btn-sm"
                                                                 title="Download attachment"
                                                                 disabled={loading}

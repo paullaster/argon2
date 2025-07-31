@@ -99,9 +99,19 @@ export default function ClaimLinesForm({
   const handleSubmit = async (e?: React.FormEvent, editingLine?: any) => {
     e?.preventDefault();
 
+    // if (
+    //     !expenseCode ||
+    //     (expenseCode !== "PERDIEM" && !expenseCurrencyAmount) || // Only check amount if NOT PERDIEM
+    //     !expenseDate ||
+    //     !currencyCode
+    // ) {
+    //   Swal.fire("Missing Info", "Fill all required fields", "warning");
+    //   return;
+    // }
+
     if (
         !expenseCode ||
-        (expenseCode !== "PERDIEM" && !expenseCurrencyAmount) || // Only check amount if NOT PERDIEM
+        (!Quantity && !expenseCurrencyAmount) || // Require amount only if Quantity is null
         !expenseDate ||
         !currencyCode
     ) {
@@ -129,11 +139,14 @@ export default function ClaimLinesForm({
       const basePayload = {
         documentNo: claimNo,
         expenseCode,
-        expenseCurrencyAmount: Number(expenseCurrencyAmount),
         expenseCurrencyCode: currencyCode,
-        expenseDate: expenseDate,
-        missionType: missionType,
-        missionCountry: missionCountry,
+        expenseDate,
+        missionType,
+        missionCountry,
+        ...(Quantity
+                ? { Quantity }
+                : { expenseCurrencyAmount: Number(expenseCurrencyAmount) }
+        )
       };
 
       if (editingLine?.lineNo) {

@@ -26,6 +26,8 @@ export interface OnboardingRequest {
     stageDocumentChecklist?: Array<{
         documentIDCode: string;
         description: string;
+        appliesToChildren: boolean;
+        appliesToSpouse: boolean;
     }>;
     // Other known required properties
     employeeNo?: string;

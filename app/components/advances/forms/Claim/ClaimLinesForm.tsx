@@ -14,6 +14,7 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { formatCurrency, pluralize } from "@/app/utils/helpers";
 import FormNumberInput from "@/app/components/inputs/FormNumberInput";
+import { PER_DIEM_TYPES } from "@/app/types/advance"
 
 interface ClaimLinesFormProps {
   claimNo: string;
@@ -24,6 +25,7 @@ interface ClaimLinesFormProps {
   saveTemporaryLine?: (line: any) => void;
   attachmentCount?: number;
   expenseType: { label: string; value: string } | null;
+  perdiemType?: string;
 }
 
 export default function ClaimLinesForm({
@@ -48,6 +50,7 @@ export default function ClaimLinesForm({
   const [missionType, setMissionType] = useState<string>("");
   const [missionCountry, setMissionCountry	] = useState<string>("");
   const [Quantity, setQuantity	] = useState<number | null>(null);
+  const [perdiemType, setPerdiemType] = useState<string>("");
 
   const {expenseCodes, globalCurrencies, missionTypes, countriesRegions, fetchSetups} = useMySetups();
   const setupsLoading = expenseCodes.length === 0;
@@ -79,6 +82,7 @@ export default function ClaimLinesForm({
     setMissionType("");
     setMissionCountry("");
     setQuantity(null);
+    setPerdiemType("");
     setShowAddForm(false);
     setEditingLineId(null);
   };
@@ -256,6 +260,7 @@ export default function ClaimLinesForm({
     setMissionType(line.missionType || "");
     setMissionCountry(line.missionCountry || "");
     setQuantity(line.Quantity || null);
+    setPerdiemType(line.perdiemType || "");
     setEditingLineId(line.lineNo);
   };
 
@@ -345,7 +350,7 @@ export default function ClaimLinesForm({
   };
 
   useEffect(() => {
-    if (missionType || missionCountry || Quantity) {
+    if ((missionType || missionCountry || Quantity) && perdiemType === "Full Board") {
       setExpenseCurrencyAmount("");
     }
   }, [missionType, missionCountry, Quantity]);
@@ -454,7 +459,7 @@ export default function ClaimLinesForm({
             <div className="card-body p-2">
               <div className="">
                 <div className="row g-1">
-                  <div className="col-4 mb-3">
+                  <div className="col-3 mb-3">
                     <label className="form-label mb-1 small">Category</label>
                     <Select
                         options={expenseOptions}
@@ -529,7 +534,37 @@ export default function ClaimLinesForm({
                         }}
                     />
                   </div>
-                  <div className="col-4 mb-3">
+                  <div className="col-3 mb-3">
+                    <label className="form-label mb-1 small">Type</label>
+                    <select
+                        className="form-select"
+                        value={perdiemType}
+                        onChange={(e) => {
+                          setPerdiemType(e.target.value)
+                          console.log('perdiemType', perdiemType)
+                        }}
+                        disabled={!isEditable || expenseCode !== "PERDIEM"}
+                        required
+                        style={{
+                          minHeight: "31px",
+                          height: "32px",
+                          fontSize: "14px",
+                          borderRadius: "0.375rem"
+                        }}
+                    >
+                      <option value="">-- Select Type --</option>
+                      {PER_DIEM_TYPES
+                          .map((type: any) => (
+                              <option
+                                  className="form-select"
+                                  value={type}
+                                  key={type}>
+                                {type}
+                              </option>
+                          ))}
+                    </select>
+                  </div>
+                  <div className="col-3 mb-3">
                     <label className="form-label mb-1 small">Amount</label>
                     <input
                         type="number"
@@ -538,11 +573,14 @@ export default function ClaimLinesForm({
                         value={expenseCurrencyAmount}
                         onChange={(e) => setExpenseCurrencyAmount(e.target.value)}
                         placeholder="0.00"
-                        disabled={submitting || expenseCode === "PERDIEM"}
+                        disabled={
+                            !isEditable ||
+                            (expenseCode === "PERDIEM" && perdiemType === "Full Board")
+                        }
                         style={{fontSize: "14px"}}
                     />
                   </div>
-                  <div className="col-4 mb-3">
+                  <div className="col-3 mb-3">
                     <label className="form-label mb-1 small">Currency Code</label>
                     <select
                         className="form-select"
@@ -785,6 +823,36 @@ export default function ClaimLinesForm({
                               }}
                             />
                           </div>
+                          <div className="col-3 mb-3">
+                            <label className="form-label mb-1 small">Type</label>
+                            <select
+                                className="form-select"
+                                value={perdiemType}
+                                onChange={(e) => {
+                                  setPerdiemType(e.target.value)
+                                  console.log('perdiemType', perdiemType)
+                                }}
+                                disabled={!isEditable || expenseCode !== "PERDIEM"}
+                                required
+                                style={{
+                                  minHeight: "31px",
+                                  height: "32px",
+                                  fontSize: "14px",
+                                  borderRadius: "0.375rem"
+                                }}
+                            >
+                              <option value="">-- Select Type --</option>
+                              {PER_DIEM_TYPES
+                                  .map((type: any) => (
+                                      <option
+                                          className="form-select"
+                                          value={type}
+                                          key={type}>
+                                        {type}
+                                      </option>
+                                  ))}
+                            </select>
+                          </div>
                           <div className="col-3">
                             <label className="form-label mb-1 small">
                               Amount
@@ -799,7 +867,10 @@ export default function ClaimLinesForm({
                                 console.log('expenseCurrencyAmount', expenseCurrencyAmount)
                               }}
                               placeholder="0.00"
-                              disabled={submitting}
+                              disabled={
+                                  !isEditable ||
+                                  (expenseCode === "PERDIEM" && perdiemType === "Full Board")
+                              }
                               style={{fontSize: "14px"}}
                             />
                           </div>
@@ -843,7 +914,7 @@ export default function ClaimLinesForm({
                               style={{fontSize: "14px"}}
                             />
                           </div>
-                          <div className="col-4 mb-3">
+                          <div className="col-3 mb-3">
                             <label className="form-label mb-1 small">Select Mission</label>
                             <select
                                 className="form-select"
@@ -864,7 +935,7 @@ export default function ClaimLinesForm({
                               ))}
                             </select>
                           </div>
-                          <div className="col-4 mb-3">
+                          <div className="col-3 mb-3">
                             <label className="form-label mb-1 small">Select Country</label>
                             <Select
                                 className="basic-single"
@@ -896,7 +967,7 @@ export default function ClaimLinesForm({
                                 }}
                             />
                           </div>
-                          <div className="col-4 mb-3">
+                          <div className="col-3 mb-3">
                             <label className="form-label mb-1 small">Number of Days</label>
                             <FormNumberInput
                                 value={Quantity}

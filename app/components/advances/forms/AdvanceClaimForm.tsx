@@ -456,6 +456,11 @@ export default function AdvanceClaimForm({
               lineData.Quantity = line.Quantity;
             }
 
+            // Add perdiemType if it exists
+            if (line.perdiemType) {
+              lineData.perdiemType = line.perdiemType;
+            }
+
             const lineRes = await createResource("advanceClaimsLines", {
               data: lineData,
             });

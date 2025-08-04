@@ -21,6 +21,8 @@ interface Props {
   expenseType: { label: string; value: string } | null;
   currencyCode?: string;
   totalAmount?: number;
+  temporaryLines: any[]; // Add this
+  setTemporaryLines: (lines: any[]) => void; // Add this
 }
 
 export default function ClaimLinesAccordion({
@@ -34,6 +36,8 @@ export default function ClaimLinesAccordion({
   expenseType,
   currencyCode,
   totalAmount = 0,
+  temporaryLines,
+  setTemporaryLines,
 }: Props) {
   const hasLines = existingLines.length > 0;
   const isCompleted = hasLines && !loading;
@@ -294,6 +298,8 @@ export default function ClaimLinesAccordion({
                 saveTemporaryLine={saveTemporaryLine}
                 attachmentCount={attachmentCount}
                 expenseType={expenseType}
+                temporaryLines={temporaryLines}
+                setTemporaryLines={setTemporaryLines}
               />
             )}
           </Accordion.Body>

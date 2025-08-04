@@ -49,7 +49,7 @@ export default function OperationalLineStep({
         return advanceTpe?.toUpperCase().includes('TRAVEL') ?? false;
     }, [advanceTpe]);
 
-    const perdiemType = ["Full Board","Half Board","Bed & Breakfast", "Bed"];
+    const perdiemType = ["Full Board","Half Board","Bed & Breakfast", "BedBed Only"];
 
 
     const selectedCurrency = findObjectFromArray(globalCurrencies, "code", currency)?.description as string;

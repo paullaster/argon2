@@ -44,8 +44,7 @@ export default function SettlementExpenseForm({
                                                 handleViewLineAccountingDetails,
                                               }: Props) {
   const { expenses } = useAdvance();
-  const { DEPARTMENTS, PROJECT, expenseCodes } = useMySetups();
-  const perDiem = expenseCodes.find(code => code.isPerdiem);
+  const { DEPARTMENTS, PROJECT } = useMySetups();
 
   return (
       <div className="container-fluid px-0 my-3">

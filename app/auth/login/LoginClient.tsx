@@ -40,7 +40,7 @@ export default function LoginClient() {
         callbackUrl: "/auth/callback",
       });
 
-      if (!res.ok) {
+      if (res?.error) {
         throw new Error(res.error);
       }
 

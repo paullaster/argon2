@@ -87,13 +87,6 @@ export default function ClaimLinesForm({
     setEditingLineId(null);
   };
 
-  const handleError = (error: any, context: string) => {
-    console.error(`❌ ${context}:`, error);
-    resetForm();
-    const errorMessage = error?.message || error || "An unexpected error occurred";
-    Swal.fire("Error", errorMessage, "error");
-  };
-
   const handleSubmit = async (e?: React.FormEvent, editingLine?: any) => {
     e?.preventDefault();
 

@@ -12,6 +12,7 @@ import ClaimAttachmentsAccordion from "./Claim/ClaimAttachmentsAccordion";
 import PaymentOptionsAccordion from "./Claim/PaymentOptionsAccordion";
 import { Loader2 } from "lucide-react";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
+import {TemporaryLine} from "@/app/types/advance";
 
 export interface Option {
   label: string;
@@ -74,7 +75,7 @@ export default function AdvanceClaimForm({
     (pm) => pm.code === paymentMethod
   );
   const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
-  const [temporaryLines, setTemporaryLines] = useState<any[]>([]);
+  const [temporaryLines, setTemporaryLines] = useState<TemporaryLine[]>([]);
   const [attachmentCount, setAttachmentCount] = useState(0);
 
   const [expenseHeaderData, setExpenseHeaderData] = useState<{
@@ -283,7 +284,7 @@ export default function AdvanceClaimForm({
       }
 
       const hasLines =
-        (claimHeader?.no && claimLines.length > 0) ||
+        (claimHeader?.no && (claimLines.length > 0 || temporaryLines.length > 0)  ) ||
         (!claimHeader?.no && temporaryLines.length > 0);
 
       if (!hasLines) {
@@ -424,13 +425,13 @@ export default function AdvanceClaimForm({
       //   }
       // }
 
+      // In the handleSubmit function where you process temporary lines:
       if (temporaryLines.length > 0) {
         let allLinesSaved = true;
         const savedLines = [];
 
         for (const line of temporaryLines) {
           try {
-            // Create base line data without amount initially
             const lineData: any = {
               documentNo: claimNo,
               expenseCode: line.expenseCode,
@@ -438,8 +439,8 @@ export default function AdvanceClaimForm({
               expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
             };
 
-            // Only add amount if no mission data exists
-            if (!line.missionType && !line.missionCountry) {
+            // Only add amount if no mission data exists and it's not Full Board perdiem
+            if (!line.missionType && !line.missionCountry && line.perdiemType !== "Full Board") {
               lineData.expenseCurrencyAmount = line.expenseCurrencyAmount;
             }
 
@@ -454,6 +455,11 @@ export default function AdvanceClaimForm({
             // Add quantity if it exists
             if (line.Quantity) {
               lineData.Quantity = line.Quantity;
+            }
+
+            // Add perdiemType if it exists
+            if (line.perdiemType) {
+              lineData.perdiemType = line.perdiemType;
             }
 
             const lineRes = await createResource("advanceClaimsLines", {
@@ -479,7 +485,6 @@ export default function AdvanceClaimForm({
           setTemporaryLines([]);
         }
       }
-
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       const approve = await codeUnit("cashClaimApprovals", {
@@ -995,8 +1000,8 @@ export default function AdvanceClaimForm({
       // Preserve the amount value when switching between line types
       const newLine = {
         ...line,
-        // Only keep amount if no mission data exists
-        ...(line.missionType || line.missionCountry ? {
+        // Only keep amount if no mission data exists and not Full Board perdiem
+        ...((line.missionType || line.missionCountry || line.perdiemType === "Full Board") ? {
           expenseCurrencyAmount: undefined
         } : {})
       };
@@ -1066,6 +1071,8 @@ export default function AdvanceClaimForm({
                         expenseType={expenseHeaderData.expenseType}
                         currencyCode={currencyCode}
                         totalAmount={existingClaim?.totalAmount || 0}
+                        temporaryLines={temporaryLines}
+                        setTemporaryLines={setTemporaryLines}
                       />
                     )}
                     {shouldShowPaymentOptions && (

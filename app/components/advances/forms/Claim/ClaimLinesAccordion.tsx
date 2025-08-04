@@ -17,13 +17,11 @@ interface Props {
   loading: boolean;
   refetchClaimData: () => void;
   status?: string;
-  saveTemporaryLine?: (line: any) => void;
   attachmentCount?: number;
   expenseType: { label: string; value: string } | null;
   currencyCode?: string;
   totalAmount?: number;
-  temporaryLines: any[]; // Add this
-  emporaryLines: TemporaryLine[];
+  temporaryLines: TemporaryLine[];
   setTemporaryLines: React.Dispatch<React.SetStateAction<TemporaryLine[]>>;
 }
 
@@ -33,7 +31,6 @@ export default function ClaimLinesAccordion({
   loading,
   refetchClaimData,
   status,
-  saveTemporaryLine,
   attachmentCount,
   expenseType,
   currencyCode,

@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import { useSession } from "next-auth/react";
 import { codeUnit, createResource, getResource, patchResource, } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
@@ -995,25 +995,25 @@ export default function AdvanceClaimForm({
   const isEditingExistingClaim =
     existingClaim && ["open", "rejected"].includes(existingClaim.status?.toLowerCase());
 
-  const saveTemporaryLine = useCallback((line: any) => {
-    setTemporaryLines((prev) => {
-      // Preserve the amount value when switching between line types
-      const newLine = {
-        ...line,
-        // Only keep amount if no mission data exists and not Full Board perdiem
-        ...((line.missionType || line.missionCountry || line.perdiemType === "Full Board") ? {
-          expenseCurrencyAmount: undefined
-        } : {})
-      };
-
-      // Filter out any existing line with the same temp ID or expense code
-      const filtered = prev.filter(l =>
-          !(l.lineNo === line.lineNo ||
-              (l.isTemporary && l.expenseCode === line.expenseCode))
-      );
-      return [...filtered, newLine];
-    });
-  }, []);
+  // const saveTemporaryLine = useCallback((line: any) => {
+  //   setTemporaryLines((prev) => {
+  //     // Preserve the amount value when switching between line types
+  //     const newLine = {
+  //       ...line,
+  //       // Only keep amount if no mission data exists and not Full Board perdiem
+  //       ...((line.missionType || line.missionCountry || line.perdiemType === "Full Board") ? {
+  //         expenseCurrencyAmount: undefined
+  //       } : {})
+  //     };
+  //
+  //     // Filter out any existing line with the same temp ID or expense code
+  //     const filtered = prev.filter(l =>
+  //         !(l.lineNo === line.lineNo ||
+  //             (l.isTemporary && l.expenseCode === line.expenseCode))
+  //     );
+  //     return [...filtered, newLine];
+  //   });
+  // }, []);
 
   if (initialDataLoading && existingClaim) {
     return (
@@ -1066,7 +1066,6 @@ export default function AdvanceClaimForm({
                         loading={linesLoading}
                         refetchClaimData={refetchClaimData}
                         status={claimHeader?.status || existingClaim?.status}
-                        saveTemporaryLine={(line) => saveTemporaryLine(line)}
                         attachmentCount={attachmentCount}
                         expenseType={expenseHeaderData.expenseType}
                         currencyCode={currencyCode}

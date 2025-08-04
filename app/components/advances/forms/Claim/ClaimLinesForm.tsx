@@ -97,12 +97,8 @@ export default function ClaimLinesForm({
   const handleSubmit = async (e?: React.FormEvent, editingLine?: any) => {
     e?.preventDefault();
 
-    if (
-        !expenseCode ||
-        (!Quantity && !expenseCurrencyAmount) ||
-        !expenseDate ||
-        !currencyCode
-    ) {
+    // Validation checks
+    if (!expenseCode || (!Quantity && !expenseCurrencyAmount) || !expenseDate || !currencyCode) {
       Swal.fire("Missing Info", "Fill all required fields", "warning");
       return;
     }
@@ -124,9 +120,6 @@ export default function ClaimLinesForm({
         expenseCode,
         expenseCurrencyCode: currencyCode === "KES" ? "" : currencyCode,
         expenseDate,
-        // ...(missionType || missionCountry ? {} : {
-        //   ...(!Quantity && { expenseCurrencyAmount: Number(expenseCurrencyAmount) })
-        // }),
         expenseCurrencyAmount: Number(expenseCurrencyAmount),
         ...(missionType && { missionType }),
         ...(missionCountry && { missionCountry }),
@@ -134,9 +127,8 @@ export default function ClaimLinesForm({
         ...(perdiemType && { perdiemType })
       };
 
-      console.log('basePayload', basePayload)
-
-      if (editingLine?.lineNo) {
+      if (editingLine) {
+        // Handle line update (either temporary or persisted)
         if (editingLine.isTemporary) {
           // Update temporary line in state
           setTemporaryLines(prev =>
@@ -156,29 +148,24 @@ export default function ClaimLinesForm({
             draggable: false,
             theme: "light",
           });
+        } else {
+          // Update persisted line via API
+          const res = await patchResource("advanceClaimsLines", {
+            primaryKey: ["documentNo", "documentType", "lineNo"],
+            data: {
+              ...basePayload,
+              documentType: decodeDocumentType(editingLine.documentType),
+              lineNo: editingLine.lineNo,
+            },
+          });
 
-          resetForm();
-          return;
-        }
-
-        // Update persisted line via API
-        const res = await patchResource("advanceClaimsLines", {
-          primaryKey: ["documentNo", "documentType", "lineNo"],
-          data: {
-            ...basePayload,
-            documentType: decodeDocumentType(editingLine.documentType),
-            lineNo: editingLine.lineNo,
-          },
-        });
-
-        if (res?.error) {
-          throw new Error(res.error.message || "Failed to update expense line");
+          if (res?.error) {
+            throw new Error(res.error.message || "Failed to update expense line");
+          }
         }
       } else {
-        const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
-        const hasExistingClaimData = existingLines.some(line => !line.isTemporary);
-
-        if (!hasValidClaimNo || !hasExistingClaimData) {
+        // Handle new line creation (either temporary or persisted)
+        if (!claimNo || claimNo === "temp") {
           // Add new temporary line
           const tempLine = {
             ...basePayload,
@@ -198,15 +185,12 @@ export default function ClaimLinesForm({
             draggable: false,
             theme: "light",
           });
-
-          resetForm();
-          return;
-        }
-
-        // Add new persisted line via API
-        const res = await createResource("advanceClaimsLines", {data: basePayload});
-        if (res?.error) {
-          throw new Error(res.error.message || "Failed to save expense line");
+        } else {
+          // Add new persisted line via API
+          const res = await createResource("advanceClaimsLines", { data: basePayload });
+          if (res?.error) {
+            throw new Error(res.error.message || "Failed to save expense line");
+          }
         }
       }
 
@@ -229,23 +213,17 @@ export default function ClaimLinesForm({
       });
 
       resetForm();
-      setRefetching(true);
-      await refetchClaimData();
-      setRefetching(false);
-    } catch (err: any) {
-      const hasValidClaimNo = claimNo && claimNo !== "" && claimNo !== "temp";
-      if (hasValidClaimNo) {
-        try {
-          setRefetching(true);
-          await refetchClaimData();
-          setRefetching(false);
-        } catch (refetchError) {
-          console.error("❌ Failed to refetch after error:", refetchError);
-          setRefetching(false);
-        }
-      }
 
-      handleError(err, "Expense submission");
+      // Only refetch if we're dealing with persisted data
+      if (claimNo && claimNo !== "temp") {
+        setRefetching(true);
+        await refetchClaimData();
+        setRefetching(false);
+      }
+    } catch (err: any) {
+      console.error("❌ Expense submission error:", err);
+      const errorMessage = err?.message || err || "An unexpected error occurred";
+      Swal.fire("Error", errorMessage, "error");
     } finally {
       setSubmitting(false);
     }

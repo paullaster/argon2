@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import ClaimLinesForm from "./ClaimLinesForm";
 import { formatCurrency } from "@/app/utils/helpers";
+import {TemporaryLine} from "@/app/types/advance";
 
 interface Props {
   claimNo: string;
@@ -22,7 +23,8 @@ interface Props {
   currencyCode?: string;
   totalAmount?: number;
   temporaryLines: any[]; // Add this
-  setTemporaryLines: (lines: any[]) => void; // Add this
+  emporaryLines: TemporaryLine[];
+  setTemporaryLines: React.Dispatch<React.SetStateAction<TemporaryLine[]>>;
 }
 
 export default function ClaimLinesAccordion({
@@ -295,7 +297,6 @@ export default function ClaimLinesAccordion({
                 loading={loading}
                 refetchClaimData={refetchClaimData}
                 status={status}
-                saveTemporaryLine={saveTemporaryLine}
                 attachmentCount={attachmentCount}
                 expenseType={expenseType}
                 temporaryLines={temporaryLines}

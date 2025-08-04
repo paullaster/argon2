@@ -19,14 +19,18 @@ export interface Profile {
     [key: string]: any;
 }
 
+export interface StageDocumentChecklist {
+    documentIDCode: string;
+    description: string;
+    appliesToChildren: boolean;
+    appliesToSpouse: boolean;
+}
+
 export interface OnboardingRequest {
     systemId?: string;
     travelRequestNo?: string;
     currentStage?: string;
-    stageDocumentChecklist?: Array<{
-        documentIDCode: string;
-        description: string;
-    }>;
+    stageDocumentChecklist?: Array<StageDocumentChecklist>;
     // Other known required properties
     employeeNo?: string;
     no?: string;// Example optional property

@@ -240,6 +240,7 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
             relatedDocNo: travelRequestHeader?.no,
             employeeNo: profile?.no,
           },
+          $orderby: "no desc",
         },
       });
 

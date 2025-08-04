@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import { useSession } from "next-auth/react";
 import { codeUnit, createResource, getResource, patchResource, } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
@@ -12,6 +12,7 @@ import ClaimAttachmentsAccordion from "./Claim/ClaimAttachmentsAccordion";
 import PaymentOptionsAccordion from "./Claim/PaymentOptionsAccordion";
 import { Loader2 } from "lucide-react";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
+import {TemporaryLine} from "@/app/types/advance";
 
 export interface Option {
   label: string;
@@ -74,7 +75,7 @@ export default function AdvanceClaimForm({
     (pm) => pm.code === paymentMethod
   );
   const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
-  const [temporaryLines, setTemporaryLines] = useState<any[]>([]);
+  const [temporaryLines, setTemporaryLines] = useState<TemporaryLine[]>([]);
   const [attachmentCount, setAttachmentCount] = useState(0);
 
   const [expenseHeaderData, setExpenseHeaderData] = useState<{
@@ -283,7 +284,7 @@ export default function AdvanceClaimForm({
       }
 
       const hasLines =
-        (claimHeader?.no && claimLines.length > 0) ||
+        (claimHeader?.no && (claimLines.length > 0 || temporaryLines.length > 0)  ) ||
         (!claimHeader?.no && temporaryLines.length > 0);
 
       if (!hasLines) {
@@ -383,19 +384,83 @@ export default function AdvanceClaimForm({
 
       await uploadPendingAttachments(claimNo);
 
+      // if (temporaryLines.length > 0) {
+      //   let allLinesSaved = true;
+      //   const savedLines = [];
+      //
+      //   for (const line of temporaryLines) {
+      //     try {
+      //       const lineData = {
+      //         documentNo: claimNo,
+      //         expenseCode: line.expenseCode,
+      //         expenseCurrencyAmount: line.expenseCurrencyAmount,
+      //         expenseDate: line.expenseDate,
+      //         missionType: line.missionType,
+      //         missionCountry: line.missionCountry,
+      //         Quantity: line.Quantity,
+      //         expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
+      //       };
+      //
+      //       const lineRes = await createResource("advanceClaimsLines", {
+      //         data: lineData,
+      //       });
+      //
+      //       if (lineRes?.error) {
+      //         allLinesSaved = false;
+      //         throw new Error(
+      //           lineRes.error.message || "Failed to save expense line"
+      //         );
+      //       }
+      //       savedLines.push(lineRes);
+      //     } catch (lineError: any) {
+      //       allLinesSaved = false;
+      //       throw new Error(
+      //         `Failed to save expense line: ${lineError.message}`
+      //       );
+      //     }
+      //   }
+      //
+      //   if (allLinesSaved) {
+      //     setTemporaryLines([]);
+      //   }
+      // }
+
+      // In the handleSubmit function where you process temporary lines:
       if (temporaryLines.length > 0) {
         let allLinesSaved = true;
         const savedLines = [];
 
         for (const line of temporaryLines) {
           try {
-            const lineData = {
+            const lineData: any = {
               documentNo: claimNo,
               expenseCode: line.expenseCode,
-              expenseCurrencyAmount: line.expenseCurrencyAmount,
               expenseDate: line.expenseDate,
               expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
             };
+
+            // Only add amount if no mission data exists and it's not Full Board perdiem
+            if (!line.missionType && !line.missionCountry && line.perdiemType !== "Full Board") {
+              lineData.expenseCurrencyAmount = line.expenseCurrencyAmount;
+            }
+
+            // Add mission data if it exists
+            if (line.missionType) {
+              lineData.missionType = line.missionType;
+            }
+            if (line.missionCountry) {
+              lineData.missionCountry = line.missionCountry;
+            }
+
+            // Add quantity if it exists
+            if (line.Quantity) {
+              lineData.Quantity = line.Quantity;
+            }
+
+            // Add perdiemType if it exists
+            if (line.perdiemType) {
+              lineData.perdiemType = line.perdiemType;
+            }
 
             const lineRes = await createResource("advanceClaimsLines", {
               data: lineData,
@@ -404,14 +469,14 @@ export default function AdvanceClaimForm({
             if (lineRes?.error) {
               allLinesSaved = false;
               throw new Error(
-                lineRes.error.message || "Failed to save expense line"
+                  lineRes.error.message || "Failed to save expense line"
               );
             }
             savedLines.push(lineRes);
           } catch (lineError: any) {
             allLinesSaved = false;
             throw new Error(
-              `Failed to save expense line: ${lineError.message}`
+                `Failed to save expense line: ${lineError.message}`
             );
           }
         }
@@ -420,7 +485,6 @@ export default function AdvanceClaimForm({
           setTemporaryLines([]);
         }
       }
-
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       const approve = await codeUnit("cashClaimApprovals", {
@@ -895,25 +959,6 @@ export default function AdvanceClaimForm({
     paymentMethodsApiCompleted,
   ]);
 
-  // useEffect(() => {
-  //   if (currencyCode === "USD" && paymentMethod) {
-  //     const selectedMethodData = localPaymentMethods.find(
-  //       (pm) => pm.code === paymentMethod
-  //     );
-  //     if (
-  //       selectedMethodData &&
-  //       (selectedMethodData.type === "Mpesa" ||
-  //         selectedMethodData.type === "Cash")
-  //     ) {
-  //       const bankMethod = localPaymentMethods.find((pm) =>
-  //         pm.type?.includes("Bank")
-  //       );
-  //       if (bankMethod) {
-  //         setPaymentMethod(bankMethod.code);
-  //       }
-  //     }
-  //   }
-  // }, [currencyCode, paymentMethod, localPaymentMethods]);
 
   useEffect(() => {
     if (paymentMethod === "MPESA" && currencyCode !== "KES") {
@@ -949,6 +994,26 @@ export default function AdvanceClaimForm({
   const isEditable = !currentStatus || ["open", "rejected"].includes(currentStatus);
   const isEditingExistingClaim =
     existingClaim && ["open", "rejected"].includes(existingClaim.status?.toLowerCase());
+
+  const saveTemporaryLine = useCallback((line: any) => {
+    setTemporaryLines((prev) => {
+      // Preserve the amount value when switching between line types
+      const newLine = {
+        ...line,
+        // Only keep amount if no mission data exists and not Full Board perdiem
+        ...((line.missionType || line.missionCountry || line.perdiemType === "Full Board") ? {
+          expenseCurrencyAmount: undefined
+        } : {})
+      };
+
+      // Filter out any existing line with the same temp ID or expense code
+      const filtered = prev.filter(l =>
+          !(l.lineNo === line.lineNo ||
+              (l.isTemporary && l.expenseCode === line.expenseCode))
+      );
+      return [...filtered, newLine];
+    });
+  }, []);
 
   if (initialDataLoading && existingClaim) {
     return (
@@ -1001,13 +1066,13 @@ export default function AdvanceClaimForm({
                         loading={linesLoading}
                         refetchClaimData={refetchClaimData}
                         status={claimHeader?.status || existingClaim?.status}
-                        saveTemporaryLine={(line) =>
-                          setTemporaryLines((prev) => [...prev, line])
-                        }
+                        saveTemporaryLine={(line) => saveTemporaryLine(line)}
                         attachmentCount={attachmentCount}
                         expenseType={expenseHeaderData.expenseType}
                         currencyCode={currencyCode}
                         totalAmount={existingClaim?.totalAmount || 0}
+                        temporaryLines={temporaryLines}
+                        setTemporaryLines={setTemporaryLines}
                       />
                     )}
                     {shouldShowPaymentOptions && (

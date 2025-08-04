@@ -85,3 +85,25 @@ export interface AdvanceCount {
   released: number;
   total: number;
 }
+
+export const PER_DIEM_TYPES = [
+  "Full Board",
+  "Half Board",
+  "Bed & Breakfast",
+  "Bed Only",
+] as const;
+
+
+export interface TemporaryLine {
+  lineNo: string;
+  expenseCode: string;
+  expenseCurrencyAmount?: number;
+  expenseDate: string;
+  expenseCurrencyCode: string;
+  missionType?: string;
+  missionCountry?: string;
+  Quantity?: number;
+  perdiemType?: string;
+  isTemporary: boolean;
+  documentNo: string;
+}

@@ -19,6 +19,7 @@ export default function OnboardingClient() {
     const [onboardingRequest, setOnboardingRequest] = useState<OnboardingRequest>({});
     const [loading, setLoading] = useState(true);
     const [uploadedAttachments, setUploadedAttachments] = useState<Record<string, any>>({});
+    const [activeTab, setActiveTab] = useState("profile-attachments");
 
     const profile = session?.user?.profile as Profile | undefined;
     const profileNo = profile?.no || "";
@@ -56,7 +57,10 @@ export default function OnboardingClient() {
     const fetchDependants = async () => {
         try {
             const res = await getResource('profileDependants', {
-                params: { filters: { profileNo } }
+                params: {
+                    filters: { profileNo },
+                    // $orderby: 'SystemId desc'
+                },
             });
 
             if (res?.error) {
@@ -74,7 +78,10 @@ export default function OnboardingClient() {
     const fetchExperiences = async () => {
         try {
             const res = await getResource('profileExperiences', {
-                params: { filters: { profileNo } }
+                params: {
+                    filters: { profileNo },
+                    // $orderby: 'SystemId desc'
+                }
             });
 
             if (res?.error) {
@@ -92,7 +99,10 @@ export default function OnboardingClient() {
     const fetchCertifications = async () => {
         try {
             const res = await getResource('profileCertifications', {
-                params: { filters: { profileNo } }
+                params: {
+                    filters: { profileNo },
+                    // $orderby: 'SystemId desc'
+                }
             });
 
             if (res?.error) {
@@ -205,6 +215,8 @@ export default function OnboardingClient() {
             <div className="container-fluid">
                 <div className="row mt-4">
                     <OnboardingTabs
+                        activeTab={activeTab}
+                        setActiveTab={setActiveTab}
                         dependants={dependants}
                         experiences={experiences}
                         certifications={certifications}

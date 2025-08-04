@@ -44,6 +44,7 @@ export default function OnboardingTabs({
                         profile={profile}
                         uploadedAttachments={uploadedAttachments}
                         onSubmit={onSubmit}
+                        dependants={dependants}
                     />
                 );
             case "profile-experiences":

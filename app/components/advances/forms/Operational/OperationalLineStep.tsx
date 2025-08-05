@@ -165,7 +165,7 @@ export default function OperationalLineStep({
                                                 <option value="">-- Select Mission Type --</option>
                                                 {perdiemType.map((type) => (
                                                     <option key={type} value={type}>
-                                                        {type} {exp.perdiemType}
+                                                        {type}
                                                     </option>
                                                 ))}
                                             </select>

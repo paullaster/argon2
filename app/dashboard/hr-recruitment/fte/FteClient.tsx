@@ -79,11 +79,6 @@ export default function FteClient() {
         setShowModal(false);
     };
 
-    const compareFteData = () => {
-        setModalType('compare');
-        setShowModal(true);
-    }
-
   return (
       <div className="page-content dashboard-container p-3">
           <p className="fs-18 fw-bold">AP2025</p>

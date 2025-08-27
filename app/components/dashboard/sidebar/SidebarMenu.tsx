@@ -98,7 +98,10 @@ export default function SidebarMenu() {
       label: "HR & Recruitment",
       icon: "user",
       subItems: [
-        { label: "Recruitment" },
+        {
+          label: "Recruitment",
+          href: "/dashboard/hr-recruitment/recruitment",
+        },
         { label: "Leave Mgt" },
         { label: "Learning & Development" },
         { label: "Onboarding & Offboarding" },
@@ -115,7 +118,10 @@ export default function SidebarMenu() {
       icon: "wallet",
       subItems: [
         { label: "Procurement" },
-        { label: "Budgeting" },
+        {
+          label: "Budgeting" ,
+          href: "/dashboard/finance-procurement/budgeting",
+        },
         { label: "Invoices" },
       ],
     },

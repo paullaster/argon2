@@ -11,6 +11,7 @@ const FormInput = ({
                      disabled,
                      styles,
                      min,
+                       helperText
                    }: {
   label?: string;
   id?: string;
@@ -71,6 +72,11 @@ const FormInput = ({
             {placeholder || "Select a date"}
           </div>
         )}
+          {helperText && (
+              <small className="d-block text-muted mt-1">
+                  {helperText}
+              </small>
+          )}
       </div>
     </div>
   );

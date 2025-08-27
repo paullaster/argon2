@@ -29,6 +29,7 @@ const FormSelect = ({
                       placeholder = "-- Select --",
                       styles,
                       isSearchable = false,
+                      helperText
                     }: {
   label?: string;
   id?: string;
@@ -66,6 +67,11 @@ const FormSelect = ({
         isDisabled={disabled}
         styles={{...customSelectStyles}}
       />
+        {helperText && (
+            <small className="d-block text-muted mt-1">
+                {helperText}
+            </small>
+        )}
     </div>
   );
 }

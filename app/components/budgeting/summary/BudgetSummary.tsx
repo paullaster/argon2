@@ -5,6 +5,7 @@ import {NewspaperIcon, Pen, Plane, Users} from "lucide-react";
 import {GraphDown, GraphUp, MoneySquare, Notes, WarningTriangle} from "iconoir-react";
 import ReactApexChart from 'react-apexcharts';
 import FormSelect from "@/app/components/inputs/FormSelect";
+import { ApexOptions } from "apexcharts";
 
 export default function BudgetSummary() {
     const [summaryYearsChart] = useState({
@@ -468,7 +469,7 @@ export default function BudgetSummary() {
 
                         <div id="summary-years-chart">
                             <ReactApexChart
-                                options={summaryYearsChart.options}
+                                options={summaryYearsChart.options as ApexOptions}
                                 series={summaryYearsChart.series}
                                 type="line"
                                 height={120}
@@ -481,7 +482,7 @@ export default function BudgetSummary() {
                     <div className="card mb-0 border rounded-2 h-100 p-4">
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">BUDGET SPENDING</p>
                         <div className="progress mb-3">
-                            <div className="progress-bar bg-success" role="progressbar" style={{width: '25%'}} aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+                            <div className="progress-bar bg-success" role="progressbar" style={{width: '25%'}} aria-valuenow={25} aria-valuemin={0} aria-valuemax={100}>
                             </div>
                         </div>
                         <p className="mb-0 fs-12 fw-medium">We have only used 25% (KES 950,000) of our budget so far.</p>
@@ -493,7 +494,7 @@ export default function BudgetSummary() {
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">ALLOCATED BUDGET SHARE</p>
                         <div id="budget-share-chart">
                             <ReactApexChart
-                                options={budgetShare.options}
+                                options={budgetShare.options as ApexOptions}
                                 series={budgetShare.series}
                                 type="donut"
                                 height={220}
@@ -552,7 +553,7 @@ export default function BudgetSummary() {
                         </div>
                         <div id="year-over-year-chart">
                             <ReactApexChart
-                                options={yearlyBudget.options}
+                                options={yearlyBudget.options as ApexOptions}
                                 series={yearlyBudget.series}
                                 type="bar"
                                 height={370}
@@ -577,7 +578,7 @@ export default function BudgetSummary() {
 
                         <div id="budget-share-chart">
                             <ReactApexChart
-                                options={lionsShare.options}
+                                options={lionsShare.options as ApexOptions}
                                 series={lionsShare.series}
                                 type="donut"
                                 height={220}
@@ -636,7 +637,7 @@ export default function BudgetSummary() {
 
                         <div id="fte-growth-chart">
                             <ReactApexChart
-                                options={yearlySpendingChart.options}
+                                options={yearlySpendingChart.options as ApexOptions}
                                 series={yearlySpendingChart.series}
                                 type="line"
                                 height={380}
@@ -719,7 +720,7 @@ export default function BudgetSummary() {
 
                         <div id="fte-budget-share">
                             <ReactApexChart
-                                options={fteBudgetShare.options}
+                                options={fteBudgetShare.options as ApexOptions}
                                 series={fteBudgetShare.series}
                                 type="donut"
                                 height={220}
@@ -757,7 +758,7 @@ export default function BudgetSummary() {
 
                         <div id="travel-budget-share">
                             <ReactApexChart
-                                options={travelBudgetShare.options}
+                                options={travelBudgetShare.options as ApexOptions}
                                 series={travelBudgetShare.series}
                                 type="donut"
                                 height={220}

@@ -5,6 +5,7 @@ import {GraphDown, Notes, WarningTriangle} from "iconoir-react";
 import ReactApexChart from "react-apexcharts";
 import {Calendar, Globe, MapIcon, MapPin, Pen, Plane} from "lucide-react";
 import FormSelect from "@/app/components/inputs/FormSelect";
+import { ApexOptions } from "apexcharts";
 
 export default function TravelBudget() {
     const [travelBudgetShare] = useState({
@@ -269,7 +270,7 @@ export default function TravelBudget() {
 
                         <div id="travel-budget-share">
                             <ReactApexChart
-                                options={travelBudgetShare.options}
+                                options={travelBudgetShare.options as ApexOptions}
                                 series={travelBudgetShare.series}
                                 type="donut"
                                 height={220}
@@ -306,7 +307,7 @@ export default function TravelBudget() {
 
                         <div id="trips-distribution-chart">
                             <ReactApexChart
-                                options={tripDistributionChart.options}
+                                options={tripDistributionChart.options as ApexOptions}
                                 series={tripDistributionChart.series}
                                 type="donut"
                                 height={220}
@@ -344,19 +345,19 @@ export default function TravelBudget() {
                     <div className="card mb-0 border rounded-2 p-4 h-100">
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">COMPLETED TRIPS: <b className="text-dark">6</b>/10</p>
                         <div className="progress mb-3">
-                            <div className="progress-bar bg-success" role="progressbar" style={{width: '60%'}} aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
+                            <div className="progress-bar bg-success" role="progressbar" style={{width: '60%'}} aria-valuenow={60} aria-valuemin={0} aria-valuemax={100}>
                             </div>
                         </div>
 
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">UPCOMING TRIPS: <b className="text-dark">1</b>/10</p>
                         <div className="progress mb-3">
-                            <div className="progress-bar bg-warning" role="progressbar" style={{width: '10%'}} aria-valuenow="10" aria-valuemin="0" aria-valuemax="100">
+                            <div className="progress-bar bg-warning" role="progressbar" style={{width: '10%'}} aria-valuenow={10} aria-valuemin={0} aria-valuemax={100}>
                             </div>
                         </div>
 
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">CANCELLED TRIPS: <b className="text-dark">3</b>/10</p>
                         <div className="progress">
-                            <div className="progress-bar bg-danger" role="progressbar" style={{width: '30%'}} aria-valuenow="30" aria-valuemin="0" aria-valuemax="100">
+                            <div className="progress-bar bg-danger" role="progressbar" style={{width: '30%'}} aria-valuenow={30} aria-valuemin={0} aria-valuemax={100}>
                             </div>
                         </div>
 
@@ -454,7 +455,7 @@ export default function TravelBudget() {
 
                         <div id="overall-budget-chart">
                             <ReactApexChart
-                                options={overallTravelGrowth.options}
+                                options={overallTravelGrowth.options as ApexOptions}
                                 series={overallTravelGrowth.series}
                                 type="line"
                                 height={150}
@@ -518,7 +519,7 @@ export default function TravelBudget() {
 
                         <div id="travel-growth-chart">
                             <ReactApexChart
-                                options={travelGrowthChart.options}
+                                options={travelGrowthChart.options as ApexOptions}
                                 series={travelGrowthChart.series}
                                 type="line"
                                 height={400}

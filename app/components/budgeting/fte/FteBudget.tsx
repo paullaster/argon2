@@ -7,6 +7,7 @@ import {GraphUp, Notes, WarningTriangle} from "iconoir-react";
 import FormSelect from "@/app/components/inputs/FormSelect";
 import CompareFteModal from "@/app/components/recruitment/fte/CompareFteModal";
 import CustomModal from "@/app/components/modals/CustomModal";
+import { ApexOptions } from "apexcharts";
 
 export default function FteBudget() {
     const [modalType, setModalType] = useState('comparison');
@@ -237,7 +238,7 @@ export default function FteBudget() {
 
                         <div id="fte-budget-share">
                             <ReactApexChart
-                                options={fteBudgetShare.options}
+                                options={fteBudgetShare.options as ApexOptions}
                                 series={fteBudgetShare.series}
                                 type="donut"
                                 height={220}
@@ -276,7 +277,7 @@ export default function FteBudget() {
 
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">FILLED POSITIONS</p>
                         <div className="progress mb-3">
-                            <div className="progress-bar bg-dark" role="progressbar" style={{width: '20%'}} aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
+                            <div className="progress-bar bg-dark" role="progressbar" style={{width: '20%'}} aria-valuenow={20} aria-valuemin={0} aria-valuemax={100}>
                             </div>
                         </div>
 
@@ -350,7 +351,7 @@ export default function FteBudget() {
 
                         <div id="fte-growth-chart">
                             <ReactApexChart
-                                options={staffTrendChart.options}
+                                options={staffTrendChart.options as ApexOptions}
                                 series={staffTrendChart.series}
                                 type="line"
                                 height={330}
@@ -387,7 +388,7 @@ export default function FteBudget() {
                         </div>
                         <div id="fte-actual-planned-chart">
                             <ReactApexChart
-                                options={actualAndPlannedChart.options}
+                                options={actualAndPlannedChart.options as ApexOptions}
                                 series={actualAndPlannedChart.series}
                                 type="bar"
                                 height={370}

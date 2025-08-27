@@ -89,7 +89,6 @@ export default function FteClient() {
                       cards={cards}
                       layout="horizontal"
                       currentPlacement="top"
-                      onPlacementChange=""
                       actionButton={
                           <button className="btn bg-danger text-white btn-md" onClick={handleNewFteRequest}>
                               <i className="fa fa-plus me-1" />

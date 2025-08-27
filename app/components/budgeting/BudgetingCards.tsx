@@ -1,7 +1,7 @@
 "use client";
 
 import {Eye, Plane} from "lucide-react";
-import {startTransition, useState} from "react";
+import {startTransition, useEffect, useState} from "react";
 import {useSidebarContext} from "@/app/context/SidebarContext";
 import {usePageLoader} from "@/app/context/PageLoaderContext";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,20 @@ export default function BudgetingCards() {
 
     const [isUltraWideScreen, setIsUltraWideScreen] = useState(false);
     const { isCollapsed } = useSidebarContext();
+
+    // 🔹 Detect ultra wide screens (e.g., > 1600px width)
+    useEffect(() => {
+        const checkScreenSize = () => {
+            setIsUltraWideScreen(window.innerWidth >= 1600);
+        };
+
+        checkScreenSize(); // run on mount
+        window.addEventListener("resize", checkScreenSize);
+
+        return () => {
+            window.removeEventListener("resize", checkScreenSize);
+        };
+    }, []);
 
     const handleNavigate = (e: React.MouseEvent, href: string) => {
         e.stopPropagation();

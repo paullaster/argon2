@@ -1,22 +1,7 @@
 "use client";
 
-import {
-    ArrowRight,
-    Briefcase,
-    BriefcaseBusiness, CalendarFold,
-    ClipboardList,
-    Delete,
-    Layers3,
-    PlusCircle, Shield, SquareUserRound, StickyNote,
-    User,
-    Users
-} from "lucide-react";
+import { CalendarFold, Shield, SquareUserRound, StickyNote, Users } from "lucide-react";
 import React, {useState} from "react";
-import {Tab, Tabs} from "react-bootstrap";
-import FteTable from "@/app/components/recruitment/fte/FteTable";
-import CustomModal from "@/app/components/modals/CustomModal";
-import RequestFteForm from "@/app/components/recruitment/fte/forms/RequestFteForm";
-import CompareFteModal from "@/app/components/recruitment/fte/CompareFteModal";
 import {GraphUp} from "iconoir-react";
 import ReactApexChart from "react-apexcharts";
 

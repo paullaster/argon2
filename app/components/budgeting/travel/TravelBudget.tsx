@@ -1,9 +1,9 @@
 "use client";
 
 import React, {useState} from "react";
-import {GraphDown, GraphUp} from "iconoir-react";
+import {GraphDown} from "iconoir-react";
 import ReactApexChart from "react-apexcharts";
-import {Calendar, Cog, Globe, MapIcon, MapPin, Pen, Plane} from "lucide-react";
+import {Calendar, Globe, MapIcon, MapPin, Pen, Plane} from "lucide-react";
 
 export default function TravelBudget() {
     const [travelBudgetShare] = useState({

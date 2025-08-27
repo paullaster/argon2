@@ -3,7 +3,7 @@
 import SkeletonDataTable from "@/app/components/tables/SkeletonDataTable";
 import React, {useMemo} from "react";
 import {decodeValue} from "@/app/utils/helpers";
-import FormInput from "@/app/components/inputs/FormInput";
+// import FormInput from "@/app/components/inputs/FormInput";
 import FormSelect from "@/app/components/inputs/FormSelect";
 
 interface TravelPlanTableProps {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, {useState} from "react";
-import {Activity, BarChart, BriefcaseBusiness, MapIcon, NewspaperIcon, Pen, PieChart, Plane, Users} from "lucide-react";
+import {NewspaperIcon, Pen, Plane, Users} from "lucide-react";
 import {GraphDown, GraphUp, MoneySquare, Notes, WarningTriangle} from "iconoir-react";
 import ReactApexChart from 'react-apexcharts';
 

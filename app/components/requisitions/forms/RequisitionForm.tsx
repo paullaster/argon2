@@ -3,23 +3,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { usePageLoader } from "@/app/context/PageLoaderContext";
-import { useMySetups } from "../../../context/SetupContext";
-import {
-  decodeValue,
-  formatCurrency,
-  pickKeys,
-  removeNullAndUndefinedFromObject,
-} from "../../../utils/helpers";
-import {
-  codeUnit,
-  createResource,
-  deleteResource,
-  getResource,
-  patchResource,
-} from "@/app/lib/api/http";
+import { useMySetups } from "@/app/context/SetupContext";
+import { decodeValue, formatCurrency, pickKeys, removeNullAndUndefinedFromObject, } from "@/app/utils/helpers";
+import { codeUnit, createResource, deleteResource, getResource, patchResource, } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { toast } from "react-toastify";
-import { downloadFileFromBase64 } from "@/app/utils/downloadBas64";
+import { downloadFileFromBase64 } from "@/app/utils/downloadBase64";
 import {
   Attachment,
   FormAction,
@@ -29,10 +18,10 @@ import {
   RequisitionLine
 } from "@/app/types/requisition";
 import RequisitionHeaderSection from "@/app/components/requisitions/forms/components/RequisitionHeaderSection";
-import DimensionsSection from "@/app/components/requisitions/forms/components/DimensionsSection";
 import BillingItemsSection from "@/app/components/requisitions/forms/components/BillingItemsSection";
 import FormActions from "@/app/components/requisitions/forms/components/FormActions";
 import ApprovalSidebar from "@/app/components/approvals/ApprovalSidebar";
+import DimensionsInput from "@/app/components/inputs/DimensionsInput";
 
 interface RequisitionFormProps {
   requisitionNo?: string;
@@ -51,14 +40,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     actions: {dispatcher},
   } = usePageLoader();
   const {
-    OC,
-    DEPARTMENTS,
-    PROJECT,
-    COUNTRY,
     employees,
-    locations,
-    billingItems,
-    unitsOfMeasure,
     fetchSetups,
   } = useMySetups();
 
@@ -165,13 +147,24 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     setAttachments(attachments);
   }, [employee.number]);
 
+  const loadRequisitionLines = useCallback(async (requisitionNo: string) => {
+    const res = await getResource("requisitionLines", {
+      params: {
+        filters: {documentNo: requisitionNo},
+      },
+    });
+
+    if (res.error) throw new Error(res.error.message);
+
+    setRequisitionLines(res.value);
+  }, []);
+
   const hydrateRequisitionLine = (
     line: Record<string, any>,
     requisition: Record<string, any>
   ): Record<string, any> => ({
     ...line,
     documentNo: line.documentNo || requisition.no,
-    locationCode: line.locationCode || requisition.locationCode,
     globalDimension1Code: line.globalDimension1Code || requisition.globalDimension1Code,
     globalDimension2Code: line.globalDimension2Code || requisition.globalDimension2Code,
     globalDimension3Code: line.globalDimension3Code || requisition.globalDimension3Code,
@@ -183,12 +176,12 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     requisition: Record<string, any>
   ) => {
     return lines.map((line) => {
-      const strippedPayload = pickKeys(
-        removeNullAndUndefinedFromObject(line),
+      const payload = pickKeys(
+        hydrateRequisitionLine(line, requisition),
         Object.keys(INITIAL_REQUEST_LINE)
       );
 
-      return hydrateRequisitionLine(strippedPayload, requisition);
+      return removeNullAndUndefinedFromObject(payload);
     });
   };
 
@@ -326,7 +319,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
       ...payload,
       requisitionLines: prepareRequisitionLines(requisitionLines, payload),
       attachments: attachments.map((file) => ({
-        no: requisitionNo || "",
         fileName: file.fileName,
         attachment: file.base64,
       }))
@@ -337,6 +329,9 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
     if (res.error) {
       throw new Error(res.error.message);
     }
+
+    // Fetch lines
+    await loadRequisitionLines(res.no);
 
     return res;
   };
@@ -394,9 +389,9 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
         if (res.error) throw new Error(res.error.message);
 
-        toast.success("Requisition has been sent for approval");
+        toast.success(`Requisition ${reqResponse.no} has been sent for approval`);
       } else {
-        toast.success("Requisition has been saved successfully");
+        toast.success(`Requisition ${reqResponse.no} has been saved successfully`);
       }
 
       if (onSuccess) {
@@ -456,20 +451,14 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
 
     const initialize = async () => {
       try {
-        await fetchSetups([
-          "employees",
-          "locations",
-          "dimensions",
-          "unitsOfMeasure",
-          "billingItems",
-        ]);
+        await fetchSetups(["employees"]);
 
         if (requisitionNo) {
           await fetchRequisition(requisitionNo);
         } else {
           prepareFormData();
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error("Initialization error:", error);
       }
     };
@@ -489,7 +478,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
               isReadOnly={isNotOpen}
               isEdit={isEdit}
               employees={employees}
-              locations={locations}
               handleFormChange={handleFormChange}
               setRequestFor={setRequestFor}
               setAttachments={setAttachments}
@@ -497,21 +485,26 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({
               handleDeleteAttachment={handleDeleteAttachment}
             />
 
-            <DimensionsSection
-              formData={formData}
-              isReadOnly={isNotOpen}
-              OC={OC}
-              DEPARTMENTS={DEPARTMENTS}
-              COUNTRY={COUNTRY}
-              PROJECT={PROJECT}
-              handleFormChange={handleFormChange}
-            />
+            <div className="mb-3">
+              <label className="form-label">Specify Dimensions</label>
+              <div className="row flex-grow-1 mb-2">
+                <DimensionsInput
+                  globalDimension1Code={formData.globalDimension1Code}
+                  globalDimension2Code={formData.globalDimension2Code}
+                  globalDimension3Code={formData.globalDimension3Code}
+                  globalDimension4Code={formData.globalDimension4Code}
+                  budgetCode={formData.budgetCode}
+                  projectCode={formData.projectCode}
+                  isReadOnly={isNotOpen}
+                  fieldClasses="col-md-6 mb-2"
+                  onFormChange={handleFormChange}
+                />
+              </div>
+            </div>
 
             <BillingItemsSection
               requisitionLines={requisitionLines}
               formData={formData}
-              billingItems={billingItems}
-              unitsOfMeasure={unitsOfMeasure}
               totalAmount={totalAmount}
               isReadOnly={isNotOpen}
               handleRequisitionLineChange={handleRequisitionLineChange}

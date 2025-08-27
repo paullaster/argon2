@@ -1,11 +1,11 @@
 "use client";
 
-import {Trash2, Plus, ArrowUp, DollarSign} from "lucide-react";
+import { ArrowUp, DollarSign, Plus, Trash2 } from "lucide-react";
 import { ExpenseItem } from "../../../../types/advance";
 import { useMySetups } from "../../../../context/SetupContext";
 import { findObjectFromArray } from "../../../../utils/helpers";
 import { useAdvance } from "../../../../context/AdvanceContext";
-import React, {useEffect, useMemo} from "react";
+import React, { useMemo } from "react";
 import Select from "react-select";
 
 interface OperationalLineStepProps {
@@ -34,23 +34,25 @@ export default function OperationalLineStep({
                                                 currency,
                                                 advanceTpe,
                                             }: OperationalLineStepProps) {
-    const { expenseCodes, currencies, missionTypes, countriesRegions, imprestTypes } = useMySetups();
+    const { expenseCodes, globalCurrencies, missionTypes, countriesRegions } = useMySetups();
     const { formData, isNew } = useAdvance();
     const showMileageColumn = expenses.some((e) => e.category === "Transport");
-    // Debug logging to verify prop changes
-    useEffect(() => {
-        console.log('advanceTpe changed:', advanceTpe);
-    }, [advanceTpe]);
 
     // Memoize isTravel calculation
+    // const isTravel = useMemo(() => {
+    //     const travelStatus = imprestTypes.find(type => type.code === advanceTpe)?.isTravel ?? false;
+    //     console.log('Recalculated isTravel:', travelStatus); // Debug log
+    //     return travelStatus;
+    // }, [advanceTpe, imprestTypes]);
+
     const isTravel = useMemo(() => {
-        const travelStatus = imprestTypes.find(type => type.code === advanceTpe)?.isTravel ?? false;
-        console.log('Recalculated isTravel:', travelStatus); // Debug log
-        return travelStatus;
-    }, [advanceTpe, imprestTypes]);
+        return advanceTpe?.toUpperCase().includes('TRAVEL') ?? false;
+    }, [advanceTpe]);
+
+    const perdiemType = ["Full Board","Half Board","Bed & Breakfast", "Bed Only"];
 
 
-    const selectedCurrency = findObjectFromArray(currencies, "code", currency)?.description as string;
+    const selectedCurrency = findObjectFromArray(globalCurrencies, "code", currency)?.description as string;
 
     // Get all selected expense codes from other expense lines
     const getSelectedExpenseCodes = (currentIndex: number) => {
@@ -61,7 +63,7 @@ export default function OperationalLineStep({
     };
 
     const createAddExpenseButton = () => {
-        const isDisabled = !['Draft', undefined, null, ""].includes(formData?.imprestStatus);
+        const isDisabled = !['Draft', "Rejected", undefined, null, ""].includes(formData?.imprestStatus);
 
         return (
             <button
@@ -79,12 +81,12 @@ export default function OperationalLineStep({
     const buttonSet = buttonsArray(
         isNew ? 'isNew'
             : formData?.imprestStatus === 'Issued' ? 'Issued'
-                : formData?.status === 'Open' || formData?.status === 'Pending Approval'
+                : formData?.status === 'Open' || formData?.status === 'Rejected' || formData?.status === 'Pending Approval'
                     ? formData?.status
                     : 'default'
     );
 
-    const isEditable = ['Draft', undefined, null, ""].includes(formData?.imprestStatus);
+    const isEditable = ['Draft', "Rejected", undefined, null, ""].includes(formData?.imprestStatus);
 
     return (
         <>
@@ -98,6 +100,9 @@ export default function OperationalLineStep({
                         <thead className="table-light">
                         <tr>
                             <th>Category</th>
+                            {isTravel && (
+                                <th>Type</th>
+                            )}
                             <th>Amount ({formData.currencyCode === "KES" || formData.currencyCode === "Kenya Shillings" ? 'KES' : formData.currencyCode})</th>
                             {showMileageColumn && <th>Mileage</th>}
                             {isTravel && (
@@ -144,11 +149,35 @@ export default function OperationalLineStep({
                                             ))}
                                         </select>
                                     </td>
+                                    {isTravel && (
+                                        <td>
+                                            <select
+                                                className="form-select"
+                                                value={exp.perdiemType}
+                                                onChange={(e) => onExpenseChange(idx, "perdiemType", e.target.value)}
+                                                disabled={!isEditable || exp.expenseCode !== "PERDIEM"}
+                                                style={
+                                                    !isEditable || exp.expenseCode !== "PERDIEM"
+                                                        ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
+                                                        : {}
+                                                }
+                                            >
+                                                <option value="">-- Select Mission Type --</option>
+                                                {perdiemType.map((type) => (
+                                                    <option key={type} value={type}>
+                                                        {type}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </td>
+                                    )}
                                     <td>
                                         {(() => {
                                             const expenseItem = expenseCodes.find(item => item.code === exp.expenseCode);
                                             const maxAmount = expenseItem?.maximumAmount;
-                                            const isDisabled = !isEditable || exp.expenseCode === "PERDIEM";
+                                            const isPerdiem = exp.expenseCode === "PERDIEM";
+                                            const isFullBoard = exp.perdiemType === "Full Board";
+                                            const isDisabled = !isEditable || (isPerdiem && isFullBoard);
                                             const disabledStyle = isDisabled
                                                 ? { backgroundColor: '#F1F1F1', color: '#6B7280', cursor: 'not-allowed' }
                                                 : {};

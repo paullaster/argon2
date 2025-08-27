@@ -9,7 +9,7 @@ import Swal from "sweetalert2";
 import { XCircle } from "lucide-react";
 import { ChecklistItem } from "../../types/ChecklistItem";
 import SectionLoader from "../../components/loaders/SectionLoader";
-import { downloadFileFromBase64 } from "../../utils/downloadBas64";
+import { downloadFileFromBase64 } from "../../utils/downloadBase64";
 
 interface FileAttachment {
   no: string;

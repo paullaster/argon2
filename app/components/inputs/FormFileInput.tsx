@@ -138,6 +138,7 @@ const FormFileInput = ({
               <button
                 type="button"
                 onClick={() => removeFile(index, file)}
+                disabled={disabled}
                 className="btn btn-danger dropdown-toggle dropdown-toggle-split"
                 title="Delete attachment"
               >

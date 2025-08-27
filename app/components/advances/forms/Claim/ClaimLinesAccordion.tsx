@@ -8,6 +8,8 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import ClaimLinesForm from "./ClaimLinesForm";
+import { formatCurrency } from "@/app/utils/helpers";
+import {TemporaryLine} from "@/app/types/advance";
 
 interface Props {
   claimNo: string;
@@ -15,10 +17,12 @@ interface Props {
   loading: boolean;
   refetchClaimData: () => void;
   status?: string;
-  saveTemporaryLine?: (line: any) => void;
   attachmentCount?: number;
   expenseType: { label: string; value: string } | null;
   currencyCode?: string;
+  totalAmount?: number;
+  temporaryLines: TemporaryLine[];
+  setTemporaryLines: React.Dispatch<React.SetStateAction<TemporaryLine[]>>;
 }
 
 export default function ClaimLinesAccordion({
@@ -27,17 +31,15 @@ export default function ClaimLinesAccordion({
   loading,
   refetchClaimData,
   status,
-  saveTemporaryLine,
   attachmentCount,
   expenseType,
   currencyCode,
+  totalAmount = 0,
+  temporaryLines,
+  setTemporaryLines,
 }: Props) {
   const hasLines = existingLines.length > 0;
   const isCompleted = hasLines && !loading;
-  const totalAmount = existingLines.reduce(
-    (sum, line) => sum + (Number(line.amount) || 0),
-    0
-  );
 
   return (
     <div className="mb-3">
@@ -258,11 +260,7 @@ export default function ClaimLinesAccordion({
                     </span>
                     {totalAmount > 0 && (
                       <span className="total-amount">
-                        <span className="me-1">{currencyCode}</span>
-                        {totalAmount.toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}
+                        {formatCurrency(totalAmount, currencyCode)}
                       </span>
                     )}
                   </>
@@ -296,9 +294,10 @@ export default function ClaimLinesAccordion({
                 loading={loading}
                 refetchClaimData={refetchClaimData}
                 status={status}
-                saveTemporaryLine={saveTemporaryLine}
                 attachmentCount={attachmentCount}
                 expenseType={expenseType}
+                temporaryLines={temporaryLines}
+                setTemporaryLines={setTemporaryLines}
               />
             )}
           </Accordion.Body>

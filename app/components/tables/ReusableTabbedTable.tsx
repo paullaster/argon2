@@ -23,24 +23,18 @@ export default function ReusableTabbedTable({
   const activeKey = defaultActiveKey || tabs[0]?.key;
 
   return (
-    <div className="position-relative">
-      <div className="d-flex justify-content-between align-items-center mb-2">
-        <div className="flex-grow-1">
-          <Tabs defaultActiveKey={activeKey} className="mb-0">
-            {tabs.map((tab) => (
-              <Tab
-                key={tab.key}
-                eventKey={tab.key}
-                title={`${tab.label} (${tab.data.length})`}
-              >
-                <div className="pt-3">
-                  {renderTable({ data: tab.data })}
-                </div>
-              </Tab>
-            ))}
-          </Tabs>
-        </div>
-      </div>
-    </div>
+    <Tabs defaultActiveKey={activeKey}>
+      {tabs.map((tab) => (
+        <Tab
+          key={tab.key}
+          eventKey={tab.key}
+          title={`${tab.label} (${tab.data.length})`}
+        >
+          <div className="pt-3">
+            {renderTable({ data: tab.data })}
+          </div>
+        </Tab>
+      ))}
+    </Tabs>
   );
 }

@@ -106,7 +106,10 @@ export default function SidebarMenu() {
         { label: "Learning & Development" },
         { label: "Onboarding & Offboarding" },
         { label: "Org Structure" },
-        { label: "Travel" },
+        {
+          label: "Travel",
+          // href: "/dashboard/make-request/travel",
+        },
       ],
     },
     {
@@ -159,7 +162,7 @@ export default function SidebarMenu() {
     .filter((section) => {
       if (isExternalUser) {
         // External users can only see: hub-services, support-community, and tools-admin
-        return ["hub-services", "support-community", "tools-admin"].includes(
+        return ["hub-services", "support-community", "tools-admin", "hr-recruitment"].includes(
           section.key
         );
       }

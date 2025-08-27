@@ -21,6 +21,7 @@ import { usePageLoader } from "../../../context/PageLoaderContext";
 import { useSearchParams } from "next/navigation";
 import { findObjectFromArray } from "../../../utils/helpers";
 import { useSession } from "next-auth/react";
+import { codeUnit } from "@/app/lib/api/http";
 
 const ReusableSalaryAdvanceTabs = dynamic(
   () => import("../../../components/tables/ReusableSalaryAdvanceTabs"),
@@ -148,6 +149,14 @@ export default function OtherAdvancesClient() {
   // Handlers
   const resetAdvanceState = useCallback(() => {
     setShowModal(false);
+
+    // Clear advanceNo from URL without page refresh
+    if (typeof window !== 'undefined' && window.location.search.includes('advanceNo')) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('advanceNo');
+      window.history.replaceState({}, '', url.toString());
+    }
+
     dispatcher({ type: "OPEN_EXISTING_ADVANCE", payload: DEFAULT_FORM_DATA });
     dispatcher({
       type: "ADVANCE_CREATION_STATUSES",
@@ -179,16 +188,33 @@ export default function OtherAdvancesClient() {
           type: "ADVANCE_CREATION_STATUSES",
           payload: {
             isNew: false,
-            isEditing: ['Draft'].includes(advance.imprestStatus),
+            isEditing: ['Draft', 'Rejected'].includes(advance.imprestStatus),
             setForView: true,
           },
         });
 
         if (args.length && args[0].length) {
-          const [isSettlement] = args[0];
-          if (isSettlement) {
-            dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
-            await fetchAdvanceLines(advance?.no, true);
+          const flatArgs = args.flat(Infinity)
+          switch (flatArgs[0]) {
+            case 'isSettlement': {
+              dispatcher({ type: "SET_SETTLEMENT_MODAL", payload: true });
+              await fetchAdvanceLines(advance?.no, true);
+              break;
+            };
+            case 're-open-rejected-settlement':
+            case 're-open-rejected-imprest-document':
+              {
+                await codeUnit("CashManagementReopenDocument", {
+                  data: {
+                    docNo: advance?.no
+                  }
+                });
+                await fetchAdvances();
+                break;
+              }
+            default: {
+              setShowModal(true);
+            }
           }
         } else {
           setShowModal(true);
@@ -203,6 +229,7 @@ export default function OtherAdvancesClient() {
       });
     },
     [
+      formData?.no,
       loaderDispatcher,
       handleFetchingSetup,
       fetchLineSetup,
@@ -255,11 +282,14 @@ export default function OtherAdvancesClient() {
   };
 
   useEffect(() => {
-    if (advanceNo && advanceData.length) {
+    // Only run this effect if advanceNo exists and we haven't processed it yet
+    if (advanceNo && !formData?.no) {
       const advance = advanceData.find((a) => a.no === advanceNo);
-      if (advance) handleSetSelectedRow(advance as FormData);
+      if (advance) {
+        handleSetSelectedRow(advance as FormData);
+      }
     }
-  }, [advanceNo, advanceData, handleSetSelectedRow]);
+  }, [advanceNo, advanceData, formData?.no, handleSetSelectedRow]);
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -382,7 +412,7 @@ export default function OtherAdvancesClient() {
             <div className="col-md-12">
               <OperationalAdvanceForm
                 closeModalHandler={handleCloseModal}
-                openSettlmentModalFactory={handleSetSelectedRow}
+                openSettlementModalFactory={handleSetSelectedRow}
               />
             </div>
           </div>

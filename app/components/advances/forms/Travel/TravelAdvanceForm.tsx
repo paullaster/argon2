@@ -4,6 +4,7 @@ import { TravelRequest } from "../../../../types/travel";
 import { Wallet } from "lucide-react";
 import Swal from "sweetalert2";
 import SectionLoader from "../../../../components/loaders/SectionLoader";
+import FormNumberInput from "@/app/components/inputs/FormNumberInput";
 
 type AdvanceLine = {
     billingCode: string;
@@ -116,14 +117,22 @@ export default function TravelAdvanceForm({
 
                     <div className="col">
                         <label className="form-label">Enter Advance Amount</label>
-                        <input
-                            type="number"
-                            className="form-control"
-                            placeholder="Enter Amount"
+                        {/*<input*/}
+                        {/*    type="number"*/}
+                        {/*    className="form-control"*/}
+                        {/*    placeholder="Enter Amount"*/}
+                        {/*    value={line.amount}*/}
+                        {/*    onChange={(e) =>*/}
+                        {/*        handleLineChange(index, "amount", Number(e.target.value))*/}
+                        {/*    }*/}
+                        {/*/>*/}
+                        {/*<FormNumberInput value={line.amount} onChange={handleLineChange(index, "amount", Number(e.target.value))}/>*/}
+                        <FormNumberInput
                             value={line.amount}
-                            onChange={(e) =>
-                                handleLineChange(index, "amount", Number(e.target.value))
-                            }
+                            onChange={(value) => handleLineChange(index, "amount", value)}
+                            required
+                            styles="mb-0"
+                            placeholder="Enter amount"
                         />
                     </div>
 
@@ -132,7 +141,6 @@ export default function TravelAdvanceForm({
                             className="primary-button ms-2 w-100"
                             onClick={() => handleAddLine(index)}
                             disabled={
-                                !travelInfo.bookingComplete ||
                                 !line.billingCode ||
                                 !line.amount ||
                                 loading
@@ -165,7 +173,6 @@ export default function TravelAdvanceForm({
                     className="primary-button ms-2"
                     onClick={createVisaAdvance}
                     disabled={
-                        !travelInfo.bookingComplete ||
                         loading ||
                         lines.some((line) => !line.billingCode || !line.amount)
                     }

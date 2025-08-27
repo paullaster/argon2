@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
-import { useMySetups } from "../../../../context/SetupContext";
-import { TravelRequest } from "../../../../types/travel";
-import { getResource } from "../../../../lib/api/http";
+import { useMySetups } from "@/app/context/SetupContext";
+import { TravelRequest } from "@/app/types/travel";
+import { getResource } from "@/app/lib/api/http";
 import FormSelect from "../../../../components/inputs/FormSelect";
 import FormInput from "../../../../components/inputs/FormInput";
 import FormSwitch from "@/app/components/inputs/FormSwitch";
+import DimensionsInput from "@/app/components/inputs/DimensionsInput";
+import { format } from "date-fns";
 
 // Constants moved outside the component
 const TRAVEL_TYPES = [
@@ -50,12 +52,13 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
   const {
     purposeOfTravel,
     modesOfTransport,
-    dimensions,
     countries,
     fetchSetups,
   } = useMySetups();
 
   const [originCities, setOriginCities] = useState([]);
+
+  const minDate = format(new Date(), 'yyyy-MM-dd');
 
   const fetchCities = useCallback(async (countryCode: string) => {
     try {
@@ -91,11 +94,6 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
         'countries',
         'perDiemAllotments',
         {
-          dimensions: {
-            $filter: `dimensionCode eq 'OC' or dimensionCode eq 'DEPARTMENTS'`,
-          },
-        },
-        {
           missionTypes: {
             filters: { inActive: false }
           }
@@ -130,7 +128,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
     <>
       <div className="border rounded p-3 bg-light-subtle mt-3">
         <h6 className="text-dark fw-bold">General information</h6>
-        <div className="row g-3">
+        <div className="row gx-2">
           {requiredFields.includes('originCountryCode') && (
             <div className="col-md-4">
               <FormSelect
@@ -221,7 +219,6 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 value={formData.passportNo}
                 onChange={(value) => onFormChange("passportNo", value)}
                 placeholder="Enter ID or Passport number"
-                required
                 disabled={isReadOnly}
               />
             </div>
@@ -234,6 +231,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 value={formData.departureDate}
                 onChange={(value) => onFormChange('departureDate', value)}
                 type="date"
+                min={minDate}
                 required
                 disabled={isReadOnly}
               />
@@ -247,6 +245,7 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 value={formData.arrivalDate}
                 onChange={(value) => onFormChange('arrivalDate', value)}
                 type="date"
+                min={formData.departureDate || minDate}
                 required
                 disabled={isReadOnly}
               />
@@ -273,49 +272,27 @@ export default function TravelHeaderForm({ formData, requiredFields, isReadOnly,
                 value={formData.returnDate}
                 onChange={(value) => onFormChange('returnDate', value)}
                 type="date"
+                min={formData.departureDate || formData.arrivalDate || minDate}
                 required
                 disabled={isReadOnly}
               />
             </div>
           )}
 
-          {requiredFields.includes('shortcutDimension1Code') && (
-            <div className="col-md-4">
-              <FormSelect
-                label="Cost Center"
-                value={formData.shortcutDimension1Code}
-                onChange={(value) => onFormChange('shortcutDimension1Code', value)}
-                options={dimensions.filter(d => d.dimensionCode === "OC").map(d => ({ code: d.code, description: d.name }))}
-                required
-                disabled={isReadOnly}
-              />
-            </div>
-          )}
-
-          {requiredFields.includes('shortcutDimension2Code') && (
-            <div className="col-md-4">
-              <FormSelect
-                label="Department"
-                value={formData.shortcutDimension2Code}
-                onChange={(value) => onFormChange('shortcutDimension2Code', value)}
-                options={dimensions.filter(d => d.dimensionCode === "DEPARTMENTS").map(d => ({ code: d.code, description: d.name }))}
-                required
-                disabled={isReadOnly}
-              />
-            </div>
-          )}
-
-          {requiredFields.includes('budgetCode') && (
-            <div className="col-md-4">
-              <FormInput
-                label="Budget Code"
-                value={formData.budgetCode}
-                onChange={(value) => onFormChange("budgetCode", value)}
-                placeholder="Enter Budget Code"
-                disabled={isReadOnly}
-              />
-            </div>
-          )}
+          <DimensionsInput
+            globalDimension1Code={formData.shortcutDimension1Code}
+            globalDimension2Code={formData.shortcutDimension2Code}
+            budgetCode={formData.budgetCode}
+            showOC={requiredFields.includes('shortcutDimension1Code')}
+            showDepartment={requiredFields.includes('shortcutDimension2Code')}
+            showBudgetCode={requiredFields.includes('budgetCode')}
+            showCountry={false}
+            showProject={false}
+            fieldClasses="col-md-4"
+            fieldNames={{dimension1: 'shortcutDimension1Code', dimension2: 'shortcutDimension2Code', budget: 'budgetCode'}}
+            onFormChange={onFormChange}
+            isReadOnly={isReadOnly}
+          />
         </div>
       </div>
 

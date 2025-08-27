@@ -1,11 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import {useEffect, useMemo, useState} from "react";
 import { useSession } from "next-auth/react";
-import {
-  createResource,
-  getResource,
-  patchResource,
-  codeUnit,
-} from "@/app/lib/api/http";
+import { codeUnit, createResource, getResource, patchResource, } from "@/app/lib/api/http";
 import Swal from "sweetalert2";
 import { AdvanceClaim } from "@/app/types/advanceClaim";
 import "./Claim/AdvanceClaimForm.css";
@@ -16,6 +11,8 @@ import ClaimLinesAccordion from "./Claim/ClaimLinesAccordion";
 import ClaimAttachmentsAccordion from "./Claim/ClaimAttachmentsAccordion";
 import PaymentOptionsAccordion from "./Claim/PaymentOptionsAccordion";
 import { Loader2 } from "lucide-react";
+import { usePageLoader } from "@/app/context/PageLoaderContext";
+import {TemporaryLine} from "@/app/types/advance";
 
 export interface Option {
   label: string;
@@ -62,7 +59,9 @@ export default function AdvanceClaimForm({
 
   const [accountNo, setAccountNo] = useState("");
   const [bank, setBank] = useState("");
+  const [bankName, setBankName] = useState("");
   const [branch, setBranch] = useState("");
+  const [branchName, setBranchName] = useState("");
   const [chequeName, setChequeName] = useState("");
   const [swiftCode, setSwiftCode] = useState("");
   const [cashCollectionDate, setCollectionDate] = useState("");
@@ -76,7 +75,7 @@ export default function AdvanceClaimForm({
     (pm) => pm.code === paymentMethod
   );
   const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
-  const [temporaryLines, setTemporaryLines] = useState<any[]>([]);
+  const [temporaryLines, setTemporaryLines] = useState<TemporaryLine[]>([]);
   const [attachmentCount, setAttachmentCount] = useState(0);
 
   const [expenseHeaderData, setExpenseHeaderData] = useState<{
@@ -93,6 +92,7 @@ export default function AdvanceClaimForm({
     isVisitor?: boolean | false;
     visitorName	?: string | null;
     projectCode	?: string | null;
+    visitorEmail?: string | null;
   }>({
     expenseType: null,
     travelRequest: null,
@@ -107,14 +107,20 @@ export default function AdvanceClaimForm({
     isVisitor: false,
     visitorName: null,
     projectCode: null,
+    visitorEmail: null,
   });
 
   const [phone, setPhone] = useState(
     profile?.phoneNo?.replace("+254", "") || ""
   );
+
   const [idNumber, setIdNumber] = useState(
     profile?.identificationDocumentNo || ""
   );
+
+  const {
+    actions: {dispatcher},
+  } = usePageLoader();
 
   function decodeDocumentType(value: string): string {
     return value.replace(/_x0020_/g, " ");
@@ -135,9 +141,7 @@ export default function AdvanceClaimForm({
     const otherCurrencies = localCurrencies.filter(
       (c: Record<string, any>) => c.code !== "KES"
     );
-    const finalCurrencies = [baseKES, ...otherCurrencies];
-
-    return finalCurrencies;
+    return [baseKES, ...otherCurrencies];
   }, [localCurrencies, currenciesApiCompleted]);
 
   const shouldShowClaimLines = expenseHeaderData.expenseType !== null;
@@ -148,8 +152,7 @@ export default function AdvanceClaimForm({
 
   const displayedLines = useMemo(() => {
     const hasClaimNo = claimHeader?.no || existingClaim?.no;
-    const result = hasClaimNo ? claimLines : temporaryLines;
-    return result;
+    return hasClaimNo ? claimLines : temporaryLines;
   }, [claimHeader?.no, existingClaim?.no, claimLines, temporaryLines]);
 
   const uploadPendingAttachments = async (claimNo: string) => {
@@ -251,6 +254,14 @@ export default function AdvanceClaimForm({
     let headerWasCreated = false;
 
     try {
+      dispatcher({
+        type: "PATCH_LOADING_STATE",
+        payload: {
+          loading: true,
+          message: "Submitting expense",
+        },
+      });
+
       const currentStatus = (claimHeader?.status || "").toLowerCase();
 
       if (currentStatus === "pending approval") {
@@ -273,7 +284,7 @@ export default function AdvanceClaimForm({
       }
 
       const hasLines =
-        (claimHeader?.no && claimLines.length > 0) ||
+        (claimHeader?.no && (claimLines.length > 0 || temporaryLines.length > 0)  ) ||
         (!claimHeader?.no && temporaryLines.length > 0);
 
       if (!hasLines) {
@@ -315,6 +326,7 @@ export default function AdvanceClaimForm({
         isVisitor: expenseHeaderData.isVisitor || null,
         visitorName	: expenseHeaderData.visitorName || "",
         projectCode	: expenseHeaderData.projectCode || "",
+        visitorEmail: expenseHeaderData.visitorEmail || "",
         relatedDocNo: expenseHeaderData.travelRequest?.value || "",
       };
 
@@ -330,11 +342,9 @@ export default function AdvanceClaimForm({
         Object.assign(baseData, {
           collectingAccountNo: accountNo,
           bankCode: bank,
-          bankBranchCode: branch,
-          bankName: localBanks.find((b: any) => b.no === bank)?.name || "",
-          bankBranchName:
-            localBankBranches.find((b: any) => b.branchNo === branch)?.name ||
-            "",
+          bankBranchCode: branch === "OTHER" ? "" : branch,
+          bankName: bankName,
+          bankBranchName: branchName,
           collectingAccountName: chequeName,
           swiftCode,
         });
@@ -374,18 +384,83 @@ export default function AdvanceClaimForm({
 
       await uploadPendingAttachments(claimNo);
 
+      // if (temporaryLines.length > 0) {
+      //   let allLinesSaved = true;
+      //   const savedLines = [];
+      //
+      //   for (const line of temporaryLines) {
+      //     try {
+      //       const lineData = {
+      //         documentNo: claimNo,
+      //         expenseCode: line.expenseCode,
+      //         expenseCurrencyAmount: line.expenseCurrencyAmount,
+      //         expenseDate: line.expenseDate,
+      //         missionType: line.missionType,
+      //         missionCountry: line.missionCountry,
+      //         Quantity: line.Quantity,
+      //         expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
+      //       };
+      //
+      //       const lineRes = await createResource("advanceClaimsLines", {
+      //         data: lineData,
+      //       });
+      //
+      //       if (lineRes?.error) {
+      //         allLinesSaved = false;
+      //         throw new Error(
+      //           lineRes.error.message || "Failed to save expense line"
+      //         );
+      //       }
+      //       savedLines.push(lineRes);
+      //     } catch (lineError: any) {
+      //       allLinesSaved = false;
+      //       throw new Error(
+      //         `Failed to save expense line: ${lineError.message}`
+      //       );
+      //     }
+      //   }
+      //
+      //   if (allLinesSaved) {
+      //     setTemporaryLines([]);
+      //   }
+      // }
+
+      // In the handleSubmit function where you process temporary lines:
       if (temporaryLines.length > 0) {
         let allLinesSaved = true;
         const savedLines = [];
 
         for (const line of temporaryLines) {
           try {
-            const lineData = {
+            const lineData: any = {
               documentNo: claimNo,
               expenseCode: line.expenseCode,
-              amount: line.amount,
               expenseDate: line.expenseDate,
+              expenseCurrencyCode: line.expenseCurrencyCode === "KES" ? "" : line.expenseCurrencyCode,
             };
+
+            // Only add amount if no mission data exists and it's not Full Board perdiem
+            if (!line.missionType && !line.missionCountry && line.perdiemType !== "Full Board") {
+              lineData.expenseCurrencyAmount = line.expenseCurrencyAmount;
+            }
+
+            // Add mission data if it exists
+            if (line.missionType) {
+              lineData.missionType = line.missionType;
+            }
+            if (line.missionCountry) {
+              lineData.missionCountry = line.missionCountry;
+            }
+
+            // Add quantity if it exists
+            if (line.Quantity) {
+              lineData.Quantity = line.Quantity;
+            }
+
+            // Add perdiemType if it exists
+            if (line.perdiemType) {
+              lineData.perdiemType = line.perdiemType;
+            }
 
             const lineRes = await createResource("advanceClaimsLines", {
               data: lineData,
@@ -394,14 +469,14 @@ export default function AdvanceClaimForm({
             if (lineRes?.error) {
               allLinesSaved = false;
               throw new Error(
-                lineRes.error.message || "Failed to save expense line"
+                  lineRes.error.message || "Failed to save expense line"
               );
             }
             savedLines.push(lineRes);
           } catch (lineError: any) {
             allLinesSaved = false;
             throw new Error(
-              `Failed to save expense line: ${lineError.message}`
+                `Failed to save expense line: ${lineError.message}`
             );
           }
         }
@@ -410,7 +485,6 @@ export default function AdvanceClaimForm({
           setTemporaryLines([]);
         }
       }
-
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       const approve = await codeUnit("cashClaimApprovals", {
@@ -447,6 +521,10 @@ export default function AdvanceClaimForm({
       Swal.fire("Error", err.message, "error");
     } finally {
       setSubmitting(false);
+      dispatcher({
+        type: "PATCH_LOADING_STATE",
+        payload: {loading: false, message: ""},
+      });
       onClose?.();
     }
   };
@@ -499,8 +577,10 @@ export default function AdvanceClaimForm({
       setPaymentMethod(existingClaim.paymentMethod || "");
 
       setBank(existingClaim.bankCode || "");
+      setBankName(existingClaim.bankName || "");
       setAccountNo(existingClaim.collectingAccountNo || "");
       setBranch(existingClaim.bankBranchCode || "");
+      setBranchName(existingClaim.bankBranchName || "");
       setChequeName(existingClaim.collectingAccountName || "");
       setSwiftCode(existingClaim.swiftCode || "");
 
@@ -802,7 +882,7 @@ export default function AdvanceClaimForm({
       return;
     }
 
-    let filteredEmployeeBanks = localEmployeeBanks;
+    let filteredEmployeeBanks: any[];
 
     if (currencyCode === "EUR") {
       filteredEmployeeBanks = localEmployeeBanks.filter(
@@ -879,25 +959,6 @@ export default function AdvanceClaimForm({
     paymentMethodsApiCompleted,
   ]);
 
-  // useEffect(() => {
-  //   if (currencyCode === "USD" && paymentMethod) {
-  //     const selectedMethodData = localPaymentMethods.find(
-  //       (pm) => pm.code === paymentMethod
-  //     );
-  //     if (
-  //       selectedMethodData &&
-  //       (selectedMethodData.type === "Mpesa" ||
-  //         selectedMethodData.type === "Cash")
-  //     ) {
-  //       const bankMethod = localPaymentMethods.find((pm) =>
-  //         pm.type?.includes("Bank")
-  //       );
-  //       if (bankMethod) {
-  //         setPaymentMethod(bankMethod.code);
-  //       }
-  //     }
-  //   }
-  // }, [currencyCode, paymentMethod, localPaymentMethods]);
 
   useEffect(() => {
     if (paymentMethod === "MPESA" && currencyCode !== "KES") {
@@ -930,9 +991,29 @@ export default function AdvanceClaimForm({
     existingClaim?.status ||
     ""
   ).toLowerCase();
-  const isEditable = !currentStatus || currentStatus === "open";
+  const isEditable = !currentStatus || ["open", "rejected"].includes(currentStatus);
   const isEditingExistingClaim =
-    existingClaim && existingClaim.status?.toLowerCase() === "open";
+    existingClaim && ["open", "rejected"].includes(existingClaim.status?.toLowerCase());
+
+  // const saveTemporaryLine = useCallback((line: any) => {
+  //   setTemporaryLines((prev) => {
+  //     // Preserve the amount value when switching between line types
+  //     const newLine = {
+  //       ...line,
+  //       // Only keep amount if no mission data exists and not Full Board perdiem
+  //       ...((line.missionType || line.missionCountry || line.perdiemType === "Full Board") ? {
+  //         expenseCurrencyAmount: undefined
+  //       } : {})
+  //     };
+  //
+  //     // Filter out any existing line with the same temp ID or expense code
+  //     const filtered = prev.filter(l =>
+  //         !(l.lineNo === line.lineNo ||
+  //             (l.isTemporary && l.expenseCode === line.expenseCode))
+  //     );
+  //     return [...filtered, newLine];
+  //   });
+  // }, []);
 
   if (initialDataLoading && existingClaim) {
     return (
@@ -954,101 +1035,102 @@ export default function AdvanceClaimForm({
         <div className="pt-4 bg-white">
           <div className="card shadow-sm">
             <div className="card-body">
-              <div>
-                <div className="row">
-                  <div style={{ marginTop: "-3rem" }}>
-                    <ClaimAttachmentsAccordion
-                      claimNo={claimHeader?.no || existingClaim?.no || ""}
-                      status={
-                        claimHeader?.status || existingClaim?.status || ""
-                      }
-                      canEdit={isEditable}
-                      uploadedFiles={uploadedFiles}
-                      setUploadedFiles={setUploadedFiles}
-                      onAttachmentCountChange={(count) =>
-                        setAttachmentCount(count)
-                      }
-                      loading={attachmentsLoading}
-                      onAccordionOpen={handleAttachmentsAccordionOpen}
+              <form onSubmit={handleSubmit} className="row">
+                <div style={{ marginTop: "-3rem" }}>
+                  <ClaimAttachmentsAccordion
+                    claimNo={claimHeader?.no || existingClaim?.no || ""}
+                    status={
+                      claimHeader?.status || existingClaim?.status || ""
+                    }
+                    canEdit={isEditable}
+                    uploadedFiles={uploadedFiles}
+                    setUploadedFiles={setUploadedFiles}
+                    onAttachmentCountChange={(count) =>
+                      setAttachmentCount(count)
+                    }
+                    loading={attachmentsLoading}
+                    onAccordionOpen={handleAttachmentsAccordionOpen}
+                  />
+                  <>
+                    <ExpenseHeaderAccordion
+                      isEditable={isEditable}
+                      onChange={setExpenseHeaderData}
+                      loading={initialDataLoading}
+                      existingClaim={claimHeader || existingClaim}
                     />
-                    <>
-                      <ExpenseHeaderAccordion
-                        isEditable={isEditable}
-                        onChange={setExpenseHeaderData}
-                        loading={initialDataLoading}
-                        existingClaim={claimHeader || existingClaim}
+                    {shouldShowClaimLines && (
+                      <ClaimLinesAccordion
+                        key={`claim-lines-${forceUpdateKey}`}
+                        claimNo={claimHeader?.no || existingClaim?.no || ""}
+                        existingLines={displayedLines}
+                        loading={linesLoading}
+                        refetchClaimData={refetchClaimData}
+                        status={claimHeader?.status || existingClaim?.status}
+                        attachmentCount={attachmentCount}
+                        expenseType={expenseHeaderData.expenseType}
+                        currencyCode={currencyCode}
+                        totalAmount={existingClaim?.totalAmount || 0}
+                        temporaryLines={temporaryLines}
+                        setTemporaryLines={setTemporaryLines}
                       />
-                      {shouldShowClaimLines && (
-                        <ClaimLinesAccordion
-                          key={`claim-lines-${forceUpdateKey}`}
-                          claimNo={claimHeader?.no || existingClaim?.no || ""}
-                          existingLines={displayedLines}
-                          loading={linesLoading}
-                          refetchClaimData={refetchClaimData}
-                          status={claimHeader?.status || existingClaim?.status}
-                          saveTemporaryLine={(line) =>
-                            setTemporaryLines((prev) => [...prev, line])
-                          }
-                          attachmentCount={attachmentCount}
-                          expenseType={expenseHeaderData.expenseType}
-                          currencyCode={currencyCode}
-                        />
-                      )}
-                      {shouldShowPaymentOptions && (
-                        <PaymentOptionsAccordion
-                          currencyCode={currencyCode}
-                          setCurrencyCode={setCurrencyCode}
-                          paymentMethod={paymentMethod}
-                          setPaymentMethod={setPaymentMethod}
-                          currencies={displayedCurrencies}
-                          paymentMethods={localPaymentMethods}
-                          selectedMethod={selectedMethod}
-                          isEditable={isEditable}
-                          phone={phone}
-                          setPhone={setPhone}
-                          idNumber={idNumber}
-                          setIdNumber={setIdNumber}
-                          accountNo={accountNo}
-                          setAccountNo={setAccountNo}
-                          bank={bank}
-                          setBank={setBank}
-                          branch={branch}
-                          setBranch={setBranch}
-                          chequeName={chequeName}
-                          setChequeName={setChequeName}
-                          swiftCode={swiftCode}
-                          setSwiftCode={setSwiftCode}
-                          banks={localBanks}
-                          filteredBranches={filteredBranches}
-                          cashCollectionDate={cashCollectionDate}
-                          setCollectionDate={setCollectionDate}
-                          cashHour={cashHour}
-                          setCashHour={setCashHour}
-                          cashHourOptions={localCashHours}
-                          loading={paymentDataLoading || !criticalApisCompleted}
-                          onManualBankChange={handleManualBankChange}
-                          currenciesApiCompleted={currenciesApiCompleted}
-                          paymentMethodsApiCompleted={
-                            paymentMethodsApiCompleted
-                          }
-                          banksApiCompleted={banksApiCompleted}
-                          employeeBanksApiCompleted={!isEmployeeBanksLoading}
-                          status={
-                            claimHeader?.status || existingClaim?.status || ""
-                          }
-                        />
-                      )}
+                    )}
+                    {shouldShowPaymentOptions && (
+                      <PaymentOptionsAccordion
+                        currencyCode={currencyCode}
+                        setCurrencyCode={setCurrencyCode}
+                        paymentMethod={paymentMethod}
+                        setPaymentMethod={setPaymentMethod}
+                        currencies={displayedCurrencies}
+                        paymentMethods={localPaymentMethods}
+                        selectedMethod={selectedMethod}
+                        isEditable={isEditable}
+                        phone={phone}
+                        setPhone={setPhone}
+                        idNumber={idNumber}
+                        setIdNumber={setIdNumber}
+                        accountNo={accountNo}
+                        setAccountNo={setAccountNo}
+                        bank={bank}
+                        setBank={setBank}
+                        bankName={bankName}
+                        setBankName={setBankName}
+                        branch={branch}
+                        setBranch={setBranch}
+                        branchName={branchName}
+                        setBranchName={setBranchName}
+                        chequeName={chequeName}
+                        setChequeName={setChequeName}
+                        swiftCode={swiftCode}
+                        setSwiftCode={setSwiftCode}
+                        banks={localBanks}
+                        filteredBranches={filteredBranches}
+                        cashCollectionDate={cashCollectionDate}
+                        setCollectionDate={setCollectionDate}
+                        cashHour={cashHour}
+                        setCashHour={setCashHour}
+                        cashHourOptions={localCashHours}
+                        loading={paymentDataLoading || !criticalApisCompleted}
+                        onManualBankChange={handleManualBankChange}
+                        currenciesApiCompleted={currenciesApiCompleted}
+                        paymentMethodsApiCompleted={
+                          paymentMethodsApiCompleted
+                        }
+                        banksApiCompleted={banksApiCompleted}
+                        employeeBanksApiCompleted={!isEmployeeBanksLoading}
+                        status={
+                          claimHeader?.status || existingClaim?.status || ""
+                        }
+                      />
+                    )}
 
-                      <ClaimFormActions
-                        isEditable={isEditable}
-                        submitting={submitting}
-                        handleSubmit={handleSubmit}
-                        isApprovalPending={currentStatus === "pending approval"}
-                      />
-                    </>
-                  </div>
+                    <ClaimFormActions
+                      isEditable={isEditable}
+                      submitting={submitting}
+                      isApprovalPending={currentStatus === "pending approval"}
+                    />
+                  </>
                 </div>
-              </div>
+              </form>
             </div>
           </div>
         </div>

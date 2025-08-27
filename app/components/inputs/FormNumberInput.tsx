@@ -9,7 +9,8 @@ const FormNumberInput = ({
                            required,
                            disabled,
                            styles = "",
-                           inputStyles = "",
+                           inputClasses = "",
+                           inputStyles = {},
                     }: {
   label?: string;
   id?: string;
@@ -19,7 +20,8 @@ const FormNumberInput = ({
   required?: boolean;
   disabled?: boolean;
   styles?: string;
-  inputStyles?: string;
+  inputClasses?: string;
+  inputStyles?: object;
 }) => (
   <div className={`form-group ${styles}`}>
     {label && (
@@ -29,7 +31,8 @@ const FormNumberInput = ({
     )}
     <input
       type="text"
-      className={`form-control ${inputStyles}`}
+      className={`form-control ${inputClasses}`}
+      style={inputStyles}
       id={id || "input"}
       value={value}
       onChange={(e) => {

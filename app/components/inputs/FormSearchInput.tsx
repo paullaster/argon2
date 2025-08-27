@@ -9,7 +9,7 @@ const FormNumberInput = ({
                            required,
                            disabled,
                            styles = "",
-                           inputStyles = "",
+                           inputClasses = "",
                     }: {
   id?: string;
   value: any;
@@ -18,7 +18,7 @@ const FormNumberInput = ({
   required?: boolean;
   disabled?: boolean;
   styles?: string;
-  inputStyles?: string;
+  inputClasses?: string;
 }) => (
   <div className={`position-relative ${styles}`}>
     <Search
@@ -28,7 +28,7 @@ const FormNumberInput = ({
     <input
       id={id || "search"}
       type="text"
-      className={`form-control ps-4 ${inputStyles}`}
+      className={`form-control ps-4 ${inputClasses}`}
       value={value}
       placeholder={placeholder}
       required={required}

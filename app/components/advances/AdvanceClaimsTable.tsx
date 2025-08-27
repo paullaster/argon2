@@ -47,10 +47,12 @@ export default function AdvanceClaimsTable({
     const open = data.filter((entry) => entry.status === "Open");
     const pending = data.filter((entry) => entry.status === "Pending Approval");
     const released = data.filter((entry) => entry.status === "Released");
+    const rejected = data.filter((entry) => entry.status === "Rejected");
     const paid = data.filter((entry) => entry.posted === true);
     return {
       Open: [...open].reverse(),
       "Pending Approval": [...pending].reverse(),
+      Rejected: [...rejected].reverse(),
       Released: [...released].reverse(),
       Paid: [...paid].reverse(),
     };
@@ -129,6 +131,7 @@ export default function AdvanceClaimsTable({
   const statusTabs = [
     { key: "Open", label: "Open" },
     { key: "Pending Approval", label: "Pending Approval" },
+    { key: "Rejected", label: "Rejected" },
     { key: "Released", label: "Approved" },
     { key: "Paid", label: "Paid" },
   ];

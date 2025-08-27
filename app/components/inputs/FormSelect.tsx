@@ -29,7 +29,7 @@ const FormSelect = ({
                       placeholder = "-- Select --",
                       styles,
                       isSearchable = false,
-                      helperText
+                      helperText,
                     }: {
   label?: string;
   id?: string;
@@ -41,9 +41,10 @@ const FormSelect = ({
   placeholder?: string;
   styles?: string;
   isSearchable?: boolean;
+    helperText?: string;
 }) => {
   const handleSelectChange = (selectedOption: Option) => {
-    onChange(selectedOption.code);
+    onChange(selectedOption?.code || "");
   }
   return (
     <div className={`form-group ${styles || ''}`}>
@@ -61,6 +62,7 @@ const FormSelect = ({
         getOptionValue={(option) => option.code}
         options={options}
         isSearchable={isSearchable}
+        isClearable
         placeholder={placeholder}
         required={required}
         isDisabled={disabled}

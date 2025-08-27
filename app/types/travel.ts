@@ -1,4 +1,5 @@
 export interface TravelRequest {
+  systemId: string;
   documentType: string;
   no: string;
   travellerNo: string;

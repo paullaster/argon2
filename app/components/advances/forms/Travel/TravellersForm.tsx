@@ -3,16 +3,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Select from "react-select";
 import Swal from "sweetalert2";
-import { TravelRequest } from "../../../../types/travel";
-import { createResource, deleteResource, getResource } from "../../../../lib/api/http";
+import { TravelRequest } from "@/app/types/travel";
+import { createResource, deleteResource, getResource } from "@/app/lib/api/http";
 import { Save, Trash2, XCircle, Plus } from "lucide-react";
-import { usePageLoader } from "../../../../context/PageLoaderContext";
-import { useMySetups } from "../../../../context/SetupContext";
+import { usePageLoader } from "@/app/context/PageLoaderContext";
+import { useMySetups } from "@/app/context/SetupContext";
 import FormInput from "../../../../components/inputs/FormInput";
 import FormSelect from "../../../../components/inputs/FormSelect";
 import SectionLoader from "../../../../components/loaders/SectionLoader";
+import { formatDate } from "@/app/utils/dateFormats";
 
 interface Traveller {
+  systemId?: string;
   travellerName: string;
   countryOfOrigin: string;
   dob: string;
@@ -23,7 +25,7 @@ interface Traveller {
   passportNo: string;
   lineNo?: number;
   dependantNo?: number;
-  exemptFromTravelling?: boolean;
+  hasETA?: boolean;
 }
 
 interface ProfileDependant {
@@ -113,7 +115,7 @@ const AddTravellerForm: React.FC<AddTravellerFormProps> = ({
     () =>
       countries.map((item) => ({
         code: item.code,
-        description: item.displayName,
+        description: item.name,
       })),
     [countries]
   );
@@ -150,6 +152,7 @@ const AddTravellerForm: React.FC<AddTravellerFormProps> = ({
               onChange={(value) => handleFormChange("countryOfOrigin", value)}
               options={countryOptions}
               required
+              isSearchable={true}
             />
           </div>
           <div className="col-md-6">
@@ -363,7 +366,9 @@ const TravellersForm: React.FC<TravelDependenciesProps> = ({
           <thead className="table-light">
           <tr>
             <th>Name</th>
-            <th>Travel Status</th>
+            <th>Type</th>
+            <th>Date of Birth</th>
+            <th>Passport No</th>
             {!isReadOnly && <th className="text-center">Action</th>}
           </tr>
           </thead>
@@ -371,11 +376,9 @@ const TravellersForm: React.FC<TravelDependenciesProps> = ({
           {travelRequestHeader.travellers.map((traveller) => (
             <tr key={`${traveller.dependantNo}-${traveller.lineNo}`}>
               <td>{traveller.travellerName}</td>
-              <td>
-                {traveller.exemptFromTravelling
-                  ? "Exempted from travelling"
-                  : "Allowed to travel"}
-              </td>
+              <td>{traveller.travellerType}</td>
+              <td>{traveller.dob ? formatDate(traveller.dob) : 'N/A'}</td>
+              <td>{traveller.passportNo}</td>
               {!isReadOnly && traveller.travellerType !== "Self" && (
                 <td className="text-center">
                   <button

@@ -10,6 +10,7 @@ import { formatDate } from "../../../../utils/dateFormats";
 import { usePageLoader } from "../../../../context/PageLoaderContext";
 import FormSelect from "@/app/components/inputs/FormSelect";
 import FormInput from "@/app/components/inputs/FormInput";
+import { format } from "date-fns";
 
 // Types
 interface City {
@@ -49,6 +50,7 @@ interface TravelDestinationFormProps {
   countries: Country[];
   isRegional: boolean;
   isLocal: boolean;
+  departureDate: string;
   onFieldChange: (index: number, field: string, value: string) => void;
   onSave: (index: number) => void;
   onRemove: (index: number) => void;
@@ -70,32 +72,35 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
                                                                        countries,
                                                                        isRegional,
                                                                        isLocal,
+                                                                       departureDate,
                                                                        onFieldChange,
                                                                        onSave,
                                                                        onRemove,
                                                                      }) => {
+  const minDate = format(new Date(), 'yyyy-MM-dd');
+
   const countryOptions = useMemo(() => {
     const filteredCountries = isLocal
-      ? countries.filter(country => country.code === 'KE')
+      ? countries.filter(country => country.code === '254')
       : isRegional
         ? countries.filter(country => country.regional)
         : countries;
 
-      return filteredCountries.map(item => ({ code: item.code, description: item.name }))
-    }, [countries, isLocal, isRegional]);
+    return filteredCountries.map(item => ({code: item.code, description: item.name}))
+  }, [countries, isLocal, isRegional]);
 
   const originCityOptions = useMemo(
-    () => originCities.map(city => ({ code: city.city, description: city.city })),
+    () => originCities.map(city => ({code: city.city, description: city.city})),
     [originCities]
   );
 
   const destinationCityOptions = useMemo(
-    () => destinationCities.map(city => ({ code: city.city, description: city.city })),
+    () => destinationCities.map(city => ({code: city.city, description: city.city})),
     [destinationCities]
   );
 
   const transportOptions = useMemo(
-    () => modeOfTransport.map(mode => ({ code: mode.code, description: mode.description })),
+    () => modeOfTransport.map(mode => ({code: mode.code, description: mode.description})),
     [modeOfTransport]
   );
 
@@ -110,6 +115,7 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
           onChange={(value) => onFieldChange(index, "originCountryCode", value)}
           options={countryOptions}
           required
+          isSearchable={true}
         />
       </div>
 
@@ -122,6 +128,7 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
           onChange={(value) => onFieldChange(index, "originCity", value)}
           options={originCityOptions}
           required
+          isSearchable={true}
         />
       </div>
 
@@ -134,6 +141,7 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
           onChange={(value) => onFieldChange(index, "destinationCountryCode", value)}
           options={countryOptions}
           required
+          isSearchable={true}
         />
       </div>
 
@@ -146,6 +154,7 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
           onChange={(value) => onFieldChange(index, "destinationCity", value)}
           options={destinationCityOptions}
           required
+          isSearchable={true}
         />
       </div>
 
@@ -155,6 +164,7 @@ const TravelDestinationForm: React.FC<TravelDestinationFormProps> = ({
           id={`travelDate-${index}`}
           label="Travel Date"
           value={destination.travelDate}
+          min={departureDate || minDate}
           onChange={(value) => onFieldChange(index, "travelDate", value)}
           required
         />
@@ -200,7 +210,7 @@ const TravelDestinationsTable: React.FC<{
   routes: TravelRequest['travelRequestRoutes'];
   isReadOnly: boolean;
   onDelete: (route: Destination) => void;
-}> = ({ routes, isReadOnly, onDelete }) => (
+}> = ({routes, isReadOnly, onDelete}) => (
   <table className="table table-bordered align-middle">
     <thead className="table-light">
     <tr>
@@ -247,11 +257,11 @@ const TravelDestinations: React.FC<TravelDestinationsProps> = ({
                                                                  isReadOnly,
                                                                  onSubmit,
                                                                }) => {
-  const { countries, modeOfTransport, fetchSetups } = useMySetups();
+  const {countries, modeOfTransport, fetchSetups} = useMySetups();
   const [originCities, setOriginCities] = useState<City[]>([]);
   const [destinationCities, setDestinationCities] = useState<City[]>([]);
   const [destinations, setDestinations] = useState<Destination[]>([]);
-  const { dispatcher } = usePageLoader().actions;
+  const {dispatcher} = usePageLoader().actions;
 
   const isLocal = useMemo(
     () => travelRequestHeader.TypeOfTravel === 'Local',
@@ -275,7 +285,7 @@ const TravelDestinations: React.FC<TravelDestinationsProps> = ({
       }
 
       const res = await getResource('cities', {
-        params: { filters: { countryRegionCode: countryCode } }
+        params: {filters: {countryRegionCode: countryCode}}
       });
 
       if (res.error) throw new Error(res.error.message);
@@ -313,9 +323,9 @@ const TravelDestinations: React.FC<TravelDestinationsProps> = ({
 
   const addDestination = useCallback(async () => {
     const newDestination: Destination = {
-      originCountryCode: isLocal ? 'KE' : '',
+      originCountryCode: isLocal ? '254' : '',
       originCity: "",
-      destinationCountryCode: isLocal ? 'KE' : '',
+      destinationCountryCode: isLocal ? '254' : '',
       destinationCity: "",
       travelDate: "",
       modeOfTransport: "",
@@ -327,8 +337,8 @@ const TravelDestinations: React.FC<TravelDestinationsProps> = ({
 
     if (isLocal) {
       await Promise.all([
-        fetchCities('KE', 'originCountryCode'),
-        fetchCities('KE', 'destinationCountryCode')
+        fetchCities('254', 'originCountryCode'),
+        fetchCities('254', 'destinationCountryCode')
       ]);
     }
   }, [fetchCities, isLocal, travelRequestHeader]);
@@ -339,10 +349,10 @@ const TravelDestinations: React.FC<TravelDestinationsProps> = ({
     try {
       dispatcher({
         type: 'PATCH_LOADING_STATE',
-        payload: { loading: true, message: 'Submitting...' }
+        payload: {loading: true, message: 'Submitting...'}
       });
 
-      const res = await createResource('travelRoutes', { data: destination });
+      const res = await createResource('travelRoutes', {data: destination});
 
       if (res.error) throw new Error(res.error.message);
 
@@ -353,7 +363,7 @@ const TravelDestinations: React.FC<TravelDestinationsProps> = ({
     } finally {
       dispatcher({
         type: 'PATCH_LOADING_STATE',
-        payload: { loading: false, message: '' }
+        payload: {loading: false, message: ''}
       });
     }
   }, [destinations, travelRequestHeader, dispatcher, removeDestination, onSubmit]);
@@ -362,7 +372,7 @@ const TravelDestinations: React.FC<TravelDestinationsProps> = ({
     try {
       dispatcher({
         type: 'PATCH_LOADING_STATE',
-        payload: { loading: true, message: 'Deleting...' }
+        payload: {loading: true, message: 'Deleting...'}
       });
 
       const res = await deleteResource('travelRoutes', {
@@ -378,7 +388,7 @@ const TravelDestinations: React.FC<TravelDestinationsProps> = ({
     } finally {
       dispatcher({
         type: 'PATCH_LOADING_STATE',
-        payload: { loading: false, message: '' }
+        payload: {loading: false, message: ''}
       });
     }
   }, [dispatcher, onSubmit, travelRequestHeader.no]);
@@ -429,6 +439,7 @@ const TravelDestinations: React.FC<TravelDestinationsProps> = ({
             countries={countries}
             isRegional={isRegional}
             isLocal={isLocal}
+            departureDate={travelRequestHeader.departureDate}
             onFieldChange={handleDestinationChange}
             onSave={saveDestination}
             onRemove={removeDestination}

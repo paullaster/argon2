@@ -1,17 +1,18 @@
 "use client";
 
-import React, {useEffect, useMemo, useRef, useState} from "react";
+import {useEffect} from "react";
 import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
+// import SummaryCards from "@/app/components/cards/SummaryCards";
 import BudgetSummary from "@/app/components/budgeting/summary/BudgetSummary";
 import FteBudget from "@/app/components/budgeting/fte/FteBudget";
 import TravelBudget from "@/app/components/budgeting/travel/TravelBudget";
-import {Briefcase, NewspaperIcon, Plane, Users} from "lucide-react";
 import FormSelect from "@/app/components/inputs/FormSelect";
+// import {Briefcase, NewspaperIcon, Plane, Users} from "lucide-react";
 
 export default function RecruitmentClient() {
     const { setBreadcrumb } = useBreadcrumb();
-    const [activeStatusTab, setActiveStatusTab] = useState("all");
-    const tabRef = useRef<HTMLDivElement>(null);
+    // const [activeStatusTab, setActiveStatusTab] = useState("all");
+    // const tabRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         setBreadcrumb([
@@ -20,52 +21,52 @@ export default function RecruitmentClient() {
         ]);
     }, [setBreadcrumb]);
 
-    const cards = useMemo(
-        () => [
-            {
-                title: "Summary View",
-                value: ``,
-                description: "Summary view",
-                icon: <Briefcase size={28} />,
-                bgColorClass: "bg-light-info",
-                textColorClass: "text-info",
-                onClick: () => scrollToTab("all"),
-            },
-            {
-                title: "FTE ",
-                value: ``,
-                description: "FTE",
-                icon: <Users size={28} />,
-                bgColorClass: "bg-light-success",
-                textColorClass: "text-success",
-                onClick: () => scrollToTab("fte"),
-            },
-            {
-                title: "Travel",
-                value: ``,
-                description: "Travel",
-                icon: <Plane size={28} />,
-                bgColorClass: "bg-light-warning",
-                textColorClass: "text-danger",
-                onClick: () => scrollToTab("Released"),
-            },
-            {
-                title: "Procurement",
-                value: ``,
-                description: "Procurement",
-                icon: <NewspaperIcon size={28} />,
-                bgColorClass: "bg-light-info",
-                textColorClass: "text-secondary",
-                onClick: () => scrollToTab("Open"),
-            },
-        ], []);
+    // const cards = useMemo(
+    //     () => [
+    //         {
+    //             title: "Summary View",
+    //             value: ``,
+    //             description: "Summary view",
+    //             icon: <Briefcase size={28} />,
+    //             bgColorClass: "bg-light-info",
+    //             textColorClass: "text-info",
+    //             onClick: () => scrollToTab("all"),
+    //         },
+    //         {
+    //             title: "FTE ",
+    //             value: ``,
+    //             description: "FTE",
+    //             icon: <Users size={28} />,
+    //             bgColorClass: "bg-light-success",
+    //             textColorClass: "text-success",
+    //             onClick: () => scrollToTab("fte"),
+    //         },
+    //         {
+    //             title: "Travel",
+    //             value: ``,
+    //             description: "Travel",
+    //             icon: <Plane size={28} />,
+    //             bgColorClass: "bg-light-warning",
+    //             textColorClass: "text-danger",
+    //             onClick: () => scrollToTab("Released"),
+    //         },
+    //         {
+    //             title: "Procurement",
+    //             value: ``,
+    //             description: "Procurement",
+    //             icon: <NewspaperIcon size={28} />,
+    //             bgColorClass: "bg-light-info",
+    //             textColorClass: "text-secondary",
+    //             onClick: () => scrollToTab("Open"),
+    //         },
+    //     ], []);
 
-    const scrollToTab = (tab: string) => {
-        setActiveStatusTab(tab);
-        setTimeout(() => {
-            tabRef.current?.scrollIntoView({ behavior: "smooth" });
-        }, 100);
-    };
+    // const scrollToTab = (tab: string) => {
+    //     // setActiveStatusTab(tab);
+    //     setTimeout(() => {
+    //         tabRef.current?.scrollIntoView({ behavior: "smooth" });
+    //     }, 100);
+    // };
 
     const YEAR_OPTIONS = [
         { code: "2022", description: "2022" },

@@ -4,7 +4,6 @@ import React, { useCallback, useMemo, useState, useEffect } from "react";
 import {
   User,
   ListChecks,
-  Globe,
   Briefcase,
   ArrowLeft,
   ArrowRight,
@@ -37,18 +36,17 @@ import {
 } from "../../utils/helpers";
 import TravelHeaderForm from "../advances/forms/Travel/TravelHeaderForm";
 import TravelAdvanceGLTable from "./TravelAdvanceGLTable";
-import VisaApplicationForm from "../../components/advances/forms/Travel/VisaApplicationForm";
-import ChecklistForm from "../../components/advances/forms/Travel/ChecklistForm";
 import TravelDestinations from "../advances/forms/Travel/TravelDestinations";
 import TravellersForm from "../advances/forms/Travel/TravellersForm";
 import ServiceProvidersList from "../advances/forms/Travel/ServiceProvidersList";
-import { downloadFileFromBase64 } from "../../utils/downloadBas64";
+import { downloadFileFromBase64 } from "../../utils/downloadBase64";
 import TravelDocuments from "../advances/forms/Travel/TravelDocuments";
 import { usePageLoader } from "../../context/PageLoaderContext";
 import WelcomePackageModal from "../advances/forms/Travel/WelcomePackageDownload";
 import TravelAdvanceForm from "../advances/forms/Travel/TravelAdvanceForm";
 import { useMySetups } from "../../context/SetupContext";
 import AccommodationForm from "../../components/advances/forms/Travel/AccommodationForm";
+import VisaChecklist from "@/app/components/advances/forms/Travel/VisaChecklist";
 
 // Type definitions
 interface WizardStep {
@@ -72,6 +70,7 @@ interface Props {
 }
 
 const INITIAL_TRAVEL_REQUEST: TravelRequest = {
+  systemId: "",
   documentType: "",
   no: "",
   travellerNo: "",
@@ -99,7 +98,6 @@ const INITIAL_TRAVEL_REQUEST: TravelRequest = {
   approvalStatus: "Open",
   travelRequestRoutes: [],
   travellers: [],
-  visaApplications: [],
   bookingComplete: false,
   missionType: "",
 };
@@ -115,10 +113,6 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
   const [headerRequiredFields, setHeaderRequiredFields] = useState<string[]>(
     []
   );
-  const [checklistCount, setChecklistCount] = useState<Record<string, number>>({
-    totalVisaCount: 0,
-    totalTravelCount: 0,
-  });
   const { actions } = usePageLoader();
   const { dispatcher } = actions;
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
@@ -157,38 +151,6 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
     );
   }, [travelRequestHeader]);
 
-  const requireVisa = useMemo(() => {
-    return (
-      travelRequestHeader.approvalStatus === "Released" &&
-      travelRequestHeader.visaApplications.length > 0
-    );
-  }, [
-    travelRequestHeader.approvalStatus,
-    travelRequestHeader.visaApplications,
-  ]);
-
-  const checklistCounter = (travellers: Array<Record<string, any>>) => {
-    return travellers.reduce(
-      (acc, traveller) => {
-        const visaItems =
-          traveller.travellerChecklist?.filter(
-            (item: { checklistType: string }) => item.checklistType === "Visa"
-          ).length || 0;
-
-        const travelItems =
-          traveller.travellerChecklist?.filter(
-            (item: { checklistType: string }) => item.checklistType === "Travel"
-          ).length || 0;
-
-        return {
-          totalVisaCount: acc.totalVisaCount + visaItems,
-          totalTravelCount: acc.totalTravelCount + travelItems,
-        };
-      },
-      { totalVisaCount: 0, totalTravelCount: 0 }
-    );
-  };
-
   // Effects
   useEffect(() => {
     if (
@@ -223,10 +185,9 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
     const setRequiredFieldsBasedOnProfile = () => {
       const baseFields = [
         "documentType",
-        //"passportNo",
+        "passportNo",
         "travellerNo",
-        "requirePerDiem",
-        "missionType",
+        "shortcutDimension1Code",
       ];
 
       if (profile.type === "Employee") {
@@ -238,7 +199,6 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
           "returnDate",
           "annualTrip",
           "accommodationType",
-          "shortcutDimension1Code",
           "shortcutDimension2Code",
         ]);
       } else if (profile.type === "Visitor") {
@@ -267,7 +227,7 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       params: {
         filters: { no: requestNo },
         $expand:
-          "travelRequestRoutes,travelRequestLines,travellers($expand=travellerChecklist($filter=verified eq false)),visaApplications($expand=visaApplicationLines),travelTypeStage",
+          "travelRequestRoutes,travelRequestLines,travellers($expand=travellerChecklist($filter=verified eq false)),travelTypeStage",
       },
     });
   }, []);
@@ -277,8 +237,10 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       const res = await getResource("imprest", {
         params: {
           filters: {
-            referenceNo: travelRequestHeader.no,
+            relatedDocNo: travelRequestHeader?.no,
+            employeeNo: profile?.no,
           },
+          $orderby: "no desc",
         },
       });
 
@@ -310,8 +272,6 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
           ...header,
           documentType: decodeValue(header.documentType),
         }));
-
-        setChecklistCount(checklistCounter(header.travellers));
 
         await getImprest();
       } catch (error: any) {
@@ -345,8 +305,6 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
           ...header,
           documentType: decodeValue(header.documentType),
         }));
-
-        setChecklistCount(checklistCounter(header.travellers));
       } catch (error: any) {
         console.error("Error fetching travel request:", error.message);
       } finally {
@@ -376,7 +334,6 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       "approvalStatus",
       "travelRequestRoutes",
       "travellers",
-      "visaApplications",
       "requireETA",
       "hasValidVisa",
     ];
@@ -406,7 +363,7 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       const res = knownSchema.no
         ? await patchResource("travelRequests", {
             data: knownSchema,
-            primaryKey: ["no", "documentType"],
+            primaryKey: ["systemId"],
           })
         : await createResource("travelRequests", { data: knownSchema });
 
@@ -527,28 +484,16 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
         desc: "Related travellers' details",
       },
       {
-        id: "providers",
-        icon: <Ticket size={18} />,
-        title: "Service Providers",
-        desc: "Service providers details",
-      },
-      {
         id: "checklist",
         icon: <ListChecks size={18} />,
         title: "Visa Checklist",
         desc: "Visa Pre-travel requirements",
       },
       {
-        id: "traveller-checklist",
-        icon: <ListChecks size={18} />,
-        title: "Traveller Checklist",
-        desc: "Pre-travel requirements",
-      },
-      {
-        id: "visa",
-        icon: <Globe size={18} />,
-        title: "Required Visas",
-        desc: "Visa details",
+        id: "providers",
+        icon: <Ticket size={18} />,
+        title: "Service Providers",
+        desc: "Service providers details",
       },
       {
         id: "accommodation",
@@ -591,16 +536,8 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
 
     if (travelRequestHeader.approvalStatus !== "Open") {
       if (isEmployeeType) {
-        if (requireVisa) {
-          baseEmployeeSteps.push("visa");
-        }
-
-        if (checklistCount.totalVisaCount) {
+        if (travelRequestHeader.travelRequestRoutes.length > 0) {
           baseEmployeeSteps.push("checklist");
-        }
-
-        if (checklistCount.totalTravelCount) {
-          baseEmployeeSteps.push("traveller-checklist");
         }
 
         baseEmployeeSteps.push("accommodation");
@@ -613,14 +550,6 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
           (id) => allSteps.find((s) => s.id === id)!
         );
       } else if (isVisitorType) {
-        if (checklistCount.totalVisaCount) {
-          baseVisitorSteps.push("checklist");
-        }
-
-        if (checklistCount.totalTravelCount) {
-          baseVisitorSteps.push("traveller-checklist");
-        }
-
         if (travelRequestHeader.hasValidVisa) {
           baseVisitorSteps.push("advance");
         }
@@ -642,11 +571,9 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
   }, [
     travelRequestHeader.documentType,
     travelRequestHeader.approvalStatus,
+    travelRequestHeader.travelRequestRoutes,
     travelRequestHeader.hasValidVisa,
-    allSteps,
-    requireVisa,
-    checklistCount.totalVisaCount,
-    checklistCount.totalTravelCount,
+    allSteps
   ]);
 
   useEffect(() => {
@@ -666,11 +593,8 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
             if (travelRequestHeader.travellers.length)
               newCompletedSteps.add("travellers");
             break;
-          case "visa":
-            if (travelRequestHeader.hasValidVisa) newCompletedSteps.add("visa");
-            break;
           case "checklist":
-            if (travelRequestHeader.hasValidVisa)
+            // if (travelRequestHeader.hasValidVisa)
               newCompletedSteps.add("checklist");
             break;
           case "accommodation":
@@ -733,7 +657,7 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       if (res.error) {
         throw new Error(res.error.message);
       }
-      downloadFileFromBase64(res.value, "Introductory Letter");
+      await downloadFileFromBase64(res.value, "Introductory Letter");
     } catch (error) {
       Swal.fire("Download Failed", error.message);
     }
@@ -751,7 +675,7 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
       if (res.error) {
         throw new Error(res.error.message);
       }
-      downloadFileFromBase64(res.value, "BtaCertificate");
+      await downloadFileFromBase64(res.value, "BtaCertificate");
     } catch (error) {
       Swal.fire("Error", error.message || "An unexpected error occurred.");
     }
@@ -862,7 +786,6 @@ export default function TravelRequestWizard({ requestNo, profile }: Props) {
                 saveTravelRequestHeader={saveTravelRequestHeader}
                 fetchTravelRequest={fetchTravelRequest}
                 handleFormChange={handleFormChange}
-                checklistCount={checklistCount}
                 expenseCodes={expenseCodes}
                 advances={advances}
               />
@@ -992,7 +915,6 @@ interface StepContentProps {
   saveTravelRequestHeader: () => Promise<void>;
   fetchTravelRequest: () => Promise<void>;
   handleFormChange: (field: keyof TravelRequest, value: any) => void;
-  checklistCount: Record<string, number>;
   expenseCodes: Record<string, any>;
   advances: Record<string, any>[];
 }
@@ -1005,7 +927,6 @@ const StepContent: React.FC<StepContentProps> = ({
   saveTravelRequestHeader,
   fetchTravelRequest,
   handleFormChange,
-  checklistCount,
   expenseCodes,
   advances,
 }) => {
@@ -1071,27 +992,10 @@ const StepContent: React.FC<StepContentProps> = ({
           <TravelAdvanceGLTable advances={advances} />
         </div>
       );
-    case "visa":
-      return (
-        <VisaApplicationForm
-          travelRequest={travelRequestHeader}
-          expenseCodes={expenseCodes}
-          onSubmit={fetchTravelRequest}
-          advances={advances}
-        />
-      );
     case "checklist":
-      return checklistCount.totalVisaCount > 0 ? (
-        <ChecklistForm
-          travelInfo={travelRequestHeader}
-          checklistType={"Visa"}
-        />
-      ) : null;
-    case "traveller-checklist":
-      return checklistCount.totalTravelCount > 0 ? (
-        <ChecklistForm
-          travelInfo={travelRequestHeader}
-          checklistType={"Travel"}
+      return travelRequestHeader?.travelRequestRoutes.length > 0 ? (
+        <VisaChecklist
+          travelRoutes={travelRequestHeader.travelRequestRoutes}
         />
       ) : null;
     case "documents":

@@ -28,8 +28,12 @@ interface PaymentOptionsAccordionProps {
   setAccountNo: (value: string) => void;
   bank: string;
   setBank: (value: string) => void;
+  bankName: string;
+  setBankName: (value: string) => void;
   branch: string;
   setBranch: (value: string) => void;
+  branchName: string;
+  setBranchName: (value: string) => void;
   chequeName: string;
   setChequeName: (value: string) => void;
   swiftCode: string;

@@ -2,9 +2,8 @@
 
 import {CalendarFold, Pen, PlusCircle, Shield, SquareUserRound, StickyNote, Users} from "lucide-react";
 import React, {useState} from "react";
-import {GraphUp} from "iconoir-react";
 import ReactApexChart from "react-apexcharts";
-import {Notes, WarningTriangle} from "iconoir-react";
+import {GraphUp, Notes, WarningTriangle} from "iconoir-react";
 import FormSelect from "@/app/components/inputs/FormSelect";
 import CompareFteModal from "@/app/components/recruitment/fte/CompareFteModal";
 import CustomModal from "@/app/components/modals/CustomModal";
@@ -232,7 +231,7 @@ export default function FteBudget() {
                         </h4>
 
                         <div className="d-flex align-items-center mb-1">
-                            <GraphUp size={28} className="text-success me-1"/>
+                            <GraphUp className="text-success me-1"/>
                             <p className="mb-0 text-gray-800 fw-medium">+6.45% increase from previous year.</p>
                         </div>
 
@@ -269,7 +268,7 @@ export default function FteBudget() {
                         </h4>
 
                         <div className="d-flex align-items-center mb-1">
-                            <GraphUp size={28} className="text-success me-1"/>
+                            <GraphUp className="text-success me-1"/>
                             <p className="mb-0 text-gray-800 fw-medium">+3% increase from previous year.</p>
                         </div>
 
@@ -451,7 +450,7 @@ export default function FteBudget() {
                     <div className="card mb-0 border rounded-2 p-4 h-100">
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">SUMMARY</p>
                         <div className="d-flex align-items-center mb-1">
-                            <Notes size={20} className="text-gray-700 me-2"/>
+                            <Notes className="text-gray-700 me-2"/>
                             <p className="mb-0">Actual Budget: <b>KES 1,500,000</b></p>
                         </div>
                         <div className="d-flex align-items-center mb-2">
@@ -460,7 +459,7 @@ export default function FteBudget() {
                         </div>
 
                         <div className="d-flex align-items-center mb-1">
-                            <WarningTriangle size={20} className="text-danger me-2"/>
+                            <WarningTriangle className="text-danger me-2"/>
                             <p className="mb-0">There is a deficit of KES 1,200,000 in our FTE budget.</p>
                         </div>
 

@@ -263,7 +263,7 @@ export default function TravelBudget() {
                         </h4>
 
                         <div className="d-flex align-items-center mb-1">
-                            <GraphDown size={28} className="text-danger me-1"/>
+                            <GraphDown className="text-danger me-1"/>
                             <p className="mb-0 text-gray-800 fw-medium">-15% decrease from previous year.</p>
                         </div>
 
@@ -361,7 +361,7 @@ export default function TravelBudget() {
                         </div>
 
                         <div className="d-flex align-items-center mt-2 mb-1">
-                            <WarningTriangle size={20} className="text-danger me-2"/>
+                            <WarningTriangle className="text-danger me-2"/>
                             <p className="mb-0">We need to re-allocated the cancelled trips budget.</p>
                         </div>
 
@@ -394,7 +394,7 @@ export default function TravelBudget() {
                         <div className="row gx-1">
                             <div className="col">
                                 <div className="d-flex align-items-center">
-                                    <Notes size={20} className="text-gray-700 me-2"/>
+                                    <Notes className="text-gray-700 me-2"/>
                                     <p className="mb-0">Purpose: <b>Conference Meeting</b></p>
                                 </div>
                             </div>

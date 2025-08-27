@@ -462,7 +462,7 @@ export default function BudgetSummary() {
                         </h4>
 
                         <div className="d-flex align-items-center mb-1">
-                            <GraphUp size={28} className="text-success me-1"/>
+                            <GraphUp className="text-success me-1"/>
                             <p className="mb-0 text-gray-800 fw-medium">+10% increase from previous year.</p>
                         </div>
 
@@ -519,7 +519,7 @@ export default function BudgetSummary() {
                         <p className="mb-2">We have been allocated <b>30%</b> of the total organisation budget.</p>
 
                         <div className="d-flex align-items-center">
-                            <GraphDown size={28} className="text-danger me-1"/>
+                            <GraphDown className="text-danger me-1"/>
                             <p className="mb-0 text-gray-800 fw-medium">-5% decrease from previous year.</p>
                         </div>
                     </div>
@@ -603,7 +603,7 @@ export default function BudgetSummary() {
                         <p className="mb-2">Travel was allocated <b>30%</b> of the total organisation budget.</p>
 
                         <div className="d-flex align-items-center">
-                            <GraphUp size={28} className="text-success me-1"/>
+                            <GraphUp className="text-success me-1"/>
                             <p className="mb-0 text-gray-800 fw-medium">+5% increase from previous year.</p>
                         </div>
                     </div>
@@ -649,7 +649,7 @@ export default function BudgetSummary() {
                     <div className="card mb-0 border rounded-2 p-4 h-100">
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">SUMMARY</p>
                         <div className="d-flex align-items-center mb-1">
-                            <Notes size={20} className="text-gray-700 me-2"/>
+                            <Notes className="text-gray-700 me-2"/>
                             <p className="mb-0">Actual Budget: <b>KES 4,800,000</b></p>
                         </div>
                         <div className="d-flex align-items-center mb-2">
@@ -658,7 +658,7 @@ export default function BudgetSummary() {
                         </div>
 
                         <div className="d-flex align-items-center mb-1">
-                            <WarningTriangle size={20} className="text-danger me-2"/>
+                            <WarningTriangle className="text-danger me-2"/>
                             <p className="mb-0">There is a deficit of KES 1,200,000 in our budget.</p>
                         </div>
 
@@ -689,7 +689,7 @@ export default function BudgetSummary() {
                         </div>
 
                         <div className="d-flex align-items-center">
-                            <MoneySquare size={20} className="text-gray-700 me-2"/>
+                            <MoneySquare className="text-gray-700 me-2"/>
                             <p className="mb-0">Investments: <b>5% increase</b></p>
                         </div>
                     </div>
@@ -713,7 +713,7 @@ export default function BudgetSummary() {
                         </h4>
 
                         <div className="d-flex align-items-center mb-1">
-                            <GraphUp size={28} className="text-success me-1"/>
+                            <GraphUp className="text-success me-1"/>
                             <p className="mb-0 text-gray-800 fw-medium">+6.45% increase from previous year.</p>
                         </div>
 
@@ -751,7 +751,7 @@ export default function BudgetSummary() {
                         </h4>
 
                         <div className="d-flex align-items-center mb-1">
-                            <GraphDown size={28} className="text-danger me-1"/>
+                            <GraphDown className="text-danger me-1"/>
                             <p className="mb-0 text-gray-800 fw-medium">-15% decrease from previous year.</p>
                         </div>
 

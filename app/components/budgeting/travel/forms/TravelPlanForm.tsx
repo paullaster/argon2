@@ -132,7 +132,7 @@ export default function TravelPlanForm() {
                     ))}
 
                     <div className="mt-4">
-                        <button type="submit" className="btn btn-success d-flex align-items-center gap-1" onClick="">
+                        <button type="submit" className="btn btn-success d-flex align-items-center gap-1">
                             <CircleCheckIcon size={16} />
                             Submit for Approval
                         </button>

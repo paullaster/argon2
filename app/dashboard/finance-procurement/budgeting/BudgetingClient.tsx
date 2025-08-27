@@ -1,12 +1,12 @@
 "use client";
 
-import {useEffect, useMemo, useRef, useState} from "react";
+import React, {useEffect, useMemo, useRef, useState} from "react";
 import { useBreadcrumb } from "@/app/context/BreadcrumbContext";
-import SummaryCards from "@/app/components/cards/SummaryCards";
 import BudgetSummary from "@/app/components/budgeting/summary/BudgetSummary";
 import FteBudget from "@/app/components/budgeting/fte/FteBudget";
 import TravelBudget from "@/app/components/budgeting/travel/TravelBudget";
 import {Briefcase, NewspaperIcon, Plane, Users} from "lucide-react";
+import FormSelect from "@/app/components/inputs/FormSelect";
 
 export default function RecruitmentClient() {
     const { setBreadcrumb } = useBreadcrumb();
@@ -67,10 +67,48 @@ export default function RecruitmentClient() {
         }, 100);
     };
 
+    const YEAR_OPTIONS = [
+        { code: "2022", description: "2022" },
+        { code: "2023", description: "2023" },
+        { code: "2024", description: "2024" },
+        { code: "2025", description: "2025" },
+        { code: "2026", description: "2026" },
+        { code: "2026", description: "2026" },
+        { code: "2027", description: "2027" },
+    ]
+
+    const DEPARTMENT_OPTIONS = [
+        { code: "all", description: "All Departments" },
+        { code: "hr", description: "Human Resources" },
+        { code: "finance", description: "Finance" },
+        { code: "it", description: "Information Technology" },
+        { code: "marketing", description: "Marketing" },
+    ]
+
     return (
         <div className="page-content dashboard-container p-3">
             <div className="d-flex align-items-center mb-3">
-                <p className="fw-bold fs-20 mb-0">AP2025</p>
+                <p className="fw-bold fs-20 me-3 mb-0">AP2025</p>
+
+                <div className="me-3">
+                    <FormSelect
+                        label=""
+                        value="2025"
+                        onChange={(value) => console.log(value)}
+                        options={YEAR_OPTIONS}
+                        required
+                    />
+                </div>
+
+                <div>
+                    <FormSelect
+                        label=""
+                        value="it"
+                        onChange={(value) => console.log(value)}
+                        options={DEPARTMENT_OPTIONS}
+                        required
+                    />
+                </div>
             </div>
 
             <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
@@ -82,6 +120,12 @@ export default function RecruitmentClient() {
                 </li>
                 <li className="nav-item" role="presentation">
                     <button className="nav-link" id="pills-travel-tab" data-bs-toggle="pill" data-bs-target="#pills-travel" type="button" role="tab" aria-controls="pills-travel" aria-selected="false">Travel</button>
+                </li>
+                <li className="nav-item" role="presentation">
+                    <button className="nav-link" id="pills-procurement-tab" data-bs-toggle="pill" data-bs-target="#pills-procurement" type="button" role="tab" aria-controls="pills-procurement" aria-selected="false">Procurement</button>
+                </li>
+                <li className="nav-item" role="presentation">
+                    <button className="nav-link" id="pills-investments-tab" data-bs-toggle="pill" data-bs-target="#pills-investments" type="button" role="tab" aria-controls="pills-investments" aria-selected="false">Investments</button>
                 </li>
             </ul>
 
@@ -95,32 +139,13 @@ export default function RecruitmentClient() {
                 <div className="tab-pane fade" id="pills-travel" role="tabpanel" aria-labelledby="pills-travel-tab">
                     <TravelBudget/>
                 </div>
+                <div className="tab-pane fade" id="pills-procurement" role="tabpanel" aria-labelledby="pills-procurement-tab">
+                    Coming Soon...
+                </div>
+                <div className="tab-pane fade" id="pills-investments" role="tabpanel" aria-labelledby="pills-investments-tab">
+                    Coming Soon...
+                </div>
             </div>
-
-
-
-            {/*<div className="row mb-2">*/}
-            {/*    <div className="col-md-12">*/}
-            {/*        <SummaryCards*/}
-            {/*            title="AP2025"*/}
-            {/*            cards={cards}*/}
-            {/*            layout="horizontal"*/}
-            {/*            currentPlacement="top"*/}
-            {/*            actionButton=""*/}
-            {/*        />*/}
-            {/*    </div>*/}
-            {/*</div>*/}
-
-            {/*<div className="row">*/}
-            {/*    <div className="col-md-12">*/}
-            {/*        {activeStatusTab === "all" && (*/}
-            {/*            <BudgetSummary/>*/}
-            {/*        )}*/}
-            {/*        {activeStatusTab === "fte" && (*/}
-            {/*            <FteBudget/>*/}
-            {/*        )}*/}
-            {/*    </div>*/}
-            {/*</div>*/}
         </div>
     );
 }

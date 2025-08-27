@@ -89,7 +89,8 @@ export default function TravelPlanTable({data}: TravelPlanTableProps) {
             purpose: item.purpose,
             status: item.status,
         }));
-    });
+    }, [data]);
+
     const loading = false;
 
     const renderFilters = () => (

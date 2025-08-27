@@ -4,6 +4,7 @@ import React, {useState} from "react";
 import {NewspaperIcon, Pen, Plane, Users} from "lucide-react";
 import {GraphDown, GraphUp, MoneySquare, Notes, WarningTriangle} from "iconoir-react";
 import ReactApexChart from 'react-apexcharts';
+import FormSelect from "@/app/components/inputs/FormSelect";
 
 export default function BudgetSummary() {
     const [summaryYearsChart] = useState({
@@ -309,11 +310,150 @@ export default function BudgetSummary() {
         },
     });
 
+    const [fteBudgetShare] = useState({
+        series: [85, 15],
+        options: {
+            chart: {
+                type: 'donut',
+                height: 300,
+            },
+            labels: ['Remaining Org Budget', 'Allocated FTE Share'],
+            legend: {
+                show: false,
+            },
+            tooltip: {
+                enabled: true,
+                theme: 'light',
+                fillSeriesColor: false,
+                marker: {
+                    show: false,
+                },
+                y: {
+                    formatter: (val) => `${val}%`,
+                },
+            },
+            colors: ['#dcfce7', '#16a34a'],
+            stroke: {
+                show: false,
+            },
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '35%',
+                        labels: {
+                            show: true,
+                            name: {
+                                show: false,
+                            },
+                            value: {
+                                show: true,
+                                fontSize: '22px',
+                                fontWeight: 600,
+                                formatter: (val) => `${val}%`,
+                            },
+                            total: {
+                                show: false,
+                            },
+                        },
+                    },
+                },
+            },
+            dataLabels: {
+                enabled: false,
+            },
+            states: {
+                hover: {
+                    filter: {
+                        type: 'none',
+                    },
+                },
+                active: {
+                    filter: {
+                        type: 'none',
+                    },
+                },
+            },
+        },
+    });
+
+    const [travelBudgetShare] = useState({
+        series: [70, 30],
+        options: {
+            chart: {
+                type: 'donut',
+                height: 300,
+            },
+            labels: ['Remaining Org Budget', 'Allocated Travel Budget'],
+            legend: {
+                show: false,
+            },
+            tooltip: {
+                enabled: true,
+                theme: 'light',
+                fillSeriesColor: false,
+                marker: {
+                    show: false,
+                },
+                y: {
+                    formatter: (val) => `${val}%`,
+                },
+            },
+            colors: ['#ede9fe', '#7c3aed'],
+            stroke: {
+                show: false,
+            },
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '35%',
+                        labels: {
+                            show: true,
+                            name: {
+                                show: false,
+                            },
+                            value: {
+                                show: true,
+                                fontSize: '22px',
+                                fontWeight: 600,
+                                formatter: (val) => `${val}%`,
+                            },
+                            total: {
+                                show: false,
+                            },
+                        },
+                    },
+                },
+            },
+            dataLabels: {
+                enabled: false,
+            },
+            states: {
+                hover: {
+                    filter: {
+                        type: 'none',
+                    },
+                },
+                active: {
+                    filter: {
+                        type: 'none',
+                    },
+                },
+            },
+        },
+    });
+
+    const YEAR_OPTIONS = [
+        { code: "2021", description: "2021" },
+        { code: "2022", description: "2022" },
+        { code: "2023", description: "2023" },
+        { code: "2024", description: "2024" },
+        { code: "2025", description: "2025" },
+    ]
 
     return (
         <div className="">
             <div className="row gx-1 align-items-stretch mb-1">
-                <div className="col-3 d-flex flex-column h-100">
+                <div className="col-3 d-flex flex-column">
                     <div className="card mb-1 border rounded-2 p-4 h-100">
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">APPROVED ORG BUDGET</p>
 
@@ -344,7 +484,7 @@ export default function BudgetSummary() {
                             <div className="progress-bar bg-success" role="progressbar" style={{width: '25%'}} aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
                             </div>
                         </div>
-                        <p className="mb-0 fs-12 fw-medium">We have only used 25% (KES 150,000) of our budget so far.</p>
+                        <p className="mb-0 fs-12 fw-medium">We have only used 25% (KES 950,000) of our budget so far.</p>
                     </div>
                 </div>
 
@@ -387,7 +527,29 @@ export default function BudgetSummary() {
 
                 <div className="col-6">
                     <div className="card mb-0 border rounded-2 p-4 h-100">
-                        <p className="fs-12 text-gray-700 mb-1 fw-medium">YEAR OVER YEAR BUDGET GROWTH</p>
+                        <div className="mb-1 d-flex align-items-center">
+                            <p className="fs-12 text-gray-700 mb-0 fw-medium me-auto">YEAR OVER YEAR BUDGET GROWTH</p>
+
+                            <div className="d-flex align-items-center">
+                                <FormSelect
+                                    label=""
+                                    value="2021"
+                                    onChange={(value) => console.log(value)}
+                                    options={YEAR_OPTIONS}
+                                    required
+                                />
+
+                                <p className="mb-0 mx-2">To</p>
+
+                                <FormSelect
+                                    label=""
+                                    value="2025"
+                                    onChange={(value) => console.log(value)}
+                                    options={YEAR_OPTIONS}
+                                    required
+                                />
+                            </div>
+                        </div>
                         <div id="year-over-year-chart">
                             <ReactApexChart
                                 options={yearlyBudget.options}
@@ -400,7 +562,7 @@ export default function BudgetSummary() {
                 </div>
             </div>
 
-            <div className="row gx-1 align-items-stretch mb-1">
+            <div className="row gx-1 align-items-stretch mb-4">
                 <div className="col-3">
                     <div className="card mb-0 border rounded-2 p-4 h-100">
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">LIONS SHARE</p>
@@ -410,7 +572,7 @@ export default function BudgetSummary() {
                                 Travel
                             </h4>
 
-                            <p className="mb-0 text-sm">KES 1,500,000</p>
+                            <p className="mb-0 text-sm">KES 2,500,000</p>
                         </div>
 
                         <div id="budget-share-chart">
@@ -449,7 +611,29 @@ export default function BudgetSummary() {
 
                 <div className="col-6">
                     <div className="card mb-0 border rounded-2 p-4 h-100">
-                        <p className="fs-12 text-gray-700 mb-1 fw-medium">YEAR OVER YEAR SPENDING</p>
+                        <div className="mb-1 d-flex align-items-center">
+                            <p className="fs-12 text-gray-700 mb-0 fw-medium me-auto">YEAR OVER YEAR SPENDING</p>
+                            <div className="d-flex align-items-center">
+                                <FormSelect
+                                    label=""
+                                    value="2021"
+                                    onChange={(value) => console.log(value)}
+                                    options={YEAR_OPTIONS}
+                                    required
+                                />
+
+                                <p className="mb-0 mx-2">To</p>
+
+                                <FormSelect
+                                    label=""
+                                    value="2025"
+                                    onChange={(value) => console.log(value)}
+                                    options={YEAR_OPTIONS}
+                                    required
+                                />
+                            </div>
+                        </div>
+
                         <div id="fte-growth-chart">
                             <ReactApexChart
                                 options={yearlySpendingChart.options}
@@ -507,6 +691,91 @@ export default function BudgetSummary() {
                         <div className="d-flex align-items-center">
                             <MoneySquare size={20} className="text-gray-700 me-2"/>
                             <p className="mb-0">Investments: <b>5% increase</b></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="row gx-1">
+                <div className="col-12 mb-4 px-2 ">
+                    <h5 className="fw-semibold mb-1 fs-18">Bird's eye view of other modules</h5>
+                    <p className="mb-0">Navigate to the tabs for a more detailed view of a particular category.</p>
+                </div>
+            </div>
+
+            <div className="row gx-1 align-items-stretch mb-1">
+                <div className="col-3 d-flex flex-column h-100">
+                    <div className="card mb-1 border rounded-2 p-4 h-100">
+                        <p className="fs-12 text-gray-700 mb-1 fw-medium">APPROVED FTE BUDGET</p>
+
+                        <h4 className="fw-medium mb-2 text-dark fs-26">
+                            KES 1,500,000
+                        </h4>
+
+                        <div className="d-flex align-items-center mb-1">
+                            <GraphUp size={28} className="text-success me-1"/>
+                            <p className="mb-0 text-gray-800 fw-medium">+6.45% increase from previous year.</p>
+                        </div>
+
+                        <div id="fte-budget-share">
+                            <ReactApexChart
+                                options={fteBudgetShare.options}
+                                series={fteBudgetShare.series}
+                                type="donut"
+                                height={220}
+                            />
+                        </div>
+
+                        <div className="d-flex align-items-center justify-content-center mt-1 mb-1">
+                            <div className="d-flex align-items-center me-2">
+                                <div style={{ width: '10px', height: '10px', backgroundColor: '#16a34a'}}>
+                                </div>
+                                <p className="mb-0 ms-1">Allocated FTE Budget</p>
+                            </div>
+
+                            <div className="d-flex align-items-center">
+                                <div style={{ width: '10px', height: '10px', backgroundColor: '#dcfce7'}}>
+                                </div>
+                                <p className="mb-0 ms-1">Remaining Org Budget</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="col-3 d-flex flex-column h-100">
+                    <div className="card mb-1 border rounded-2 p-4 h-100">
+                        <p className="fs-12 text-gray-700 mb-1 fw-medium">APPROVED TRAVEL BUDGET</p>
+
+                        <h4 className="fw-medium mb-2 text-dark fs-26">
+                            KES 2,500,000
+                        </h4>
+
+                        <div className="d-flex align-items-center mb-1">
+                            <GraphDown size={28} className="text-danger me-1"/>
+                            <p className="mb-0 text-gray-800 fw-medium">-15% decrease from previous year.</p>
+                        </div>
+
+                        <div id="travel-budget-share">
+                            <ReactApexChart
+                                options={travelBudgetShare.options}
+                                series={travelBudgetShare.series}
+                                type="donut"
+                                height={220}
+                            />
+                        </div>
+
+                        <div className="d-flex align-items-center justify-content-center mt-1 mb-1">
+                            <div className="d-flex align-items-center me-2">
+                                <div style={{ width: '10px', height: '10px', backgroundColor: '#7c3aed'}}>
+                                </div>
+                                <p className="mb-0 ms-1">Allocated Travel Budget</p>
+                            </div>
+
+                            <div className="d-flex align-items-center">
+                                <div style={{ width: '10px', height: '10px', backgroundColor: '#ede9fe'}}>
+                                </div>
+                                <p className="mb-0 ms-1">Remaining Org Budget</p>
+                            </div>
                         </div>
                     </div>
                 </div>

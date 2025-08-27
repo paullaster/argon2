@@ -60,7 +60,7 @@ export default function RequestFteForm() {
         console.log("Form Data Updated:", { ...formData, [field]: value });
     };
 
-    const [overFlowFte, setOverFlowFte] = useState(0);
+    // const [overFlowFte, setOverFlowFte] = useState(0);
 
     useEffect(() => {
         const { startDate, duration } = formData;
@@ -267,12 +267,12 @@ export default function RequestFteForm() {
 
                         <div className="d-flex justify-content-between mt-4">
                             <div className="d-flex gap-2">
-                                <button type="button" className="btn btn-outline-secondary" onClick="">
+                                <button type="button" className="btn btn-outline-secondary">
                                     <ArrowLeft size={16} className="me-1" />
                                     Cancel Request
                                 </button>
 
-                                <button type="submit" className="btn btn-success d-flex align-items-center gap-1" onClick="">
+                                <button type="submit" className="btn btn-success d-flex align-items-center gap-1">
                                     <CircleCheckIcon size={16} />
                                     Submit for Approval
                                 </button>

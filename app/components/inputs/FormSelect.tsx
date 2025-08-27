@@ -29,7 +29,7 @@ const FormSelect = ({
                       placeholder = "-- Select --",
                       styles,
                       isSearchable = false,
-                      helperText
+                      helperText,
                     }: {
   label?: string;
   id?: string;
@@ -41,6 +41,7 @@ const FormSelect = ({
   placeholder?: string;
   styles?: string;
   isSearchable?: boolean;
+    helperText?: string;
 }) => {
   const handleSelectChange = (selectedOption: Option) => {
     onChange(selectedOption?.code || "");

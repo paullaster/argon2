@@ -23,6 +23,7 @@ const FormInput = ({
   disabled?: boolean;
   styles?: string;
   min?: string;
+    helperText?: string,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
 

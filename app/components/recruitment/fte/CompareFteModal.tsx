@@ -17,10 +17,10 @@ export default function CompareFteModal() {
             <div className="row gx-5 flex-grow-1">
                 <div className="col-md-6">
                     <div className="d-flex align-items-center mb-3">
-                        <p className="fs-18 fw-medium me-3 mb-0">Year:</p>
+                        <p className="fs-18 fw-medium me-3 mb-0">Selected Year:</p>
                         <FormSelect
                             label=""
-                            value="2025"
+                            value="2024"
                             onChange={(value) => console.log(value)}
                             options={YEAR_OPTIONS}
                             required
@@ -67,10 +67,10 @@ export default function CompareFteModal() {
 
                 <div className="col-md-6">
                     <div className="d-flex align-items-center mb-3">
-                        <p className="fs-18 fw-medium me-3 mb-0">Year:</p>
+                        <p className="fs-18 fw-medium me-3 mb-0">BenchMark Year:</p>
                         <FormSelect
                             label=""
-                            value=""
+                            value="2025"
                             onChange={(value) => console.log(value)}
                             options={YEAR_OPTIONS}
                             required
@@ -120,7 +120,7 @@ export default function CompareFteModal() {
                         </div>
 
                         <div className="card-body pt-0">
-                            <p className="mb-0">Change in FTE spending from year 2024 to 2025 </p>
+                            <p className="mb-0">Change in FTE spending between year 2024 and 2025 </p>
                         </div>
                     </div>
                 </div>
@@ -134,7 +134,35 @@ export default function CompareFteModal() {
                         </div>
 
                         <div className="card-body pt-0">
-                            <p className="mb-0">Increase in FTE spending from year 2024 to 2025 </p>
+                            <p className="mb-0">Increase in FTE spending between year 2024 and 2025 </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="col-md-3">
+                    <div className="card border">
+                        <div className="card-header">
+                            <h4 className="fw-medium mb-0 text-dark fs-24">
+                                2
+                            </h4>
+                        </div>
+
+                        <div className="card-body pt-0">
+                            <p className="mb-0">Number of new hires between year 2024 and 2025 </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="col-md-3">
+                    <div className="card border">
+                        <div className="card-header">
+                            <h4 className="fw-medium mb-0 text-dark fs-24">
+                                0
+                            </h4>
+                        </div>
+
+                        <div className="card-body pt-0">
+                            <p className="mb-0">Number of dropped hires between year 2024 and 2025 </p>
                         </div>
                     </div>
                 </div>

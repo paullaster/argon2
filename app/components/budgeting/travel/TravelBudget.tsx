@@ -1,9 +1,10 @@
 "use client";
 
 import React, {useState} from "react";
-import {GraphDown, GraphUp} from "iconoir-react";
+import {GraphDown, Notes, WarningTriangle} from "iconoir-react";
 import ReactApexChart from "react-apexcharts";
-import {Calendar, Cog, Globe, MapIcon, MapPin, Pen, Plane} from "lucide-react";
+import {Calendar, Globe, MapIcon, MapPin, Pen, Plane} from "lucide-react";
+import FormSelect from "@/app/components/inputs/FormSelect";
 
 export default function TravelBudget() {
     const [travelBudgetShare] = useState({
@@ -28,7 +29,7 @@ export default function TravelBudget() {
                     formatter: (val) => `${val}%`,
                 },
             },
-            colors: ['#fee2e2', '#dc2626'],
+            colors: ['#ede9fe', '#7c3aed'],
             stroke: {
                 show: false,
             },
@@ -239,12 +240,23 @@ export default function TravelBudget() {
         },
     });
 
+    const YEAR_OPTIONS = [
+        { code: "2021", description: "2021" },
+        { code: "2022", description: "2022" },
+        { code: "2023", description: "2023" },
+        { code: "2024", description: "2024" },
+        { code: "2025", description: "2025" },
+    ]
+
     return (
         <div>
-            <div className="row gx-1 align-items-stretch">
-                <div className="col-3 d-flex flex-column h-100">
+            <div className="row gx-1 align-items-stretch mb-1">
+                <div className="col-3">
                     <div className="card mb-1 border rounded-2 p-4 h-100">
-                        <p className="fs-12 text-gray-700 mb-1 fw-medium">APPROVED TRAVEL BUDGET</p>
+                        <div className="mb-1 d-flex align-items-center">
+                            <p className="fs-12 text-gray-700 mb-0 me-auto fw-medium">APPROVED TRAVEL BUDGET</p>
+                            <a href="/dashboard/finance-procurement/budgeting/travel" className="text-blue fw-medium text-decoration-underline link-offset-3 text-center">View Travel Plan</a>
+                        </div>
 
                         <h4 className="fw-medium mb-2 text-dark fs-26">
                             KES 1,500,000
@@ -266,13 +278,13 @@ export default function TravelBudget() {
 
                         <div className="d-flex align-items-center justify-content-center mt-1 mb-1">
                             <div className="d-flex align-items-center me-2">
-                                <div style={{ width: '10px', height: '10px', backgroundColor: '#dc2626'}}>
+                                <div style={{ width: '10px', height: '10px', backgroundColor: '#7c3aed'}}>
                                 </div>
                                 <p className="mb-0 ms-1">Allocated Travel Budget</p>
                             </div>
 
                             <div className="d-flex align-items-center">
-                                <div style={{ width: '10px', height: '10px', backgroundColor: '#fee2e2'}}>
+                                <div style={{ width: '10px', height: '10px', backgroundColor: '#ede9fe'}}>
                                 </div>
                                 <p className="mb-0 ms-1">Remaining Org Budget</p>
                             </div>
@@ -280,7 +292,7 @@ export default function TravelBudget() {
                     </div>
                 </div>
 
-                <div className="col-3 d-flex flex-column h-100">
+                <div className="col-3">
                     <div className="card mb-1 border rounded-2 p-4 h-100">
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">DISTRIBUTION OF TRIPS</p>
 
@@ -304,23 +316,21 @@ export default function TravelBudget() {
                         <hr/>
 
                         <div className="row gx-1 mb-2">
-                            <div className="col-6">
+                            <div className="col-6 col-md-4">
                                 <div className="d-flex align-items-center">
                                     <MapIcon size={20} className="text-gray-700 me-2"/>
                                     <p className="mb-0">Local Trips: <b>6</b></p>
                                 </div>
                             </div>
 
-                            <div className="col-6">
+                            <div className="col-6 col-md-4">
                                 <div className="d-flex align-items-center">
                                     <Plane size={20} className="text-gray-700 me-2"/>
                                     <p className="mb-0">Regional Trips: <b>1</b></p>
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="row gx-1">
-                            <div className="col-6">
+                            <div className="col-6 col-md-4">
                                 <div className="d-flex align-items-center">
                                     <Globe size={20} className="text-gray-700 me-2"/>
                                     <p className="mb-0">International Trips: <b>3</b></p>
@@ -330,7 +340,7 @@ export default function TravelBudget() {
                     </div>
                 </div>
 
-                <div className="col-3 d-flex flex-column h-100">
+                <div className="col-3">
                     <div className="card mb-0 border rounded-2 p-4 h-100">
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">COMPLETED TRIPS: <b className="text-dark">6</b>/10</p>
                         <div className="progress mb-3">
@@ -350,27 +360,30 @@ export default function TravelBudget() {
                             </div>
                         </div>
 
+                        <div className="d-flex align-items-center mt-2 mb-1">
+                            <WarningTriangle size={20} className="text-danger me-2"/>
+                            <p className="mb-0">We need to re-allocated the cancelled trips budget.</p>
+                        </div>
+
                         <hr/>
 
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">NEXT UPCOMING TRIP</p>
                         <div className="row gx-1 mb-2">
-                            <div className="col-6">
+                            <div className="col-6 col-md-4">
                                 <div className="d-flex align-items-center">
                                     <Pen size={20} className="text-gray-700 me-2"/>
                                     <p className="mb-0">Trip Type: <b>Local</b></p>
                                 </div>
                             </div>
 
-                            <div className="col-6">
+                            <div className="col-6 col-md-4">
                                 <div className="d-flex align-items-center">
                                     <MapPin size={20} className="text-gray-700 me-2"/>
                                     <p className="mb-0">Location: <b>Mombasa</b></p>
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="row gx-1 mb-3">
-                            <div className="col-6">
+                            <div className="col-6 col-md-4">
                                 <div className="d-flex align-items-center">
                                     <Calendar size={20} className="text-gray-700 me-2"/>
                                     <p className="mb-0">Date: <b>July 1, 2025</b></p>
@@ -378,11 +391,18 @@ export default function TravelBudget() {
                             </div>
                         </div>
 
-                        <a href="" className="text-blue text-decoration-underline text-center link-offset-3">Add this trip to calendar?</a>
+                        <div className="row gx-1">
+                            <div className="col">
+                                <div className="d-flex align-items-center">
+                                    <Notes size={20} className="text-gray-700 me-2"/>
+                                    <p className="mb-0">Purpose: <b>Conference Meeting</b></p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div className="col-3 d-flex flex-column h-100">
+                <div className="col-3 d-flex flex-column">
                     <div className="card mb-1 border rounded-2 p-4 h-100" style={{backgroundColor: '#368C76', backgroundImage: 'url(/assets/images/carbon_footprint.png)', backgroundSize: 'cover'}}>
                         <div className="h-100 d-flex flex-column justify-content-center text-white">
                             <p className="fw-bold mb-1">Carbon Footprint</p>
@@ -428,7 +448,7 @@ export default function TravelBudget() {
             </div>
 
             <div className="row gx-1 align-items-stretch">
-                <div className="col-3 d-flex flex-column h-100">
+                <div className="col-3">
                     <div className="card mb-1 border rounded-2 p-4 h-100">
                         <p className="fs-12 text-gray-700 mb-1 fw-medium">OVERALL BUDGET GROWTH OVER TIME</p>
 
@@ -443,34 +463,73 @@ export default function TravelBudget() {
 
                         <p className="fs-12 fw-medium mb-1 text-muted">An overview of the recent years.</p>
 
-                        <div className="d-flex align-items-center mb-2">
-                            <h4 className="fw-medium mb-0 text-dark me-1 fs-26">
-                                5%
-                            </h4>
+                        <hr/>
 
-                            <p className="mb-0 text-sm">Growth from previous year.</p>
-                        </div>
+                        <table className="table table-hover align-middle">
+                            <thead className="table-light">
+                            <tr>
+                                <th className="fw-bold">Trip Type</th>
+                                <th className="text-end fw-bold">Budget</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            <tr>
+                                <td>Local</td>
+                                <td className="text-end">KES 800,000</td>
+                            </tr>
+                            <tr>
+                                <td>Regional</td>
+                                <td className="text-end">KES 2,500,000</td>
+                            </tr>
+                            <tr>
+                                <td>International</td>
+                                <td className="text-end">KES 4,500,00</td>
+                            </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
-                <div className="col-6 d-flex flex-column h-100">
+                <div className="col-6">
                     <div className="card mb-1 border rounded-2 p-4 h-100">
-                        <p className="fs-12 text-gray-700 mb-1 fw-medium">TRAVEL CATEGORIES BUDGET GROWTH OVER TIME</p>
+                        <div className="mb-1 d-flex align-items-center">
+                            <p className="fs-12 text-gray-700 mb-0 me-auto fw-medium">TRAVEL CATEGORIES BUDGET GROWTH OVER TIME</p>
+                            <div className="d-flex align-items-center">
+                                <FormSelect
+                                    label=""
+                                    value="2021"
+                                    onChange={(value) => console.log(value)}
+                                    options={YEAR_OPTIONS}
+                                    required
+                                />
+
+                                <p className="mb-0 mx-2">To</p>
+
+                                <FormSelect
+                                    label=""
+                                    value="2025"
+                                    onChange={(value) => console.log(value)}
+                                    options={YEAR_OPTIONS}
+                                    required
+                                />
+                            </div>
+                        </div>
 
                         <div id="travel-growth-chart">
                             <ReactApexChart
                                 options={travelGrowthChart.options}
                                 series={travelGrowthChart.series}
                                 type="line"
-                                height={300}
+                                height={400}
                             />
                         </div>
                     </div>
                 </div>
 
-                <div className="col-3 d-flex flex-column h-100">
+                <div className="col-3">
                     <div className="card mb-1 border rounded-2 p-4 h-100">
-                        <p className="fs-12 text-gray-700 mb-1 fw-medium">PURPOSE BREAKDOWN</p>
+                        <p className="fs-12 text-gray-700 mb-2 fw-medium">PURPOSE BREAKDOWN</p>
                         <table className="table table-hover align-middle">
                             <thead className="table-light">
                             <tr>
@@ -483,6 +542,10 @@ export default function TravelBudget() {
                             <tr>
                                 <td>Conference Meetings</td>
                                 <td className="text-end">10</td>
+                            </tr>
+                            <tr>
+                                <td>Presentation Meetings</td>
+                                <td className="text-end">9</td>
                             </tr>
                             <tr>
                                 <td>Trainings</td>
@@ -502,6 +565,10 @@ export default function TravelBudget() {
                             </tr>
                             <tr>
                                 <td>Marketing</td>
+                                <td className="text-end">1</td>
+                            </tr>
+                            <tr>
+                                <td>Sight Seeing</td>
                                 <td className="text-end">1</td>
                             </tr>
                             </tbody>
